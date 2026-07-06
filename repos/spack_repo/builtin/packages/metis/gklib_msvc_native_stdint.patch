@@ -1,0 +1,25 @@
+Use the native <stdint.h>/<inttypes.h> on VS2010+. Backport of
+https://github.com/KarypisLab/GKlib/commit/4d2433d3907b (#59), whose context no
+longer matches the GKlib bundled with METIS 5.1.0. The bundled ms_stdint.h
+conflicts with <stdint.h> when a consumer such as ParMETIS also includes it
+(MS-MPI's mpi.h does).
+
+--- a/GKlib/gk_arch.h
++++ b/GKlib/gk_arch.h
+@@ -32,8 +32,14 @@
+ 
+ 
+ #ifdef __MSC__ 
+-  #include "ms_stdint.h"
+-  #include "ms_inttypes.h"
++  /* VS2010+ ships <stdint.h>/<inttypes.h>; the bundled polyfills are for older MSVC. */
++  #if _MSC_VER >= 1600
++    #include <stdint.h>
++    #include <inttypes.h>
++  #else
++    #include "ms_stdint.h"
++    #include "ms_inttypes.h"
++  #endif
+   #include "ms_stat.h"
+ #else
+ #ifndef SUNOS
