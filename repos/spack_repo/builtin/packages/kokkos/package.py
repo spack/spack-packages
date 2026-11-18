@@ -280,7 +280,10 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         ),
         "gfx950": ("amd_gfx950", "@5.1.0:"),
         "gfx1030": (lambda spec: "amd_gfx1030" if spec.satisfies("@4.2:") else "navi1030", None),
-        "gfx1100": (lambda spec: "amd_gfx1100" if spec.satisfies("@4.2:") else "navi1100", "@4.1.00:"),
+        "gfx1100": (
+            lambda spec: "amd_gfx1100" if spec.satisfies("@4.2:") else "navi1100",
+            "@4.1.00:",
+        ),
         "gfx1101": ("amd_gfx1101", "@5.2.0:"),
         "gfx1103": ("amd_gfx1103", "@4.5.00:"),
         "gfx1151": ("amd_gfx1151", "@5.2.0:"),
@@ -323,7 +326,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "intel_dg2": "@4.7.00:",
         "intel_xehp": None,
         "intel_pvc": None,
-        "intel_bmg": "@5.3:"
+        "intel_bmg": "@5.3:",
     }
     variant(
         "intel_gpu_arch",
@@ -607,9 +610,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
             options.append(self.define("Kokkos_ENABLE_IMPL_VIEW_LEGACY", True))
 
         if self.spec.satisfies("@5.3:"):
-            options.append(
-                self.define("Kokkos_ENABLE_MDSPAN_EXTERNAL", True)
-            )
+            options.append(self.define("Kokkos_ENABLE_MDSPAN_EXTERNAL", True))
 
         # Remove duplicate options
         return dedupe(options)
