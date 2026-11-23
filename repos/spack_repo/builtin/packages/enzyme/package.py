@@ -27,6 +27,7 @@ class Enzyme(CMakePackage):
     root_cmakelists_dir = "enzyme"
 
     version("main", branch="main")
+    version("0.0.303", sha256="0ca3114d008e524cd3b13152bbc172794b20af643d1628161655373eba4554de")
     version("0.0.266", sha256="174fd65b7aabf6b964582a3785dd638a1ffbf17c195ebd99288e60e58e620236")
     version("0.0.206", sha256="600fd2db370fb40abb6411e0e80df524aea03f2c1ad50a2765ecaab9e1115c77")
     version("0.0.196", sha256="2b9cfcb7c34e56fc8191423042df06241cf32928eefbb113ac3c5199e3361cb2")
@@ -60,11 +61,16 @@ class Enzyme(CMakePackage):
     depends_on("cmake@3.13:", type="build")
 
     def cmake_args(self):
-        llvm_dir = join_path(self.llvm_prefix, "lib", "cmake", "llvm")
-        if not os.path.isdir(llvm_dir):
-            # e.g. Debian/Ubuntu system LLVM registered at prefix /usr
-            llvm_dir = self.llvm_config("--cmakedir", output=str).strip()
-        return [self.define("LLVM_DIR", llvm_dir)]
+        llvm_cmakedir = self.llvm_cmakedir
+        args = [self.define("LLVM_DIR", llvm_cmakedir)]
+        for lit in ["llvm-lit", "lit"]:
+            lit_path = join_path(self.llvm_prefix.bin, lit)
+            if os.access(lit_path, os.R_OK):
+                args.append(self.define("LLVM_EXTERNAL_LIT", lit_path))
+        clang_dir = join_path(os.path.dirname(llvm_cmakedir), "clang")
+        if os.path.isdir(clang_dir):
+            args.append(self.define("Clang_DIR", clang_dir))
+        return args
 
     @property
     def llvm_spec(self):
@@ -97,6 +103,14 @@ class Enzyme(CMakePackage):
     @property
     def llvm_version(self):
         return Version(self.llvm_config("--version", output=str).strip())
+
+    @property
+    def llvm_cmakedir(self):
+        llvm_dir = join_path(self.llvm_prefix, "lib", "cmake", "llvm")
+        if not os.path.isdir(llvm_dir):
+            # e.g. Debian/Ubuntu system LLVM registered at prefix /usr
+            llvm_dir = self.llvm_config("--cmakedir", output=str).strip()
+        return llvm_dir
 
     @property
     def libs(self):
