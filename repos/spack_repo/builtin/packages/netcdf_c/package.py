@@ -429,7 +429,7 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             self.define(nc + "ENABLE_PARALLEL_TESTS", False),
             self.define_from_variant(nc + "ENABLE_FSYNC", "fsync"),
             self.define(nc + "ENABLE_LARGE_FILE_SUPPORT", True),
-            self.define_from_variant("NETCDF_ENABLE_LOGGING", "logging"),
+            self.define_from_variant(nc + "ENABLE_LOGGING", "logging"),
             self.define_from_variant(nc + "ENABLE_TESTS", "tests"),
             self.define_from_variant(nc + "ENABLE_UNIT_TESTS", "tests"),
             self.define_from_variant(nc + "ENABLE_EXAMPLES", "examples"),
@@ -443,6 +443,19 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             )
         if "+parallel-netcdf" in self.pkg.spec:
             base_cmake_args.append(self.define(nc + "ENABLE_PNETCDF", True))
+        if self.spec.satisfies("@4.4:"):
+            # Parallel I/O is enabled by default if HDF5 supports it:
+            base_cmake_args.append(self.define_from_variant(nc + "ENABLE_PARALLEL4", "mpi"))
+        if self.spec.satisfies("@4.9.0:"):
+            # Otherwise, CMake links to libxml2 and to the compression libraries (and builds the
+            # respective plugins) whenever it finds them, e.g. in the system or in the prefixes of
+            # other dependencies, regardless of the variants; we do not use the
+            # NETCDF_ENABLE_FILTER_* options (4.9.3+) because Szip is also searched for NCZarr:
+            base_cmake_args.append(self.define_from_variant(nc + "ENABLE_LIBXML2", "dap"))
+            for variant, name in [("szip", "Szip"), ("blosc", "Blosc"), ("zstd", "Zstd")]:
+                base_cmake_args.append(
+                    self.define(f"CMAKE_DISABLE_FIND_PACKAGE_{name}", f"~{variant}" in self.spec)
+                )
         if self.pkg.spec.satisfies("@4.3.1:"):
             base_cmake_args.append(self.define(nc + "ENABLE_DYNAMIC_LOADING", True))
         if "platform=windows" in self.pkg.spec:
