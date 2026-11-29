@@ -170,8 +170,11 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
     )
 
     def patch(self):
-        """Fix bad code in ncgen/CMakeLists.txt that removes
-        the rpath for dependencies like hdf5."""
+        """Apply small in-place source fixes.
+
+        * CMake builds: keep the dependencies' library directories in ncgen's RPATH.
+        * @:4.8.0: include <stdint.h>, which the CVE-2025-14933 patch requires.
+        """
         if self.spec.satisfies("build_system=cmake"):
             filter_file(
                 "SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)",
