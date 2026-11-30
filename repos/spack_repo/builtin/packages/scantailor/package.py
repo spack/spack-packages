@@ -19,7 +19,8 @@ class Scantailor(CMakePackage):
     homepage = "https://www.scantailor.org"
     url = "https://github.com/trufanov-nok/scantailor/archive/0.2.7.tar.gz"
 
-    version("0.2.7", sha256="3e27647621d43638888a268902f8fa098b06a70a5da5d0623b1c11220a367910")
+    with default_args(deprecated=True):
+        version("0.2.7", sha256="3e27647621d43638888a268902f8fa098b06a70a5da5d0623b1c11220a367910")
 
     depends_on("cxx", type="build")  # generated
 

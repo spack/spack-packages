@@ -16,7 +16,8 @@ class PyPathPy(PythonPackage):
     license("MIT")
 
     version("12.0.1", sha256="9f2169633403aa0423f6ec000e8701dd1819526c62465f5043952f92527fea0f")
-    version("5.2", sha256="9916ae9aa603ce7e131e4ac76c25bcdbf6208f8fe5cc565a5022b85dc9d7022c")
+    with default_args(deprecated=True):
+        version("5.2", sha256="9916ae9aa603ce7e131e4ac76c25bcdbf6208f8fe5cc565a5022b85dc9d7022c")
 
     depends_on("py-setuptools", type="build")
 

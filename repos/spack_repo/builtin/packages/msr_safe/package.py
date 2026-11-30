@@ -37,6 +37,7 @@ class MsrSafe(MakefilePackage):
     version(
         "0.0.0_linux6.9.9",
         sha256="2b68670eda4467eaa9ddd7340522ab2000cf9d16d083607f9c481650ea1a2fc9",
+        deprecated=True,
         url="https://github.com/rountree/msr-safe/archive/refs/heads/linux-6.9.9-cleanup.zip",
     )
     version("1.7.0", sha256="bdf4f96bde92a23dc3a98716611ebbe7d302005305adf6a368cb25da9c8a609a")
