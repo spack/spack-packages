@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-import os
-
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.packages.boost.package import Boost
 
@@ -102,7 +100,7 @@ class Extrae(AutotoolsPackage):
     variant("papi", default=True, description="Use PAPI to collect performance counters")
     variant("cuda", default=False, description="Enable support for tracing CUDA")
     variant("cupti_path", default="no", description="Optional CUPTI installation path")
-    
+
     depends_on("cuda", when="+cuda")
 
     depends_on("papi ~cuda", when="+papi ~cuda")
@@ -135,15 +133,15 @@ class Extrae(AutotoolsPackage):
         ]
 
         args += (
-            [f"--with-elfutils=%s" % spec["elfutils"].prefix]
+            ["--with-elfutils=%s" % spec["elfutils"].prefix]
             if spec.satisfies("@4.3.0:")
-            else [f"--without-elfutils"]
+            else ["--without-elfutils"]
         )
 
         args += (
-            [f"--with-xml=%s" % spec["libxml2"].prefix]
+            ["--with-xml=%s" % spec["libxml2"].prefix]
             if spec.satisfies("@4.0.6:")
-            else [f"--with-xml-prefix=%s" % spec["libxml2"].prefix]
+            else ["--with-xml-prefix=%s" % spec["libxml2"].prefix]
         )
 
         args += (
