@@ -53,6 +53,10 @@ class Lhapdf(AutotoolsPackage):
     depends_on("py-setuptools", type="build", when="+python")
     depends_on("gettext", type="build", when="+python")
 
+    # lhapdf-config in 6.5.6 rejects --incdir and prints "-I-I" for yaml-cpp in --cflags;
+    # both are fixed upstream after 6.5.6 (hepcedar/lhapdf@d49e808e, hepcedar/lhapdf@d4dd6202)
+    patch("lhapdf-config-6.5.6.patch", when="@6.5.6")
+
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # Add -lintl if provided by gettext, otherwise libintl is provided by the system's glibc:
         if (

@@ -157,6 +157,12 @@ class Sherpa(CMakePackage, AutotoolsPackage):
             # remove errant 'R' which trips up newer texinfo
             filter_file(r"R@end", "@end", "Manual/Starting.texi", string=True)
 
+        if self.spec.satisfies("@:2 ^lhapdf@6.5.6:"):
+            # lhapdf-config --ldflags only gives -L since LHAPDF 6.5.6; --libs also adds -lLHAPDF
+            filter_file(
+                "lhapdf-config --ldflags", "lhapdf-config --libs", "m4/acinclude.m4", string=True
+            )
+
         if self.spec.satisfies("^recola@2:"):
             filter_file(
                 r'#include "recola.h"',
