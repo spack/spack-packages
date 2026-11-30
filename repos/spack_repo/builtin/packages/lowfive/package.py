@@ -1,7 +1,8 @@
-# Copyright 2013-2020 Lawrence Livermore National Security, LLC and other
-# Spack Project Developers. See the top-level COPYRIGHT file for details.
+# Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
+
+from spack_repo.builtin.build_systems.cmake import CMakePackage
 
 from spack.package import *
 
@@ -22,9 +23,8 @@ class Lowfive(CMakePackage):
     variant("caliper", default=False, description="Enable profiling with Caliper")
 
     # https://github.com/spack/spack/releases/tag/v1.0.0#languages-are-virtual-dependencies
-    depends_on("c", type="build")  
-    depends_on("cxx", type="build")  
-    depends_on("fortran", type="build")  
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
 
     depends_on('mpi')
     depends_on("hdf5+mpi+hl@1.14")
