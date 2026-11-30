@@ -44,6 +44,9 @@ class Uncrustify(CMakePackage, AutotoolsPackage):
         default="cmake",
     )
 
+    with when("build_system=cmake"):
+        depends_on("python", type="build")
+
     with when("build_system=autotools"):
         depends_on("automake", type="build")
         depends_on("autoconf", type="build")
