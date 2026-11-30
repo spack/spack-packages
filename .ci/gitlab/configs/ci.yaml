@@ -7,38 +7,67 @@ ci:
     - visit # times out
 
   pipeline-gen:
+  - match_behavior: first
+    submapping:
+    - match:
+      - leak-check
+      build-job:
+        # Don't upload leak-check
+        after_script::
+          - echo "Leak Check complete"
+
   - build-job:
       before_script-:
       - - cat /proc/loadavg || true
         - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
       - - touch ${SPACK_USER_CACHE_PATH}/cache/*/*  # bump mtime of cache so it is not invalidated
+      # Configure pipeline secrets
+      - - GPG_STRIP_SECRETS=1 .  ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/setup_gpg.sh || true
+        - . ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/clear_secrets.sh
       - - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
         - spack repo list
         - spack compiler list
       - - mkdir -p ${SPACK_ARTIFACTS_ROOT}/user_data
-        # AWS runners mount E4S public key (verification), UO runners mount public/private (signing/verification)
-      - - k=$CI_GPG_KEY_ROOT/e4s.gpg; [[ -r $k ]] && spack gpg trust -y $k
-        # UO runners mount intermediate ci public key (verification), AWS runners mount public/private (signing/verification)
-        - k=$CI_GPG_KEY_ROOT/intermediate_ci_signing_key.gpg; [[ -r $k ]] && spack gpg trust -y $k
-        - k=$CI_GPG_KEY_ROOT/spack_public_key.gpg; [[ -r $k ]] && spack gpg trust -y $k
       script::
       - - if [ -n "$SPACK_EXTRA_MIRROR" ]; then spack mirror add local "${SPACK_EXTRA_MIRROR}/${PR_TARGET_REF_NAME:-$CI_COMMIT_REF_NAME}"; fi
         - spack config blame mirrors
         - spack spec "/${SPACK_JOB_SPEC_DAG_HASH}"
-      - - spack --color=always ci rebuild -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
+      - - spack --color=always ci rebuild --no-push -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
+      # Cleanup the active GPG
+      - . ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/clear_gpg.sh
       after_script:
       - - cat /proc/loadavg || true
         - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
-      - - time ${SPACK_CI_SPACK_ROOT}/bin/spack python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/aggregate_package_logs.spack.py
+      # Setup spack for after_script
+      - - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
+        - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
+      # Setup GPG for signing, only needed when there is something to push
+      - - if [ "$CI_JOB_STATUS" = "success" ]; then . ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/setup_gpg.sh || true; fi
+      - - spack python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/upload_binaries.py || push_status=$?
+      # Purge secrets
+      - - . ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/clear_secrets.sh
+        - CLEAR_JOB_GPG_HOME=1 . ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/unix/clear_gpg.sh
+      # Aggregate timer artifacts
+      - - time spack python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/aggregate_package_logs.spack.py
           --prefix /home/software/spack:${CI_PROJECT_DIR}/opt/spack
           --log install_times.json
           ${SPACK_ARTIFACTS_ROOT}/user_data/install_times.json || true
+      - - cat /proc/loadavg || true
+        - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+      - exit ${push_status:-0}
       variables:
         CI_JOB_SIZE: "default"
         SPACK_BUILD_JOBS: "4"
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
         CI_GPG_KEY_ROOT: /mnt/key
+        # Don't fetch credentials in the pre_build_script
+        SPACK_CI_DEFER_CREDENTIALS: "1"
+        # Fail if the after script push fails
+        AFTER_SCRIPT_IGNORE_ERRORS: "false"
+        # Add additional time for after script to push.
+        # TODO: Revisit this timeout with data.
+        RUNNER_AFTER_SCRIPT_TIMEOUT: "30m"
         # SPACK_VERBOSE_SCRIPT: "1"
       id_tokens:
         GITLAB_OIDC_TOKEN:
@@ -149,6 +178,7 @@ ci:
         SPACK_DISABLE_LOCAL_CONFIG: "1"
         REMOTE_SCRIPT_CLONE_SPACK_SHA256: da9ce276f9c0fbcaaa78a90c6047588fc468a7d945e9b199309bfb8edf2c5190
         REMOTE_SCRIPT_REF: e1c30b77cd582a0aed5ff432a31fc1202427c80c
+        FF_GIT_URLS_WITHOUT_TOKENS: "1"
       before_script:
       - - export SPACK_USER_CACHE_PATH="${CI_PROJECT_DIR}/tmp/_user_cache/"
       - - uname -a || true
