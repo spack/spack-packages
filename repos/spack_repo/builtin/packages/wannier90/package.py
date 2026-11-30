@@ -78,7 +78,7 @@ class Wannier90(makefile.MakefilePackage, cmake.CMakePackage):
         return find_libraries("libwannier", self.prefix, shared=True, recursive=True)
 
     def url_for_version(self, version):
-        if version > Version("2"):
+        if version >= Version("2.1"):
             url = "https://github.com/wannier-developers/wannier90/archive/v{0}.tar.gz"
         else:
             url = "https://wannier.org/code/wannier90-{0}.tar.gz"
