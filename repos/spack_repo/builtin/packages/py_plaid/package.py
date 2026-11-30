@@ -58,4 +58,4 @@ class PyPlaid(PythonPackage):
             depends_on("py-trame@3.6:3")
             depends_on("py-trame-vtk@2.8:2")
             depends_on("py-trame-vuetify@2.7:3")
-            depends_on("vtk@9.6.1: +python")
+            depends_on("vtk@9.7.0: +python")
