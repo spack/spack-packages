@@ -31,3 +31,9 @@ class PyMsgpackNumpy(PythonPackage):
     depends_on("py-setuptools", type="build")
     depends_on("py-numpy@1.9:", type=("build", "run"))
     depends_on("py-msgpack@0.5.2:", type=("build", "run"))
+
+    def url_for_version(self, version):
+        # The checksums of versions up to 0.4.5 are of the GitHub tag archives
+        if version <= Version("0.4.5"):
+            return f"https://github.com/lebedov/msgpack-numpy/archive/{version}.tar.gz"
+        return super().url_for_version(version)
