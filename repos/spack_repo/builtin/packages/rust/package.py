@@ -177,9 +177,11 @@ class Rust(Package):
         ar = which("ar", required=True)
         env.set("AR", ar.path)
 
-        # Manually inject the path of openssl's certs for build
-        # if certs are present on system via Spack or via external
-        # openssl.
+        self._set_cargo_cainfo(env)
+
+    def _set_cargo_cainfo(self, env: EnvironmentModifications) -> None:
+        """Let cargo use openssl's certs, if present via Spack or via external openssl."""
+
         def get_test_path(p):
             certs = join_path(p, "cert.pem")
             if os.path.exists(certs):
@@ -209,6 +211,7 @@ class Rust(Package):
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
         env.set("CARGO_HOME", join_path(dependent_spec.package.stage.path, "cargo"))
+        self._set_cargo_cainfo(env)
 
         # Until we get a little more integration with cargo or offload solving to spack
         # (how to do this is TBD), we need it to fall back to older package versions
