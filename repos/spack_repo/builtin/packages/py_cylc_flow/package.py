@@ -66,6 +66,26 @@ class PyCylcFlow(PythonPackage):
     # Undocumented dependency, but needed for 8.4
     depends_on("py-typing-extensions", type="run", when="@8.4")
 
+    def _prepend_cylc_pythonpath(self, env: EnvironmentModifications, spec: Spec) -> None:
+        python = self.spec["python"]
+        for dep in spec.traverse(deptype=("link", "run")):
+            if dep.package.extends(python):
+                for directory in {python.package.platlib, python.package.purelib}:
+                    env.prepend_path("CYLC_PYTHONPATH", join_path(dep.prefix, directory))
+
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        # cylc drops PYTHONPATH's entries from sys.path, so that a user's PYTHONPATH
+        # cannot break it (cylc/cylc-flow#5124), and adds CYLC_PYTHONPATH's instead.
+        # Spack's run environment finds cylc's dependencies through PYTHONPATH (in
+        # an environment, the view's site-packages), so give them to cylc again.
+        self._prepend_cylc_pythonpath(env, self.spec)
+
+    def setup_dependent_run_environment(
+        self, env: EnvironmentModifications, dependent_spec: Spec
+    ) -> None:
+        # The same for what runs in cylc's process: plugins such as cylc-rose.
+        self._prepend_cylc_pythonpath(env, dependent_spec)
+
     def url_for_version(self, version):
         url = "https://files.pythonhosted.org/packages/source/c/{0}/{0}-{1}.tar.gz"
         if version >= Version("8.3"):
