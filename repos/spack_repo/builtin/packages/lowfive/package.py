@@ -27,7 +27,7 @@ class Lowfive(CMakePackage):
     depends_on("fortran", type="build")  
 
     depends_on('mpi')
-    depends_on('hdf5+mpi+hl@1.14', type='link')
+    depends_on("hdf5+mpi+hl@1.14")
 
     extends("python", when="+python")       # brings pylowfive into PYTHONPATH
     depends_on("py-mpi4py", when="+python", type=("build", "run"))
