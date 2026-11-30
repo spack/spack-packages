@@ -53,6 +53,10 @@ class PyNetcdf4(PythonPackage):
     # https://github.com/Unidata/netcdf4-python/pull/1317
     depends_on("py-numpy@:1", when="@:1.6", type=("build", "link", "run"))
     depends_on("py-mpi4py", when="+mpi", type=("build", "run"))
+    # hdf5/netcdf-c only bring in MPI transitively, which is lost when they are
+    # externals without dependencies (e.g. Cray), so the compiler wrapper does not
+    # add the MPI include directory and the HDF5 headers fail on `#include <mpi.h>`
+    depends_on("mpi", when="+mpi", type=("build", "link"))
 
     depends_on("netcdf-c")
     depends_on("hdf5")
