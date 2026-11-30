@@ -25,8 +25,16 @@ class Libp11(AutotoolsPackage):
     version("0.4.12", sha256="c1a233ecb09ab48595ba36a504c47f82cf53a59aa8db789c02ca72d50e85ca87")
     version("0.4.11", sha256="56d6149879bda379613d89adfd3486ce5a3c20af6c1e3f9e83d15d900ab9e4bc")
     version("0.4.10", sha256="123c1525fa7ce7a34060f9a4148a30717482c517a378f428b704459820c1bf35")
-    version("0.4.9", sha256="9d1c76d74c21ca224f96204982097ebc6b956f645b2b0b5f9c502a20e9ffcfd8")
-    version("0.4.8", sha256="acccd56b736942dfcc490d102d2cb2b6afa6b2e448dd1dc5a1b773eadb98f83d")
+    version(
+        "0.4.9",
+        sha256="9d1c76d74c21ca224f96204982097ebc6b956f645b2b0b5f9c502a20e9ffcfd8",
+        url="https://github.com/OpenSC/libp11/releases/download/libp11-0.4.9/libp11-0.4.9.tar.gz",
+    )
+    version(
+        "0.4.8",
+        sha256="acccd56b736942dfcc490d102d2cb2b6afa6b2e448dd1dc5a1b773eadb98f83d",
+        url="https://github.com/OpenSC/libp11/releases/download/libp11-0.4.8/libp11-0.4.8.tar.gz",
+    )
 
     depends_on("c", type="build")  # generated
 
@@ -37,5 +45,8 @@ class Libp11(AutotoolsPackage):
     depends_on("openssl")
 
     def autoreconf(self, spec, prefix):
+        # release tarballs ship a configure script, but no bootstrap script
+        if spec.satisfies("@:0.4.9"):
+            return
         bash = which("bash", required=True)
         bash("./bootstrap")
