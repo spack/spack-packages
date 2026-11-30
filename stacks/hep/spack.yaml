@@ -8,10 +8,6 @@ spack:
     static_analysis: true
     unify: when_possible
 
-  config:
-    # ROOT fails downloads frequently
-    url_fetch_method: curl --continue-at - --retry 3 --retry-all-errors
-
   packages:
     all:
       target: ["x86_64_v3"]

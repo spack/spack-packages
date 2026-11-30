@@ -170,7 +170,7 @@ default:
     # Check if bypass for noop is set
     - |
       [ ! -z ${NOOP_JOB} ] && \
-      python3 ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
+      ${SPACK_PYTHON:-python3} ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
       "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
     - |
       [ ! -z ${NOOP_JOB} ] && exit 0
@@ -212,7 +212,7 @@ default:
 
 # Image for linux stacks. Only compilers in SPACK_CI_COMPILER_PATHS are registered.
 .linux-gnu:
-  image: ghcr.io/spack/linux-gnu:2026-11-26-45857315229
+  image: ghcr.io/spack/linux-gnu:2026-12-02-46986676451
   variables:
     SPACK_CI_COMPILER_PATHS: /opt/view/gcc/bin
 
