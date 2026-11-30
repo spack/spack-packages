@@ -13,7 +13,7 @@ class Amg2023(CMakePackage, CudaPackage, ROCmPackage):
     """AMG2023 is a parallel algebraic multigrid solver for linear systems
     arising from problems on unstructured grids. The driver provided here
     builds linear systems for various 3-dimensional problems. It requires
-    an installation of hypre-2.29.0 or higher.
+    an installation of hypre-3.2.0 or higher.
     """
 
     tags = ["benchmark"]
