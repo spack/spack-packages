@@ -92,6 +92,20 @@ class PyNetcdf4(PythonPackage):
         when="@1.6:1.6.5 %gcc@14:",
     )
 
+    # nc-config of an external netCDF may report no libraries at all (Cray's
+    # compiler wrappers add -lnetcdf themselves), so the module is linked without
+    # libnetcdf and fails to import with "undefined symbol: nc_rc_set". setup.py
+    # has no way to refuse a working nc-config (USE_NCCONFIG=0 means "unset"), so
+    # disable its detection; it then links from the NETCDF4_DIR and HDF5_DIR set in
+    # setup_build_environment.
+    def patch(self):
+        if self.spec.satisfies("@1.7.5:") and self.spec["netcdf-c"].external:
+            filter_file(
+                r"HAS_NCCONFIG = subprocess\.call\(\[ncconfig, '--libs'\]\) == 0",
+                "HAS_NCCONFIG = False",
+                "setup.py",
+            )
+
     def url_for_version(self, version):
         url = "https://files.pythonhosted.org/packages/source/n/netCDF4/{}-{}.tar.gz"
         if version >= Version("1.7"):
