@@ -30,7 +30,7 @@ class Jube(PythonPackage):
     version(
         "2.6.2",
         sha256="44fd0dd74500cb2537af52850d5742e5bc09f0379036bad83984a69bd7396151",
-        extension="tar.gz",
+        url="https://github.com/FZJ-JSC/JUBE/releases/download/REL-2.6.2/JUBE-2.6.2.tar.gz",
     )
     version(
         "2.6.1",
