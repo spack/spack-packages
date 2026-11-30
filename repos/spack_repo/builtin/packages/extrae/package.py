@@ -45,6 +45,7 @@ class Extrae(AutotoolsPackage):
 
     license("LGPL-2.1-or-later")
 
+    version("5.1.10", sha256="c91dcfefdd2b73d0f52fb2c692b33068f89d241a0fd0456ba1af65b8397a4048")
     version("4.2.3", sha256="c132f3609b2e6f34d95ca1598eea01e5097257b6a663bb9698206ec271825ed0")
     version("4.2.2", sha256="1f776f1a3401942b79685ba13489a954a731bce7cbb8549594f6da0b557c58a7")
     version("4.2.1", sha256="0260a9a4952b6ac9b82ee33ee2749c22ae10d39447e42167a2626c77f664bb9a")
@@ -72,15 +73,13 @@ class Extrae(AutotoolsPackage):
     depends_on("libtool", type="build")
     depends_on("m4", type="build")
 
+    depends_on("binutils")
+    depends_on("elfutils", when="@4.3.0:")
     depends_on("mpi")
     depends_on("libunwind")
+    depends_on("zlib")
 
-    depends_on("libdwarf")
-    depends_on("elf", type="link")
-    depends_on("libxml2")
     depends_on("numactl")
-    depends_on("binutils+libiberty@:2.33", when="@:4.0.1")
-    depends_on("binutils+libiberty", when="@4.0.2:")
     depends_on("gettext")
     # gettext dependency added to find -lintl
     # https://www.gnu.org/software/gettext/FAQ.html#integrating_undefined
@@ -96,16 +95,18 @@ class Extrae(AutotoolsPackage):
         depends_on(Boost.with_default_variants)
         depends_on("elfutils", when="@4.1.2:")
         depends_on("intel-oneapi-tbb", when="@4.1.2:")
+        depends_on("libdwarf")
+        depends_on("binutils+libiberty@:2.33", when="@:4.0.1")
+        depends_on("binutils+libiberty", when="@4.0.2:")
 
     variant("papi", default=True, description="Use PAPI to collect performance counters")
-    depends_on("papi", when="+papi")
-
     variant("cuda", default=False, description="Enable support for tracing CUDA")
+    variant("cupti_path", default="no", description="Optional CUPTI installation path")
+    
     depends_on("cuda", when="+cuda")
 
-    variant("cupti", default=False, description="Enable CUPTI support")
-    depends_on("cuda", when="+cupti")
-    conflicts("+cupti", when="~cuda", msg="CUPTI requires CUDA")
+    depends_on("papi ~cuda", when="+papi ~cuda")
+    depends_on("papi +cuda", when="+papi +cuda")
 
     variant(
         "single-mpi-lib",
@@ -129,11 +130,21 @@ class Extrae(AutotoolsPackage):
         args = [
             "--with-mpi=%s" % mpiroot,
             "--with-unwind=%s" % spec["libunwind"].prefix,
-            "--with-dwarf=%s" % spec["libdwarf"].prefix,
-            "--with-elf=%s" % spec["elf"].prefix,
-            "--with-xml-prefix=%s" % spec["libxml2"].prefix,
             "--with-binutils=%s" % spec["binutils"].prefix,
+            "--with-libz=%s" % spec["zlib"].prefix,
         ]
+
+        args += (
+            [f"--with-elfutils=%s" % spec["elfutils"].prefix]
+            if spec.satisfies("@4.3.0:")
+            else [f"--without-elfutils"]
+        )
+
+        args += (
+            [f"--with-xml=%s" % spec["libxml2"].prefix]
+            if spec.satisfies("@4.0.6:")
+            else [f"--with-xml-prefix=%s" % spec["libxml2"].prefix]
+        )
 
         args += (
             ["--with-papi=%s" % spec["papi"].prefix]
@@ -145,6 +156,7 @@ class Extrae(AutotoolsPackage):
             args += [
                 f"--with-dyninst={spec['dyninst'].prefix}",
                 f"--with-boost={spec['boost'].prefix}",
+                f"--with-dwarf={spec['dwarf'].prefix}",
             ]
 
             if spec.satisfies("@4.1.2:"):
@@ -155,17 +167,15 @@ class Extrae(AutotoolsPackage):
         else:
             args += ["--without-dyninst"]
 
-        args += (
-            ["--with-cuda=%s" % spec["cuda"].prefix]
-            if spec.satisfies("+cuda")
-            else ["--without-cuda"]
-        )
 
-        if spec.satisfies("+cupti"):
-            cupti_h = find_headers("cupti", spec["cuda"].prefix, recursive=True)
-            cupti_dir = os.path.dirname(os.path.dirname(cupti_h[0]))
+        if "+cuda" in spec:
+            args.append("--with-cuda=%s" % spec["cuda"].prefix)
+            cupti_path = spec.variants["cupti_path"].value
 
-        args += ["--with-cupti=%s" % cupti_dir] if "+cupti" in spec else ["--without-cupti"]
+            if cupti_path:
+                args.append("--with-cupti=%s" % cupti_path)
+            elif self.version < version("5.1.0"):
+                args.append("--without-cupti")
 
         if spec.satisfies("+dyninst"):
             make.add_default_arg("CXXFLAGS=%s" % self.compiler.cxx11_flag)
