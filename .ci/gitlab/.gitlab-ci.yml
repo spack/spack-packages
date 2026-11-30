@@ -215,6 +215,8 @@ default:
   image: ghcr.io/spack/linux-gnu:2026-12-02-46986676451
   variables:
     SPACK_CI_COMPILER_PATHS: /opt/view/gcc/bin
+    # The runners' pre_build_script looks for PY3, python3 or python on PATH.
+    PY3: /opt/view/bin/python3
 
 .generate-win64:
   extends: [ ".base-job", ".generate-common" ]
