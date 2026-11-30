@@ -79,7 +79,9 @@ class Arrow(CMakePackage, CudaPackage):
             "0.15.1", sha256="ab1c0d371a10b615eccfcead71bb79832245d788f4834cc6b278c03c3872d593"
         )
         version(
-            "0.15.0", sha256="d1072d8c4bf9166949f4b722a89350a88b7c8912f51642a5d52283448acdfd58"
+            "0.15.0",
+            sha256="d1072d8c4bf9166949f4b722a89350a88b7c8912f51642a5d52283448acdfd58",
+            url="https://archive.apache.org/dist/arrow/arrow-0.15.0/apache-arrow-0.15.0.tar.gz",
         )
         version(
             "0.14.1", sha256="69d9de9ec60a3080543b28a5334dbaf892ca34235b8bd8f8c1c01a33253926c1"
