@@ -24,6 +24,7 @@ class Lhapdf(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
+    version("6.5.6", sha256="165143a5487d845d22e2d4dbe4ab4f51f09571756e80f71e3eacd7d412efb5d8")
     version("6.5.5", sha256="d20d8fb71936403274caec5bd584c891592b96c6319175df51d9bb69db869bd8")
     version("6.5.4", sha256="ace8913781044ad542e378697fcd95a8535d510818bb74a6665f9fd2b132ac0f")
     version("6.5.3", sha256="90fe7254d5a48a9b2d424fcbac1bf9708b0e54690efec4c78e9ad28b9203bfcd")
@@ -47,6 +48,7 @@ class Lhapdf(AutotoolsPackage):
     depends_on("yaml-cpp", when="@6.5.5:")
 
     extends("python", when="+python")
+    depends_on("python@3.9:", type=("build", "run"), when="@6.5.6: +python")
     depends_on("py-cython", type="build", when="+python")
     depends_on("py-setuptools", type="build", when="+python")
     depends_on("gettext", type="build", when="+python")
