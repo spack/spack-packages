@@ -109,6 +109,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     provides("libllvm@20", when="@7.0:7.1")
     provides("libllvm@22", when="@7.2")
     provides("libllvm@23", when="@7.13:")
+    provides("libllvm@24", when="@10.1:")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
