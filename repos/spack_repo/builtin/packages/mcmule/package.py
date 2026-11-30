@@ -54,18 +54,18 @@ class Mcmule(MesonPackage):
     conflicts("groups=pie", when="@:0.6")
     conflicts("groups=gg", when="@:0.6")
 
-    # Linking against system OpenLoops (needed for static builds) requires
-    # matching git checkouts in the source tree, which spack does not provide.
-    conflicts("default_library=static", msg="McMule only supports shared builds in Spack")
-    # The meson buildtype logic only defines optimization levels for these
-    requires("buildtype=release", "buildtype=debug", policy="one_of")
-
     depends_on("c", type="build")
     depends_on("fortran", type="build")
     requires("%fortran=gcc", msg="McMule only supports gfortran")
 
     depends_on("meson@0.58:", type="build")
     depends_on("python@3.7:", type="build")  # for tools/pymule submodule
+
+    # Linking against system OpenLoops (needed for static builds) requires
+    # matching git checkouts in the source tree, which spack does not provide.
+    conflicts("default_library=static", msg="McMule only supports shared builds in Spack")
+    # The meson buildtype logic only defines optimization levels for these
+    requires("buildtype=release", "buildtype=debug", policy="one_of")
 
     def patch(self):
         # alphaQED does not install the NSK and KNTW libraries that libmcmule links to
