@@ -9,9 +9,10 @@ from spack.package import *
 class Lowfive(CMakePackage):
     """HDF5 VOL Plugin for In Situ Data Transport."""
 
-    homepage = "https://github.com/diatomic/LowFive.git"
-    url      = "https://github.com/diatomic/LowFive.git"
-    git      = "https://github.com/diatomic/LowFive.git"
+    homepage = "https://github.com/diatomic/LowFive"
+    git = "https://github.com/diatomic/LowFive.git"
+
+    license("BSD-3-Clause-LBNL")
 
     version('master', branch='master')
 
