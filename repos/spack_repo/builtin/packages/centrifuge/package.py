@@ -25,8 +25,8 @@ class Centrifuge(MakefilePackage):
 
     # Adds arm compilation support
     patch(
-        "https://patch-diff.githubusercontent.com/raw/DaehwanKimLab/centrifuge/pull/291.patch?full_index=1",
-        sha256="2e09ccfdd1812b2f2de6b00a265e20f89569b7fcae3d54e3124344b5ea5a40f0",
+        "https://github.com/DaehwanKimLab/centrifuge/commit/3c232514cbd1a5b65949333481500356ea642b8c.patch?full_index=1",
+        sha256="1182675d3e2e68cae56edcbe24a21900327b32a329b5a8c6d68c857551511d98",
         when="target=aarch64:",
     )
 
