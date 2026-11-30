@@ -17,12 +17,15 @@ class CnsSysjitter(MakefilePackage):
 
     maintainers("rfbgo")
 
-    license("GPL-3.0-or-later")
+    license("GPL-3.0-only")
 
     version("master", branch="master")
     version("1.4", tag="sysjitter-1.4", commit="8f390d57d5855a83456ca68d97f35559272ef859")
 
     depends_on("c", type="build")
+
+    requires("target=x86_64:", msg="cns-sysjitter is only supported on x86_64")
+    requires("platform=linux", msg="cns-sysjitter is only supported on Linux")
 
     # upstream package is missing `make install`
     def install(self, spec, prefix):
