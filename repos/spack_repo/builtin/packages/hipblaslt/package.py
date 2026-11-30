@@ -431,4 +431,6 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             args.append(self.define("BUILD_CLIENTS_TESTS", self.run_tests))
         if self.spec.satisfies("@7.1: %gcc@8.0:8.9"):
             args.append(self.define("HIPBLASLT_ENABLE_ROCROLLER", "False"))
+        if self.spec.satisfies("@10.1:"):
+            args.append(self.define("CMAKE_INSTALL_LIBDIR", "lib")),
         return args
