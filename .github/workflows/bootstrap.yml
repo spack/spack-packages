@@ -51,17 +51,19 @@ jobs:
     container: ${{ matrix.image }}
     strategy:
       matrix:
-        image: ["fedora:latest", "opensuse/leap:latest"]
+        image:
+          - fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
+          - opensuse/leap:16.1@sha256:2a2850caec07236eccfe98846f5ed18a67739545620bc5364af1999b4b970665
     steps:
       - name: Setup Fedora
-        if: ${{ matrix.image == 'fedora:latest' }}
+        if: ${{ startsWith(matrix.image, 'fedora:') }}
         run: |
           dnf install -y \
               bzip2 curl file gcc-c++ gcc gcc-gfortran git gzip \
               make patch unzip which xz python3 python3-devel tree \
               cmake bison bison-devel libstdc++-static gawk
       - name: Setup OpenSUSE
-        if: ${{ matrix.image == 'opensuse/leap:latest' }}
+        if: ${{ startsWith(matrix.image, 'opensuse/leap:') }}
         run: |
           # Harden CI by applying the workaround described here: https://www.suse.com/support/kb/doc/?id=000019505
           zypper update -y || zypper update -y
@@ -73,6 +75,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: ./.github/actions/checkout-spack
       - name: Bootstrap clingo
         run: |
@@ -100,6 +103,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
@@ -133,6 +137,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: ./.github/actions/checkout-spack
       - name: Bootstrap GnuPG
         run: |
@@ -152,6 +157,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
@@ -180,7 +186,7 @@ jobs:
 
   bootstrap-dev-rhel8:
     runs-on: ubuntu-latest
-    container: registry.access.redhat.com/ubi8/ubi
+    container: registry.access.redhat.com/ubi8/ubi:8.10-1795998815@sha256:feee2655217a224861662f6de35e11e6c0925e6afa603d490895b5a4e2a9bc10
     steps:
       - name: Install dependencies
         run: |
@@ -191,6 +197,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: ./.github/actions/checkout-spack
         with:
           fetch-depth: 0
