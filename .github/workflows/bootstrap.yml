@@ -179,6 +179,8 @@ jobs:
           tree $env:userprofile/.spack/bootstrap/store/
 
   bootstrap-dev-rhel8:
+    # Disabled until the developer-tools binaries it reuses have no deprecated dependencies.
+    if: false
     runs-on: ubuntu-latest
     container: registry.access.redhat.com/ubi8/ubi
     steps:
