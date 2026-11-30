@@ -43,8 +43,8 @@ class PyZfit(PythonPackage):
     version("0.18.0", sha256="21d9479480f74945c67707b715780693bd4e94062c551bf41fe04a2eddb47fab")
     version("0.17.0", sha256="cd60dfc360c82666af4e8dddd78edb0ab95a095b9dd0868457f0981dc03afa5a")
     version("0.16.0", sha256="b3b170af23b61d7e265d6fb1bab1d052003f3fb41b3c537527cc1e5a1066dc10")
-    version("0.15.5", sha256="00a1138429e8a7f830c9e229b9c0bcd6071b95dadd8c87eb81191079fb679225")
-    version("0.14.1", sha256="66d1e349403f1d6c6350138d0f2b422046bcbdfb34fd95453dadae29a8b0c98a")
+    version("0.15.5", sha256="76d4fbe7c2ab56bfa04f285c72b4654c2fa8e686cd96f82aa15174729f213649")
+    version("0.14.1", sha256="e991d9b540d799dcaf1e61c735e4a674cb65d9b684cefa4680646cc59ee9500d")
 
     depends_on("python@3.9:", type=("build", "run"))
     depends_on("python@3.10:", type=("build", "run"), when="@0.27:")
