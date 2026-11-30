@@ -102,6 +102,13 @@ class PyNetcdf4(PythonPackage):
 
     def flag_handler(self, name, flags):
         if name == "cflags":
+            # The bundled nc_complex declares pfnc_inq_vardimid and friends as C99
+            # `inline` in a header with no external definition. Without optimization
+            # (Spack's python~optimizations passes no -O flag to setuptools) they
+            # are not inlined and the module fails to import with "undefined
+            # symbol: pfnc_inq_vardimid".
+            if self.spec.satisfies("@1.7:"):
+                flags.append("-O2")
             if self.spec.satisfies("%oneapi") or self.spec.satisfies("%apple-clang@15:"):
                 flags.append("-Wno-error=int-conversion")
 
