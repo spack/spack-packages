@@ -27,6 +27,7 @@ class Julia(MakefilePackage):
     maintainers("vchuravy", "haampie", "giordano")
 
     version("master", branch="master")
+    version("1.12.7", sha256="12ca8defc0b59097239bd19b3cd080de3e593d3a82f55548bac090fe6b9bbbd9")
     version("1.12.6", sha256="5440ad37977af766a075e5cc9c430b66ba958ede69a70ccf308bb7d8e1d69478")
     version("1.12.5", sha256="9e0dee015ef631ce93ddcf8166a8f5f4cae39e923d8f38a54a832091d0475004")
 
@@ -41,6 +42,9 @@ class Julia(MakefilePackage):
     version("1.11.1", sha256="895549f40b21dee66b6380e30811f40d2d938c2baba0750de69c9a183cccd756")
     version("1.11.0", sha256="a938c6b7758a83e817b56db3e542bd85e6d74db75e1381b1ba24cd6e3dc8c566")
 
+    version("1.10.14", sha256="0ea5cf3f3fcfef705d9af19b09cdc4674c0597aaf01b3c5fe17e2922b6c06804")
+    version("1.10.13", sha256="ea79fecbb7eb5943895ad21ad3f97733929f0a748f52aa2b74ac2abd5b8d9a7e")
+    version("1.10.12", sha256="d9c194be598d968a818c11619357905498fa2810b948bea021992b22518384d0")
     version("1.10.11", sha256="8d6c633967452cb879a671d962f5d4d10027e1f785327764c3163c003c8a44b5")
     version("1.10.10", sha256="b564321e9ee71796f467b3872cdefdccdb97ca26e19ee8106df96f6d24061090")
     version("1.10.9", sha256="780206a73d2274c7e90b38352e27ed851c593a98f566b9bfa5f1b638336e954b")
@@ -107,7 +111,7 @@ class Julia(MakefilePackage):
         depends_on("libblastrampoline@5.13.1:5")
         depends_on("libgit2@1.9")
         depends_on("libssh2@1.11:1")
-        depends_on("llvm@18.1.8 +lld shlib_symbol_version=JL_LLVM_18.0")
+        depends_on("llvm@18.1.8 +lld shlib_symbol_version=JL_LLVM_18.1")
         depends_on("openssl@3.5.1:3.5")
         depends_on("openlibm@0.8.7:0.8", when="+openlibm")
         depends_on("nghttp2@1.64")

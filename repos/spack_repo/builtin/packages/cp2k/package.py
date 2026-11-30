@@ -52,6 +52,10 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     license("GPL-2.0-or-later")
 
     version(
+        "2026.2",
+        sha256="f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373",
+    )
+    version(
         "2026.1",
         sha256="4364c74bcffaa474bc234e11686b09550e4d06932acf2147a341e4f7679dd88e",
     )
@@ -107,7 +111,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     variant("openmp", default=True, description="Enable OpenMP support")
     variant(
         "smm",
-        default="libxsmm",
+        default="blas",
         values=("libxsmm", "libsmm", "blas"),
         description="Library for small matrix multiplications",
         when="@:2026.1",
@@ -115,9 +119,15 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     variant(
         "smm",
         default="blas",
-        values=("libsmm", "blas", "libxs"),
+        values=("blas", "libxs"),
         description="Library for small matrix multiplications",
         when="@2026.2:",
+    )
+    variant(
+        "libxsmm",
+        default=True,
+        description="Use LIBXSMM as a JIT kernel provider for LIBXS",
+        when="@2026.2: smm=libxs",
     )
     variant("opencl", default=False, description="Enable OpenCL backend")
     variant("plumed", default=False, description="Enable PLUMED support")
@@ -323,7 +333,10 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     depends_on("blas")
     depends_on("lapack")
 
+    depends_on("libwignernj", when="@2027:")
+
     depends_on("libxs@1:+fortran", when="smm=libxs")
+    depends_on("libxsmm@2:", when="+libxsmm")
 
     depends_on("fftw-api@3")
     depends_on("greenx", when="+greenx")
@@ -336,11 +349,11 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("gauxc+fortran+mpi", when="+mpi")
         depends_on("gauxc+pic", when="+pic")
 
-    depends_on("tblite build_system=cmake", when="+tblite")
     # Force openmp propagation on some providers of blas / fftw-api
     with when("+openmp"):
         depends_on("fftw+openmp", when="^[virtuals=fftw-api] fftw")
         depends_on("amdfftw+openmp", when="^[virtuals=fftw-api] amdfftw")
+        depends_on("aocl-fftw+openmp", when="^[virtuals=fftw-api] aocl-fftw")
         depends_on("cray-fftw+openmp", when="^[virtuals=fftw-api] cray-fftw")
         depends_on("armpl-gcc threads=openmp", when="^[virtuals=blas] armpl-gcc")
         depends_on("openblas threads=openmp", when="^[virtuals=blas] openblas")
@@ -362,7 +375,9 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         # require libxsmm-1.11+ since 1.10 can leak file descriptors in Fortran
         depends_on("libxsmm@1.11:")
         depends_on("libxsmm@1.17:", when="@9.1:")
-        # use pkg-config (support added in libxsmm-1.10) to link to libxsmm
+        # CP2K <= 2026.1 requires the legacy libxsmmext interface,
+        # which was removed in libxsmm 2.0.
+        depends_on("libxsmm@:1", when="@:2026.1")
 
     # Several packages provide "opencl" (incl. ICD/loader), e.g., "cuda"
     with when("+opencl"):
@@ -397,6 +412,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("libxc@6.2:", when="@2023.2:")
         depends_on("libxc@:6", when="@:2024.3")
         depends_on("libxc@7 build_system=cmake", when="@2025.2:")
+        depends_on("libxc+kxc", when="@8.2:")
 
     with when("+spla"):
         depends_on("spla+cuda+fortran", when="+cuda")
@@ -477,6 +493,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("sirius@7.4:", when="@2023.2")
         depends_on("sirius@7.5:", when="@2024.1:")
         depends_on("sirius@7.6:+pugixml", when="@2024.2:")
+        depends_on("sirius@:7.6", when="@:2025.1")
         depends_on("sirius@7.7:+pugixml", when="@2025.2:")
         depends_on("sirius+vdwxc", when="+vdwxc")
         depends_on("sirius+nlcglib", when="@2025.2:+nlcg")
@@ -502,7 +519,14 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
 
     depends_on("spglib", when="+spglib")
 
-    depends_on("dftd4@3.6.0: build_system=cmake", when="+dftd4")
+    with when("+dftd4"):
+        depends_on("dftd4@3.6.0: build_system=cmake")
+        depends_on("dftd4@:3", when="@:2026.1")
+
+    with when("+tblite"):
+        depends_on("tblite build_system=cmake")
+        depends_on("tblite@0.6", when="@2026.2")
+        depends_on("tblite@0.7:", when="@2027.1:")
 
     with when("build_system=cmake"):
         depends_on("cmake@3.22:", type="build")
@@ -519,6 +543,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("dbcsr@:2.9.1 smm=libxsmm", when="smm=libxsmm")
         depends_on("dbcsr smm=blas", when="smm=blas")
         depends_on("dbcsr@2.10: smm=libxs", when="@2026.2: smm=libxs")
+        depends_on("dbcsr~libxsmm", when="~libxsmm")
 
     with when("@2022: +rocm"):
         depends_on("hipblas")
@@ -631,6 +656,15 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     )
 
     def patch(self):
+        # Patch to disable -march=native and -mtune=native to avoid
+        # illegal instructions when cross compiling with spack
+        if self.spec.satisfies("@2026.1:2026.2"):
+            filter_file(
+                r"-march=native;-mtune=native",
+                "",
+                "cmake/CompilerConfiguration.cmake",
+            )
+
         # Patch for an undefined constant due to incompatible changes in ELPA
         if self.spec.satisfies("@9.1:2022.2 +elpa"):
             if self.spec["elpa"].satisfies("@2022.05.001:"):
@@ -1207,7 +1241,9 @@ class MakefileBuilder(makefile.MakefileBuilder):
             content += " " + self.spec["fftw-api"].libs.ld_flags
 
             fftw = self.spec["fftw-api"]
-            if fftw.name in ["fftw", "amdfftw", "cray-fftw"] and fftw.satisfies("+openmp"):
+            if fftw.name in ["fftw", "amdfftw", "aocl-fftw", "cray-fftw"] and fftw.satisfies(
+                "+openmp"
+            ):
                 content += " -lfftw3_omp"
 
             content += "\n"
@@ -1320,15 +1356,11 @@ class CMakeBuilder(cmake.CMakeBuilder):
         if "spla" in spec and (spec.satisfies("+cuda") or spec.satisfies("+rocm")):
             args += ["-DCP2K_USE_SPLA_GEMM_OFFLOADING=ON"]
 
-        if spec.satisfies("smm=libxsmm"):
-            args += ["-DCP2K_USE_LIBXSMM=ON"]
-        else:
-            args += ["-DCP2K_USE_LIBXSMM=OFF"]
-
-        if spec.satisfies("smm=libxs"):
-            args += ["-DCP2K_USE_LIBXS=ON"]
-        else:
-            args += ["-DCP2K_USE_LIBXS=OFF"]
+        use_libxsmm = spec.satisfies("smm=libxsmm") or spec.satisfies("+libxsmm")
+        args += [
+            self.define("CP2K_USE_LIBXSMM", use_libxsmm),
+            self.define("CP2K_USE_LIBXS", spec.satisfies("smm=libxs")),
+        ]
 
         lapack = spec["lapack"]
         blas = spec["blas"]
@@ -1359,6 +1391,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
                     self.define("CP2K_LAPACK_FOUND", True),
                     self.define("CP2K_LAPACK_LINK_LIBRARIES", lapack.libs.joined(";")),
                     self.define("CP2K_BLAS_FOUND", True),
+                    self.define("CP2K_BLAS_INCLUDE_DIRS", blas.prefix.include),
                     self.define("CP2K_BLAS_LINK_LIBRARIES", blas.libs.joined(";")),
                     self.define("CP2K_SCALAPACK_FOUND", True),
                     self.define("CP2K_SCALAPACK_INCLUDE_DIRS", spec["scalapack"].prefix.include),

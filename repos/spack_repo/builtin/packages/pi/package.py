@@ -13,7 +13,7 @@ class Pi(Package):
     """
 
     homepage = "https://pi.dev"
-    url = "https://github.com/earendil-works/pi/archive/refs/tags/v0.79.2.tar.gz"
+    url = "https://github.com/earendil-works/pi/releases/download/v0.84.3/pi-0.84.3-source.tar.gz"
     supplier = "earendil"
 
     maintainers("alecbcs")
@@ -22,8 +22,10 @@ class Pi(Package):
 
     sanity_check_is_file = ["bin/pi"]
 
-    version("0.80.3", sha256="585ff67a0d63d693dd71415f1dee50c04e4e70f2a1d2a23679805d9d8b5a9250")
-    version("0.79.6", sha256="60d255bd9465a7e5ef461ab6ac8529a9d7ad837dca0fafd50af18f1824928772")
+    version("1.2.0", sha256="ccfa08c4ae2ab4f744bcc7b5fe0ad47960b6d3dffde65e480bce215b83624dbd")
+    version("1.1.0", sha256="63b17b48b855e36e64c5013523acd48131ffcfa90ae48fe2f3e6fa9fe3d0da32")
+    version("0.84.3", sha256="056f84c467450fb5700ad4df9c8cc669bf7f6046976eed7a19eadbc7553b6500")
+    version("0.84.2", sha256="96a9efad258fa6fa89f661bbf830c356dd3baf6cd06c6543ce4e8253c143460e")
 
     depends_on("node-js@22.19.0:", type=("build", "link", "run"))
     depends_on("npm", type=("build", "run"))
@@ -34,7 +36,7 @@ class Pi(Package):
         npm = which("npm", required=True)
 
         npm("install", "--ignore-scripts")
-        npm("run", "build")
+        npm("run", "build:offline")
 
     def install(self, spec, prefix):
         npm = which("npm", required=True)

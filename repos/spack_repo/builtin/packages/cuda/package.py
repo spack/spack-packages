@@ -23,6 +23,36 @@ from spack.package import *
 #    format returned by platform.system() and 'arch' by platform.machine()
 
 _versions = {
+    "13.4.2": {
+        "Linux-aarch64": (
+            "e67e8fb132232f63cd8ae43ab5c89bf90b8e47686b2e3e1e2c55435c43148542",
+            "https://developer.download.nvidia.com/compute/cuda/13.4.2/local_installers/cuda_13.4.2_linux_sbsa.run",
+        ),
+        "Linux-x86_64": (
+            "528ab064b61c7620d1620c1f331f30712409f0bdf4b8ed775f872eef96688dbd",
+            "https://developer.download.nvidia.com/compute/cuda/13.4.2/local_installers/cuda_13.4.2_linux.run",
+        ),
+    },
+    "13.4.1": {
+        "Linux-aarch64": (
+            "b5f51c726a1e02a0d97a6fd9be2e3e8a95e0d200a031f6ce108559735276c66b",
+            "https://developer.download.nvidia.com/compute/cuda/13.4.1/local_installers/cuda_13.4.1_linux_sbsa.run",
+        ),
+        "Linux-x86_64": (
+            "ae07f10b7023012f0f9ccafe8cd70be378528dfeab7bca883d856ca0cfde9634",
+            "https://developer.download.nvidia.com/compute/cuda/13.4.1/local_installers/cuda_13.4.1_linux.run",
+        ),
+    },
+    "13.3.1": {
+        "Linux-aarch64": (
+            "075bbf17cd95badf13a546229e0035af9f38fd9e7cd0102585bd43195603923d",
+            "https://developer.download.nvidia.com/compute/cuda/13.3.1/local_installers/cuda_13.3.1_610.43.02_linux_sbsa.run",
+        ),
+        "Linux-x86_64": (
+            "9f98ec1f6c950401041d3f1308e221f0d5db8771a8e10569001b64caaee31a92",
+            "https://developer.download.nvidia.com/compute/cuda/13.3.1/local_installers/cuda_13.3.1_610.43.02_linux.run",
+        ),
+    },
     "13.3.0": {
         "Linux-aarch64": (
             "94ec4572197b65532dcf3d327460417c6527fa42ded9d5010e06ddb89e878d4c",
@@ -816,7 +846,7 @@ class Cuda(Package):
     conflicts("glibc@:2.26", when="@12.8:")
 
     conflicts(
-        "glibc@2.42:",
+        "glibc@2.41:",
         when="@:13.0",
         msg="Incompatible exception specification of some C23 functions (cospi, "
         "sinpi, rsqrt, cospif, sinpif, rsqrtf) added in glibc@2.41. Fixed in"
@@ -857,6 +887,7 @@ class Cuda(Package):
         return match.group(1) if match else None
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        env.unset("DISPLAY")  # avoid installer trying to call $XTERM -title
         if self.spec.satisfies("@:8.0.61"):
             # Perl 5.26 removed current directory from module search path,
             # CUDA 9 has a fix for this, but CUDA 8 and lower don't.
@@ -953,6 +984,16 @@ class Cuda(Package):
             os.remove("/tmp/cuda-installer.log")
         except OSError:
             pass
+
+    # clang@22: rejects host-only deduction guides in CUDA mode. Backport
+    # https://github.com/NVIDIA/cccl/pull/7904 (fixed in cuda@13.4).
+    @run_after("install", when="@13.1:13.3")
+    def fix_cccl_string_view_deduction_guides(self):
+        filter_file(
+            r"^_CCCL_HOST (basic_string_view\(::std::)",
+            r"\1",
+            join_path(self.prefix.include, "cccl", "cuda", "std", "string_view"),
+        )
 
     @property
     def libs(self):
