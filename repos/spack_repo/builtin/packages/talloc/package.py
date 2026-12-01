@@ -14,8 +14,11 @@ class Talloc(AutotoolsPackage):
     homepage = "https://talloc.samba.org"
     url = "https://www.samba.org/ftp/talloc/talloc-2.1.9.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-3.0-or-later")
 
+    version("2.5.0", sha256="912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007")
     version("2.4.2", sha256="85ecf9e465e20f98f9950a52e9a411e14320bc555fa257d87697b7e7a9b1d8a6")
     version("2.4.0", sha256="6df36862c42466ef88f360444513870ef46934f9016c84383cc4008a7d0c46ba")
     version("2.3.1", sha256="ef4822d2fdafd2be8e0cabc3ec3c806ae29b8268e932c5e9a4cd5585f37f9f77")
@@ -26,3 +29,4 @@ class Talloc(AutotoolsPackage):
 
     extends("python")
     depends_on("python@3:")
+    depends_on("python@3.6:", when="@2.5:")
