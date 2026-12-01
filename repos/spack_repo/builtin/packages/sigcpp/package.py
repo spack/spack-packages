@@ -16,8 +16,15 @@ class Sigcpp(CMakePackage):
     homepage = "https://libsigcplusplus.github.io/libsigcplusplus/"
     url = "https://github.com/libsigcplusplus/libsigcplusplus/archive/refs/tags/3.0.7.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-3.0-only")
 
+    version(
+        "3.8.1",
+        sha256="4ff41d1474e501d3baeced4c989d154338206ac16471e614376496b63fe252d1",
+        url="https://github.com/libsigcplusplus/libsigcplusplus/releases/download/3.8.1/libsigc%2B%2B-3.8.1.tar.xz",
+    )
     version("3.6.0", sha256="bbe81e4f6d8acb41a9795525a38c0782751dbc4af3d78a9339f4a282e8a16c38")
     version("3.2.0", sha256="f9c36331b5d5ac7a1651477288f47eec51394c03ade8bb1a05d1c46eac5f77e7")
     version("3.0.7", sha256="063b6ab86e4d8703ea65d894d78e8482b1fc34b92be8849f82ce1c5b05cf2b8d")
