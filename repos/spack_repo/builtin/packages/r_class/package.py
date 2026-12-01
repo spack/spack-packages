@@ -15,8 +15,11 @@ class RClass(RPackage):
 
     cran = "class"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only OR GPL-3.0-only")
 
+    version("7.3-24", sha256="e8c66e57e3f4214ced6fff135a0d9b55f7bd7d6c947b219063de57b275c507e1")
     version("7.3-22", sha256="b6994164e93843fcc7e08dfdc8c8b4af6a5a10ef7153d2e72a6855342508d15c")
     version("7.3-21", sha256="0c19404aa4d2da61a62495e788b07c8e429c4c5ee64486ea5e6dd347bcaecddf")
     version("7.3-20", sha256="e65b046bc72b312ff0c5dc7feba4fa3e9bc63387274d44911493782b85f65483")
@@ -28,4 +31,4 @@ class RClass(RPackage):
     depends_on("c", type="build")  # generated
 
     depends_on("r@3.0.0:", type=("build", "run"))
-    depends_on("r-mass", type=("build", "run"))
+    depends_on("r-mass", type=("build", "run"), when="@:7.3-23")
