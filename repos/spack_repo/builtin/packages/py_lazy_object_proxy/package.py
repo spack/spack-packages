@@ -13,8 +13,15 @@ class PyLazyObjectProxy(PythonPackage):
     homepage = "https://github.com/ionelmc/python-lazy-object-proxy"
     pypi = "lazy-object-proxy/lazy-object-proxy-1.3.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version(
+        "1.13.0",
+        sha256="ce34046cb021d69c72d05ddb83821ecfd4d2d0a5d43a93c5cd01c9e34779cf14",
+        url="https://files.pythonhosted.org/packages/d4/8e/f26b09778fcb26261fdeb4cc2b011975292316529bff9b541a5a02acb976/lazy_object_proxy-1.13.0.tar.gz",
+    )
     version("1.7.1", sha256="d609c75b986def706743cdebe5e47553f4a5a1da9c5ff66d76013ef396b5a8a4")
     version("1.7.0", sha256="2185392631e9d1733749d06ee5210438908d46cc04666a0eba5679d885754894")
     version("1.6.0", sha256="489000d368377571c6f982fba6497f2aa13c6d1facc40660963da62f5c379726")
@@ -31,3 +38,12 @@ class PyLazyObjectProxy(PythonPackage):
     depends_on("py-setuptools-scm@3.3.1:5", type="build", when="@1.6.0:1.6")
     depends_on("py-setuptools", type="build")
     depends_on("py-setuptools@30.3.0:", type="build", when="@1.6.0:")
+    depends_on("python@3.7:", type=("build", "run"), when="@1.8:")
+    depends_on("python@3.8:", type=("build", "run"), when="@1.10:")
+    depends_on("python@3.9:", type=("build", "run"), when="@1.11:")
+    depends_on("python@3.11:", type=("build", "run"), when="@1.13:")
+    depends_on("py-setuptools@45:", type="build", when="@1.9:")
+    depends_on("py-setuptools-scm@6.2:+toml", type="build", when="@1.9")
+    depends_on("py-setuptools@64:", type="build", when="@1.10:")
+    depends_on("py-setuptools-scm@8:", type="build", when="@1.10:")
+    depends_on("py-setuptools@80:", type="build", when="@1.12:")
