@@ -17,7 +17,16 @@ class PerlSqlAbstract(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
-    version("2.000001", sha256="35a642662c349420d44be6e0ef7d8765ea743eb12ad14399aa3a232bb94e6e9a")
+    version(
+        "2.000003",
+        sha256="29713cb19949b420c1266a11630a9961552cd50943eaaff04c8b7aca44249592",
+        url="https://cpan.metacpan.org/authors/id/G/GE/GETTY/SQL-Abstract-2.000003.tar.gz",
+    )
+    version(
+        "2.000001",
+        sha256="35a642662c349420d44be6e0ef7d8765ea743eb12ad14399aa3a232bb94e6e9a",
+        deprecated=True,
+    )
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))
     depends_on("perl-data-dumper-concise", type=("build", "test"))
