@@ -24,6 +24,8 @@ class PerlIoStringy(PerlPackage):
     homepage = "https://metacpan.org/pod/IO::Stringy"
     url = "https://cpan.metacpan.org/authors/id/C/CA/CAPOEIRAB/IO-Stringy-2.112.tar.gz"
 
+    maintainers("robertexternbrink")
+
     version("2.113", sha256="51220fcaf9f66a639b69d251d7b0757bf4202f4f9debd45bdd341a6aca62fe4e")
     version("2.111", sha256="8c67fd6608c3c4e74f7324f1404a856c331dbf48d9deda6aaa8296ea41bf199d")
 
