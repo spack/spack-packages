@@ -15,6 +15,8 @@ class Stc(AutotoolsPackage):
     url = "https://swift-lang.github.io/swift-t-downloads/spack/stc-0.9.0.tar.gz"
     git = "https://github.com/swift-lang/swift-t.git"
 
+    maintainers("robertexternbrink")
+
     tags = ["e4s"]
 
     version("master", branch="master")
