@@ -13,6 +13,8 @@ class Efivar(MakefilePackage):
     homepage = "https://github.com/rhboot/efivar"
     url = "https://github.com/rhboot/efivar/archive/37.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-only")
 
     version("37", sha256="74c52b4f479120fb6639e753e71163ba3f557a7a67c0be225593f9f05b253f36")
