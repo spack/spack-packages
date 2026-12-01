@@ -21,8 +21,17 @@ class Qpdf(CMakePackage):
 
     license("Apache-2.0", checked_by="taliaferro")
 
-    version("11.9.1", sha256="2ba4d248f9567a27c146b9772ef5dc93bd9622317978455ffe91b259340d13d1")
-    version("11.9.0", sha256="9f5d6335bb7292cc24a7194d281fc77be2bbf86873e8807b85aeccfbff66082f")
+    version("12.4.2", sha256="8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397")
+    version(
+        "11.9.1",
+        sha256="2ba4d248f9567a27c146b9772ef5dc93bd9622317978455ffe91b259340d13d1",
+        deprecated=True,
+    )
+    version(
+        "11.9.0",
+        sha256="9f5d6335bb7292cc24a7194d281fc77be2bbf86873e8807b85aeccfbff66082f",
+        deprecated=True,
+    )
 
     variant(
         "crypto",
@@ -44,7 +53,7 @@ class Qpdf(CMakePackage):
         args = []
         if not self.spec.satisfies("crypto=implicit"):
             crypto_type = self.spec.variants["crypto"].value.upper()
-            args.append("USE_IMPLICIT_CRYPTO=0")
-            args.append(f"REQUIRE_CRYPTO_{crypto_type}=1")
+            args.append(self.define("USE_IMPLICIT_CRYPTO", False))
+            args.append(self.define(f"REQUIRE_CRYPTO_{crypto_type}", True))
 
         return args
