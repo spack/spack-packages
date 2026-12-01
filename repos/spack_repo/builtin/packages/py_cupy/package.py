@@ -24,9 +24,13 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
     homepage = "https://cupy.dev/"
     pypi = "cupy/cupy-8.0.0.tar.gz"
     git = "https://github.com/cupy/cupy.git"
+
+    maintainers("robertexternbrink")
+
     submodules = True
 
     version("main", branch="main")
+    version("14.2.0", sha256="cfed725e612178cfbdbf62f4a3a598b60edecbbca718c0d4580c21a16ae4a62c")
     version("14.0.1", sha256="4b673ab2d8b2329abe7ae0a7ae6159656044a8eecca56cf0b834b7c907063205")
     version("14.0.0", sha256="615a7dfbe699729785fa9ef0789de05ec1c278b8c3b675460ad19c8808802995")
     version("13.6.0", sha256="3cba30ae3dd32b5d5c6536e710cb98015227cd4ba83c46b3f1825a7ae55b6667")
@@ -56,25 +60,31 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
     depends_on("python@3.7:", when="@:11", type=("build", "run"))
     depends_on("python@3.8:3.11", when="@12", type=("build", "run"))
     depends_on("python@3.9:3.13", when="@13", type=("build", "run"))
-    depends_on("python@3.10:", when="@14", type=("build", "run"))
+    depends_on("python@3.10:3.14", when="@14", type=("build", "run"))
     depends_on("py-setuptools", type="build")
     depends_on("py-setuptools@:73", when="@:13.3", type="build")
+    depends_on("py-setuptools@77:", when="@14:", type="build")
+    depends_on("py-wheel", when="@14:", type="build")
     depends_on("py-cython@0.29.22:0.29", type="build", when="@:13.3")
     depends_on(
         "py-cython@3:3.0.10,3.0.12:", type="build", when="@13.4:13"
     )  # 3.0.11 broken likely because of cython#6335, fixed in 3.0.12
-    depends_on("py-cython@3.1", type="build", when="@14:")
-    depends_on("py-fastrlock@0.5:", type=("build", "run"))
+    depends_on("py-cython@3.1", type="build", when="@14.0")
+    depends_on("py-cython@3.2", type="build", when="@14.1:")
+    depends_on("py-cython@:3.2.5,3.2.7:", type="run", when="@14.2:+all")
+    depends_on("py-fastrlock@0.5:", when="@:13", type=("build", "run"))
     depends_on("py-numpy@1.20:1.25", when="@:11", type=("build", "run"))
     depends_on("py-numpy@1.20:1.26", when="@12", type=("build", "run"))
     depends_on("py-numpy@1.22:1", when="@13.1", type=("build", "run"))
     depends_on("py-numpy@1.22:2.0", when="@13.2", type=("build", "run"))
     depends_on("py-numpy@1.22:2.2", when="@13.4", type=("build", "run"))
     depends_on("py-numpy@1.22:2.3", when="@13.5", type=("build", "run"))
-    depends_on("py-numpy@2:", when="@14", type=("build", "run"))
+    depends_on("py-numpy@2:2.5", when="@14", type=("build", "run"))
     depends_on("py-scipy@1.6:1.11", when="@:12+all", type=("build", "run"))
     depends_on("py-scipy@1.7:1.16", when="@13+all", type=("build", "run"))
-    depends_on("py-scipy@1.10:1.16", when="@14+all", type=("build", "run"))
+    depends_on("py-scipy@1.10:1.16", when="@14.0+all", type=("build", "run"))
+    depends_on("py-scipy@1.14:1.16", when="@14.1+all", type=("build", "run"))
+    depends_on("py-scipy@1.14:1.17", when="@14.2:+all", type=("build", "run"))
     depends_on("py-optuna@2:", when="+all", type=("build", "run"))
     depends_on("py-optuna@3:", when="@12:+all", type=("build", "run"))
 
@@ -86,7 +96,9 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
     depends_on("cuda@:12.6", when="@13.3 +cuda")
     depends_on("cuda@:12.8", when="@13.4 +cuda")
     depends_on("cuda@:12.9", when="@13.5 +cuda")
-    depends_on("py-cuda-pathfinder", when="@14: +cuda")
+    depends_on("cuda@12:13", when="@14: +cuda")
+    depends_on("py-cuda-pathfinder@1.3.3:1", when="@14.0 +cuda", type=("build", "run"))
+    depends_on("py-cuda-pathfinder@1.3.4:1", when="@14.1: +cuda", type=("build", "run"))
 
     for a in CudaPackage.cuda_arch_values:
         depends_on("nccl +cuda cuda_arch={0}".format(a), when="+cuda cuda_arch={0}".format(a))
@@ -101,6 +113,7 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
 
     depends_on("hip@4:5", when="@:13.3 +rocm")
     depends_on("hip@4:6", when="@13.4:13 +rocm")
+    depends_on("hip@7", when="@14 +rocm")
     for _arch in ROCmPackage.amdgpu_targets:
         arch_str = "amdgpu_target={0}".format(_arch)
         rocm_str = "+rocm {0}".format(arch_str)
@@ -128,12 +141,40 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
         when="@13.4 ^rocm-core@6.3",
     )
 
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("@14.2: +cuda"):
+            cuda = self.spec["cuda"]
+            # NVRTC loads its built-ins dynamically. The CUDA library query excludes stubs.
+            for directory in cuda.libs.directories:
+                env.prepend_path("LD_LIBRARY_PATH", directory)
+            # CUDA Pathfinder opens these libraries before loading the extensions' RPATHs.
+            env.prepend_path("LD_LIBRARY_PATH", self.spec["nccl"].prefix.lib)
+            cutensor_lib = self.spec["cutensor"].prefix.lib
+            for directory in (
+                cutensor_lib,
+                join_path(cutensor_lib, str(cuda.version.up_to(2))),
+                join_path(cutensor_lib, str(cuda.version.up_to(1))),
+            ):
+                if os.path.isfile(join_path(directory, "libcutensor.so")):
+                    env.prepend_path("LD_LIBRARY_PATH", directory)
+                    break
+
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         env.set("CUPY_NUM_BUILD_JOBS", str(make_jobs))
         if self.spec.satisfies("+cuda"):
             cuda_arch = self.spec.variants["cuda_arch"].value
             arch_str = ";".join("arch=compute_{0},code=sm_{0}".format(i) for i in cuda_arch)
             env.set("CUPY_NVCC_GENERATE_CODE", arch_str)
+            if self.spec.satisfies("@14.2:"):
+                env.set("CUDA_PATH", self.spec["cuda"].prefix)
+                env.set("CUTENSOR_PATH", self.spec["cutensor"].prefix)
+                env.append_path("CUPY_INCLUDE_PATH", self.spec["nccl"].prefix.include)
+                env.append_path("CUPY_LIBRARY_PATH", self.spec["nccl"].prefix.lib)
+                env.set("CUPY_NUM_NVCC_THREADS", "1")
+                # Jitify needs the CUDA driver at link time. Keep toolkit stubs out of RPATH.
+                driver_stubs = self.spec["cuda"].prefix.lib64.stubs
+                if os.path.isfile(join_path(driver_stubs, "libcuda.so")):
+                    env.append_path("LIBRARY_PATH", driver_stubs)
         elif self.spec.satisfies("+rocm"):
             spec = self.spec
 
