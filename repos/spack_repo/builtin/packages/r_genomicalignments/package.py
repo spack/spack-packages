@@ -17,6 +17,8 @@ class RGenomicalignments(RPackage):
 
     bioc = "GenomicAlignments"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("1.36.0", commit="cdc1aa49f14d3effe2540380a04fe1fc72c00f04")
         version("1.34.0", commit="c6eb78079c8aa21d47c95b3d16a606e8c2c5d799")
