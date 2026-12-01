@@ -15,12 +15,23 @@ class PyWheel(Package, PythonExtension):
     url = "https://files.pythonhosted.org/packages/py3/w/wheel/wheel-0.45.1-py3-none-any.whl"
     list_url = "https://pypi.org/simple/wheel/"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     tags = ["build-tools"]
 
-    version("0.47.0", sha256="212281cab4dff978f6cedd499cd893e1f620791ca6ff7107cf270781e587eced")
-    version("0.46.3", sha256="4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d")
+    version("0.48.0", sha256="3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab")
+    version(
+        "0.47.0",
+        sha256="212281cab4dff978f6cedd499cd893e1f620791ca6ff7107cf270781e587eced",
+        deprecated=True,
+    )
+    version(
+        "0.46.3",
+        sha256="4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d",
+        deprecated=True,
+    )
     version("0.45.1", sha256="708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248")
     version("0.45.0", sha256="52f0baa5e6522155090a09c6bd95718cc46956d1b51d537ea5454249edb671c7")
     version("0.44.0", sha256="2376a90c98cc337d18623527a97c31797bd02bad0033d41547043a1cbfbe448f")
