@@ -292,7 +292,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     # FIXME we should revisit this. More archs have unified memory via HMM,
     # only the APU has unified physical memory
     amd_apu_support_conflict_msg = (
-        "{0} is not supported; "
+        "{0} is not supported as an APU; "
         "Kokkos supports the following AMD GPU targets with unified memory: "
         + ", ".join(_supported_amdgpu_apu_archs)
     )
