@@ -1,0 +1,5 @@
+--- a/configure
++++ b/configure
+@@ -9104 +9104 @@
+-	  close_range(0, 23, 0);
++	  (void)&close_range;

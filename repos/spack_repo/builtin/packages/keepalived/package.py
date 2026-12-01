@@ -16,8 +16,11 @@ class Keepalived(AutotoolsPackage):
     homepage = "https://www.keepalived.org"
     url = "https://www.keepalived.org/software/keepalived-1.2.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
+    version("2.4.3", sha256="a0faef8e401c143487b131b526df7541c1e33d9b8814642fa9dfe8bb250a9632")
     version("2.3.1", sha256="92f4b69bfd998e2306d1995ad16fdad1b59e70be694c883385c5f55e02c62aa3")
     version("2.0.19", sha256="0e2f8454765bc6a5fa26758bd9cec18aae42882843cdd24848aff0ae65ce4ca7")
     version("2.0.18", sha256="1423a2b1b8e541211029b9e1e1452e683bbe5f4b0b287eddd609aaf5ff024fd0")
@@ -33,6 +36,8 @@ class Keepalived(AutotoolsPackage):
     depends_on("pkgconfig", type="build")
 
     depends_on("openssl")
+
+    patch("close-range-probe.patch", when="@2.4.3")
 
     def configure_args(self):
         return [f"--with-systemdsystemunitdir={self.prefix.lib.systemd.system}"]
