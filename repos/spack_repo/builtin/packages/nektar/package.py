@@ -28,7 +28,6 @@ class Nektar(CMakePackage):
     version("5.4.0", tag="v5.4.0", commit="002bf62648ec667e10524ceb8a98bb1c21804130")
     version("5.3.0", tag="v5.3.0", commit="f286f809cfeb26cb73828c90a689a048898971d2")
 
-    variant("cwipi", default=False, description="Builds with CWIPI support")
     variant("mpi", default=True, description="Builds with mpi support")
     variant("fftw", default=True, description="Builds with fftw support")
     variant("arpack", default=True, description="Builds with arpack support")
@@ -138,7 +137,6 @@ class Nektar(CMakePackage):
 
     extends("python@3:", when="+python")
 
-    conflicts("+cwipi", when="~mpi", msg="Nektar requires MPI support to build with CWIPI.")
     conflicts("+hdf5", when="~mpi", msg="Nektar's hdf5 output is for parallel builds only")
     conflicts("~scotch", when="+mpi+hdf5", msg="Parallel hdf5 requires scotch")
 
@@ -166,7 +164,6 @@ class Nektar(CMakePackage):
             self.define_from_variant("NEKTAR_SOLVER_SHALLOW_WATER", "shwater_solver"),
             self.define_from_variant("NEKTAR_SOLVER_VORTEXWAVE", "vortexwave_solver"),
             self.define_from_variant("NEKTAR_USE_ARPACK", "arpack"),
-            self.define_from_variant("NEKTAR_USE_CWIPI", "cwipi"),
             self.define_from_variant("NEKTAR_USE_FFTW", "fftw"),
             self.define_from_variant("NEKTAR_USE_HDF5", "hdf5"),
             self.define_from_variant("NEKTAR_USE_MPI", "mpi"),
