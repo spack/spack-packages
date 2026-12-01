@@ -121,11 +121,13 @@ ci:
       tags: ["service", "x86_64"]
       image: "ghcr.io/spack/linux-gnu:2026-12-02-46986676451"
       variables:
-        # update-index lists s3 mirrors faster with the aws cli of the image's view.
-        PATH: /opt/view/bin:/opt/ci/bin:/usr/bin
         CI_JOB_SIZE: "medium"
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
+      # update-index lists s3 mirrors faster with the aws cli of the image's view. Not a PATH
+      # variable: the runner would use that in its own helper container too.
+      before_script:
+        - - export PATH="/opt/view/bin:$PATH"
       id_tokens:
         GITLAB_OIDC_TOKEN:
           aud: "${OIDC_TOKEN_AUDIENCE}"
