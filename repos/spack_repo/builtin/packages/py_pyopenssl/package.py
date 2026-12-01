@@ -18,6 +18,8 @@ class PyPyopenssl(PythonPackage):
     homepage = "https://pyopenssl.org/"
     pypi = "pyopenssl/pyopenssl-26.0.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("26.0.0", sha256="f293934e52936f2e3413b89c6ce36df66a0b34ae1ea3a053b8c5020ff2f513fc")
