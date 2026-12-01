@@ -13,6 +13,8 @@ class PyYtDlp(PythonPackage):
     homepage = "https://github.com/yt-dlp/yt-dlp"
     pypi = "yt_dlp/yt_dlp-2025.11.12.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Unlicense")
 
     version(
