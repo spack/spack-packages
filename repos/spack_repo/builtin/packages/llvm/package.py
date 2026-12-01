@@ -1303,10 +1303,10 @@ def get_gcc_rpath_flag(spec: Spec) -> Optional[str]:
 
 
 def inject_gcc_runtime(*, spec: Spec, pkg) -> None:
-    """Make packages compiled by this clang depend on the gcc-runtime of the GCC it uses, since
-    clang links its runtime libraries. That GCC can be a build or a run dependency."""
+    """Make packages compiled by this clang depend on the gcc-runtime of the GCC it was built
+    with, since clang links its runtime libraries."""
     # Very old spec files do not have a gcc dependency node
-    for gcc in spec.dependencies("gcc", deptype=("build", "run")):
+    for gcc in spec.dependencies("gcc", deptype="build"):
         for language in ("c", "cxx", "fortran"):
             pkg("*").depends_on(
                 f"gcc-runtime@{gcc.version}:",

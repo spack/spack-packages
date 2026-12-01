@@ -500,7 +500,10 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         description="Fix unresolved symbols from libc/libm in runtime libraries libirc/libimf",
     )
 
-    depends_on("gcc languages=c,c++", type="run")
+    # oneAPI is not compiled, but it uses the GCC toolchain it is "compiled" with
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    requires("%gcc", msg="intel-oneapi-compilers requires a GCC toolchain")
 
     for v in versions:
         version(v["version"], expand=False, **v["cpp"])
@@ -720,6 +723,10 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         else:
             common_flags = ["-Wl,-rpath,{}".format(d) for d in self._ld_library_path()]
 
+        # The compilers link libstdc++ etc. of their GCC toolchain, so rpath gcc-runtime
+        if self.spec.satisfies("%gcc-runtime"):
+            common_flags.append(f"-Wl,-rpath,{self.spec['gcc-runtime'].prefix.lib}")
+
         # Make sure that underlying clang gets the right GCC toolchain by default
         gcc = self.spec["gcc"].package
         llvm_flags = [f"--gcc-toolchain={gcc.prefix}"]
@@ -812,7 +819,7 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
 
         # If the compiler depends on gcc@X.Y, the runtime must depend on gcc-runtime@X.Y
         # Externals may not have a gcc dependency node
-        for gcc in spec.dependencies("gcc", deptype="run"):
+        for gcc in spec.dependencies("gcc", deptype="build"):
             pkg("intel-oneapi-runtime").requires(
                 f"@{spec.versions} %gcc-runtime@{gcc.version}",
                 when=f"%[deptypes=build] {spec.name}/{spec.dag_hash()}",
