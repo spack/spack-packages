@@ -12,6 +12,8 @@ class Cbindgen(CargoPackage):
     homepage = "https://github.com/mozilla/cbindgen"
     url = "https://github.com/mozilla/cbindgen/archive/refs/tags/v0.26.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MPL", checked_by="teaguesterling")
 
     version("0.29.0", sha256="6697f449d4a15d814d991249a611af961c97e36d9344c7ced6df35c5c25b40cc")
