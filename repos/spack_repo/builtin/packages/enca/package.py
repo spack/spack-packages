@@ -13,8 +13,15 @@ class Enca(AutotoolsPackage):
     homepage = "https://cihar.com/software/enca/"
     url = "https://github.com/nijel/enca/archive/1.19.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
+    version(
+        "1.22",
+        sha256="95a70dd21198e6427d77a1d79721f4f87dd8bd07fdefe71a2062c6f41eee39da",
+        url="https://github.com/Project-OSS-Revival/enca/releases/download/1.22/enca-1.22.tar.xz",
+    )
     version("1.19", sha256="c4fd9a3d7c086803138842b18eed6072ec8810859b0e1ef091f1e1138d283f25")
     version("1.18", sha256="b87c8d1bffc7d06ba74f82ae86eb21a921e94629203b2a971c966064c7eadab2")
     version("1.17", sha256="b20372440c500e6463bd61dab0e68131cdfe857c6b7ca139b5c6cbf01e24fdc7")
@@ -26,7 +33,9 @@ class Enca(AutotoolsPackage):
     depends_on("autoconf", type="build")
     depends_on("automake", type="build")
     depends_on("libtool", type="build")
+    depends_on("gettext@0.22:", when="@1.22:")
 
+    @when("@:1.21")
     def autoreconf(self, spec, prefix):
         bash = which("bash", required=True)
         bash("./autogen.sh")
