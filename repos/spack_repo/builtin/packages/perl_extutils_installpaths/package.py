@@ -13,6 +13,8 @@ class PerlExtutilsInstallpaths(PerlPackage):
     homepage = "https://metacpan.org/pod/ExtUtils::InstallPaths"
     url = "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-InstallPaths-0.012.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("0.015", sha256="7d64eb2dfa87ead010cdf55c8a1bdfde50b7b5852d7cb8cf2304f55bea2eb007")
