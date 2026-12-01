@@ -13,6 +13,8 @@ class Libedit(AutotoolsPackage):
     homepage = "https://thrysoee.dk/editline/"
     url = "https://thrysoee.dk/editline/libedit-20170329-3.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause", checked_by="wdconinc")
 
     version(
