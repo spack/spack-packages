@@ -16,6 +16,9 @@ class PyAntlr4Python3Runtime(PythonPackage):
     homepage = "https://www.antlr.org"
     pypi = "antlr4-python3-runtime/antlr4-python3-runtime-4.7.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("4.13.2", sha256="909b647e1d2fc2b70180ac586df3933e38919c85f98ccc656a96cd3f25ef3916")
     version("4.10", sha256="061a49bc72ae05a35d9b61c0ba0ac36c0397708819f02fbfb20a80e47d287a1b")
     version("4.9.3", sha256="f224469b4168294902bb1efa80a8bf7855f24c99aef99cbefc1bcd3cce77881b")
     version("4.9.2", sha256="31f5abdc7faf16a1a6e9bf2eb31565d004359b821b09944436a34361929ae85a")
@@ -23,4 +26,11 @@ class PyAntlr4Python3Runtime(PythonPackage):
     version("4.7.2", sha256="168cdcec8fb9152e84a87ca6fd261b3d54c8f6358f42ab3b813b14a7193bb50b")
 
     depends_on("python@3:", type=("build", "run"))
+    depends_on("py-setuptools@61.2:", when="@4.13:", type="build")
     depends_on("py-setuptools", type="build")
+
+    def url_for_version(self, version):
+        name = (
+            "antlr4_python3_runtime" if version >= Version("4.13.2") else "antlr4-python3-runtime"
+        )
+        return f"https://files.pythonhosted.org/packages/source/a/{name}/{name}-{version}.tar.gz"
