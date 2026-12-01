@@ -19,9 +19,12 @@ class Pocl(CMakePackage):
     url = "https://github.com/pocl/pocl/archive/v1.1.tar.gz"
     git = "https://github.com/pocl/pocl.git"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("main", branch="main")
+    version("7.2", sha256="7ddc01a7afcd49d4ec7fa9bf94df20852db44fcda629a9763086a8c541e5da1e")
     version("6.0", sha256="de9710223fc1855f833dbbf42ea2681e06aa8ec0464f0201104dc80a74dfd1f2")
     version("5.0", sha256="fd0bb6e50c2286278c11627b71177991519e1f7ab2576bd8d8742974db414549")
     version("4.0", sha256="7f4e8ab608b3191c2b21e3f13c193f1344b40aba7738f78762f7b88f45e8ce03")
@@ -48,6 +51,7 @@ class Pocl(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    depends_on("cmake @3.15:", type="build", when="@=7.2")
     depends_on("cmake @3.12:", type="build", when="@4:")
     depends_on("cmake @3.9:", type="build", when="@3:")
     depends_on("cmake @3.3:", type="build", when="@1.6:")
@@ -61,6 +65,7 @@ class Pocl(CMakePackage):
     # PoCL aims to support **the latest LLVM version** at the time of PoCL release,
     # **plus the previous** LLVM version
     depends_on("llvm @18:19", when="@master")
+    depends_on("llvm @18:23", when="@=7.2")
     depends_on("llvm @17:18", when="@6.0")
     depends_on("llvm @16:17", when="@5.0")
     depends_on("llvm @15:16", when="@4.0")
