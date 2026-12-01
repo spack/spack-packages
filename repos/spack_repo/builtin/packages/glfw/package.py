@@ -16,8 +16,11 @@ class Glfw(CMakePackage):
     homepage = "https://www.glfw.org/"
     url = "https://github.com/glfw/glfw/archive/3.3.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Zlib")
 
+    version("3.5.1", sha256="5234f4f29473e9a06bc7847d8371858dd135d38466eeeaa652fdc9f8f9ff0c20")
     version("3.3.8", sha256="f30f42e05f11e5fc62483e513b0488d5bceeab7d9c5da0ffe2252ad81816c713")
     version("3.3.2", sha256="98768e12e615fbe9f3386f5bbfeb91b5a3b45a8c4c77159cef06b1f6ff749537")
     version("3.3.1", sha256="6bca16e69361798817a4b62a5239a77253c29577fcd5d52ae8b85096e514177f")
@@ -36,6 +39,7 @@ class Glfw(CMakePackage):
     # dependencies
     depends_on("c", type="build")  # generated
 
+    depends_on("cmake@3.16:", when="@3.5:", type="build")
     depends_on("doxygen", type="build", when="+doc")
 
     # linux only dependencies
@@ -51,4 +55,7 @@ class Glfw(CMakePackage):
     depends_on("pkgconfig", type="build", when="platform=linux")
 
     def cmake_args(self):
-        return [self.define_from_variant("BUILD_SHARED_LIBS", "shared")]
+        args = [self.define_from_variant("BUILD_SHARED_LIBS", "shared")]
+        if self.spec.satisfies("@3.4:"):
+            args.append(self.define("GLFW_BUILD_WAYLAND", False))
+        return args
