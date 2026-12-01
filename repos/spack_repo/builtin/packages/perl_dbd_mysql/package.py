@@ -13,8 +13,15 @@ class PerlDbdMysql(PerlPackage):
     homepage = "https://metacpan.org/pod/DBD::mysql"
     url = "https://search.cpan.org/CPAN/authors/id/M/MI/MICHIELB/DBD-mysql-4.043.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version(
+        "5.014",
+        sha256="c5fee5207e6a340e59cfa67df211698271f7b4c885f740e52bb5c2c3a10df55c",
+        url="https://cpan.metacpan.org/authors/id/D/DV/DVEEDEN/DBD-mysql-5.014.tar.gz",
+    )
     version(
         "5.005",
         sha256="1558c203b3911e273d3f83249535b312165be2ca8edba6b6c210645d769d0541",
@@ -47,7 +54,17 @@ class PerlDbdMysql(PerlPackage):
         depends_on("perl-test-deep")
         depends_on("perl-dbi")
 
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("@=5.014 platform=linux"):
+            # Devel::CheckLib runs a linked probe during Makefile.PL.
+            env.prepend_path("LD_LIBRARY_PATH", self.spec["mysql-client"].prefix.lib)
+
     def configure_args(self):
         # Work around mysql_config providing incorrect linker args
         mysql = self.spec["mysql-client"].prefix
-        return [f"--cflags=-I{mysql.include}", f"--libs=-L{mysql.lib} -lmysqlclient"]
+        args = [f"--cflags=-I{mysql.include}", f"--libs=-L{mysql.lib} -lmysqlclient"]
+        if self.spec.satisfies("@=5.014 platform=linux"):
+            perl = self.spec["perl"].command
+            lddlflags = perl("-MConfig", "-e", "print $Config{lddlflags}", output=str)
+            args.append(f"LDDLFLAGS={lddlflags} -Wl,-rpath,{mysql.lib}")
+        return args
