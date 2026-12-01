@@ -16,6 +16,8 @@ class Scrot(AutotoolsPackage):
     homepage = "https://github.com/resurrecting-open-source-projects/scrot"
     url = "https://github.com/resurrecting-open-source-projects/scrot/releases/download/1.5/scrot-1.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("1.6", sha256="42f64d38f04ec530c8b4ebdae04cce8b6893b2f8d30627391d390edcba917090")
