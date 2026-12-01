@@ -14,10 +14,13 @@ class Scons(PythonPackage):
     homepage = "https://scons.org"
     pypi = "scons/scons-4.9.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     tags = ["build-tools", "windows"]
 
     license("MIT")
 
+    version("4.11.1", sha256="4210d1a80a62e986029208117991b6347ccaaaab37b67463a3ff31ee065dc487")
     version("4.9.1", sha256="bacac880ba2e86d6a156c116e2f8f2bfa82b257046f3ac2666c85c53c615c338")
     version("4.9.0", sha256="f1a5e161bf3d1411d780d65d7919654b9405555994621d3d68e42d62114b592a")
     version("4.8.1", sha256="5b641357904d2f56f7bfdbb37e165ab996b6143c948b9df0efc7305f54949daa")
@@ -45,6 +48,7 @@ class Scons(PythonPackage):
     version("3.0.1", sha256="24475e38d39c19683bc88054524df018fe6949d70fbd4c69e298d39a0269f173")
 
     depends_on("py-setuptools", type=("build", "run"))
+    depends_on("py-setuptools@77:", when="@4.10:", type="build")
 
     patch("fjcompiler.patch", when="%fj")
     patch("py3-hashbang.patch", when="@:3^python@3:")  # not needed for @4.0.0:
