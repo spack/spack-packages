@@ -13,6 +13,8 @@ class PerlModuleBuildTiny(PerlPackage):
     homepage = "https://metacpan.org/pod/Module::Build::Tiny"
     url = "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Module-Build-Tiny-0.039.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("0.053", sha256="3726d622da6f655e88fdf89e4fd597709c44970b47de65082003e8d86b5e193a")
