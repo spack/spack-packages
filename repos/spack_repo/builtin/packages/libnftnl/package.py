@@ -14,8 +14,11 @@ class Libnftnl(AutotoolsPackage):
     homepage = "https://netfilter.org/projects/libmnl/"
     url = "https://netfilter.org/projects/libnftnl/files/libnftnl-1.2.7.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later", checked_by="wdconinc")
 
+    version("1.3.2", sha256="c97abc3409f8fa396b4462b2bb7f147a3a47a4ddc97cfa0b2f18890c9cfde8b0")
     version("1.2.7", sha256="9122774f968093d5c0bacddd67de480f31fa4073405a7fc058a34b0f387aecb3")
     version("1.1.6", sha256="c1eb5a696fc1d4b3b412770586017bc01af93da3ddd25233d34a62979dee1eca")
     version("1.1.5", sha256="66de4d05227c0a1a731c369b193010d18a05b1185c2735211e0ecf658eeb14f3")
