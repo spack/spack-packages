@@ -13,9 +13,12 @@ class Libabigail(AutotoolsPackage):
     homepage = "https://sourceware.org/libabigail"
     git = "https://sourceware.org/git/libabigail.git"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0 WITH LLVM-exception")
 
     version("master", branch="master")
+    version("3.0", sha256="d34ea7c4b150f61e22edb1d16157e12c43fd18f8e8f09abce053d82ccaf92e06")
     version("2.7", sha256="467c5b91b655fe82c54f92b35a7c2155e0dd9f5f052a4e4e21caf245e092c2ca")
     version("2.6", sha256="3bfa8ba753ff27722baa7f73b15a475f8a4599355e47439108423d1912bb5469")
     version("2.5", sha256="7cfc4e9b00ae38d87fb0c63beabb32b9cbf9ce410e52ceeb5ad5b3c5beb111f3")
@@ -32,6 +35,7 @@ class Libabigail(AutotoolsPackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("elfutils", type=("build", "link"))
+    depends_on("elfutils@0.171:", type=("build", "link"), when="@3.0:")
     depends_on("libxml2", type=("build", "link"))
     depends_on("xxhash", type=("build", "link"), when="@2.2:")
 
@@ -64,6 +68,10 @@ class Libabigail(AutotoolsPackage):
         return config_args
 
     def autoreconf(self, spec, prefix):
+        # The 3.0 release archive includes the generated build system.
+        if spec.satisfies("@=3.0"):
+            return
+
         autoreconf = which("autoreconf", required=True)
         with working_dir(self.configure_directory):
             # We need force (f) because without it, looks for RedHat library
