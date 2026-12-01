@@ -16,8 +16,11 @@ class PyParso(PythonPackage):
     homepage = "https://github.com/davidhalter/parso"
     pypi = "parso/parso-0.6.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("0.8.7", sha256="eaaac4c9fdd5e9e8852dc778d2d7405897ec510f2a298071453e5e3a07914bb1")
     version("0.8.6", sha256="2b9a0332696df97d454fa67b81618fd69c35a7b90327cbe6ba5c92d2c68a7bfd")
     version("0.8.5", sha256="034d7354a9a018bdce352f48b2a8a450f05e9d6ee85db84764e9b6bd96dafe5a")
     version("0.8.4", sha256="eb3a7b58240fb99099a345571deecc0f9540ea5f4dd2fe14c2a99d6b281ab92d")
@@ -30,7 +33,7 @@ class PyParso(PythonPackage):
 
     with default_args(type=("build", "run")):
         # See parso/python/grammar*.txt
-        depends_on("python@:3.14", when="@:0.8.6")
+        depends_on("python@:3.14", when="@:0.8.7")
         # https://github.com/davidhalter/parso/commit/f670e6e7dc01e07576ec5c84cbf9fbce1a02c3eb
         depends_on("python@:3.13", when="@:0.8.4")
         # https://github.com/davidhalter/parso/commit/f7bea28bcc3a1862075e5b61a08d703d72be94aa
