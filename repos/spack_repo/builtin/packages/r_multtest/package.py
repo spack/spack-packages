@@ -30,7 +30,10 @@ class RMulttest(RPackage):
 
     bioc = "multtest"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("2.70.0", commit="0255b9d0fb731f2e6816ae4e065d4e5e3c1c331c")  # bioc 3.24
         version("2.56.0", commit="619975704a271cdb74d97a75bee7e2df0028b4d3")
         version("2.54.0", commit="4e2c9e939dfd9984d8ff4bab0a95e1bd0457ec72")
         version("2.52.0", commit="00cfc9beb6d063c2b04fc83495a76824f8a33a64")
