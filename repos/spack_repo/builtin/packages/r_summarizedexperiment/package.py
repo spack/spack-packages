@@ -17,7 +17,10 @@ class RSummarizedexperiment(RPackage):
 
     bioc = "SummarizedExperiment"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.44.0", commit="b3dee8a1d20454c61e89f44dc8fd760f2721165c")  # bioc 3.24
         version("1.38.1", commit="421e175e3615d643b694e0bcb3bc579c74b3ed71")  # bioc 3.21
         version("1.30.0", commit="a2843fbced9fc345c9061b2e52244f3263326e2e")
         version("1.28.0", commit="ba55dac12224f0aafe8f52f1397611b5efb41626")  # bioc 3.16
@@ -36,6 +39,8 @@ class RSummarizedexperiment(RPackage):
 
     depends_on("r-matrixgenerics@1.1.3:", type=("build", "run"))
 
+    depends_on("r-genomicranges@1.61.4:", type=("build", "run"), when="@1.39.2:")
+    depends_on("r-genomicranges@1.61.1:", type=("build", "run"), when="@1.39.1")
     depends_on("r-genomicranges@1.55.2:", type=("build", "run"), when="@1.33.3:")
     depends_on("r-genomicranges@1.41.5:", type=("build", "run"), when="@1.20.0:")
     depends_on("r-genomicranges@1.33.6:", type=("build", "run"), when="@1.12.0:")
@@ -64,8 +69,9 @@ class RSummarizedexperiment(RPackage):
     depends_on("r-iranges@2.11.17:", type=("build", "run"), when="@1.8.1:")
     depends_on("r-iranges@2.7.2:", type=("build", "run"))
 
-    depends_on("r-genomeinfodb@1.13.1:", type=("build", "run"), when="@1.8.1:")
-    depends_on("r-genomeinfodb@1.11.4:", type=("build", "run"))
+    depends_on("r-seqinfo", type=("build", "run"), when="@1.39.1:")
+    depends_on("r-genomeinfodb@1.13.1:", type=("build", "run"), when="@1.8.1:1.39.0")
+    depends_on("r-genomeinfodb@1.11.4:", type=("build", "run"), when="@:1.39.0")
 
     depends_on("r-delayedarray@0.31.12:", type=("build", "run"), when="@1.35.2:")
     depends_on("r-delayedarray@0.27.1:", type=("build", "run"), when="@1.31.1:")
