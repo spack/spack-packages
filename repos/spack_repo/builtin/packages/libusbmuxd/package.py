@@ -14,6 +14,8 @@ class Libusbmuxd(AutotoolsPackage):
     url = "https://www.libimobiledevice.org/downloads/libusbmuxd-1.0.10.tar.bz2"
     git = "https://git.libimobiledevice.org/libusbmuxd.git"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("master", branch="master")
