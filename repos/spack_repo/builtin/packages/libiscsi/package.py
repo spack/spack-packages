@@ -14,6 +14,9 @@ class Libiscsi(AutotoolsPackage):
     homepage = "https://github.com/sahlberg/libiscsi"
     url = "https://github.com/sahlberg/libiscsi/archive/1.19.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("1.20.3", sha256="212f6e1fd8e7ddb4b02208aafc6de600f6f330f40359babeefdd83b0c79d47a1")
     version("1.19.0", sha256="c7848ac722c8361d5064654bc6e926c2be61ef11dd3875020a63931836d806df")
     version("1.18.0", sha256="464d104e12533dc11f0dd7662cbc2f01c132f94aa4f5bd519e3413ef485830e8")
     version("1.17.0", sha256="80a7f75bfaffc8bec9920ba7af3f1d14cd862c35c3c5f2c9617b45b975232112")
@@ -23,9 +26,18 @@ class Libiscsi(AutotoolsPackage):
     depends_on("c", type="build")  # generated
 
     depends_on("autoconf", type="build")
+    depends_on("autoconf@2.69:", when="@1.20:", type="build")
     depends_on("automake", type="build")
+    depends_on("diffutils", when="@=1.20.3", type="build")
     depends_on("libtool", type="build")
     depends_on("m4", type="build")
+
+    # Link pthread independently of whether iSER is enabled.
+    patch(
+        "https://github.com/sahlberg/libiscsi/commit/9ab0fa8793c904afd658e10fb563aef7565c9f5d.patch?full_index=1",
+        sha256="1aac4faae558c183969588d3b8561516aa0d2806e5a6ab0bd3a7d90772014cde",
+        when="@=1.20.3",
+    )
 
     def autoreconf(self, spec, prefix):
         autoreconf("--install", "--force")
