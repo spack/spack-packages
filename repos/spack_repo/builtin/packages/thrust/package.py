@@ -17,10 +17,21 @@ class Thrust(Package, CMakePackage):
     url = "https://github.com/NVIDIA/thrust/archive/1.12.0.tar.gz"
     git = "https://github.com/NVIDIA/thrust.git"
 
-    license("BSL-1.0")
+    maintainers("robertexternbrink")
+
+    license("BSL-1.0", when="@:2.0")
+    license(
+        "Apache-2.0 AND"  # Thrust
+        "Apache-2.0 WITH LLVM-exception AND"  # libcu++
+        "BSL-1.0 AND"  # Parts of Thrust
+        "LicenseRef-scancode-bsd-unmodified AND"  # Portions of thrust::complex
+        "BSD-3-Clause",  # CUB
+        when="@2.1:",
+    )
 
     # to support CMake build system package installation, Thrust
     # submodules must be downloaded, which aren't included in tarballs
+    version("2.1.0", commit="3cd56842c94de4926157f6ccdfbbf03ef7e5d5dc", submodules=True)
     version("1.17.2", commit="1ac51f2b6219ff17d15d93f2e0be85038556f346", submodules=True)
     version("1.17.1", commit="4dd337f41622f5624359d6a958e3cb6ac7c6f57e", submodules=True)
     version("1.17.0", commit="6a3078c64cab0e2f276340fa5dcafa0d758ed890", submodules=True)
@@ -63,9 +74,8 @@ class Thrust(Package, CMakePackage):
         conditional("cmake", when="@1.17:"), conditional("generic", when="@:1.16"), default="cmake"
     )
 
-    # minimum CMake version is 3.15 for plain package installation (no
-    # examples, tests, etc)
-    depends_on("cmake@3.15:", when="@1.17:", type="build")
+    # Top-level configuration requires CMake 3.17 before selecting install-only mode.
+    depends_on("cmake@3.17:", when="@1.17:", type="build")
 
 
 class CMakeBuilder(cmake.CMakeBuilder):
