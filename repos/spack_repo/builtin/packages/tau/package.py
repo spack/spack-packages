@@ -173,6 +173,7 @@ class Tau(Package):
     depends_on("fortran", type="build")  # generated
 
     depends_on("gmake", type="build")
+    depends_on("which", type="build")
     depends_on("cmake@3.14:", type="build", when="%clang")
     depends_on("cmake@3.14:", type="build", when="%aocc")
     depends_on("cmake@3.20:", type="build", when="+python ^python@3.12:")
