@@ -15,8 +15,11 @@ class PyPlatformdirs(PythonPackage):
     homepage = "https://github.com/platformdirs/platformdirs"
     pypi = "platformdirs/platformdirs-2.4.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("4.14.9", sha256="c6b188e03ffd4dfe1bf8c4bcb47cd94711af244a9852dbff60297bd753684d5d")
     version("4.14.0", sha256="83f009c1e8c5fc36869b5171755b291887bd2cade7965233cdfabd23d754720b")
     version("4.13.0", sha256="1aa0b0d3f224c1f07c295121e312a5a24a180d6ae5a8425ea1784b3e3863e9c0")
     version("4.10.0", sha256="31e761a6a0ca04faf7353ea759bdba55652be214725111e5aac52dfa29d4bef7")
@@ -39,6 +42,7 @@ class PyPlatformdirs(PythonPackage):
     )
 
     with default_args(type="build"):
+        depends_on("py-python-sbom@0.1.2: build_backend=hatch", when="@4.14.6: ~wheel")
         depends_on("py-hatch-fancy-pypi-readme@25.1:", when="@4.13.6:")
 
         depends_on("py-hatch-vcs@0.5:", when="@4.5:")
