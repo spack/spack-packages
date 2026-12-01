@@ -19,9 +19,16 @@ class Lcms(AutotoolsPackage, MSBuildPackage):
     homepage = "https://www.littlecms.com"
     url = "https://downloads.sourceforge.net/project/lcms/lcms/2.9/lcms2-2.9.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
-    version("2.16", sha256="d873d34ad8b9b4cea010631f1a6228d2087475e4dc5e763eb81acc23d9d45a51")
+    version("2.20", sha256="18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9")
+    version(
+        "2.16",
+        sha256="d873d34ad8b9b4cea010631f1a6228d2087475e4dc5e763eb81acc23d9d45a51",
+        deprecated=True,
+    )
     version("2.15", sha256="b20cbcbd0f503433be2a4e81462106fa61050a35074dc24a4e356792d971ab39")
     version("2.14", sha256="28474ea6f6591c4d4cee972123587001a4e6e353412a41b3e9e82219818d5740")
     version("2.13.1", sha256="d473e796e7b27c5af01bd6d1552d42b45b43457e7182ce9903f38bb748203b88")
@@ -41,6 +48,8 @@ class Lcms(AutotoolsPackage, MSBuildPackage):
     depends_on("zlib-api")
 
     build_system("autotools", "msbuild")
+
+    conflicts("%msvc@:19.16", when="@2.19: build_system=msbuild")
 
     @property
     def libs(self):
