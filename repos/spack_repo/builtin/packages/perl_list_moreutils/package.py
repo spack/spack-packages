@@ -13,6 +13,8 @@ class PerlListMoreutils(PerlPackage):
     homepage = "https://metacpan.org/pod/List::MoreUtils"
     url = "http://search.cpan.org/CPAN/authors/id/R/RE/REHSACK/List-MoreUtils-0.428.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("0.430", sha256="63b1f7842cd42d9b538d1e34e0330de5ff1559e4c2737342506418276f646527")
