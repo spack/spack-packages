@@ -1,0 +1,10 @@
+--- a/test/test.cmake
++++ b/test/test.cmake
+@@ -446,6 +446,7 @@
+   # interface headers, not just by the implementation.
+   if(NOT (MSVC OR WIN32))
+     if(CONFIG_MULTITHREAD AND CMAKE_USE_PTHREADS_INIT)
++      target_link_libraries(aom_gtest PUBLIC Threads::Threads)
+       target_compile_definitions(aom_gtest PUBLIC GTEST_HAS_PTHREAD=1)
+     else()
+       target_compile_definitions(aom_gtest PUBLIC GTEST_HAS_PTHREAD=0)
