@@ -16,8 +16,11 @@ class Enchant(AutotoolsPackage):
     homepage = "https://rrthomas.github.io/enchant/"
     url = "https://github.com/rrthomas/enchant/releases/download/v2.8.2/enchant-2.8.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version("2.8.21", sha256="dd2a762697c463148a8f59867089a5ebf2dd1449d869f93764b76c12bcf8acc0")
     version("2.8.2", sha256="8f19535adb5577b83b00e02f330fe9b9eb40dd21f19e2899636fc4d3a7696375")
     version("2.8.1", sha256="ff79de470b8eb16f53849dc49f2bce8ca4eb7decabfc1349716fe12616e52f4e")
     version("2.8.0", sha256="c57add422237b8a7eed116a9a88d8be4f7b9281778fa36f03e1f2c051ecb0372")
@@ -49,6 +52,7 @@ class Enchant(AutotoolsPackage):
     depends_on("pkgconfig", type="build", when="platform=linux")
 
     depends_on("glib")
+    depends_on("glib@2.76:", when="@2.8.7:")
     depends_on("aspell")
     depends_on("hunspell", when="+hunspell")
     depends_on("groff", type="build", when="@2.6.7:")
