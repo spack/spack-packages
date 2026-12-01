@@ -14,8 +14,11 @@ class Unuran(AutotoolsPackage):
     url = "https://statmath.wu.ac.at/unuran/unuran-1.8.1.tar.gz"
     git = "https://github.com/unuran/unuran.git"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version("1.12.0", sha256="aba0846715a486ded86cb208b091ea92a043f27281241e96a01a126de1ca0a85")
     version("1.11.0", sha256="098793854c590b4c2c7e98bc48a45408875f48c5ad47650b5fabbd3e94dd8049")
     version("1.8.1", sha256="c270ae96857857dbac6450043df865e0517f52856ddbe5202fd35583b13c5193")
 
