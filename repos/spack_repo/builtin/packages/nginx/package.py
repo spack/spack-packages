@@ -15,11 +15,17 @@ class Nginx(AutotoolsPackage):
     homepage = "https://nginx.org/en/"
     url = "https://nginx.org/download/nginx-1.12.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
-    version("1.31.9", sha256="a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad")
+    version("1.31.10", sha256="a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3")
     # CVEs including nginx2root:
     with default_args(deprecated=True):
+        # CVE-2026-132779
+        version(
+            "1.31.9", sha256="a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad"
+        )
         version(
             "1.26.0", sha256="d2e6c8439d6c6db5015d8eaab2470ab52aef85a7bf363182879977e084370497"
         )
