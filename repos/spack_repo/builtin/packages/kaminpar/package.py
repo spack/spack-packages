@@ -16,7 +16,9 @@ class Kaminpar(CMakePackage):
     url = "https://github.com/KaHIP/KaMinPar/archive/refs/tags/v3.7.4.tar.gz"
     git = "https://github.com/KaHIP/KaMinPar.git"
 
-    license("MIT")
+    maintainers("MatthewBonanni")
+
+    license("MIT", checked_by="MatthewBonanni")
 
     version("3.7.4", sha256="b664f71880a0ab4cd9f466fef9bd55250d2e22fb3976ce3145bd85623d3ecff7")
     version("3.7.3", sha256="52f131d96dddc121f9015070bf044de20349fb0b18ebbb92e67af38b49032d8c")
