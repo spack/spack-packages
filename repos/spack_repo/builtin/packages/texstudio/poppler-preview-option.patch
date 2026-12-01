@@ -1,0 +1,13 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -364,3 +364,8 @@
+-find_package(PkgConfig)
+-pkg_check_modules(POPPLER QUIET IMPORTED_TARGET poppler poppler-cpp poppler-qt${QT_VERSION_MAJOR})
++find_package(PkgConfig REQUIRED)
++option(TEXSTUDIO_ENABLE_POPPLER "Enable the Poppler PDF preview" ON)
++if(TEXSTUDIO_ENABLE_POPPLER)
++    pkg_check_modules(POPPLER REQUIRED IMPORTED_TARGET poppler poppler-cpp poppler-qt${QT_VERSION_MAJOR})
++else()
++    set(POPPLER_FOUND FALSE)
++endif()
+ if(POPPLER_FOUND)
