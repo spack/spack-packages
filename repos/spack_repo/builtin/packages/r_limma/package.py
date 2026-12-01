@@ -15,7 +15,10 @@ class RLimma(RPackage):
 
     bioc = "limma"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("4.0.0", commit="0f051e3b1e04efb7afe85fafac809ebc13ffb590")  # bioc 3.24
         version("3.64.3", commit="0f42428e09766efb49ab672419cdbe745872b22e")
         version("3.56.0", commit="efe857829233edb11ae317ce5d1ad4ea3073cf7f")
         version("3.54.0", commit="1d1fa843d4fe2f8c94fd843bb1e80b8384d8306e")
