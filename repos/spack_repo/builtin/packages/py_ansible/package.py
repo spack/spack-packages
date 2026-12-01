@@ -16,6 +16,8 @@ class PyAnsible(PythonPackage):
     homepage = "https://github.com/ansible"
     url = "https://github.com/ansible/ansible/archive/v2.9.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-or-later")
 
     version("2.16.3", sha256="1ea5d3110f19d11bd1f330ab00bcc0dbfc51a5146349da849b8496be50b0bff7")
