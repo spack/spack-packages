@@ -149,6 +149,7 @@ class Slurm(AutotoolsPackage):
     depends_on("munge")
     depends_on("openssl")
     depends_on("pkgconfig", type="build")
+    depends_on("findutils", type="build")
     depends_on("readline", when="+readline")
     depends_on("zlib-api")
 
