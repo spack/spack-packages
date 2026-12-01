@@ -17,6 +17,8 @@ class PyOpenai(PythonPackage):
     homepage = "https://github.com/openai/openai-python"
     pypi = "openai/openai-0.27.8.tar.gz"
 
+    maintainers("robertexternbrink")
+
     tags = ["e4s"]
 
     license("MIT")
