@@ -15,8 +15,11 @@ class Openvkl(CMakePackage):
     url = "https://www.github.com/OpenVKL/openvkl/archive/v1.0.0.tar.gz"
     git = "https://www.github.com/OpenVKL/openvkl.git"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("2.0.2", sha256="c5c6dd9984ee527e08d726770034a9bb7f52e06e65ec0a78368a5d930a53d122")
     version("2.0.1", sha256="0c7faa9582a93e93767afdb15a6c9c9ba154af7ee83a6b553705797be5f8af62")
     version("2.0.0", sha256="469c3fba254c4fcdd84f8a9763d2e1aaa496dc123b5a9d467cc0a561e284c4e6")
     version("1.3.2", sha256="7704736566bf17497a3e51c067bd575316895fda96eccc682dae4aac7fb07b28")
@@ -30,6 +33,7 @@ class Openvkl(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.10:", when="@2.0.2:", type="build")
 
     depends_on("embree@4", when="@1.3.2:")
     depends_on("embree@3.13.0:3", when="@:1.3.1")
@@ -37,11 +41,13 @@ class Openvkl(CMakePackage):
     depends_on("ispc@1.15.0:", type=("build"))
     depends_on("ispc@1.16.0:", when="@1.0.0:", type=("build"))
     depends_on("ispc@1.18:", when="@1.3:", type=("build"))
+    depends_on("ispc@1.30.0:", when="@2.0.2:", type="build")
     depends_on("rkcommon@1.6.1:")
     depends_on("rkcommon@1.7.0:", when="@1.0.0:")
     depends_on("rkcommon@1.8.0:", when="@1.1:")
     depends_on("rkcommon@:1.10.0", when="@:1.3.1")
     depends_on("rkcommon@1.11.0:", when="@1.3.2:")
+    depends_on("rkcommon@1.15.2:", when="@2.0.2:")
     depends_on("rkcommon@:1.11.0", when="@:1.3.2")
     depends_on("tbb")
 
