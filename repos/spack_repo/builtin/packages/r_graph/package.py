@@ -14,7 +14,10 @@ class RGraph(RPackage):
 
     bioc = "graph"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.92.0", commit="9548b7fc43e71d9e6182dbaa5dea611a57fe74d4")  # bioc 3.24
         version("1.90.0", commit="d70a1b6a3b99e67bf127134e03b4223740f8680b")  # bioc 3.23
         version("1.86.0", commit="5e339a3baf01d0cba82b4be98683952c7155d498")  # bioc 3.21
         version("1.78.0", commit="9df68e8f74e2b807b033f991d21142edfd1bc090")  # bioc 3.17
