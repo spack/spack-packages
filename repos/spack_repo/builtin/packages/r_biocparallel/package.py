@@ -16,7 +16,10 @@ class RBiocparallel(RPackage):
 
     bioc = "BiocParallel"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.48.0", commit="dac97cd4bfa163cd9a7f8b80f7e5d2045cedc867")  # bioc 3.24
         version("1.46.0", commit="a331dfd2695daec754304505bdbd7358eef009fa")  # bioc 3.23
         version("1.42.2", commit="dbadae1fcbb3141202376d65c9a1224736c8825c")  # bioc 3.21
         version("1.34.0", commit="f3bbc0a2d38da034c50ca1e4704fc4ee99a2dc9e")
