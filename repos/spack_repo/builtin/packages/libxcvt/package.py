@@ -11,8 +11,14 @@ class Libxcvt(MesonPackage, XorgPackage):
     """Implementation of the VESA CVT standard timing modelines generator."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxcvt"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "lib/libxcvt-0.1.2.tar.xz"
 
     license("MIT", checked_by="teaguesterling")
 
+    version("0.1.3", sha256="a929998a8767de7dfa36d6da4751cdbeef34ed630714f2f4a767b351f2442e01")
     version("0.1.2", sha256="0561690544796e25cfbd71806ba1b0d797ffe464e9796411123e79450f71db38")
+
+    depends_on("c", type="build", when="@0.1.3:")
