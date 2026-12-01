@@ -14,8 +14,18 @@ class Chrpath(AutotoolsPackage):
     homepage = "https://directory.fsf.org/wiki/Chrpath"
     url = "https://cfhcable.dl.sourceforge.net/project/pisilinux/source/chrpath-0.16.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version(
+        "0.18",
+        sha256="83441d1347a09a249c9f7efeac319454e17334d72e2983f18c812c7032cfef54",
+        url="https://codeberg.org/pere/chrpath/archive/release-0.18.tar.gz",
+    )
     version("0.16", sha256="bb0d4c54bac2990e1bdf8132f2c9477ae752859d523e141e72b3b11a12c26e7b")
 
     depends_on("c", type="build")  # generated
+    depends_on("autoconf", type="build", when="@0.18:")
+    depends_on("automake", type="build", when="@0.18:")
+    depends_on("libtool", type="build", when="@0.18:")
