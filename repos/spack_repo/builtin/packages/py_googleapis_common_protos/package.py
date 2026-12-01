@@ -13,8 +13,11 @@ class PyGoogleapisCommonProtos(PythonPackage):
     homepage = "https://github.com/googleapis/python-api-common-protos"
     pypi = "googleapis-common-protos/googleapis_common_protos-1.6.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("1.76.0", sha256="71db0e44a1d4c2dd024ebad44ca67129cc1e2892e4861df466764749d5ef8642")
     version("1.72.0", sha256="e55a601c1b32b52d7a3e65f43563e2aa61bcd737998ee672ac9b951cd49319f5")
     version("1.63.0", sha256="17ad01b11d5f1d0171c06d3ba5c04c54474e883b66b949722b4938ee2694ef4e")
     version("1.58.0", sha256="c727251ec025947d545184ba17e3578840fc3a24a0516a020479edab660457df")
@@ -30,10 +33,14 @@ class PyGoogleapisCommonProtos(PythonPackage):
         description="Enable support for gRPC Remote Procedure Call framework.",
     )
 
+    depends_on("python@3.10:", when="@1.75.1:", type=("build", "run"))
+    depends_on("python@3.9:", when="@1.74:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
 
     with default_args(type=("build", "run")):
-        depends_on("py-protobuf@3.20.2:6", when="@1.72:")
+        depends_on("py-protobuf@6.33.5:7", when="@1.75.1:")
+        depends_on("py-protobuf@4.25.8:7", when="@1.74:1.75.0")
+        depends_on("py-protobuf@3.20.2:6", when="@1.72:1.73")
         depends_on("py-protobuf@3.19.5:4", when="@1.58:1.63")
         depends_on("py-protobuf@3.15.0:4", when="@1.56.1:1.57")
         depends_on("py-protobuf@3.12.0:4", when="@1.53:1.56.0")
@@ -42,6 +49,7 @@ class PyGoogleapisCommonProtos(PythonPackage):
     conflicts("py-protobuf@3.20:3.20.1,4.21.1:4.21.5")
 
     with when("+grpc"), default_args(type="run"):
+        depends_on("py-grpcio@1.59:1", when="@1.75.1:")
         depends_on("py-grpcio@1.44:1", when="@1.57:")
         depends_on("py-grpcio@1:")
 
