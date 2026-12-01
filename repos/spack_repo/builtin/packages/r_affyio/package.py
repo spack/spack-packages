@@ -16,7 +16,10 @@ class RAffyio(RPackage):
 
     bioc = "affyio"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.84.0", commit="758b207b5f810a4903638f6f748cac41e431d1e5")  # bioc 3.24
         version("1.82.0", commit="5c67e5d7ef5206fb5a86c53c23d7a0fd9c3022f9")  # bioc 3.23
         version("1.78.0", commit="9132e132d38ec0c5d0f9bbd6878d9a13ee0af739")  # bioc 3.21
         version("1.70.0", commit="95560567e27088863c64e868a8e5069fc725b8d7")  # bioc 3.17
