@@ -13,6 +13,8 @@ class PerlExtutilsConfig(PerlPackage):
     homepage = "https://metacpan.org/pod/ExtUtils::Config"
     url = "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-Config-0.008.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("0.010", sha256="82e7e4e90cbe380e152f5de6e3e403746982d502dd30197a123652e46610c66d")
