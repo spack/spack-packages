@@ -13,8 +13,11 @@ class PySphinxRtdTheme(PythonPackage):
     homepage = "https://github.com/readthedocs/sphinx_rtd_theme"
     pypi = "sphinx-rtd-theme/sphinx_rtd_theme-0.5.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("3.1.0", sha256="b44276f2c276e909239a4f6c955aa667aaafeb78597923b1c60babc76db78e4c")
     version("3.0.0", sha256="905d67de03217fd3d76fbbdd992034ac8e77044ef8063a544dda1af74d409e08")
     version("2.0.0", sha256="bd5d7b80622406762073a04ef8fadc5f9151261563d47027de09910ce03afe6b")
     version("1.2.2", sha256="01c5c5a72e2d025bd23d1f06c59a4831b06e6ce6c01fdd5ebfe9986c0a880fc7")
@@ -29,11 +32,13 @@ class PySphinxRtdTheme(PythonPackage):
     depends_on("python@3.6:", when="@:2")
     depends_on("python@:3.11", when="@:1.0.0")  # distutils was removed in python@3.12
     depends_on("py-setuptools", type="build")
-    depends_on("py-sphinx@6:8", when="@3:", type=("build", "run"))
+    depends_on("py-sphinx@6:9", when="@3.1:", type=("build", "run"))
+    depends_on("py-sphinx@6:8", when="@3.0", type=("build", "run"))
     depends_on("py-sphinx@5:7", when="@2", type=("build", "run"))
     depends_on("py-sphinx@1.6:6", when="@1", type=("build", "run"))
     depends_on("py-sphinx@:6", when="@0", type=("build", "run"))
-    depends_on("py-docutils@0.19:0.21", when="@3:", type=("build", "run"))
+    depends_on("py-docutils@0.18.1:0.22", when="@3.1:", type=("build", "run"))
+    depends_on("py-docutils@0.19:0.21", when="@3.0", type=("build", "run"))
     depends_on("py-docutils@:0.20", when="@2", type=("build", "run"))
     depends_on("py-docutils@:0.18", when="@1.2.0", type=("build", "run"))
     depends_on("py-docutils@:0.17", when="@1:1.1", type=("build", "run"))
