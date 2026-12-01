@@ -13,8 +13,11 @@ class PyPydantic(PythonPackage):
     homepage = "https://github.com/samuelcolvin/pydantic"
     pypi = "pydantic/pydantic-1.8.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("2.14.4", sha256="7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba")
     version("2.13.4", sha256="c40756b57adaa8b1efeeced5c196f3f3b7c435f90e84ea7f443901bec8099ef6")
     version("2.12.5", sha256="4d351024c75c0f085a9febbb665ce8c0c6ec5d30e903bdb6394b7ede26aebb49")
     version("2.12.4", sha256="0f8cb9555000a4b5b617f66bfd2566264c4984b27589d3b845685983e8ea85ac")
@@ -32,11 +35,13 @@ class PyPydantic(PythonPackage):
 
     depends_on("python@3.8:", type="build", when="@2")
     depends_on("python@3.9:", type="build", when="@2.11.0:")
+    depends_on("python@3.10:", type=("build", "run"), when="@2.14:")
     depends_on("py-setuptools@68:", type="build", when="@1.10.20:1")
     depends_on("py-setuptools", type="build", when="@1")
     depends_on("py-cython@3:", type="build", when="@1.10.20:1")
     depends_on("py-hatchling", type="build", when="@2")
     depends_on("py-hatch-fancy-pypi-readme@22.5.0:", type="build", when="@2")
+    depends_on("py-typing-extensions@4.16:", when="@2.14:", type=("build", "run"))
     depends_on("py-typing-extensions@4.14.1:", when="@2.12:", type=("build", "run"))
     depends_on("py-typing-extensions@4.12.2:", when="@2.10:", type=("build", "run"))
     depends_on("py-typing-extensions@4.6.1:", when="@2.7.1:", type=("build", "run"))
@@ -45,11 +50,13 @@ class PyPydantic(PythonPackage):
     depends_on("py-typing-extensions@3.7.4.3:", type=("build", "run"))
     depends_on("py-annotated-types@0.6:", type=("build", "run"), when="@2.10:")
     depends_on("py-annotated-types@0.4.0:", type=("build", "run"), when="@2.7.4:")
-    depends_on("py-pydantic-core@2.46.4", type=("build", "run"), when="@2.13.4:")
+    depends_on("py-pydantic-core@=2.50.5", type=("build", "run"), when="@=2.14.4")
+    depends_on("py-pydantic-core@2.46.4", type=("build", "run"), when="@=2.13.4")
     depends_on("py-pydantic-core@2.41.5", type=("build", "run"), when="@2.12")
     depends_on("py-pydantic-core@2.27.1", type=("build", "run"), when="@2.10.1")
     depends_on("py-pydantic-core@2.23.2", type=("build", "run"), when="@2.9.0")
     depends_on("py-pydantic-core@2.18.4", type=("build", "run"), when="@2.7.4")
+    depends_on("py-typing-inspection@0.4.4:", type=("build", "run"), when="@2.14:")
     depends_on("py-typing-inspection@0.4.2:", type=("build", "run"), when="@2.12.0:")
     depends_on("py-python-dotenv@0.10.4:", when="@1 +dotenv", type=("build", "run"))
     depends_on("py-tzdata", type=("build", "run"), when="@2.9.0 ^python@3.9:")
