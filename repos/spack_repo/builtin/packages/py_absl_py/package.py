@@ -19,8 +19,11 @@ class PyAbslPy(PythonPackage):
     pypi = "absl_py/absl_py-2.5.0.tar.gz"
     git = "https://github.com/abseil/abseil-py.git"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("2.5.1", sha256="286e71c82c1a38e75bbcf185f9b37d0305ad7786535107cb49bf4df9ff2e1f95")
     version("2.5.0", sha256="0c996f25c0490700fadabe6351630f6111534fa0ae252cc6d2014ea3b141135f")
     version("1.4.0", sha256="d2c244d01048ba476e7c080bd2c6df5e141d211de80223460d5b3b8a2a58433d")
     version("1.2.0", sha256="f568809938c49abbda89826223c992b630afd23c638160ad7840cfe347710d97")
