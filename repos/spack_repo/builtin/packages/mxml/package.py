@@ -16,11 +16,27 @@ class Mxml(AutotoolsPackage):
     homepage = "https://michaelrsweet.github.io/mxml/"
     url = "https://github.com/michaelrsweet/mxml/releases/download/release-2.10/mxml-2.10.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version(
+        "4.0.7",
+        sha256="5e2204b7271327e618ab181cf036d4d72dcc393201933060cd34d73d486ee5cc",
+        url="https://github.com/michaelrsweet/mxml/releases/download/v4.0.7/mxml-4.0.7.tar.gz",
+    )
     version("2.10", sha256="267ff58b64ddc767170d71dab0c729c06f45e1df9a9b6f75180b564f09767891")
-    version("2.9", sha256="cded54653c584b24c4a78a7fa1b3b4377d49ac4f451ddf170ebbc8161d85ff92")
-    version("2.8", sha256="0c9369f91a718d82e32cb007c0bd41b6642822c9a0ffe1d10eccbdea9a3011d5")
+    # CVE-2016-4570 and CVE-2016-4571.
+    version(
+        "2.9",
+        sha256="cded54653c584b24c4a78a7fa1b3b4377d49ac4f451ddf170ebbc8161d85ff92",
+        deprecated=True,
+    )
+    version(
+        "2.8",
+        sha256="0c9369f91a718d82e32cb007c0bd41b6642822c9a0ffe1d10eccbdea9a3011d5",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
