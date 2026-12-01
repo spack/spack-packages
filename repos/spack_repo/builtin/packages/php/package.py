@@ -17,11 +17,27 @@ class Php(AutotoolsPackage):
     homepage = "https://php.net/"
     url = "https://github.com/php/php-src/archive/php-7.3.13.tar.gz"
 
-    license("PHP-3.01")
+    maintainers("robertexternbrink")
 
-    version("8.5.12", sha256="914702592c81f85cb3f6c2bca0cbe4217d3fe5f5a4b8ca34a8f93f74a3575fc7")
-    version("8.4.27", sha256="ae5896236c1b5bba6c36dcdd2e30c87ccda595d28650d18e6c007eebb0db68ab")
-    version("8.3.36", sha256="132154b55122efe74ed55c6a51486dcf6a7797a2a8df66e5361c2bb6f0f1b527")
+    license("BSD-3-Clause", when="@8.6:")
+    license("PHP-3.01", when="@:8.5")
+
+    version("8.6.0", sha256="62e7fff0a082ec813d6728a3201b0c00bc4124743eb8a8772ba6a5fd3cf4f72c")
+    version("8.5.13", sha256="2ca41e53ffb89b448e134a428a421ed7415450e7fb0063ff405690337fdc6bd9")
+    version("8.4.28", sha256="39f4a9aa6e58885684308d58463947d3175efabd7a193dd0effa48b893f02202")
+    version("8.3.37", sha256="2d08c1e67defb2f5f2db6c9c2c07642002dbdb6c3b0e24cf0552940f32cb3cf7")
+
+    # CVE-2026-129481, CVE-2026-129496
+    with default_args(deprecated=True):
+        version(
+            "8.5.12", sha256="914702592c81f85cb3f6c2bca0cbe4217d3fe5f5a4b8ca34a8f93f74a3575fc7"
+        )
+        version(
+            "8.4.27", sha256="ae5896236c1b5bba6c36dcdd2e30c87ccda595d28650d18e6c007eebb0db68ab"
+        )
+        version(
+            "8.3.36", sha256="132154b55122efe74ed55c6a51486dcf6a7797a2a8df66e5361c2bb6f0f1b527"
+        )
 
     # CVE-2026-109618, CVE-2026-109619
     with default_args(deprecated=True):
