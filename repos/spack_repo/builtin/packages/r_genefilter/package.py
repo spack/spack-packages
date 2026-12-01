@@ -14,7 +14,10 @@ class RGenefilter(RPackage):
 
     bioc = "genefilter"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.96.0", commit="e5fdc4c5783290879f25cc5bc5ef3106c580167f")  # bioc 3.24
         version("1.82.0", commit="1ee4bdc65b0144853211354f8fabf8b497d9a565")
         version("1.80.0", commit="14fbc2d776916e572583e3c268ea9ba60ed60a9a")
         version("1.78.0", commit="2f574388971641d3a71858f5c34606c04fcd2ba2")
