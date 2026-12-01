@@ -13,8 +13,11 @@ class Mokutil(AutotoolsPackage):
     homepage = "https://github.com/lcp/mokutil"
     url = "https://github.com/lcp/mokutil/archive/0.4.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-or-later")
 
+    version("0.7.3", sha256="c741db1ffe48f59ce31ce49186886422957c57bef69b5b0e2c18a80406d946da")
     version("0.4.0", sha256="2e9c574e4a4fa63b2f23116cdcb389f448a28945548e232076f77947e35b7361")
     version("0.3.0", sha256="70ccbffbbba0427dfd6b57902d667bf73d6223296c897ce3441fc2221352a773")
     version("0.2.0", sha256="a51ef146b8f2169c4e4a0d2f86cae5f4d66cc520989fc2f70a7a620f9587a20b")
@@ -26,9 +29,18 @@ class Mokutil(AutotoolsPackage):
     depends_on("libtool", type="build")
     depends_on("m4", type="build")
     depends_on("efivar")
+    depends_on("pkgconfig", when="@0.7.3:", type="build")
+    depends_on("openssl", when="@0.7.3:")
+    depends_on("keyutils@1.5:", when="@0.7.3:")
+    depends_on("libxcrypt", when="@0.7.3:")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         env.prepend_path("C_INCLUDE_PATH", self.spec["efivar"].prefix.include.efivar)
+        if self.spec.satisfies("@0.7.3:"):
+            # The keyutils recipe does not install its pkg-config file.
+            keyutils = self.spec["keyutils"]
+            env.set("LIBKEYUTILS_CFLAGS", f"-I{keyutils.prefix.include}")
+            env.set("LIBKEYUTILS_LIBS", keyutils.libs.ld_flags)
 
     def install(self, spec, prefix):
         bash_completion_dir = "BASH_COMPLETION_DIR="
