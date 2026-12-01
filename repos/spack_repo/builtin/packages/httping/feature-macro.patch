@@ -1,0 +1,15 @@
+Declare _GNU_SOURCE before system headers, following the main.c part of
+6f8873f512d703d258acd9268ccd8432168c600d. Keep the existing X/Open
+definition as a fallback, as in ebc72037acbf009473c5e59820c8779833f1b733.
+
+--- a/main.c
++++ b/main.c
+@@ -3,5 +3,7 @@
++#define _GNU_SOURCE
+ #include "config.h"
+ #include <libintl.h>
+-#define _GNU_SOURCE
++#ifndef __USE_XOPEN
+ #define __USE_XOPEN
++#endif
+ #include <time.h>
