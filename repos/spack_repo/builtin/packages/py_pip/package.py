@@ -26,8 +26,15 @@ class PyPip(Package, PythonExtension):
 
     license("MIT")
 
-    version("26.2.2", sha256="fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70")
-    # older versions include emSign intermediate certificates with exposed private keys
+    version("26.3", sha256="f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13")
+
+    # 26.3 fixes credential exposure in wheel cache warnings.
+    version(
+        "26.2.2",
+        sha256="fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        deprecated=True,
+    )
+    # 26.2.1 and earlier include emSign certificates with exposed private keys.
     # https://github.com/astral-sh/uv/security/advisories/GHSA-hq85-5cpj-mr62
     with default_args(deprecated=True):
         version(
@@ -127,10 +134,10 @@ class PyPip(Package, PythonExtension):
 
     resource(
         name="pip-bootstrap",
-        url="https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz",
-        checksum="e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d",
+        url="https://bootstrap.pypa.io/pip/zipapp/pip-26.3.pyz",
+        checksum="be510f6d23d345eeabdd3eec2599a3ca2df3cbc98c4afbe2631561ca12e744d7",
         when="platform=windows ^python@3.15:",
-        placement={"pip-26.2.2.pyz": "pip.pyz"},
+        placement={"pip-26.3.pyz": "pip.pyz"},
         expand=False,
     )
 
