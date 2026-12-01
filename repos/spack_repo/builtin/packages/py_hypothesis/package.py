@@ -10,11 +10,14 @@ from spack.package import *
 class PyHypothesis(PythonPackage):
     """A library for property based testing."""
 
-    homepage = "https://github.com/HypothesisWorks/hypothesis-python"
+    homepage = "https://hypothesis.works"
     pypi = "hypothesis/hypothesis-4.41.2.tar.gz"
+
+    maintainers("robertexternbrink")
 
     license("MPL-2.0")
 
+    version("6.170.26", sha256="e6b93d8edf29b9a20fd701025000d9d0802279388a4eb0c7a01b406abe3cab4d")
     version("6.114.0", sha256="cdded8b9e3f8a8088a444ad525c06ac67a4d4f6605f672535c41fd9a49cd128f")
     version("6.96.2", sha256="524a0ac22c8dfff640f21f496b85ee193a470e8570ab7707b8e3bfccd7da34a6")
     version("6.23.1", sha256="23a1b0488aec5719e2f9e399342e10f30d497cbb9fd39470ef0975c1b502ae35")
@@ -29,21 +32,29 @@ class PyHypothesis(PythonPackage):
     variant("numpy", default=False, description="Enable numpy support")
     variant("pandas", default=False, description="Enable pandas support")
 
-    depends_on("py-setuptools@36.2:", type="build")
-    depends_on("py-attrs@22.2:", when="@6.96:", type=("build", "run"))
-    depends_on("py-attrs@19.2:", when="@4.38.2:", type=("build", "run"))
-    depends_on("py-attrs@16.0:", when="@3.44.22:", type=("build", "run"))
-    depends_on("py-attrs", when="@3.28.0:", type=("build", "run"))
-    depends_on("py-exceptiongroup@1:", when="@6.96: ^python@:3.10", type=("build", "run"))
+    depends_on("c", when="@6.156:", type="build")
+    depends_on("rust@1.91:", when="@6.170.26:", type="build")
+    depends_on("py-maturin@1.9.4:1", when="@6.156:", type="build")
+    depends_on("py-setuptools@36.2:", when="@:6.155", type="build")
+    depends_on("python@3.11:", when="@6.169:", type=("build", "run"))
+    depends_on("python@3.10:", when="@6.142:", type=("build", "run"))
+    depends_on("py-attrs@22.2:", when="@6.96:6.144", type=("build", "run"))
+    depends_on("py-attrs@19.2:", when="@4.38.2:6.144", type=("build", "run"))
+    depends_on("py-attrs@16.0:", when="@3.44.22:6.144", type=("build", "run"))
+    depends_on("py-attrs", when="@3.28.0:6.144", type=("build", "run"))
+    depends_on("py-exceptiongroup@1:", when="@6.96:6.168 ^python@:3.10", type=("build", "run"))
     depends_on("py-sortedcontainers@2.1:2", type=("build", "run"), when="@4.57.1:")
 
+    depends_on("py-django@5.2:", type="run", when="@6.170.26: +django")
     depends_on("py-django@3.2:", type="run", when="@6.96: +django")
     depends_on("py-django@2.2:", type="run", when="+django")
-    depends_on("py-pytz@2014.1:", type="run", when="+django")
+    depends_on("py-pytz@2014.1:", type="run", when="@:6.114 +django")
+    depends_on("py-numpy@1.23.2:", type="run", when="@6.170.26: +numpy")
     depends_on("py-numpy@1.17.3:", type="run", when="@6.96: +numpy")
     depends_on("py-numpy@1.9.0:", type="run", when="+numpy")
     # https://github.com/HypothesisWorks/hypothesis/issues/3950
     depends_on("py-numpy@:1", when="@:6.100.1+numpy", type="run")
+    depends_on("py-pandas@1.5:", type="run", when="@6.170.26: +pandas")
     depends_on("py-pandas@1.1:", type="run", when="@6.96: +pandas")
     depends_on("py-pandas@0.25:", type="run", when="+pandas")
 
