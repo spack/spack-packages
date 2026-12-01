@@ -19,8 +19,11 @@ class PyScikitBuild(PythonPackage):
     homepage = "https://scikit-build.readthedocs.io/en/latest/"
     pypi = "scikit-build/scikit_build-0.17.6.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("0.19.1", sha256="b9a8d07fca2d5d10d93220bc57a685161d72af1fc76285d55c564ddaa862e584")
     version("0.18.1", sha256="a4152ac5a084d499c28a7797be0628d8366c336e2fb0e1a063eb32e55efcb8e7")
     version("0.17.6", sha256="b51a51a36b37c42650994b5047912f59b22e3210b23e321f287611f9ef6e5c9d")
     version("0.15.0", sha256="e723cd0f3489a042370b9ea988bbb9cfd7725e8b25b20ca1c7981821fcf65fb9")
@@ -31,6 +34,7 @@ class PyScikitBuild(PythonPackage):
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
 
+    depends_on("python@3.8:", when="@0.19:")
     depends_on("python@3.7:", when="@0.17.6:")
     # 0.18.1 fixes disutils for python 3.12+
     # https://github.com/scikit-build/scikit-build/commit/77451ffb1b43e3908edfc813f22c9559421c1372
@@ -46,7 +50,7 @@ class PyScikitBuild(PythonPackage):
     depends_on("py-setuptools@42:", type=("build", "run"), when="@0.15:")
 
     depends_on("py-tomli", when="@0.17: ^python@:3.10", type=("build", "run"))
-    depends_on("py-typing-extensions@3.7:", when="@0.17: ^python@:3.7", type=("build", "run"))
+    depends_on("py-typing-extensions@3.7:", when="@0.17:0.18 ^python@:3.7", type=("build", "run"))
     depends_on("py-wheel@0.32:", when="@0.17:", type=("build", "run"))
     depends_on("py-wheel@0.29:", type=("build", "run"))
 
