@@ -20,6 +20,8 @@ class Gtksourceview(MesonPackage, AutotoolsPackage):
     homepage = "https://projects.gnome.org/gtksourceview"
     url = "https://download.gnome.org/sources/gtksourceview/4.2/gtksourceview-4.2.0.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("4.8.4", sha256="7ec9d18fb283d1f84a3a3eff3b7a72b09a10c9c006597b3fbabbb5958420a87d")
