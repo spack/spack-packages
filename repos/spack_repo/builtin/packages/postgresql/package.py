@@ -20,8 +20,11 @@ class Postgresql(AutotoolsPackage):
     list_url = "http://ftp.postgresql.org/pub/source"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("PostgreSQL")
 
+    version("19.0", sha256="a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d")
     version("18.0", sha256="0d5b903b1e5fe361bca7aa9507519933773eb34266b1357c4e7780fdee6d6078")
     version("17.6", sha256="e0630a3600aea27511715563259ec2111cd5f4353a4b040e0be827f94cd7a8b0")
     version("17.2", sha256="82ef27c0af3751695d7f64e2d963583005fbb6a0c3df63d0e4b42211d7021164")
@@ -75,6 +78,8 @@ class Postgresql(AutotoolsPackage):
     depends_on("readline", when="lineedit=readline")
     depends_on("libedit", when="lineedit=libedit")
     depends_on("openssl")
+    depends_on("openssl@1.1.1:", when="@19:")
+    depends_on("zlib-api", when="@19:")
     depends_on("tcl", when="+tcl")
     depends_on("perl+opcode", when="+perl")
     depends_on("python", when="+python")
@@ -90,9 +95,10 @@ class Postgresql(AutotoolsPackage):
 
     def configure_args(self):
         spec = self.spec
-        args = ["--with-openssl"]
+        args = ["--with-ssl=openssl"] if spec.satisfies("@19:") else ["--with-openssl"]
 
-        args.extend(self.enable_or_disable("thread-safety", variant="threadsafe"))
+        if spec.satisfies("@:18"):
+            args.extend(self.enable_or_disable("thread-safety", variant="threadsafe"))
 
         if spec.variants["lineedit"].value == "libedit":
             args.append("--with-libedit-preferred")
