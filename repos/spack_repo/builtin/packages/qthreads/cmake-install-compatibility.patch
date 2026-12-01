@@ -1,0 +1,218 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -83,89 +83,102 @@
+   patterns/wavefront.c
+ )
+
++option(QTHREADS_BUILD_STATIC "Also build the static qthread library" OFF)
+ add_library(qthread ${QTHREADS_SOURCES})
+-
+-if ("${QTHREADS_CONTEXT_SWAP_IMPL}" STREQUAL "fastcontext")
+-  target_sources(qthread PRIVATE fastcontext/asm.S fastcontext/context.c)
+-elseif ("${QTHREADS_CONTEXT_SWAP_IMPL}" STREQUAL "system")
+-  target_compile_definitions(qthread PRIVATE USE_SYSTEM_SWAPCONTEXT)
+-else()
+-  message(FATAL_ERROR "The specified context swap implementation does not match any known implementations.")
+-endif()
+-
+-target_include_directories(qthread
+-  PRIVATE "../include"
+-)
+-set_target_properties(
+-  qthread
+-  PROPERTIES C_VISIBILITY_PRESET hidden
+-             VERSION ${PROJECT_VERSION}
+-             SOVERSION ${PROJECT_VERSION_MAJOR})
+-# Link pthreads.
+-target_link_libraries(qthread PUBLIC Threads::Threads)
+-
+-# The c11 threading library has to be linked
+-# via a separate library on BSD OSs.
+-if ("${CMAKE_SYSTEM_NAME}" STREQUAL "FreeBSD" OR
+-    "${CMAKE_SYSTEM_NAME}" STREQUAL "kFreeBSD" OR
+-    "${CMAKE_SYSTEM_NAME}" STREQUAL "OpenBSD" OR
+-    "${CMAKE_SYSTEM_NAME}" STREQUAL "NetBSD" OR
+-    "${CMAKE_SYSTEM_NAME}" STREQUAL "DragonFly")
+-  target_link_libraries(qthread PUBLIC "stdthreads")
+-endif()
+-
+-if ("${QTHREADS_TOPOLOGY}" STREQUAL "hwloc" OR "${QTHREADS_TOPOLOGY}" STREQUAL "binders")
+-  find_package(hwloc REQUIRED)
+-  target_include_directories(qthread PRIVATE "${hwloc_INCLUDE_DIR}")
+-  target_link_libraries(qthread PUBLIC "${hwloc_LIBRARY}")
+-  if ("${QTHREADS_TOPOLOGY}" STREQUAL "hwloc")
+-    target_compile_definitions(qthread PRIVATE USE_HWLOC_MEM_AFFINITY)
+-  endif()
+-endif()
+-target_include_directories(qthread
+-  PUBLIC
+-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+-)
+-# TODO: move these into a configure header instead of piping them through the flags.
+-target_compile_definitions(qthread
+-  PRIVATE CACHELINE_WIDTH=${QTHREADS_CACHELINE_SIZE_ESTIMATE}
+-  PRIVATE QTHREAD_DEFAULT_STACK_SIZE=${QTHREADS_DEFAULT_STACK_SIZE}
+-)
+-
+-if(NOT "${QTHREADS_HWLOC_GET_TOPOLOGY_FUNCTION}" STREQUAL "")
+-  target_compile_definitions(qthread
+-    PRIVATE HWLOC_GET_TOPOLOGY_FUNCTION=${QTHREADS_HWLOC_GET_TOPOLOGY_FUNCTION}
++set(qthread_targets qthread)
++if(BUILD_SHARED_LIBS AND QTHREADS_BUILD_STATIC)
++  add_library(qthread_static STATIC ${QTHREADS_SOURCES})
++  if(NOT WIN32)
++    set_target_properties(qthread_static PROPERTIES OUTPUT_NAME qthread)
++  endif()
++  list(APPEND qthread_targets qthread_static)
++endif()
++
++foreach(qthread_target IN LISTS qthread_targets)
++  if ("${QTHREADS_CONTEXT_SWAP_IMPL}" STREQUAL "fastcontext")
++    target_sources(${qthread_target} PRIVATE fastcontext/asm.S fastcontext/context.c)
++  elseif ("${QTHREADS_CONTEXT_SWAP_IMPL}" STREQUAL "system")
++    target_compile_definitions(${qthread_target} PRIVATE USE_SYSTEM_SWAPCONTEXT)
++  else()
++    message(FATAL_ERROR "The specified context swap implementation does not match any known implementations.")
++  endif()
++
++  target_include_directories(${qthread_target}
++    PRIVATE "../include"
+   )
+-endif()
+-
+-if(QTHREADS_GUARD_PAGES)
+-  target_compile_definitions(qthread
+-    PRIVATE QTHREADS_GUARD_PAGES=1
++  set_target_properties(
++    ${qthread_target}
++    PROPERTIES C_VISIBILITY_PRESET hidden
++               VERSION ${PROJECT_VERSION}
++               SOVERSION ${PROJECT_VERSION_MAJOR})
++  # Link pthreads.
++  target_link_libraries(${qthread_target} PUBLIC Threads::Threads)
++
++  # The c11 threading library has to be linked
++  # via a separate library on BSD OSs.
++  if ("${CMAKE_SYSTEM_NAME}" STREQUAL "FreeBSD" OR
++      "${CMAKE_SYSTEM_NAME}" STREQUAL "kFreeBSD" OR
++      "${CMAKE_SYSTEM_NAME}" STREQUAL "OpenBSD" OR
++      "${CMAKE_SYSTEM_NAME}" STREQUAL "NetBSD" OR
++      "${CMAKE_SYSTEM_NAME}" STREQUAL "DragonFly")
++    target_link_libraries(${qthread_target} PUBLIC "stdthreads")
++  endif()
++
++  if ("${QTHREADS_TOPOLOGY}" STREQUAL "hwloc" OR "${QTHREADS_TOPOLOGY}" STREQUAL "binders")
++    find_package(hwloc REQUIRED)
++    target_include_directories(${qthread_target} PRIVATE "${hwloc_INCLUDE_DIR}")
++    target_link_libraries(${qthread_target} PUBLIC "${hwloc_LIBRARY}")
++    if ("${QTHREADS_TOPOLOGY}" STREQUAL "hwloc")
++      target_compile_definitions(${qthread_target} PRIVATE USE_HWLOC_MEM_AFFINITY)
++    endif()
++  endif()
++  target_include_directories(${qthread_target}
++    PUBLIC
++      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
++      $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+   )
+-endif()
+-
+-if(QTHREADS_CONDWAIT_QUEUE)
+-  target_compile_definitions(qthread
+-    PRIVATE QTHREAD_CONDWAIT_BLOCKING_QUEUE=1
++  # TODO: move these into a configure header instead of piping them through the flags.
++  target_compile_definitions(${qthread_target}
++    PRIVATE CACHELINE_WIDTH=${QTHREADS_CACHELINE_SIZE_ESTIMATE}
++    PRIVATE QTHREAD_DEFAULT_STACK_SIZE=${QTHREADS_DEFAULT_STACK_SIZE}
+   )
+-endif()
++
++  if(NOT "${QTHREADS_HWLOC_GET_TOPOLOGY_FUNCTION}" STREQUAL "")
++    target_compile_definitions(${qthread_target}
++      PRIVATE HWLOC_GET_TOPOLOGY_FUNCTION=${QTHREADS_HWLOC_GET_TOPOLOGY_FUNCTION}
++    )
++  endif()
++
++  if(QTHREADS_GUARD_PAGES)
++    target_compile_definitions(${qthread_target}
++      PRIVATE QTHREAD_GUARD_PAGES=1
++    )
++  endif()
++
++  if(QTHREADS_CONDWAIT_QUEUE)
++    target_compile_definitions(${qthread_target}
++      PRIVATE QTHREAD_CONDWAIT_BLOCKING_QUEUE=1
++    )
++  endif()
++endforeach()
+
+ # CMAKE_INSTALL_LIBDIR is less reliable with CMake 3.21 and earlier.
+ # In those case, it may be necessary for the end-user to specify it manually.
+ install(
+-  TARGETS qthread
++  TARGETS ${qthread_targets}
+   EXPORT qthread
+   LIBRARY
+     DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+     COMPONENT shlib
++  ARCHIVE
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+ )
+ configure_package_config_file("${CMAKE_CURRENT_SOURCE_DIR}/../qthread-config.cmake.in"
+   "${CMAKE_CURRENT_BINARY_DIR}/qthread-config.cmake"
+   INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/qthread")
+ write_basic_package_version_file(
+   "${CMAKE_CURRENT_BINARY_DIR}/qthread-config-version.cmake"
+-  VERSION 1.22
++  VERSION ${PROJECT_VERSION}
+   COMPATIBILITY SameMajorVersion)
+ install(
+   FILES
+@@ -175,11 +188,30 @@
+     "${CMAKE_INSTALL_LIBDIR}/cmake/qthread")
+ install(
+   DIRECTORY "${CMAKE_SOURCE_DIR}/include/qthread"
+-  DESTINATION include
++  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+   PATTERN "top" EXCLUDE
+ )
+ install(
+   FILES "${CMAKE_SOURCE_DIR}/include/qthread/top/qthread.h"
+-  DESTINATION include
++  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+ )
+ install(EXPORT qthread DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/qthread")
++
++# Keep the pkg-config interface provided by the Autotools build.
++set(prefix "${CMAKE_INSTALL_PREFIX}")
++set(exec_prefix "\${prefix}")
++set(libdir "${CMAKE_INSTALL_FULL_LIBDIR}")
++set(includedir "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
++set(VERSION "${PROJECT_VERSION}")
++set(LIBS "${CMAKE_THREAD_LIBS_INIT}")
++get_target_property(qthread_interface_libraries qthread INTERFACE_LINK_LIBRARIES)
++if("stdthreads" IN_LIST qthread_interface_libraries)
++  string(APPEND LIBS " -lstdthreads")
++endif()
++set(QTHREADS_PC_REQUIRES "")
++if("${QTHREADS_TOPOLOGY}" STREQUAL "hwloc" OR "${QTHREADS_TOPOLOGY}" STREQUAL "binders")
++  set(QTHREADS_PC_REQUIRES hwloc)
++endif()
++configure_file("${CMAKE_CURRENT_SOURCE_DIR}/../qthread.pc.in" qthread.pc @ONLY)
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/qthread.pc"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+--- a/qthread-config.cmake.in
++++ b/qthread-config.cmake.in
+@@ -1 +1,4 @@
++include(CMakeFindDependencyMacro)
++find_dependency(Threads)
++
+ include("${CMAKE_CURRENT_LIST_DIR}/qthread.cmake")
+--- a/qthread.pc.in
++++ b/qthread.pc.in
+@@ -9,4 +9,5 @@
+ Version: @VERSION@
+ Cflags: -I${includedir}
+ Libs: -L${libdir} -lqthread
++Requires.private: @QTHREADS_PC_REQUIRES@
+ Libs.private: @LIBS@

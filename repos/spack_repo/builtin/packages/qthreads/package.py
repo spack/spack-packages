@@ -5,6 +5,7 @@
 import os
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.cmake import CMakePackage
 
 from spack.package import *
 
@@ -18,7 +19,7 @@ def is_integer(x):
         return False
 
 
-class Qthreads(AutotoolsPackage):
+class Qthreads(CMakePackage, AutotoolsPackage):
     """The qthreads API is designed to make using large numbers of
     threads convenient and easy, and to allow portable access to
     threading constructs used in massively parallel shared memory
@@ -30,13 +31,22 @@ class Qthreads(AutotoolsPackage):
     either full or empty, and a thread can wait for any word to
     attain either state."""
 
-    homepage = "http://www.cs.sandia.gov/qthreads/"
+    homepage = "https://github.com/sandialabs/qthreads"
+
+    maintainers("robertexternbrink")
 
     test_requires_compiler = True
     test_base_path = join_path("test", "basics")
 
     tags = ["e4s"]
 
+    build_system(
+        conditional("cmake", when="@1.22:"),
+        conditional("autotools", when="@:1.21"),
+        default="cmake",
+    )
+
+    version("1.23", sha256="fb5c3efc022231245f7b1894a82eac1fd020c5f90000bb4770e64e2c1ad77913")
     version("1.18", sha256="d1a808b35d3af0012194a8f3afe72241dfcffca7e88a7104fa02a46c73022880")
     version("1.17", sha256="b17efb3c94c2027b8edd759584f4b1fa1e2725f1878a7a098d7bc58ad38d82f1")
     version("1.16", sha256="923d58f3ecf7d838a18c3616948ea32ddace7196c6805518d052c51a27219970")
@@ -48,6 +58,7 @@ class Qthreads(AutotoolsPackage):
 
     patch("restrict.patch", when="@:1.10")
     patch("trap.patch", when="@:1.10")
+    patch("cmake-install-compatibility.patch", when="@1.23")
 
     variant("hwloc", default=True, description="hwloc support")
     variant("spawn_cache", default=False, description="enables worker specific cache of spawns")
@@ -68,22 +79,40 @@ class Qthreads(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.12:", type="build", when="build_system=cmake")
 
     depends_on("hwloc@1.0:1", when="@:1.15 +hwloc")
     depends_on("hwloc@1.5:2", when="@1.16: +hwloc")
 
+    conflicts("+spawn_cache", when="@1.21:")
+    for scheduler in ("lifo", "mutexfifo", "mtsfifo", "nottingham"):
+        conflicts(f"scheduler={scheduler}", when="@1.21:")
+
     def url_for_version(self, version):
-        # if version is greater than 1.17, use new default
+        if version >= Version("1.22"):
+            return f"https://github.com/sandialabs/qthreads/archive/refs/tags/{version}.tar.gz"
         if version >= Version("1.17"):
             url_fmt = (
                 "https://github.com/Qthreads/qthreads/releases/download/{0}/qthread-{0}.tar.gz"
             )
-        # otherwise, use .bz2 file format
         else:
             url_fmt = (
                 "https://github.com/Qthreads/qthreads/releases/download/{0}/qthread-{0}.tar.bz2"
             )
         return url_fmt.format(version)
+
+    def cmake_args(self):
+        topology = "hwloc" if "+hwloc" in self.spec else "no"
+        return [
+            self.define("BUILD_SHARED_LIBS", True),
+            self.define("CMAKE_INSTALL_LIBDIR", "lib"),
+            self.define("QTHREADS_BUILD_TESTS", self.run_tests),
+            self.define("QTHREADS_TOPOLOGY", topology),
+            self.define_from_variant("QTHREADS_BUILD_STATIC", "static"),
+            self.define_from_variant("QTHREADS_DEFAULT_STACK_SIZE", "stack_size"),
+            self.define_from_variant("QTHREADS_GUARD_PAGES", "hwloc"),
+            self.define_from_variant("QTHREADS_SCHEDULER", "scheduler"),
+        ]
 
     def configure_args(self):
         spec = self.spec
