@@ -17,6 +17,7 @@ class Davix(CMakePackage):
 
     license("LGPL-2.1-or-later")
 
+    version("0.9.0", sha256="cf68461550fcd8fd88320658a42c55c7e7f6653e2be1461dfa95013adc56cced")
     version("0.8.10", sha256="66aa9adadee6ff2bae14caba731597ba7a7cd158763d9d80a9cfe395afc17403")
     version("0.8.9", sha256="0dc7e3702500fc4a88e037ababf096e8c1cad2532c34e08add043d4dc84283f6")
     version("0.8.8", sha256="7ff139babf39030dd9984ad5ff8cd5da1ced2963f53f04efc387101840ff3458")
@@ -45,19 +46,24 @@ class Davix(CMakePackage):
         values=("11", "14", "17"),
         multi=False,
         description="Use the specified C++ standard when building.",
+        when="@:0.8",
     )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
     depends_on("pkgconfig", type="build")
+    # 0.9 runs genversion.py during the build and requires C++17 itself
+    depends_on("cmake@3.16:", type="build", when="@0.9:")
+    depends_on("python", type="build", when="@0.9:")
     depends_on("libxml2")
     depends_on("uuid")
     depends_on("openssl")
     # The bundled libneon does not build with openssl@4
     depends_on("openssl@:3", when="@:0.9.0")
     depends_on("curl", when="@0.8.1:")
-    depends_on("rapidjson", when="@0.8.7:")
+    depends_on("rapidjson", when="@0.8.7:0.8")
+    depends_on("nlohmann-json", when="@0.9:")
 
     depends_on("googletest", type="test", when="@0.8.8:")
 
@@ -72,8 +78,7 @@ class Davix(CMakePackage):
         return f"https://github.com/cern-fts/davix/releases/download/R_{version.underscored}/davix-{version}.tar.gz"
 
     def cmake_args(self):
-        return [
-            self.define_from_variant("CMAKE_CXX_STANDARD", variant="cxxstd"),
+        args = [
             self.define_from_variant("ENABLE_THIRD_PARTY_COPY", variant="thirdparty"),
             self.define("DAVIX_TESTS", self.run_tests),
             # Disable the use of embedded packages; use Spack to fetch them instead
@@ -81,3 +86,6 @@ class Davix(CMakePackage):
             self.define("EMBEDDED_RAPIDJSON", False),
             self.define("CMAKE_MACOSX_RPATH", self.spec.satisfies("platform=darwin")),
         ]
+        if self.spec.satisfies("@:0.8"):
+            args.append(self.define_from_variant("CMAKE_CXX_STANDARD", variant="cxxstd"))
+        return args
