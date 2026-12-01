@@ -27,10 +27,25 @@ class Netpbm(MakefilePackage):
 
     license("IJG AND BSD-3-Clause AND GPL-2.0-only")
 
-    version("10.86.48", sha256="709a98e871aeae892437274d68833c804dd41a4b8daf8fd978cac2782da4148a")
-    version("10.73.43", sha256="f9fd9a7f932258224d1925bfce61396a15e0fad93e3853d6324ac308d1adebf8")
-    version("10.73.40", sha256="8542ae62aa744dfd52c8e425208f895f082955a0629ac1749f80278d6afc0344")
-    version("10.73.35", sha256="628dbe8490bc43557813d1fedb2720dfdca0b80dd3f2364cb2a45c6ff04b0f18")
+    version("11.16.07", svn="https://svn.code.sf.net/p/netpbm/code/advanced", revision="5519")
+    version(
+        "10.86.51",
+        sha256="17d41387e7343da10925690b813ba91c6bd901b417e51500ba4272556a4e5302",
+        preferred=True,
+    )
+    with default_args(deprecated=True):
+        version(
+            "10.86.48", sha256="709a98e871aeae892437274d68833c804dd41a4b8daf8fd978cac2782da4148a"
+        )
+        version(
+            "10.73.43", sha256="f9fd9a7f932258224d1925bfce61396a15e0fad93e3853d6324ac308d1adebf8"
+        )
+        version(
+            "10.73.40", sha256="8542ae62aa744dfd52c8e425208f895f082955a0629ac1749f80278d6afc0344"
+        )
+        version(
+            "10.73.35", sha256="628dbe8490bc43557813d1fedb2720dfdca0b80dd3f2364cb2a45c6ff04b0f18"
+        )
 
     # As a default we wish to commpile absolutely everything at once.
     # Variants are there in case compilation was a problem.
@@ -205,6 +220,9 @@ class Netpbm(MakefilePackage):
         mkdirp(pdir)
         copyfile(src, join_path(pdir, "netpbm.pc"))
         pfic = FileFilter(join_path(pdir, "netpbm.pc"))
-        pfic.filter("@VERSION@", "Netpbm {0}".format(str(spec.version)))
+        version = str(spec.version)
+        if spec.satisfies("@:10.89"):
+            version = f"Netpbm {version}"
+        pfic.filter("@VERSION@", version)
         pfic.filter("@LINKDIR@", "{0}".format(prefix.lib))
         pfic.filter("@INCLUDEDIR@", "{0}".format(prefix.include))
