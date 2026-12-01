@@ -13,13 +13,26 @@ class Lynx(AutotoolsPackage):
     homepage = "https://lynx.invisible-island.net/"
     url = "https://invisible-mirror.net/archives/lynx/tarballs/lynx2.8.9rel.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
+    version(
+        "2.9.3",
+        sha256="6e99e46980974a6d89eceefbb26ca8c7aa7702b78ecb5bad383b859af225d052",
+        url="https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.3.tar.gz",
+    )
     version("2.8.9.1", sha256="a46e4167b8f02c066d2fe2eafcc5603367be0e3fe2e59e9fc4eb016f306afc8e")
 
     depends_on("c", type="build")  # generated
 
     depends_on("ncurses")
+    depends_on("pkgconfig", when="@2.9.3:", type="build")
+
+    def configure_args(self):
+        if self.spec.satisfies("@2.9.3:"):
+            return ["--with-screen=ncursesw"]
+        return []
 
     def url_for_version(self, version):
         version_str = version.string
