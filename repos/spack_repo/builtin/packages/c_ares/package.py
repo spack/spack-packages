@@ -14,13 +14,31 @@ class CAres(CMakePackage):
     url = "https://github.com/c-ares/c-ares/archive/cares-1_15_0.tar.gz"
     git = "https://github.com/c-ares/c-ares.git"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("master", branch="master")
-    version("1.28.1", sha256="e520d971415e48e607819c2f4b377b0aa69044ef6619160bb41bdba15ab4d545")
-    version("1.27.0", sha256="de6a839d47b93174ba260187a084027ea681a91ffe12f2d5f20645652eae246c")
-    version("1.15.0", sha256="7deb7872cbd876c29036d5f37e30c4cbc3cc068d59d8b749ef85bb0736649f04")
-    version("1.13.0", sha256="7c48c57706a38691041920e705d2a04426ad9c68d40edd600685323f214b2d57")
+    version(
+        "1.34.9",
+        sha256="9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f",
+        url="https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz",
+    )
+
+    # GHSA-wpr3-8q3r-4q8c and the other advisories fixed in 1.34.9.
+    with default_args(deprecated=True):
+        version(
+            "1.28.1", sha256="e520d971415e48e607819c2f4b377b0aa69044ef6619160bb41bdba15ab4d545"
+        )
+        version(
+            "1.27.0", sha256="de6a839d47b93174ba260187a084027ea681a91ffe12f2d5f20645652eae246c"
+        )
+        version(
+            "1.15.0", sha256="7deb7872cbd876c29036d5f37e30c4cbc3cc068d59d8b749ef85bb0736649f04"
+        )
+        version(
+            "1.13.0", sha256="7c48c57706a38691041920e705d2a04426ad9c68d40edd600685323f214b2d57"
+        )
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
