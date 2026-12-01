@@ -15,9 +15,12 @@ class Libusb(AutotoolsPackage):
     url = "https://github.com/libusb/libusb/releases/download/v1.0.27/libusb-1.0.27.tar.bz2"
     git = "https://github.com/libusb/libusb"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("master", branch="master")
+    version("1.0.30", sha256="fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf")
     version("1.0.27", sha256="ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575")
     version("1.0.26", sha256="12ce7a61fc9854d1d2a1ffe095f7b5fac19ddba095c259e6067a46500381b5a5")
     version("1.0.25", sha256="8a28ef197a797ebac2702f095e81975e2b02b2eeff2774fa909c78a74ef50849")
@@ -36,7 +39,7 @@ class Libusb(AutotoolsPackage):
 
     @when("@master")
     def patch(self):
-        mkdir("m4")
+        mkdirp("m4")
 
     def configure_args(self):
         args = []
