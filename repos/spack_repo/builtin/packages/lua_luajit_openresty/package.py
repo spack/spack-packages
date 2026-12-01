@@ -16,8 +16,13 @@ class LuaLuajitOpenresty(LuaImplPackage):
     url = "https://github.com/openresty/luajit2/archive/refs/tags/v2.1-20230410.tar.gz"
     git = "https://github.com/openresty/luajit2"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version(
+        "2.1-20261117", sha256="dcc413a1bef46447cbd9172a38c02618c2bb9cb6b193c91d28ae197a347b693c"
+    )
     version("2.1-20250515", commit="eec7a8016c3381b949b5d84583800d05897fa960")
     version(
         "2.1-20240626", sha256="1e53822a1105df216b9657ccb0293a152ac5afd875abc848453bfa353ca8181b"
