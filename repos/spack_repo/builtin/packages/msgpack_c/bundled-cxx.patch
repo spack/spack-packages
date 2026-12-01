@@ -1,0 +1,62 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -336,3 +336,24 @@
+     DESTINATION
+         "${CMAKE_INSTALL_CMAKEDIR}"
+ )
++
++# Spack's msgpack-c has historically installed both interfaces.
++ADD_SUBDIRECTORY (msgpack-cxx)
++IF (MSVC)
++    SET_TARGET_PROPERTIES (msgpack-c PROPERTIES OUTPUT_NAME "msgpackc")
++    IF (TARGET msgpack-c-static)
++        SET_TARGET_PROPERTIES (msgpack-c-static PROPERTIES OUTPUT_NAME "msgpackc")
++    ENDIF ()
++ENDIF ()
++INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/msgpack-config.cmake"
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/msgpack")
++INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/msgpack-config.cmake"
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/msgpack"
++    RENAME msgpack-targets.cmake)
++INSTALL (FILES "${CMAKE_CURRENT_BINARY_DIR}/msgpack-c-config-version.cmake"
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/msgpack"
++    RENAME msgpack-config-version.cmake)
++IF (NOT MSVC)
++    INSTALL (FILES "${CMAKE_CURRENT_BINARY_DIR}/msgpack-c.pc"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig" RENAME msgpack.pc)
++ENDIF ()
+--- /dev/null
++++ b/msgpack-config.cmake
+@@ -0,0 +1,16 @@
++include("${CMAKE_CURRENT_LIST_DIR}/../msgpack-c/msgpack-c-config.cmake")
++include("${CMAKE_CURRENT_LIST_DIR}/../msgpack-cxx/msgpack-cxx-config.cmake")
++
++# Legacy C targets also served as the header dependency for C++ clients.
++if(NOT TARGET msgpackc)
++    add_library(msgpackc INTERFACE IMPORTED)
++    set_property(TARGET msgpackc PROPERTY INTERFACE_LINK_LIBRARIES "msgpack-c;msgpack-cxx")
++endif()
++if(TARGET msgpack-c-static AND NOT TARGET msgpackc-static)
++    add_library(msgpackc-static INTERFACE IMPORTED)
++    set_property(TARGET msgpackc-static PROPERTY INTERFACE_LINK_LIBRARIES "msgpack-c-static;msgpack-cxx")
++endif()
++if(NOT TARGET msgpackc-cxx)
++    add_library(msgpackc-cxx INTERFACE IMPORTED)
++    set_property(TARGET msgpackc-cxx PROPERTY INTERFACE_LINK_LIBRARIES msgpack-cxx)
++endif()
+--- a/msgpack-cxx/CMakeLists.txt
++++ b/msgpack-cxx/CMakeLists.txt
+@@ -30 +30 @@
+-OPTION (MSGPACK_BUILD_EXAMPLES          "Build msgpack examples"               OFF)
++OPTION (MSGPACK_CXX_BUILD_EXAMPLES          "Build msgpack examples"               OFF)
+@@ -178 +178 @@
+-IF (MSGPACK_BUILD_EXAMPLES)
++IF (MSGPACK_CXX_BUILD_EXAMPLES)
+--- a/msgpack-cxx/include/msgpack/cpp_version.hpp
++++ b/msgpack-cxx/include/msgpack/cpp_version.hpp
+@@ -17 +17,5 @@
++#if defined(MSGPACK_USE_CPP03) && !defined(MSGPACK_USE_BOOST) && !defined(MSGPACK_NO_BOOST)
++#  define MSGPACK_NO_BOOST
++#endif
++
+ #endif // MSGPACK_CPP_VERSION_HPP
