@@ -1,0 +1,18 @@
+Honor a caller-provided TMPDIR for configure probes.
+
+--- a/configure
++++ b/configure
+@@ -518,6 +518,7 @@
+-TMPDIR="."
+-
+-if [ -d /var/tmp ] ; then
+-  TMPDIR="/var/tmp"
+-elif [ -d /tmp ] ; then
+-  TMPDIR=/tmp
++if [ -z "${TMPDIR:-}" ] ; then
++  TMPDIR="."
++  if [ -d /var/tmp ] ; then
++    TMPDIR="/var/tmp"
++  elif [ -d /tmp ] ; then
++    TMPDIR=/tmp
++  fi
