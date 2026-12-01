@@ -2,18 +2,32 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.meson import MesonPackage
 
 from spack.package import *
 
 
-class Audacious(AutotoolsPackage):
+class Audacious(AutotoolsPackage, MesonPackage):
     """A lightweight and versatile audio player."""
 
     homepage = "https://audacious-media-player.org/"
     url = "https://github.com/audacious-media-player/audacious/archive/audacious-4.0.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause AND BSD-3-Clause", checked_by="tgamblin")
 
+    build_system(
+        conditional("meson", when="@4.6:"),
+        conditional("autotools", when="@:4.5"),
+        default="meson",
+    )
+
+    version(
+        "4.6.2",
+        sha256="af4c68b7dd09304d382df18616aecd843c8efa4e4eef31bfc76abce465271c83",
+        url="https://distfiles.audacious-media-player.org/audacious-4.6.2.tar.bz2",
+    )
     version("4.4", sha256="b240567c9b4452339fbee63503284d9c7f443f4f08c3ec0221d9e8738337a55e")
     version("4.3.1", sha256="ee920bf22fb54ec91f2ff3c8821d6f8e7dacca72fdb6bacf626868c087e77088")
     version("4.0.2", sha256="92f30a78353c50f99b536061b9d94b6b9128760d546fddbf863e3591c4ac5a8d")
@@ -25,10 +39,17 @@ class Audacious(AutotoolsPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
-    depends_on("m4", type="build")
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
+    with when("build_system=autotools"):
+        depends_on("m4", type="build")
+        depends_on("autoconf", type="build")
+        depends_on("automake", type="build")
+        depends_on("libtool", type="build")
+
+    depends_on("meson@0.53:", type="build", when="@4.6:")
+    depends_on("meson@0.57:", type="build", when="@4.6: ^[virtuals=qmake] qt-base")
+    depends_on("glib@2.36:", when="@4.6:")
+    depends_on("qt@5.12:+gui", when="@4.6: ^[virtuals=qmake] qt")
+
     depends_on("gettext")
     depends_on("iconv", type="link")
     depends_on("glib")
@@ -40,6 +61,7 @@ class Audacious(AutotoolsPackage):
         depends_on("qt-base +gui +widgets")
         depends_on("qt-svg")
 
+    @when("build_system=autotools")
     def patch(self):
         search_path_args = " ".join(self.builder.autoreconf_search_path_args)
         search_path_str = f"-I m4 {search_path_args}"
@@ -57,3 +79,7 @@ class Audacious(AutotoolsPackage):
         else:
             args.append("--enable-qt5")
         return args
+
+    def meson_args(self):
+        qt5 = self.spec.satisfies("^[virtuals=qmake] qt")
+        return ["-Dgtk=false", f"-Dqt5={str(qt5).lower()}"]
