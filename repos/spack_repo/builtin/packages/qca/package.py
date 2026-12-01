@@ -21,8 +21,11 @@ class Qca(CMakePackage):
     homepage = "https://userbase.kde.org/QCA"
     url = "https://github.com/KDE/qca/archive/v2.1.3.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version("2.3.12", sha256="66f91ec3fc26cdeb4acdb9d5a2175ff6cf003e60267edd58f7900c0e29712221")
     version("2.3.5", sha256="326346893c5ad41c160b66ff10740ff4d8a1cbcd2fe545693f9791de1e01f00b")
     version("2.3.0", sha256="39aa18f0985d82949f4dccce04af3eb8d4b6b64e0c71785786738d38d8183b0a")
     version("2.2.90", sha256="074ac753b51a6fa15503be9418f7430effe368fd31dc41567942d832e539b17e")
@@ -32,7 +35,9 @@ class Qca(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    depends_on("qt@4.2:")
+    depends_on("qt@4.2:", when="@:2.3.11")
+    depends_on("qt@5.14:5", when="@2.3.12:")
+    depends_on("cmake@3.16:", when="@2.3.12:", type="build")
 
     depends_on("qt@:5.10.0", when="@2.1.3")
 
