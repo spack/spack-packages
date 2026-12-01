@@ -15,6 +15,8 @@ class Cub(Package):
     url = "https://github.com/NVIDIA/cub/archive/1.12.0.zip"
     git = "https://github.com/NVIDIA/cub.git"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
     version("2.1.0", sha256="8ec47307f5e99379ac1cf6722cd5a24fc15b84b0f5361bebd453645a5e4bb34d")
