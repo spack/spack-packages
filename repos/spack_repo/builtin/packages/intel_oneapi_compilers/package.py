@@ -9,6 +9,7 @@ import warnings
 
 from spack_repo.builtin.build_systems.compiler import CompilerPackage
 from spack_repo.builtin.build_systems.oneapi import IntelOneApiPackage
+from spack_repo.builtin.packages.llvm.package import inject_gcc_runtime
 
 from spack.package import *
 
@@ -794,15 +795,7 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
                 f"a {language} compiler",
             )
 
-        # Externals may not have a gcc dependency node
-        for gcc in spec.dependencies("gcc", deptype="run"):
-            for language in ("c", "cxx", "fortran"):
-                pkg("*").depends_on(
-                    f"gcc-runtime@{gcc.version}:",
-                    when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
-                    type="link",
-                    description=f"Inject gcc-runtime when oneapi is used as a {language} compiler",
-                )
+        inject_gcc_runtime(spec=spec, pkg=pkg)
 
         for fortran_virtual in ("fortran-rt", "libifcore@5"):
             pkg("*").depends_on(
@@ -818,16 +811,12 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         )
 
         # If the compiler depends on gcc@X.Y, the runtime must depend on gcc-runtime@X.Y
-        if spec.satisfies("%gcc"):
-            try:
-                gcc = spec["gcc"]
-                pkg("intel-oneapi-runtime").requires(
-                    f"@{spec.versions} %gcc-runtime@{gcc.version}",
-                    when=f"%[deptypes=build] {spec.name}/{spec.dag_hash()}",
-                )
-            except (RuntimeError, KeyError):
-                # Externals may not have gcc as a dependency, but still satisfy %gcc
-                pass
+        # Externals may not have a gcc dependency node
+        for gcc in spec.dependencies("gcc", deptype="run"):
+            pkg("intel-oneapi-runtime").requires(
+                f"@{spec.versions} %gcc-runtime@{gcc.version}",
+                when=f"%[deptypes=build] {spec.name}/{spec.dag_hash()}",
+            )
 
         # If a node used %intel-oneapi-runtime@X.Y its dependencies must use @:X.Y
         # (technically @:X is broader than ... <= @=X but this should work in practice)
