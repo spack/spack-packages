@@ -20,6 +20,8 @@ class PyTensorflowMetadata(PythonPackage):
     # Only available as a wheel on PyPI
     url = "https://github.com/tensorflow/metadata/archive/refs/tags/v1.5.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("1.17.2", sha256="cdd53c34010d26fd71fad1658f6ac5720b5f2734ef4854da0a069124ecb737a0")
