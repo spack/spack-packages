@@ -15,10 +15,14 @@ class Meep(AutotoolsPackage):
     git = "https://github.com/NanoComp/meep.git"
     url = "https://github.com/NanoComp/meep/archive/refs/tags/v1.21.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
     version("master", branch="master")
 
+    # Regenerate the MPB wrapper from the tag's current SWIG interface.
+    version("1.36.0", sha256="f1dc714f914f99f6433ae0ef34192540163ba2dd521f7d8fa3144a3bae3d9a29")
     version("1.29.0", sha256="f63bdf6a8fbae8aad87d4f683da3a466d687848a53bbebe1d6935fb268aeeffa")
     version("1.28.0", sha256="fe79ec9b0d0cf87c3855a1661a38f23a3100120174f7e2df8add96cafe201544")
     version("1.25.0", sha256="3e5d6c6ef69a8cc7810bdd6d681ae494bfe7a4e91041abe5494f5c8a82d02e6f")
@@ -43,10 +47,10 @@ class Meep(AutotoolsPackage):
     variant("lapack", default=True, description="Enable LAPACK support")
     variant("harminv", default=True, description="Enable Harminv support")
     variant("guile", default=True, description="Enable Guilde support")
-    variant("libctl", default=True, description="Enable libctl support")
+    variant("libctl", default=True, description="Enable the libctl Scheme interface")
     variant("mpi", default=True, description="Enable MPI support")
     variant("hdf5", default=True, description="Enable HDF5 support")
-    variant("gsl", default=True, description="Enable GSL support")
+    variant("gsl", default=True, description="Enable GSL support", when="@:1.35")
     variant("python", default=True, description="Enable Python support")
     variant("single", default=False, description="Enable Single Precision")
     variant("libgdsii", default=True, description="Enable libGDSII support")
@@ -57,9 +61,11 @@ class Meep(AutotoolsPackage):
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")
 
-    depends_on("autoconf", type="build", when="@1.21.0:")
-    depends_on("automake", type="build", when="@1.21.0:")
-    depends_on("libtool", type="build", when="@1.21.0:")
+    with when("@1.21.0:"):
+        depends_on("autoconf", type="build")
+        depends_on("automake", type="build")
+        depends_on("libtool", type="build")
+    depends_on("pkgconfig", type="build", when="@1.36:")
 
     depends_on("fftw-api")
     depends_on("blas", when="+blas")
@@ -68,18 +74,25 @@ class Meep(AutotoolsPackage):
     depends_on("guile@:2", when="@:1.4+guile")
     depends_on("guile@2:", when="@1.4:+guile")
     depends_on("libctl@3.2", when="@:1.3+libctl")
-    depends_on("libctl@4:", when="+libctl")
+    depends_on("libctl@4:", when="@1.4:1.7+libctl")
+    depends_on("libctl@4.2:", when="@1.8:")
     depends_on("mpi", when="+mpi")
     depends_on("hdf5~mpi", when="+hdf5~mpi")
     depends_on("hdf5+mpi", when="+hdf5+mpi")
-    depends_on("gsl", when="+gsl")
+    depends_on("gsl", when="@:1.35+gsl")
     with when("+python"):
-        depends_on("python@:3.11")
+        extends("python@:3.11", type=("build", "link", "run"))
         depends_on("py-numpy")
+        depends_on("py-numpy@:2", type=("build", "link", "run"), when="@1.36:")
+        depends_on("py-matplotlib", type="run", when="@1.36:")
+        depends_on("py-scipy", type="run", when="@1.36:")
+        depends_on("py-h5py", type="run", when="@1.5:+mpb")
+        depends_on("py-h5py~mpi", type="run", when="@1.5:+mpb~mpi")
         depends_on("swig")
         depends_on("py-mpi4py", when="+mpi")
     depends_on("libgdsii", when="+libgdsii")
     depends_on("mpb", when="+mpb")
+    depends_on("swig", type="build", when="@1.36:~python+guile+libctl")
 
     def configure_args(self):
         spec = self.spec
@@ -109,6 +122,11 @@ class Meep(AutotoolsPackage):
             config_args.append("--with-python")
         else:
             config_args.append("--without-python")
+
+        if spec.satisfies("@1.36:"):
+            if spec.satisfies("~guile") or spec.satisfies("~libctl"):
+                config_args.append("--without-scheme")
+        elif spec.satisfies("~python"):
             config_args.append("--without-scheme")
 
         if "+single" in spec:
@@ -127,8 +145,8 @@ class Meep(AutotoolsPackage):
         spec = self.spec
 
         # aniso_disp test fails unless installed with harminv
-        # near2far test fails unless installed with gsl
-        if "+harminv" in spec and "+gsl" in spec:
+        # Older releases' near2far tests require GSL.
+        if "+harminv" in spec and (spec.satisfies("@1.36:") or "+gsl" in spec):
             # Most tests fail when run in parallel
             # 2D_convergence tests still fails to converge for unknown reasons
             make("check", parallel=False)
