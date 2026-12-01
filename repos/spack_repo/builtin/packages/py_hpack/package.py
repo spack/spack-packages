@@ -13,10 +13,21 @@ class PyHpack(PythonPackage):
     homepage = "https://github.com/python-hyper/hpack"
     pypi = "hpack/hpack-4.0.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
-    version("4.0.0", sha256="fc41de0c63e687ebffde81187a948221294896f6bdc0ae2312708df339430095")
+    version("4.2.0", sha256="0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0")
+    version(
+        "4.0.0",
+        sha256="fc41de0c63e687ebffde81187a948221294896f6bdc0ae2312708df339430095",
+        deprecated=True,
+    )
     version("3.0.0", sha256="8eec9c1f4bfae3408a3f30500261f7e6a65912dc138526ea054f9ad98892e9d2")
 
+    depends_on("python@3.10:", type=("build", "run"), when="@4.2:")
+    depends_on("python@3.9:", type=("build", "run"), when="@4.1:")
     depends_on("python@3.6.1:", type=("build", "run"), when="@4:")
+    depends_on("py-setuptools@82:", when="@4.2:", type="build")
+    depends_on("py-wheel@0.46.3:", when="@4.2:", type="build")
     depends_on("py-setuptools", type="build")
