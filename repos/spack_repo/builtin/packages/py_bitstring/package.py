@@ -13,6 +13,8 @@ class PyBitstring(PythonPackage):
     homepage = "http://pythonhosted.org/bitstring"
     pypi = "bitstring/bitstring-3.1.6.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("4.0.2", sha256="a391db8828ac4485dd5ce72c80b27ebac3e7b989631359959e310cd9729723b2")
