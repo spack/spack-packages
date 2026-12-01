@@ -16,6 +16,10 @@ class Antlr4CppRuntime(CMakePackage):
 
     homepage = "https://www.antlr.org"
     url = "https://www.antlr.org/download/antlr4-cpp-runtime-4.13.1-source.zip"
+
+    maintainers("robertexternbrink")
+
+    version("4.13.2", sha256="0ed13668906e86dbc0dcddf30fdee68c10203dea4e83852b4edb810821bee3c4")
     version("4.13.1", sha256="d350e09917a633b738c68e1d6dc7d7710e91f4d6543e154a78bb964cfd8eb4de")
     version("4.12.0", sha256="642d59854ddc0cebb5b23b2233ad0a8723eef20e66ef78b5b898d0a67556893b")
     version("4.11.1", sha256="8018c335316e61bb768e5bd4a743a9303070af4e1a8577fa902cd053c17249da")
@@ -28,6 +32,9 @@ class Antlr4CppRuntime(CMakePackage):
     )
 
     depends_on("uuid", type=("build", "link"), when="@:4.10.1")
+    depends_on("c", type="build", when="@4.13.2:")
+    depends_on("cxx", type="build", when="@4.13.2:")
+    depends_on("cmake@3.15:", type="build", when="@4.13.2:")
     depends_on("git", type="build")
     depends_on("pkgconfig", type="build")
 
