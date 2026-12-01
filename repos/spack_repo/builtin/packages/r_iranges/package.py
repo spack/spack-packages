@@ -19,6 +19,8 @@ class RIranges(RPackage):
 
     bioc = "IRanges"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("2.46.0", commit="db589cc82f235a7be2d5f2bc6971af1fa2fd03b5")  # bioc 3.23
         version("2.42.0", commit="d942b61c969dd5410e09ad089f5dc584dd9b7cf9")  # bioc 3.21
