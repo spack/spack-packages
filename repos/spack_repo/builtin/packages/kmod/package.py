@@ -12,11 +12,18 @@ class Kmod(AutotoolsPackage):
     like insert, remove, list, check properties, resolve dependencies and
     aliases."""
 
-    homepage = "https://github.com/lucasdemarchi/kmod"
+    homepage = "https://github.com/kmod-project/kmod"
     url = "https://github.com/lucasdemarchi/kmod/archive/v27.tar.gz"
+
+    maintainers("robertexternbrink")
 
     license("GPL-2.0-or-later")
 
+    version(
+        "34.4",
+        sha256="4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967",
+        url="https://cdn.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.4.tar.xz",
+    )
     version("27", sha256="969c4573b01f4c9e1d3e3c9d179bd16ec999bbb99dd55b7623f42551328478c3")
     version("26", sha256="f28bc40ead548dce4a8e956fccfc36fd80f2b40884d270b812f1bfbd886e858c")
     version("25", sha256="16a8bbd3ee321d0847847256ea2fd124f6250257c055c8cf97e78f18bf27559c")
@@ -25,16 +32,20 @@ class Kmod(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
 
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
+    depends_on("autoconf", when="@:34.3", type="build")
+    depends_on("automake", when="@:34.3", type="build")
+    depends_on("libtool", when="@:34.3", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("xz")
 
     def autoreconf(self, spec, prefix):
-        bash = which("bash", required=True)
-        bash("autogen.sh")
+        if spec.satisfies("@:34.3"):
+            bash = which("bash", required=True)
+            bash("autogen.sh")
 
     def configure_args(self):
         completions = join_path(self.prefix, "share", "bash-completion", "completions")
-        return ["--disable-manpages", f"--with-bashcompletiondir={completions}"]
+        args = ["--disable-manpages", f"--with-bashcompletiondir={completions}"]
+        if self.spec.satisfies("@34.4:"):
+            args.append("--disable-maintainer-mode")
+        return args
