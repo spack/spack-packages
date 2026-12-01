@@ -1,0 +1,6 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -30,2 +30,3 @@
+ AC_CONFIG_MACRO_DIR([config/m4])
++AC_USE_SYSTEM_EXTENSIONS
+ AC_CANONICAL_BUILD
