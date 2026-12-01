@@ -11,11 +11,14 @@ class PyCachecontrol(PythonPackage):
     """CacheControl is a port of the caching algorithms in httplib2
     for use with requests session object."""
 
-    homepage = "https://github.com/ionrock/cachecontrol"
+    homepage = "https://github.com/psf/cachecontrol"
     pypi = "CacheControl/CacheControl-0.12.10.tar.gz"
+
+    maintainers("robertexternbrink")
 
     license("Apache-2.0")
 
+    version("0.15.0", sha256="52157b539eb64d85c8c793660e86cf05cf95fad7b98c8ef6846e4a0ddffdb193")
     version("0.14.2", sha256="7d47d19f866409b98ff6025b6a0fca8e4c791fb31abbd95f622093894ce903a2")
     version("0.14.0", sha256="7db1195b41c81f8274a7bbd97c956f44e8348265a1bc7641c37dfebc39f0c938")
     version("0.13.1", sha256="f012366b79d2243a6118309ce73151bf52a38d4a5dac8ea57f09bd29087e506b")
@@ -26,7 +29,9 @@ class PyCachecontrol(PythonPackage):
     variant("filecache", default=False, description="Add lockfile dependency")
     variant("redis", default=False, description="Add redis dependency")
 
-    depends_on("py-flit-core@3.2:3", when="@0.13.1:", type="build")
+    depends_on("python@3.10:", when="@0.15:", type=("build", "run"))
+    depends_on("py-uv-build@0.9.6:0.13", when="@0.15:", type="build")
+    depends_on("py-flit-core@3.2:3", when="@0.13.1:0.14", type="build")
     depends_on("py-setuptools", when="@:0.13.0", type="build")
     depends_on("py-requests@2.16.0:", when="@0.13:", type=("build", "run"))
     depends_on("py-requests", type=("build", "run"))
