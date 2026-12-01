@@ -13,12 +13,17 @@ class PerlGd(PerlPackage):
     homepage = "https://metacpan.org/pod/GD"
     url = "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/GD-2.77.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.91", sha256="45c9bc5a7319987cb3ec19ed31ed602df27aadecefda144a5667c9721e94df01")
     version("2.81", sha256="21df5d9c5ced9971f661a69d1c80312bc59d27afdba17a242ac2e8c870b635d5")
     version("2.77", sha256="b56c88b8ef3be016ce29bb62dd1f1b6f6b5fbcaa57fea59e9468af6901016fb5")
     version("2.53", sha256="d05d01fe95e581adb3468cf05ab5d405db7497c0fb3ec7ecf23d023705fab7aa")
 
+    depends_on("c", type="build")
+    depends_on("perl-file-which", when="@2.83:", type="build")
     depends_on("perl-module-build", type="build")
     depends_on("perl-extutils-makemaker", type=("build", "run"))
     depends_on("perl-extutils-pkgconfig", type=("build", "run"))
