@@ -1,0 +1,20 @@
+--- a/contrib/minizip/Makefile.am
++++ b/contrib/minizip/Makefile.am
+@@ -10,3 +10,3 @@
+ AM_CPPFLAGS = -I$(zlib_top_srcdir)
+-AM_LDFLAGS = -L$(zlib_top_builddir)
++AM_LDFLAGS = $(zlib_top_builddir)/libz.a
+
+@@ -24,3 +24,3 @@
+
+-libminizip_la_LDFLAGS = $(AM_LDFLAGS) -version-info 1:0:0 -lz
++libminizip_la_LDFLAGS = $(AM_LDFLAGS) -version-info 1:0:0
+
+@@ -42,5 +42,5 @@
+ miniunzip_SOURCES = miniunz.c
+-miniunzip_LDADD = libminizip.la -lz
++miniunzip_LDADD = libminizip.la
+
+ minizip_SOURCES = minizip.c
+-minizip_LDADD = libminizip.la -lz
++minizip_LDADD = libminizip.la

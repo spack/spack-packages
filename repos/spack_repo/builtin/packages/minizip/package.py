@@ -13,9 +13,16 @@ class Minizip(AutotoolsPackage):
     homepage = "https://www.winimage.com/zLibDll/minizip.html"
     url = "https://zlib.net/fossils/zlib-1.2.11.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Zlib")
 
-    version("1.3.1", sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23")
+    version("1.4", sha256="02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584")
+    version(
+        "1.3.1",
+        sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
 
@@ -29,7 +36,8 @@ class Minizip(AutotoolsPackage):
 
     # statically link to libz.a
     # https://github.com/Homebrew/homebrew-core/blob/master/Formula/minizip.rb
-    patch("static.patch", when="%apple-clang@12:")
+    patch("static.patch", when="@:1.3 %apple-clang@12:")
+    patch("static-1.4.patch", when="@1.4: %apple-clang@12:")
 
     # build minizip and miniunz
     @run_before("autoreconf")
