@@ -14,8 +14,15 @@ class Atf(AutotoolsPackage):
     homepage = "https://github.com/jmmv/atf"
     url = "https://github.com/jmmv/atf/archive/atf-0.21.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause AND BSD-3-Clause", checked_by="tgamblin")
 
+    version(
+        "0.26.1",
+        sha256="95b9755134842da125c58d93582e78d357c6bef11e856c7af2eb5bacbdf9edc7",
+        url="https://github.com/freebsd/atf/releases/download/atf-0.26.1/atf-0.26.1.tar.gz",
+    )
     version("0.21", sha256="da6b02d6e7242f768a7aaa7b7e52378680456e4bd9a913b6636187079c98f3cd")
     version("0.20", sha256="3677cf957d7f574835b8bdd385984ba928d5695b3ff28f958e4227f810483ab7")
     version("0.19", sha256="f9b1d76dad7c34ae61a75638edc517fc05b10fa4c8f97b1d13d739bffee79b16")
