@@ -17,12 +17,19 @@ class Libxkbcommon(MesonPackage, AutotoolsPackage):
     homepage = "https://xkbcommon.org/"
     url = "https://xkbcommon.org/download/libxkbcommon-0.8.2.tar.xz"
 
+    maintainers("robertexternbrink")
+
     build_system(
         conditional("meson", when="@0.9:"), conditional("autotools", when="@:0.8"), default="meson"
     )
 
     license("MIT")
 
+    version(
+        "1.13.2",
+        sha256="acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528",
+        url="https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.2.tar.gz",
+    )
     version("1.7.0", sha256="65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247")
     version("1.6.0", sha256="0edc14eccdd391514458bc5f5a4b99863ed2d651e4dd761a90abf4f46ef99c2b")
     version("1.5.0", sha256="560f11c4bbbca10f495f3ef7d3a6aa4ca62b4f8fb0b52e7d459d18a26e46e017")
@@ -36,8 +43,10 @@ class Libxkbcommon(MesonPackage, AutotoolsPackage):
     depends_on("meson@0.49:", type="build", when="@1.0:")
     depends_on("meson@0.51:", type="build", when="@1.5:")
     depends_on("meson@0.52:", type="build", when="@1.6:")
+    depends_on("meson@1.4:", type="build", when="@1.13.2:")
     depends_on("pkgconfig", type="build")
     depends_on("bison", type="build")
+    depends_on("bison@3.6:", type="build", when="@1.13.2:")
     depends_on("util-macros")
     depends_on("xkbdata-api")
     depends_on("libxcb@1.10:")
@@ -45,6 +54,7 @@ class Libxkbcommon(MesonPackage, AutotoolsPackage):
 
     depends_on("wayland@1.2.0:", when="+wayland")
     depends_on("wayland-protocols@1.7:", when="+wayland")
+    depends_on("wayland-protocols@1.15:", when="@1.13.2: +wayland")
 
 
 class MesonBuilder(meson.MesonBuilder):
