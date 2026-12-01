@@ -15,6 +15,8 @@ class PyAliveProgress(PythonPackage):
     homepage = "https://github.com/rsalmei/alive-progress"
     pypi = "alive-progress/alive-progress-2.4.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("3.2.0", sha256="ede29d046ff454fe56b941f686f89dd9389430c4a5b7658e445cb0b80e0e4deb")
