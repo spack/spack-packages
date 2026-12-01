@@ -17,6 +17,8 @@ class Asciidoc(AutotoolsPackage, PythonPackage):
     url = "https://github.com/asciidoc-py/asciidoc-py/archive/8.6.10.tar.gz"
     git = "https://github.com/asciidoc-py/asciidoc-py.git"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only", checked_by="tgamblin")
 
     build_system(
@@ -26,6 +28,7 @@ class Asciidoc(AutotoolsPackage, PythonPackage):
     )
 
     version("master", branch="master")
+    version("10.2.1", sha256="8e1fb9691952cc4f13357e1ef58172e566c5f88e3c44222d4a8693585f884507")
     version("10.2.0", sha256="684ea53c1f5b71d6d1ac6086bbc96906b1f709ecc7ab536615b0f0c9e1baa3cc")
     version("9.1.0", sha256="5056c20157349f8dc74f005b6e88ccbf1078c4e26068876f13ca3d1d7d045fe7")
     version("9.0.5", sha256="edc8328c3682a8568172656f6fc309b189f65219a49517966c7ea144cb25f8b2")
