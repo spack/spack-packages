@@ -13,8 +13,11 @@ class PyNarwhals(PythonPackage):
     homepage = "https://github.com/narwhals-dev/narwhals"
     pypi = "narwhals/narwhals-1.8.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("2.29.0", sha256="eb19c877d9a705300bcc9414499a07b32a52db703369414e57e474ca5fc63c42")
     version("2.24.0", sha256="b5c0f684ccd9d7475b564111e319a4964abcf2baf79d3cf6b1003d06ac9b828d")
     version("2.23.0", sha256="13e7ff5b4bb4a2f77b907c2e4d8a76e273dfc1323a3c997440a2f9fd26aed408")
     version("2.22.1", sha256="d62920805a0a43b7ff8b54b0c0d3142d796f8a9301836ada37e573d6a33cbcd9")
@@ -31,7 +34,8 @@ class PyNarwhals(PythonPackage):
         depends_on("python@3.8:")
 
     with default_args(type="build"):
-        depends_on("py-uv-build@0.11", when="@2.22:")
+        depends_on("py-uv-build@0.11", when="@2.22:2.24")
+        depends_on("py-uv-build@0.11:0.12", when="@2.25:")
 
         # Historical dependencies
         depends_on("py-hatchling", when="@:2.21")
