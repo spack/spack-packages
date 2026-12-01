@@ -22,16 +22,28 @@ class RCurl(RPackage):
 
     cran = "curl"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
-    version("7.1.0", sha256="74f079b6306acc18fbe60c18dbaac805703fb6579e6ab398f3437377695fd8a9")
-    version("6.2.0", sha256="0399bb6bcad5f31ad2a2a7165ff8c976111707125ca0a9c4b8ccf40bb5eb1635")
+    version("8.2.0", sha256="9e62dcbb9b9f2a3b1e0df798ce1de83e7c3d05c52d77fa0afa1b0d780691068f")
+    version(
+        "7.1.0",
+        sha256="74f079b6306acc18fbe60c18dbaac805703fb6579e6ab398f3437377695fd8a9",
+        deprecated=True,
+    )
+    version(
+        "6.2.0",
+        sha256="0399bb6bcad5f31ad2a2a7165ff8c976111707125ca0a9c4b8ccf40bb5eb1635",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
     depends_on("r@3:", type=("build", "run"))
     depends_on("curl")
+    depends_on("curl@7.73:", when="@7:")
 
     # (Jan 2025) MacOS ships a very buggy libcurl 8.7.1 so we avoid this until apple updates it
     # See: https://github.com/jeroen/curl/issues/376
