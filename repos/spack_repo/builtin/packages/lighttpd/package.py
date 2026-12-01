@@ -14,8 +14,11 @@ class Lighttpd(CMakePackage):
     homepage = "https://www.lighttpd.net"
     url = "https://download.lighttpd.net/lighttpd/releases-1.4.x/lighttpd-1.4.50.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("1.4.85", sha256="ffb2ab3e3b9e8b0dfadf9a8b2a5c86084afe5cc68ed3cf4d5776c8a7891c58e9")
     version("1.4.69", sha256="657010184c4c470ad98944abbf0a8e2281800fa2bb1836c7a2cd4a8874e97b28")
     version("1.4.55", sha256="065259fb618774df516add13df22a52cac76a8f59e4561f143fe3ec810f4a03a")
     version("1.4.54", sha256="5151d38cb7c4c40effa13710e77ebdbef899f945b062cf32befc02d128ac424c")
@@ -27,7 +30,9 @@ class Lighttpd(CMakePackage):
 
     depends_on("c", type="build")  # generated
 
-    depends_on("pcre")
+    depends_on("pcre", when="@:1.4.69")
+    depends_on("pcre2", when="@1.4.85:")
+    depends_on("pkgconfig", type="build", when="@1.4.85:")
 
     def cmake_args(self):
         return ["-DSBINDIR=bin"]
