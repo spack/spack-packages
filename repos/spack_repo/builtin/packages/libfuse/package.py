@@ -16,9 +16,16 @@ class Libfuse(autotools.AutotoolsPackage, meson.MesonPackage):
     homepage = "https://github.com/libfuse/libfuse"
     url = "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz"
 
+    maintainers("robertexternbrink")
+
     keep_werror = "all"
 
-    version("3.18.2", sha256="55a97cfd8661a9b42ff0123b44af52cac49feaec36987f4d968c046f93b42e1d")
+    version("3.18.3", sha256="a26f46edc8db4e2cbf1b46d36d3e18ea208871671e56434d9ceb8f7887a690d2")
+    version(
+        "3.18.2",
+        sha256="55a97cfd8661a9b42ff0123b44af52cac49feaec36987f4d968c046f93b42e1d",
+        deprecated=True,
+    )
     version("3.16.2", sha256="1bc306be1a1f4f6c8965fbdd79c9ccca021fdc4b277d501483a711cbd7dbcd6c")
     version("3.11.0", sha256="25a00226d2d449c15b2f08467d6d5ebbb2a428260c4ab773721c32adbc6da072")
     version("3.10.5", sha256="e73f75e58da59a0e333d337c105093c496c0fd7356ef3a5a540f560697c9c4e6")
