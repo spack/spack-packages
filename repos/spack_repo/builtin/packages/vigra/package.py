@@ -19,9 +19,16 @@ class Vigra(CMakePackage):
         "https://github.com/ukoethe/vigra/releases/download/Version-1-11-1/vigra-1.11.1-src.tar.gz"
     )
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("master", branch="master")
+    version(
+        "1.12.4",
+        sha256="fa516eeb19f72ae98a6d5a284c033bc0e0070cb73a8c72985696d2ad73a9292a",
+        url="https://github.com/ukoethe/vigra/archive/refs/tags/Version-1-12-4.tar.gz",
+    )
     version("1.11.1", sha256="a5564e1083f6af6a885431c1ee718bad77d11f117198b277557f8558fa461aaf")
 
     variant("png", default=False, description="Include support for PNG images")
@@ -35,6 +42,7 @@ class Vigra(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.12:", type="build", when="@1.12:")
 
     depends_on("libtiff", when="+tiff")
     depends_on("libpng", when="+png")
