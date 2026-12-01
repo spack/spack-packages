@@ -313,6 +313,7 @@ class Lammps(CMakePackage, CudaPackage, ROCmPackage, PythonExtension):
     depends_on("opencl", when="+opencl")
     depends_on("python", when="+python")
     depends_on("python@3.6:", when="@20250402: +python")
+    depends_on("python@3.6:", when="@20250402:", type="build")
     depends_on("mpi", when="+latboltz")
     depends_on("mpi", when="+h5md")
     depends_on("pkg-config", when="+qmmm-xtb")
