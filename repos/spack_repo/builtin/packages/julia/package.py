@@ -27,6 +27,10 @@ class Julia(MakefilePackage):
     maintainers("vchuravy", "haampie", "giordano")
 
     version("master", branch="master")
+    version("1.13.4", sha256="38cddf7585580acdef453986d399da48f3f742cca2b727598ee93e4a548d2c65")
+    version("1.13.3", sha256="081fc9b95522a63baddf86cdae11cfab848bd12a90cf6e171b28c66341d9522e")
+    version("1.13.2", sha256="f17c845192b1f42fe0999711e7465c3b6091196ce4d3870bf578e5cdaf483452")
+    version("1.13.1", sha256="d94e87cc490b3e9016b4247c9f3501d11771b78790fc02cbfa55c670450c4022")
     version("1.13.0", sha256="5558c3328cd15c4ef32d1009ccda9aa43401e0436adf1177d1a34ecb0eb5f926")
 
     version("1.12.7", sha256="12ca8defc0b59097239bd19b3cd080de3e593d3a82f55548bac090fe6b9bbbd9")
