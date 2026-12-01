@@ -14,16 +14,32 @@ class Gpgme(AutotoolsPackage):
     homepage = "https://www.gnupg.org/software/gpgme/index.html"
     url = "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-1.16.0.tar.bz2"
 
-    executables = ["^gpgme-config$"]
+    maintainers("robertexternbrink")
 
-    version("1.20.0", sha256="25a5785a5da356689001440926b94e967d02e13c49eb7743e35ef0cf22e42750")
-    version("1.19.0", sha256="cb58494dc415fba9eeb12b826550ad3190dc92e265c5bb2ae1a21c92841cfd38")
-    version("1.18.0", sha256="361d4eae47ce925dba0ea569af40e7b52c645c4ae2e65e5621bf1b6cdd8b0e9e")
-    version("1.16.0", sha256="6c8cc4aedb10d5d4c905894ba1d850544619ee765606ac43df7405865de29ed0")
-    version("1.12.0", sha256="b4dc951c3743a60e2e120a77892e9e864fb936b2e58e7c77e8581f4d050e8cd8")
+    executables = ["^gpgme-config$", "^gpgme-tool$"]
+
+    version("2.3.1", sha256="2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434")
+    version("1.24.4", sha256="01cdf1b94a80a1a3d37aba1721281b01ceb8fbe9c75d98e7bb8187a1cbf0b24c")
+    # CVE-2026-129975
+    with default_args(deprecated=True):
+        version(
+            "1.20.0", sha256="25a5785a5da356689001440926b94e967d02e13c49eb7743e35ef0cf22e42750"
+        )
+        version(
+            "1.19.0", sha256="cb58494dc415fba9eeb12b826550ad3190dc92e265c5bb2ae1a21c92841cfd38"
+        )
+        version(
+            "1.18.0", sha256="361d4eae47ce925dba0ea569af40e7b52c645c4ae2e65e5621bf1b6cdd8b0e9e"
+        )
+        version(
+            "1.16.0", sha256="6c8cc4aedb10d5d4c905894ba1d850544619ee765606ac43df7405865de29ed0"
+        )
+        version(
+            "1.12.0", sha256="b4dc951c3743a60e2e120a77892e9e864fb936b2e58e7c77e8581f4d050e8cd8"
+        )
 
     depends_on("c", type="build")  # generated
-    depends_on("cxx", type="build")  # generated
+    depends_on("cxx", type="build", when="@:1")
 
     # https://dev.gnupg.org/T5509 - New test t-edit-sign test crashes with GCC 11.1.0
     patch(
@@ -33,15 +49,20 @@ class Gpgme(AutotoolsPackage):
     )
 
     depends_on("gnupg", type="build")
-    depends_on("libgpg-error", type="build")
+    depends_on("gnupg", type="run", when="@2:")
+    depends_on("libgpg-error", type="build", when="@:1.23")
+    depends_on("libgpg-error@1.47:", type=("build", "link"), when="@1.24:")
     depends_on("libassuan@2.4.2:2", type=("build", "link"))
 
     @classmethod
     def determine_version(cls, exe):
-        return Executable(exe)("--version", output=str, error=str).rstrip()
+        output = Executable(exe)("--version", output=str, error=str).strip()
+        return output.splitlines()[0].split()[-1] if output else None
 
     def configure_args(self):
-        """Fix the build when incompatible Qt libraries are installed on the host"""
+        if self.spec.satisfies("@2:"):
+            return ["--disable-languages"]
+        # Keep the bundled C++ API on 1.x without picking up Qt from the host.
         return ["--enable-languages=cpp"]
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
