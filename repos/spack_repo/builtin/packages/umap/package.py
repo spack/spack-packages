@@ -16,6 +16,8 @@ class Umap(CMakePackage):
     url = "https://github.com/LLNL/umap/archive/v2.1.0.tar.gz"
     git = "https://github.com/LLNL/umap.git"
 
+    maintainers("robertexternbrink")
+
     tags = ["e4s"]
 
     license("LGPL-2.1-or-later")
