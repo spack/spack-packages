@@ -14,6 +14,8 @@ class Cjson(CMakePackage):
     git = "https://github.com/DaveGamble/cJSON"
     url = "https://github.com/DaveGamble/cJSON/archive/refs/tags/v1.7.15.zip"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("1.7.18", sha256="cc6d93cc3b659037c34193ecc7be5a874a18c2ac67b24efe82db6a759b486b5d")
