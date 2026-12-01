@@ -1,0 +1,11 @@
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -642,7 +642,7 @@ quotacheck_LDADD = \
+ 	$(COM_ERR_LIBS) \
+ 	$(INTLLIBS) \
+ 	$(RPCLIBS) \
+-	$(TIRPC_LIBS)
++	$(TIRPC_LIBS) -pthread
+ 
+ quota_SOURCES = \
+ 	quota.c \
