@@ -17,6 +17,7 @@ class PerlEmailSender(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("2.603", sha256="9d6f2a4a1b374c0285359996673f919f9aec9519d88c55100679f88b9ebe0075")
     version("2.600", sha256="ecc675d030d79d9a4fb064567ea885c66b17c3862379ad30f8205a281cd8ee29")
 
     depends_on("perl@5.12.0:", type=("build", "link", "run", "test"))
