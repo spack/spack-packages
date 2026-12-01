@@ -16,6 +16,8 @@ class RBiostrings(RPackage):
 
     bioc = "Biostrings"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("2.80.1", commit="bc262d5f452e0724e2f68696387d30e0b33e85b0")
         version("2.78.0", commit="eda5d667ad05a73336d8c83a71f670198433232f")
