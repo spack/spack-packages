@@ -15,8 +15,11 @@ class PerlTimedate(PerlPackage):
     homepage = "https://metacpan.org/release/TimeDate"
     url = "https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/TimeDate-2.33.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.35", sha256="baddd0306ae2e86e9ec28d3de5439e514643e80b3735e43bd0fbb426d73304de")
     version("2.33", sha256="c0b69c4b039de6f501b0d9f13ec58c86b040c1f7e9b27ef249651c143d605eb2")
     version("2.30", sha256="75bd254871cb5853a6aa0403ac0be270cdd75c9d1b6639f18ecba63c15298e86")
 
