@@ -13,6 +13,8 @@ class Gtkmm(AutotoolsPackage):
     homepage = "https://www.gtkmm.org/en/"
     url = "https://ftp.acc.umu.se/pub/GNOME/sources/gtkmm/2.16/gtkmm-2.16.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("2.19.7", sha256="7cc8d26f9a0956092e61ecfbb029c5d6223cd7e49d4434653446ff190a990957")
