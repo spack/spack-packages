@@ -17,6 +17,8 @@ class Glusterfs(AutotoolsPackage):
     list_url = "https://download.gluster.org/pub/gluster/glusterfs/"
     list_depth = 2
 
+    maintainers("robertexternbrink")
+
     license("LGPL-3.0-or-later")
 
     version("7.3", sha256="2401cc7c3f5488f6fc5ea09ce2ab30c918612f592571fb3de6124f8482ad4954")
