@@ -913,9 +913,7 @@ class Mfem(Package, CudaPackage, ROCmPackage):
                 sp_lib += [ld_flags_from_library_list(parmetis.libs)]
             if "^netlib-scalapack" in strumpack:
                 scalapack = strumpack["scalapack"]
-                include_dir = join_path(scalapack.prefix, "include")
-                if os.path.isdir(include_dir):
-                    sp_opt += ["-I%s" % include_dir]
+                # 'netlib-scalapack' does not have 'include' directory
                 sp_lib += [ld_flags_from_library_list(scalapack.libs)]
             elif "^scalapack" in strumpack:
                 scalapack = strumpack["scalapack"]
