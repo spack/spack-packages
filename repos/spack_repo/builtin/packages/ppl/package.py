@@ -22,18 +22,24 @@ class Ppl(Package):
     synthesis of linear ranking functions."""
 
     homepage = "https://bugseng.com/ppl"
-    url = "http://bugseng.com/products/ppl/download/ftp/releases/1.1/ppl-1.1.tar.gz"
+    url = "https://support.bugseng.com/ppl/Download/ftp/releases/1.1/ppl-1.1.tar.gz"
 
-    license("GPL-3.0-or-later")
+    maintainers("robertexternbrink")
 
+    license("AGPL-3.0-only", when="@2:")
+    license("GPL-3.0-or-later", when="@:1")
+
+    version("2.0", sha256="8f0927626e614abd7c5095fdb4a84b35af0f1c6399436cf250c0ac66ec2af00a")
     version("1.2", sha256="6bc36dd4a87abc429d8f9c00c53e334e5041a9b0857cfc00dbad6ef14294aac8")
     version("1.1", sha256="46f073c0626234f0b1a479356c0022fe5dc3c9cf10df1a246c9cde81f7cf284d")
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    depends_on("gmp")
+    depends_on("gmp+cxx")
+    depends_on("gmp@6.3.0:", when="@2:")
     depends_on("gmake", type="build")
+    depends_on("m4", type="build", when="@2:")
 
     def install(self, spec, prefix):
         configure("--prefix=%s" % prefix, "--with-gmp=%s" % spec["gmp"].prefix)
