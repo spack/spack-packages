@@ -1,0 +1,14 @@
+--- a/vsf_findlibs.sh
++++ b/vsf_findlibs.sh
+@@ -22,10 +22,7 @@
+   # AIX ends shared libraries with .a
+   locate_library /usr/lib/libpam.a && echo "-lpam";
+ else
+-  locate_library /lib/libcrypt.so && echo "-lcrypt";
+-  locate_library /usr/lib/libcrypt.so && echo "-lcrypt";
+-  locate_library /usr/lib64/libcrypt.so && echo "-lcrypt";
+-  locate_library /lib/x86_64-linux-gnu/libcrypt.so && echo "-lcrypt";
++  echo "-lcrypt";
+ fi
+
+ # Look for the dynamic linker library. Needed by older RedHat when
