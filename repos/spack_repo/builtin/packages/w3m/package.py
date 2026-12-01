@@ -31,16 +31,31 @@ class W3m(AutotoolsPackage):
     license("MIT")
 
     version(
+        "0.5.6",
+        sha256="8dd652cd3f31817d68c7263c34eeffb50118c80be19e1159bf8cbf763037095e",
+        url="https://git.sr.ht/~rkta/w3m/archive/v0.5.6.tar.gz",
+    )
+    version(
         "0.5.3.git20230121",
         sha256="8f0592e1cf7cf1de053e22c114cd79b85ebdb8dab925be7d343a130343b97c25",
+        deprecated=True,
     )
-    version("0.5.3", sha256="e994d263f2fd2c22febfbe45103526e00145a7674a0fda79c822b97c2770a9e3")
+    version(
+        "0.5.3",
+        sha256="e994d263f2fd2c22febfbe45103526e00145a7674a0fda79c822b97c2770a9e3",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
     # mandatory dependency
     depends_on("bdw-gc")
+    depends_on("pkgconfig", when="@0.5.4:", type="build")
+    depends_on("perl", when="@0.5.4:", type=("build", "run"))
+    depends_on("openssl", when="@0.5.4:")
+    depends_on("zlib-api", when="@0.5.4:")
+    depends_on("gettext", when="@0.5.5:", type=("build", "link"))
 
     # termlib
     variant(
@@ -91,12 +106,18 @@ class W3m(AutotoolsPackage):
                 return
 
     def configure_args(self):
-        args = ["ac_cv_search_gettext=no", "--enable-unicode"]
+        args = ["--enable-unicode"]
+        if self.spec.satisfies("@0.5.4:"):
+            args.append(f"--with-ssl={self.spec['openssl'].prefix}")
+        if self.spec.satisfies("@:0.5.4"):
+            args.append("ac_cv_search_gettext=no")
 
         self._add_arg_for_variant(args, "termlib", ("termcap", "ncurses"))
         if "+image" in self.spec:
             args.append("--enable-image")
             self._add_arg_for_variant(args, "imagelib", ("gdk-pixbuf", "imlib2"))
+        elif self.spec.satisfies("@0.5.4:"):
+            args.append("--disable-image")
 
         return args
 
@@ -110,8 +131,10 @@ class W3m(AutotoolsPackage):
     # parallel build causes build failure
     parallel = False
 
-    def build(self, spec, prefix):
-        make("NLSTARGET=scripts/w3mman")
+    @property
+    def build_targets(self):
+        return [] if self.spec.satisfies("@0.5.5:") else ["NLSTARGET=scripts/w3mman"]
 
-    def install(self, spec, prefix):
-        make("NLSTARGET=scripts/w3mman", "install")
+    @property
+    def install_targets(self):
+        return ["install", *self.build_targets]
