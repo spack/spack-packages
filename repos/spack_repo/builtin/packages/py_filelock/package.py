@@ -17,12 +17,15 @@ class PyFilelock(PythonPackage):
     homepage = "https://github.com/tox-dev/py-filelock"
     pypi = "filelock/filelock-3.0.4.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Unlicense", when="@:3.22")
     license("MIT", when="@3.23:")
 
-    version("4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d")
+    version("4.3.2", sha256="4f0a21c70447782453c06bb20a9863ee385ead1abaef22049af79289496851b3")
     with default_args(deprecated=True):
         # https://github.com/tox-dev/filelock/security
+        version("4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d")
         version(
             "3.29.1", sha256="d97e6b1b9757569626c58caa07dc4beb1613f4a2938b1e8cc81afca398906c9e"
         )
@@ -70,6 +73,8 @@ class PyFilelock(PythonPackage):
     depends_on("python@3.9:", when="@3.17:", type=("build", "run"))
     depends_on("python@3.8:", when="@3.12.3:", type=("build", "run"))
 
+    depends_on("py-hatch-fancy-pypi-readme@25.1:", when="@4.2.5:", type="build")
+    depends_on("py-python-sbom@0.1.2: build_backend=hatch", when="@4.2.10:", type="build")
     depends_on("py-hatch-vcs@0.5:", when="@3.19:", type="build")
     depends_on("py-hatch-vcs@0.3:", when="@3.8:", type="build")
     depends_on("py-hatchling@1.29:", when="@3.25.1:", type="build")
