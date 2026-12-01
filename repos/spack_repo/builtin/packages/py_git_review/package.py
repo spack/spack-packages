@@ -13,8 +13,15 @@ class PyGitReview(PythonPackage):
     homepage = "https://docs.openstack.org/infra/git-review"
     pypi = "git-review/git-review-1.25.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version(
+        "2.5.0",
+        sha256="1bcffaef02848a5a3b066e8268c7d700a77cbd8b2e56b128d30f60cd431cf0a8",
+        url="https://files.pythonhosted.org/packages/da/92/ddc922d34061791a4d0fd483ee4ffc5e026e93783b70fe5a29a129d0cf63/git_review-2.5.0.tar.gz",
+    )
     version("2.1.0", sha256="3a6c775645b1fa8c40c49fbfce6f8d7e225a1e797a0aa92912607b1d97e61ed6")
     version("2.0.0", sha256="6e6c86b61334526c5c0f200fdf61957310b0c32208339a38c890db7fe0de5452")
     version("1.28.0", sha256="8e3aabb7b9484063e49c2504d137609401e32ad5128ff2a5cf43e98d5d3dc15a")
@@ -23,6 +30,7 @@ class PyGitReview(PythonPackage):
     version("1.25.0", sha256="087e0a7dc2415796a9f21c484a6f652c5410e6ba4562c36291c5399f9395a11d")
 
     depends_on("python@3.5:", type=("build", "run"), when="@2:")
+    depends_on("python@3.6:", type=("build", "run"), when="@2.3:")
     depends_on("py-setuptools", type=("build"))
     depends_on("py-pbr", type=("build"))
     depends_on("py-pbr@4.1.0:", type=("build"), when="@2:")
