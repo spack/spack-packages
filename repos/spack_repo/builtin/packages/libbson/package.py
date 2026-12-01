@@ -18,7 +18,9 @@ class Libbson(AutotoolsPackage, CMakePackage):
 
     maintainers("michaelkuhn")
 
+    version("2.5.10", sha256="4ffc91ffc7f9811446bbfa467ca3f89d4372f72c8a2c6a0830631a6da09d14d6")
     version("2.3.0", sha256="0ef2c33345482d444ef766ebf3f066b4596bd6867a24ab6889b76dd51cb23878")
+    version("1.30.17", sha256="90c86bf66461ddc14058af98f0073ef3c5970043a4ee79dbf0eec9879a356a2e")
     version("1.27.2", sha256="a53010803e2df097a2ea756be6ece34c8f52cda2c18e6ea21115097b75f5d4bf")
     version("1.24.4", sha256="2f4a3e8943bfe3b8672c2053f88cf74acc8494dc98a45445f727901eee141544")
     version("1.23.4", sha256="209406c91fcf7c63aa633179a0a6b1b36ba237fb77e0470fd81f7299a408e334")
@@ -43,6 +45,7 @@ class Libbson(AutotoolsPackage, CMakePackage):
     depends_on("cxx", type="build")
 
     with when("build_system=cmake"):
+        depends_on("cmake@3.15:", when="@1.24:", type="build")
         depends_on("cmake@3.1:", type="build")
 
     build_system(
