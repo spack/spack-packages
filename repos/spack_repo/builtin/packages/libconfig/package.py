@@ -13,10 +13,13 @@ class Libconfig(AutotoolsPackage):
     homepage = "https://www.hyperrealm.com/libconfig/"
     url = "https://github.com/hyperrealm/libconfig/archive/v1.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     force_autoreconf = True
 
     license("LGPL-2.1-or-later")
 
+    version("1.8.3", sha256="683f723d647befcdb36e1a4a61a83ae8c89dc7959ca872a7407b6c8152104162")
     version("1.8.2", sha256="8e71983761b08c65b15b769b3ec1d980036c461fdfd415c7183378a4b3eac8f4")
     version("1.8.1", sha256="e95798d2992a66ecd547ce3651d7e10642ff2211427c43a7238186ff4c372627")
     version("1.8", sha256="22e13253e652ec583ba0dd5b474bd9c7bd85dc724f2deb0d76a6299c421358ef")
