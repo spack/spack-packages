@@ -14,6 +14,8 @@ class PyGraphviz(PythonPackage):
     homepage = "https://github.com/xflr6/graphviz"
     pypi = "graphviz/graphviz-0.20.3.zip"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("0.20.3", sha256="09d6bc81e6a9fa392e7ba52135a9d49f1ed62526f96499325930e87ca1b5925d")
