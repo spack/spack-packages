@@ -14,7 +14,10 @@ class RAnnotate(RPackage):
 
     bioc = "annotate"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.92.0", commit="80d8e09fb67840d269b2e54e83a0015fdd5db816")  # bioc 3.24
         version("1.78.0", commit="ca6415a463ec682f340ba5d1dc6246a92e836143")
         version("1.76.0", commit="0181d5c41d594e36be06adb6a02302db0ad2c507")
         version("1.74.0", commit="200c71743417792880f8171d59b2ac0ddd3902a8")
