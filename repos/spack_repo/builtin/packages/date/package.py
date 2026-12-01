@@ -13,8 +13,11 @@ class Date(CMakePackage):
     homepage = "https://github.com/HowardHinnant/date"
     url = "https://github.com/HowardHinnant/date/archive/v3.0.0.zip"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("3.0.6", sha256="26473556ef8538b7684f373dd9be3d534bc61fffe36219b99d783687b614bbb0")
     version("3.0.1", sha256="f4300b96f7a304d4ef9bf6e0fa3ded72159f7f2d0f605bdde3e030a0dba7cf9f")
     version("3.0.0", sha256="ddbec664607bb6ec7dd4c7be1f9eefc3d8ce88293ffc9391486ce6ce887ec9b2")
 
@@ -35,6 +38,9 @@ class Date(CMakePackage):
     )
 
     depends_on("cmake@3.7.0:", type="build")
+    depends_on("cmake@3.12:", when="@3.0.6:", type="build")
+    depends_on("c", when="@3.0.6:", type="build")
+    depends_on("cxx", when="@3.0.6:", type="build")
     depends_on("curl", when="+tz tzdb=download")
 
     def cmake_args(self):
