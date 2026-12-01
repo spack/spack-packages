@@ -14,12 +14,18 @@ class PyMunch(PythonPackage):
     homepage = "https://github.com/Infinidat/munch"
     pypi = "munch/munch-2.5.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("4.0.0", sha256="542cb151461263216a4e37c3fd9afc425feeaf38aaa3025cd2a981fadb422235")
     version("2.5.0", sha256="2d735f6f24d4dba3417fa448cae40c6e896ec1fdab6cdb5e6510999758a4dbd2")
     version("2.2.0", sha256="62fb4fb318e965a464b088e6af52a63e0905a50500b770596a939d3855e7aa15")
 
+    depends_on("python@3.6:", when="@3:", type=("build", "run"))
     depends_on("py-pbr@3:", when="@2.5:", type="build")
-    depends_on("py-setuptools@17.1:", when="@2.5:", type=("build", "run"))
+    depends_on("py-setuptools@17.1:", when="@2.5:2", type=("build", "run"))
+    depends_on("py-setuptools@61:", when="@3:", type="build")
     depends_on("py-setuptools", type="build")
-    depends_on("py-six", type=("build", "run"))
+    depends_on("py-six", when="@:3", type=("build", "run"))
+    depends_on("py-importlib-metadata@1.7:", when="@3: ^python@:3.7", type=("build", "run"))
