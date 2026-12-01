@@ -14,8 +14,11 @@ class PyWebsocketClient(PythonPackage):
     homepage = "https://github.com/websocket-client/websocket-client.git"
     pypi = "websocket-client/websocket-client-0.57.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("1.9.2", sha256="0fcb57545848be86992e128218fd96dd87a6769ffdb1a968dff79632b85604d0")
     version("1.8.0", sha256="3239df9f44da632f96012472805d40a23281a991027ce11d2f45a6f24ac4c3da")
     version("1.7.0", sha256="10e511ea3a8c744631d3bd77e61eb17ed09304c413ad42cf6ddfa4c7787e8fe6")
     version("1.6.4", sha256="b3324019b3c28572086c4a319f91d1dcd44e6e11cd340232978c684a7650d0df")
@@ -27,7 +30,10 @@ class PyWebsocketClient(PythonPackage):
     version("0.56.0", sha256="1fd5520878b68b84b5748bb30e592b10d0a91529d5383f74f4964e72b297fd3a")
     version("0.48.0", sha256="18f1170e6a1b5463986739d9fd45c4308b0d025c1b2f9b88788d8f69e8a5eb4a")
 
+    depends_on("python@3.10:", when="@1.9.1:", type=("build", "run"))
+    depends_on("python@3.9:", when="@1.9.0", type=("build", "run"))
     depends_on("python@3.8:", when="@1.6.2:", type=("build", "run"))
+    depends_on("py-setuptools@77:", when="@1.9.1:", type="build")
     depends_on("py-setuptools", type="build")
 
     # Historical dependencies
