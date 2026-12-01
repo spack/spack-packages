@@ -21,6 +21,8 @@ class RDelayedarray(RPackage):
 
     bioc = "DelayedArray"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("0.38.2", commit="63285a4ab9f3b74c894e5f709e9cde408fca78c0")  # bioc 3.23
         version("0.34.1", commit="93033ab216a0503fb48d948e1dae9c8943fab8ea")  # bioc 3.21
