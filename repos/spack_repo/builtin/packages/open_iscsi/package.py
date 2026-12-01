@@ -2,20 +2,31 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+from spack_repo.builtin.build_systems import makefile, meson
 from spack_repo.builtin.build_systems.makefile import MakefilePackage
+from spack_repo.builtin.build_systems.meson import MesonPackage
 
 from spack.package import *
 
 
-class OpenIscsi(MakefilePackage):
+class OpenIscsi(MakefilePackage, MesonPackage):
     """The Open-iSCSI project is a high-performance, transport independent,
     multi-platform implementation of RFC3720 iSCSI."""
 
     homepage = "https://github.com/open-iscsi/"
     url = "https://github.com/open-iscsi/open-iscsi/archive/2.1.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
+    build_system(
+        conditional("makefile", when="@:2.1.7"),
+        conditional("meson", when="@2.1.8:"),
+        default="meson",
+    )
+
+    version("2.1.13", sha256="1c3a8ad7d86e57d247a08c013f5055ef695b3a07ed760d1aea7d90b9f9011602")
     version("2.1.1", sha256="dfc1ea37f230f9d116f5b39c795b35be43002d65c81330ccd3878786532b811b")
     version("2.1.0", sha256="5b381b6a74bef3ca57cd8d5fa7a3ff07d45c8009b0e4aac5ba3a811ff0c48ee4")
     version("2.0.878", sha256="5aeef0069c4a9d7f288269bcf56588d09a3c529a35f865f16dd8119ab8672208")
@@ -24,22 +35,39 @@ class OpenIscsi(MakefilePackage):
 
     depends_on("c", type="build")
 
-    depends_on("gettext")
-    depends_on("uuid")
     depends_on("util-linux")
     depends_on("kmod")
     depends_on("open-isns")
 
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
+    with when("build_system=makefile"):
+        depends_on("gettext")
+        depends_on("uuid")
+        depends_on("autoconf", type="build")
+        depends_on("automake", type="build")
+        depends_on("libtool", type="build")
 
-    def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        env.set("CFLAGS", "-DNO_SYSTEMD")
+    with when("build_system=meson"):
+        depends_on("meson@0.61:", type="build")
+        depends_on("openssl")
+        depends_on("perl", type="build")
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.prepend_path("PATH", self.prefix.sbin)
 
-    def install(self, spec, prefix):
+
+class MakefileBuilder(makefile.MakefileBuilder):
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        env.set("CFLAGS", "-DNO_SYSTEMD")
+
+    def install(self, pkg, spec, prefix):
         etc_dir = join_path(prefix, "etc")
         make("install", f"prefix={prefix}", f"exec_prefix={prefix}", f"etcdir={etc_dir}")
+
+
+class MesonBuilder(meson.MesonBuilder):
+    def meson_args(self):
+        return [
+            "-Dno_systemd=true",
+            f"-Dsysconfdir={self.prefix.etc}",
+            f"-Discsi_sbindir={self.prefix.sbin}",
+        ]
