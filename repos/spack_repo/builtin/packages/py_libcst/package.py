@@ -13,8 +13,11 @@ class PyLibcst(PythonPackage):
     homepage = "https://github.com/Instagram/LibCST"
     pypi = "libcst/libcst-0.4.9.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("1.9.0", sha256="087b58a9afe076bb08e2d726478e1f16cb928d67ffa9092817e033c335de522a")
     version("1.8.6", sha256="f729c37c9317126da9475bdd06a7208eb52fcbd180a6341648b45a56b4ba708b")
     version("0.4.9", sha256="01786c403348f76f274dbaf3888ae237ffb73e6ed6973e65eba5c1fc389861dd")
 
