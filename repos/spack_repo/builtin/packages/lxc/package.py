@@ -17,6 +17,8 @@ class Lxc(AutotoolsPackage):
     homepage = "https://linuxcontainers.org/lxc/"
     url = "https://github.com/lxc/lxc/archive/lxc-4.0.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("4.0.2", sha256="89a9f1c6c9c0c43ffc4ec4d281381d60dcf698af1578effa491be97885ab282a")
