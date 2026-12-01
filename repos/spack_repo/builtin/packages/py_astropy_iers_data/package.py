@@ -16,6 +16,12 @@ class PyAstropyIersData(PythonPackage):
     homepage = "https://github.com/astropy/astropy-iers-data"
     pypi = "astropy-iers-data/astropy_iers_data-0.2024.4.29.0.28.48.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version(
+        "0.2026.11.30.0.36.9",
+        sha256="0810c56ba91fb6acdade88f9c74cadce4d44a3489cf4581def36c78d6d9700cd",
+    )
     version(
         "0.2025.10.27.0.39.10",
         sha256="2a0630f810bcba7978cc5f3f92a45910b5ea95d885302b1879b0132e920302ed",
@@ -42,7 +48,10 @@ class PyAstropyIersData(PythonPackage):
     )
 
     depends_on("python@3.8:")
+    depends_on("python@3.10:", when="@0.2026.3.23.0.51.38:")
+    depends_on("python@3.11:", when="@0.2026.11.2.0.34.55:")
     depends_on("py-hatchling", when="@0.2025.6.9.14.9.37:", type="build")
+    depends_on("py-hatchling@1.5:", when="@0.2025.11.24.0.39.11:", type="build")
     depends_on("py-hatch-vcs", when="@0.2025.6.9.14.9.37:", type="build")
     depends_on("py-setuptools", when="@:0.2025.6.0.39.3", type="build")
     depends_on("py-setuptools-scm", when="@:0.2025.6.0.39.3", type="build")
