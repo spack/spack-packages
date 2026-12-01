@@ -51,6 +51,7 @@ class Davix(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("pkgconfig", type="build")
+    depends_on("python", type="build")
     depends_on("libxml2")
     depends_on("uuid")
     depends_on("openssl")
