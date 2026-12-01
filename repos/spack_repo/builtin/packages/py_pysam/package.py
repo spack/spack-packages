@@ -14,6 +14,8 @@ class PyPysam(PythonPackage):
     homepage = "https://github.com/pysam-developers/pysam"
     pypi = "pysam/pysam-0.14.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("0.24.0", sha256="db0f86c15532ef5dad263748324f45d9a639668e3497d8cabce54ef47a1a78d9")
