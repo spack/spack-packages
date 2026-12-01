@@ -15,6 +15,9 @@ class Wget(AutotoolsPackage, GNUMirrorPackage):
     cron jobs, terminals without X-Windows support, etc."""
 
     homepage = "https://www.gnu.org/software/wget/"
+
+    maintainers("robertexternbrink")
+
     gnu_mirror_path = "wget/wget-1.19.1.tar.gz"
 
     license("GPL-3.0-or-later WITH OpenSSL-Exception")
