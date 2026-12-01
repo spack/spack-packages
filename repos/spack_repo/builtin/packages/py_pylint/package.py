@@ -12,6 +12,8 @@ class PyPylint(PythonPackage):
 
     pypi = "pylint/pylint-1.6.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     import_modules = [
         "pylint",
         "pylint.lint",
@@ -28,18 +30,30 @@ class PyPylint(PythonPackage):
 
     license("GPL-2.0-or-later")
 
-    version("3.3.7", sha256="2b11de8bde49f9c5059452e0c310c079c746a0a8eeaa789e5aa966ecc23e4559")
+    version("4.1.5", sha256="e6f1b42eefe7ac926ea0eb50f9528466610e6d77144a3e32357b992aa1adc6d5")
     version("2.16.2", sha256="13b2c805a404a9bf57d002cd5f054ca4d40b0b87542bdaba5e05321ae8262c84")
-    version("2.15.0", sha256="4f3f7e869646b0bd63b3dfb79f3c0f28fc3d2d923ea220d52620fd625aed92b0")
-    version("2.14.4", sha256="47705453aa9dce520e123a7d51843d5f0032cbfa06870f89f00927aa1f735a4a")
-    version("2.13.5", sha256="dab221658368c7a05242e673c275c488670144123f4bd262b2777249c1c0de9b")
-    version("2.11.1", sha256="2c9843fff1a88ca0ad98a256806c82c5a8f86086e7ccbdb93297d86c3f90c436")
-    version("2.8.2", sha256="586d8fa9b1891f4b725f587ef267abe2a1bad89d6b184520c7f07a253dd6e217")
+
+    with default_args(deprecated=True):
+        version("3.3.7", sha256="2b11de8bde49f9c5059452e0c310c079c746a0a8eeaa789e5aa966ecc23e4559")
+        version(
+            "2.15.0", sha256="4f3f7e869646b0bd63b3dfb79f3c0f28fc3d2d923ea220d52620fd625aed92b0"
+        )
+        version(
+            "2.14.4", sha256="47705453aa9dce520e123a7d51843d5f0032cbfa06870f89f00927aa1f735a4a"
+        )
+        version(
+            "2.13.5", sha256="dab221658368c7a05242e673c275c488670144123f4bd262b2777249c1c0de9b"
+        )
+        version(
+            "2.11.1", sha256="2c9843fff1a88ca0ad98a256806c82c5a8f86086e7ccbdb93297d86c3f90c436"
+        )
+        version("2.8.2", sha256="586d8fa9b1891f4b725f587ef267abe2a1bad89d6b184520c7f07a253dd6e217")
 
     depends_on("python@3.6:", when="@2.8.2:", type=("build", "run"))
     depends_on("python@3.6.2:", when="@2.13.5:", type=("build", "run"))
     depends_on("python@3.7.2:", when="@2.14.0:", type=("build", "run"))
     depends_on("python@3.9.0:", when="@3.3.7:", type=("build", "run"))
+    depends_on("python@3.10:", when="@4:", type=("build", "run"))
     depends_on("py-setuptools-scm", when="@2.8.2", type="build")
     depends_on("py-setuptools@17.1:", type="build")
     depends_on("py-setuptools@62.6:62", when="@2.15.0:2", type="build")
@@ -61,9 +75,11 @@ class PyPylint(PythonPackage):
     depends_on("py-astroid@2.11.6:2.11", when="@2.14.2:2.14", type=("build", "run"))
     depends_on("py-astroid@2.12.4:2.13", when="@2.15", type=("build", "run"))
     depends_on("py-astroid@2.14.2:2.15", when="@2.16:2", type=("build", "run"))
-    depends_on("py-astroid@3.3.8:3.3", when="@3.3.7:", type=("build", "run"))
+    depends_on("py-astroid@3.3.8:3.3", when="@3.3.7:3", type=("build", "run"))
+    depends_on("py-astroid@4.3.4:4.4.0", when="@4.1.3:", type=("build", "run"))
     depends_on("py-isort@4.2.5:5", when="@2.6:2", type=("build", "run"))
-    depends_on("py-isort@4.2.5:6", when="@3.3.7:", type=("build", "run"))
+    depends_on("py-isort@4.2.5:6", when="@3.3.7:3", type=("build", "run"))
+    depends_on("py-isort@5:5.12,5.13.1:9", when="@4.0.8:", type=("build", "run"))
     depends_on("py-mccabe", type=("build", "run"))
     depends_on("py-mccabe@0.6.0:0.6", when="@2.3.1:2.11", type=("build", "run"))
     depends_on("py-mccabe@0.6.0:0.7", when="@2.13:", type=("build", "run"))
