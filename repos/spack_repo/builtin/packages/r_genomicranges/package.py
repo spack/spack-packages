@@ -23,6 +23,8 @@ class RGenomicranges(RPackage):
 
     bioc = "GenomicRanges"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("1.64.0", commit="ac531f1ce56cc9119075d1c6862c68ad33f98536")  # bioc 3.23
         version("1.62.1", commit="ce11a45400f198fbede382bf1f0ad137ef2d8a96")  # bioc 3.22
