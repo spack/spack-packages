@@ -14,8 +14,11 @@ class Igraph(CMakePackage, AutotoolsPackage):
     homepage = "https://igraph.org/"
     url = "https://github.com/igraph/igraph/releases/download/0.7.1/igraph-0.7.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version("1.0.1", sha256="969f2d7d22f67e788d8638c9a8c96615f50d7819c08978b3ef4a787bb6daa96c")
     version("0.10.15", sha256="03ba01db0544c4e32e51ab66f2356a034394533f61b4e14d769b9bbf5ad5e52c")
     version("0.10.13", sha256="c6dc44324f61f52c098bedb81f6a602365d39d692d5068ca4fc3734b2a15e64c")
     version("0.10.6", sha256="99bf91ee90febeeb9a201f3e0c1d323c09214f0b5f37a4290dc3b63f52839d6d")
@@ -27,6 +30,7 @@ class Igraph(CMakePackage, AutotoolsPackage):
         conditional("cmake", when="@0.9:"), conditional("autotools", when="@:0.8"), default="cmake"
     )
 
+    depends_on("cmake@3.18:", type="build", when="@1:")
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
