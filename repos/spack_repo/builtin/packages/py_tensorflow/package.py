@@ -964,9 +964,9 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
             filter_file(before, after, ".bazelrc")
 
         # https://github.com/google/highway/issues/2705
-        # Highway 1.3.0 cannot compile newer CPU targets correctly with Clang 22+.
+        # Highway 1.3.0 and 1.4.0 cannot compile newer CPU targets correctly with Clang 22+.
         # Disable targets that require instructions newer than the selected CPU.
-        if spec.satisfies("@2.21 target=x86_64:") and (
+        if spec.satisfies("@2.21: target=x86_64:") and (
             spec.satisfies("+rocm %llvm-amdgpu@7.2:") or spec.satisfies("~rocm %cxx=llvm@22:")
         ):
             if "avx512f" not in spec.target:
@@ -978,7 +978,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
             if disabled_targets:
                 with open(".tf_configure.bazelrc", mode="a") as f:
-                    f.write(f"build --copt=-DHWY_DISABLED_TARGETS=({disabled_targets})\n")
+                    for opt in ("copt", "host_copt"):
+                        f.write(f"build --{opt}=-DHWY_DISABLED_TARGETS=({disabled_targets})\n")
 
     def write_python_toolchain(self):
         # Shebangs are limited to 256 bytes, the python prefix can be longer.
