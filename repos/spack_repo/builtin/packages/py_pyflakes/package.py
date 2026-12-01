@@ -13,8 +13,11 @@ class PyPyflakes(PythonPackage):
     homepage = "https://github.com/PyCQA/pyflakes"
     pypi = "pyflakes/pyflakes-2.4.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("4.1.0", sha256="592beb57058eb82eb190fb7514f2081c555c51000b029ff71286a681e6cf2f83")
     version("3.4.0", sha256="b24f96fafb7d2ab0ec5075b7350b3d2d2218eab42003821c06344973d3ea2f58")
     version("3.1.0", sha256="a0aae034c444db0071aa077972ba4768d40c830d9539fd45bf4cd3f8f6992efc")
     version("3.0.1", sha256="ec8b276a6b60bd80defed25add7e439881c19e64850afd9b346283d4165fd0fd")
@@ -37,6 +40,8 @@ class PyPyflakes(PythonPackage):
     version("0.9.1", sha256="baad29ac1e884c7077eb32ed1d9ee5cf30bf4b888329e1fcb51b9aa5298cb3b9")
     version("0.9.0", sha256="4c4d73085ce5de9d8147011c060d129659baa1111d1a5a3035f2bd03f2976538")
 
+    depends_on("python@3.11:", type=("build", "run"), when="@4.1:")
+    depends_on("python@3.10:", type=("build", "run"), when="@4:")
     depends_on("python@3.9:", type=("build", "run"), when="@3.3:")
     depends_on("python@3.8:", type=("build", "run"), when="@3.1:")
     depends_on("python@3.6:", type=("build", "run"), when="@2.5:")
