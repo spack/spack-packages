@@ -12,8 +12,11 @@ class PyCelery(PythonPackage):
 
     pypi = "celery/celery-5.3.6.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("5.7.0", sha256="6a5dfcf6662287204f009a02002b9e66c83d4105e47ebabdc7079108772fc6f0")
     version("5.3.6", sha256="870cc71d737c0200c397290d730344cc991d13a057534353d124c9380267aab9")
     version("5.2.3", sha256="e2cd41667ad97d4f6a2f4672d1c6a6ebada194c619253058b5f23704aaadaa82")
     version("5.0.0", sha256="313930fddde703d8e37029a304bf91429cd11aeef63c57de6daca9d958e1f255")
@@ -52,6 +55,7 @@ class PyCelery(PythonPackage):
     # 's3',
 
     depends_on("python@3.7:", type=("build", "run"), when="@5.2.3:")
+    depends_on("python@3.10:", when="@5.7:", type=("build", "run"))
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))
 
     depends_on("py-setuptools", type=("build", "run"))
@@ -59,20 +63,27 @@ class PyCelery(PythonPackage):
 
     depends_on("py-redis@3.2.0:", when="+redis", type=("build", "run"))
     depends_on("py-redis@3.4.1:3,4.0.2:", when="@5.2.3:+redis", type=("build", "run"))
+    depends_on("py-kombu+redis", when="@5.7: +redis", type=("build", "run"))
     depends_on("py-sqlalchemy", when="+sqlalchemy", type=("build", "run"))
+    depends_on("py-sqlalchemy@1.4.54:2.1", when="@5.7: +sqlalchemy", type=("build", "run"))
 
     depends_on("py-click@7.0:7", when="@5.0.0:5.0", type=("build", "run"))
     depends_on("py-click@8.0.3:8", when="@5.2", type=("build", "run"))
     depends_on("py-click@8.1.2:", when="@5.3:", type=("build", "run"))
+    depends_on("py-click@8.3.1:8", when="@5.7:", type=("build", "run"))
     depends_on("py-click-didyoumean@0.0.3:", when="@5.0.0:5", type=("build", "run"))
+    depends_on("py-click-didyoumean@0.3.1:", when="@5.7:", type=("build", "run"))
     depends_on("py-click-plugins@1.1.1:", when="@5.0.3:", type=("build", "run"))
+    depends_on("py-click-plugins@1.1.1.2:", when="@5.7:", type=("build", "run"))
     depends_on("py-click-repl@:0.1.6", when="@5.0.0:5.0", type=("build", "run"))
     depends_on("py-click-repl@0.2.0:", when="@5.2.0:", type=("build", "run"))
+    depends_on("py-click-repl@0.4.1:", when="@5.7:", type=("build", "run"))
     depends_on("py-pytz@2019.3:", type=("build", "run"), when="@:5.2")
     depends_on("py-pytz@2021.3:", type=("build", "run"), when="@5.2.3:5.2.99")
     depends_on("py-billiard@3.6.3", type=("build", "run"), when="@:5.0.99")
     depends_on("py-billiard@3.6.4.0:3.99", type=("build", "run"), when="@5.1.0:5.2")
-    depends_on("py-billiard@4.2.0:5.0", type=("build", "run"), when="@5.3.0:")
+    depends_on("py-billiard@4.2.0:5.0", type=("build", "run"), when="@5.3.0:5.6")
+    depends_on("py-billiard@4.3.2:", when="@5.7:", type=("build", "run"))
     depends_on("py-kombu@4.6.11", when="@4.3.0:4", type=("build", "run"))
     depends_on("py-kombu@5.0.0:", when="@5.0", type=("build", "run"))
     depends_on("py-kombu@5.1.0:", when="@5.1", type=("build", "run"))
@@ -84,5 +95,10 @@ class PyCelery(PythonPackage):
     depends_on("py-kombu@5.3.2", when="@5.3.4", type=("build", "run"))
     depends_on("py-kombu@5.3.3", when="@5.3.5", type=("build", "run"))
     depends_on("py-kombu@5.3.4:5.3.5", when="@5.3.6", type=("build", "run"))
+    depends_on("py-kombu@5.7:", when="@5.7:", type=("build", "run"))
     depends_on("py-vine@1.3.0", when="@4.3.0:4", type=("build", "run"))
     depends_on("py-vine@5.0.0:5", when="@5.0.0:5", type=("build", "run"))
+    depends_on("py-vine@5.1.0:5", when="@5.7:", type=("build", "run"))
+    depends_on("py-python-dateutil@=2.9.0.post0", when="@5.7:", type=("build", "run"))
+    depends_on("py-exceptiongroup@1.3.1:", when="@5.7: ^python@:3.10", type=("build", "run"))
+    depends_on("py-tzlocal", when="@5.7:", type=("build", "run"))
