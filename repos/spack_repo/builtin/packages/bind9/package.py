@@ -17,13 +17,26 @@ class Bind9(AutotoolsPackage):
     list_url = "https://downloads.isc.org/isc/bind9/"
     git = "https://gitlab.isc.org/isc-projects/bind9"
 
+    maintainers("robertexternbrink")
+
     license("MPL-2.0", checked_by="wdconinc")
 
     # Only even minor releases are stable
-    version("9.20.0", sha256="cc580998017b51f273964058e8cb3aa5482bc785243dea71e5556ec565a13347")
-    version("9.18.28", sha256="e7cce9a165f7b619eefc4832f0a8dc16b005d29e3890aed6008c506ea286a5e7")
+    version("9.20.31", sha256="9bfecd503ec79209d321053689c794da9f8dba993a24e9cd6bd7aa87cdf4122f")
+    version(
+        "9.20.0",
+        sha256="cc580998017b51f273964058e8cb3aa5482bc785243dea71e5556ec565a13347",
+        deprecated=True,
+    )
+    version(
+        "9.18.28",
+        sha256="e7cce9a165f7b619eefc4832f0a8dc16b005d29e3890aed6008c506ea286a5e7",
+        deprecated=True,
+    )
 
+    depends_on("c", type="build")
     depends_on("pkgconfig", type="build")
+    depends_on("perl", type="build", when="@9.18.28:")  # Generates bind.keys.h.
 
     depends_on("libuv@1.34,1.37:", type="link")
     depends_on("openssl@1.1.1:", type="link")
