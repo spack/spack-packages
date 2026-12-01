@@ -51,6 +51,7 @@ class Mpifileutils(CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3:", type="build", when="@0.12.1:")
 
     depends_on("mpi")
     depends_on("libcircle")
