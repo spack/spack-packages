@@ -20,11 +20,16 @@ class Openldap(AutotoolsPackage):
     homepage = "https://www.openldap.org/"
     url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.6.0.tgz"
 
+    maintainers("robertexternbrink")
+
     license("OLDAP-2.8")
 
-    version("2.6.8", sha256="48969323e94e3be3b03c6a132942dcba7ef8d545f2ad35401709019f696c3c4e")
-    version("2.6.4", sha256="d51704e50178430c06cf3d8aa174da66badf559747a47d920bb54b2d4aa40991")
-    version("2.6.0", sha256="b71c580eac573e9aba15d95f33dd4dd08f2ed4f0d7fc09e08ad4be7ed1e41a4f")
+    version("2.7.2", sha256="aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2")
+    version("2.6.16", sha256="8d8452bc3f56aa7a392c62dd377733f83d1314eed6c52fe44028439a3bb4df18")
+    with default_args(deprecated=True):
+        version("2.6.8", sha256="48969323e94e3be3b03c6a132942dcba7ef8d545f2ad35401709019f696c3c4e")
+        version("2.6.4", sha256="d51704e50178430c06cf3d8aa174da66badf559747a47d920bb54b2d4aa40991")
+        version("2.6.0", sha256="b71c580eac573e9aba15d95f33dd4dd08f2ed4f0d7fc09e08ad4be7ed1e41a4f")
     version("2.4.49", sha256="e3b117944b4180f23befe87d0dcf47f29de775befbc469dcf4ac3dab3311e56e")
     version("2.4.48", sha256="d9523ffcab5cd14b709fcf3cb4d04e8bc76bb8970113255f372bc74954c6074d")
 
@@ -40,7 +45,7 @@ class Openldap(AutotoolsPackage):
         multi=False,
     )
 
-    variant("perl", default=False, description="Perl backend to Slapd")
+    variant("perl", default=False, description="Perl backend to Slapd", when="@:2.6")
     variant("sasl", default=True, description="Build with Cyrus SASL support")
     variant("static", default=False, description="Build static libraries")
     variant("shared", default=True, description="Build shared libraries")
@@ -58,12 +63,12 @@ class Openldap(AutotoolsPackage):
         depends_on("gnutls", when="tls=gnutls")
         depends_on("openssl", when="tls=openssl")
         depends_on("openssl@1.1.1:", when="tls=openssl @2.6.0:")
-        depends_on("unixodbc")
-        depends_on("postgresql")
+        depends_on("unixodbc", when="@:2.6")
+        depends_on("postgresql", when="@:2.6")
         depends_on("berkeley-db")  # for slapd
         depends_on("libtool", type="link")  # links against libltdl
         depends_on("libxcrypt", type="link")
-        depends_on("perl", when="~client_only+perl")  # for slapd
+        depends_on("perl", when="@:2.6 +perl")  # for slapd
         # depends_on('openslp', when='~client_only') # not avail. in spack yet
         # depends_on('Pth', when='~client_only') # not avail. in spack yet
 
@@ -112,16 +117,17 @@ class Openldap(AutotoolsPackage):
             "--enable-modules",
             "--enable-rlookups",
             "--enable-backends=mod",
-            "--disable-sql",
             "--enable-overlays=mod",
             f"--with-tls={self.spec.variants['tls'].value}",
             *self.enable_or_disable("static"),
             *self.enable_or_disable("shared"),
             *self.enable_or_disable("dynamic"),
             *self.with_or_without("cyrus-sasl", variant="sasl"),
-            *self.enable_or_disable("perl"),
             *self.enable_or_disable("wt"),
         ]
+
+        if self.spec.satisfies("@:2.6"):
+            args += ["--disable-sql", *self.enable_or_disable("perl")]
 
         if self.spec.satisfies("@:2.5"):
             args += ["--disable-ndb", "--disable-shell", "--disable-bdb", "--disable-hdb"]
