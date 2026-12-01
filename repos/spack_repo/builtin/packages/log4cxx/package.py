@@ -17,7 +17,12 @@ class Log4cxx(CMakePackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
-    version("1.2.0", sha256="09f4748aa5675ef5c0770bedbf5e00488668933c5a935a43ac5b85be2436c48a")
+    version("1.8.0", sha256="6a2e40dfa6b81a9a814ef2083d181b254f88324efff678368e5e61188a58fd3d")
+    version(
+        "1.2.0",
+        sha256="09f4748aa5675ef5c0770bedbf5e00488668933c5a935a43ac5b85be2436c48a",
+        deprecated=True,
+    )
 
     variant(
         "cxxstd", default="20", description="C++ standard", values=("11", "17", "20"), multi=False
