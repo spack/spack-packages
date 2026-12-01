@@ -47,7 +47,7 @@ class Millepede(MakefilePackage, CMakePackage):
 
     # Fix LAPACK handling
     patch(
-        "https://gitlab.desy.de/millepede/millepede-ii/-/merge_requests/48.diff",
+        "https://gitlab.desy.de/millepede/millepede-ii/-/merge_requests/48/diffs.diff?diff_id=266861",
         sha256="4b151e220012b53bf3ae2c82cd5f736df870b2332e7cfdec60ce13e6788af86a",
         when="@5.0.0",
     )
