@@ -1,0 +1,8 @@
+--- a/src/libkeymap/contextP.h
++++ b/src/libkeymap/contextP.h
+@@ -4,4 +4,5 @@
++#include <bsd/string.h>
+ #include <stdint.h>
+ #include <stdarg.h>
+ #include <sys/ioctl.h>
+ #include <kbdfile.h>

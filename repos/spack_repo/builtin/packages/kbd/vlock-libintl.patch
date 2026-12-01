@@ -1,0 +1,25 @@
+--- a/src/vlock/Makefile.am
++++ b/src/vlock/Makefile.am
+@@ -26,4 +26,5 @@
+ vlock_LDADD = \
+-	$(top_builddir)/src/libcommon/libcommon.a \
+-	@PAM_LIBS@ @PAM_MISC_LIBS@ \
+-	$(CODE_COVERAGE_LIBS)
++	$(top_builddir)/src/libcommon/libcommon.a \
++	@PAM_LIBS@ @PAM_MISC_LIBS@ \
++	$(LTLIBINTL) \
++	$(CODE_COVERAGE_LIBS)
+--- a/src/vlock/Makefile.in
++++ b/src/vlock/Makefile.in
+@@ -425,6 +425,7 @@
+ vlock_LDADD = \
+-	$(top_builddir)/src/libcommon/libcommon.a \
+-	@PAM_LIBS@ @PAM_MISC_LIBS@ \
+-	$(CODE_COVERAGE_LIBS)
+-
++	$(top_builddir)/src/libcommon/libcommon.a \
++	@PAM_LIBS@ @PAM_MISC_LIBS@ \
++	$(LTLIBINTL) \
++	$(CODE_COVERAGE_LIBS)
++
+ all: all-am

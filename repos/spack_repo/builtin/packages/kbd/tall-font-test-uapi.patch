@@ -1,0 +1,30 @@
+Guard tall-font test cases with the same Linux UAPI macros as kdfontop.c.
+
+--- a/tests/libkfont/libkfont-test01.c
++++ b/tests/libkfont/libkfont-test01.c
+@@ -72,0 +73 @@
++#ifdef KD_FONT_OP_GET_TALL
+@@ -113,0 +115 @@
++#endif
+@@ -207,0 +210 @@
++#ifdef KD_FONT_OP_GET_TALL
+@@ -238,0 +242 @@
++#endif
+@@ -273,0 +278 @@
++#ifdef KD_FONT_OP_GET_TALL
+@@ -274,0 +280 @@
++#endif
+--- a/tests/libkfont/libkfont-test05.c
++++ b/tests/libkfont/libkfont-test05.c
+@@ -83,0 +84 @@
++#ifdef KD_FONT_OP_SET_TALL
+@@ -108,0 +110 @@
++#endif
+@@ -162,0 +165 @@
++#ifdef KD_FONT_OP_SET_TALL
+@@ -187,0 +191 @@
++#endif
+@@ -193,0 +198 @@
++#ifdef KD_FONT_OP_SET_TALL
+@@ -194,0 +200 @@
++#endif
