@@ -13,6 +13,8 @@ class PyAstSerialize(PythonPackage):
     homepage = "https://github.com/mypyc/ast_serialize"
     pypi = "ast_serialize/ast_serialize-0.5.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("0.6.0", sha256="aadd3ffcf4858c9726bf3515f7b199c7eadbe504f96028e4a87172c0da65a8fe")
