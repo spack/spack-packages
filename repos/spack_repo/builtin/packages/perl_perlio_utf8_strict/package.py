@@ -13,6 +13,8 @@ class PerlPerlioUtf8Strict(PerlPackage):
     homepage = "https://metacpan.org/pod/PerlIO::utf8_strict"
     url = "http://search.cpan.org/CPAN/authors/id/L/LE/LEONT/PerlIO-utf8_strict-0.002.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Artistic-1.0")
 
     version("0.010", sha256="bcd2848b72df290b5e984fae8b1a6ca96f6d072003cf222389a8c9e8e1c570cd")
