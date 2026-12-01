@@ -13,8 +13,13 @@ class PyTypesPsutil(PythonPackage):
     homepage = "https://github.com/python/typeshed"
     pypi = "types_psutil/types_psutil-7.0.0.20251001.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version(
+        "7.2.2.20261122", sha256="30879c88d871c99f4a632cb17826ce8ec55de2c4884ed84e4f8f293b91c6439e"
+    )
     version(
         "7.2.2.20260408", sha256="e8053450685965b8cd52afb62569073d00ea9967ae78bb45dff5f606847f97f2"
     )
