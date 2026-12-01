@@ -14,8 +14,11 @@ class Libfyaml(AutotoolsPackage):
     homepage = "https://github.com/pantoniou/libfyaml"
     url = "https://github.com/pantoniou/libfyaml/releases/download/v0.5.7/libfyaml-0.5.7.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("0.9.6", sha256="a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483")
     version("0.9", sha256="7731edc5dfcc345d5c5c9f6ce597133991a689dabede393cd77bae89b327cd6d")
     version("0.8", sha256="dc4d4348eedca68e8e2394556d57f71410e7d61791a71cbe178302ebe5f26b99")
     version("0.7.12", sha256="485342c6920e9fdc2addfe75e5c3e0381793f18b339ab7393c1b6edf78bf8ca8")
@@ -24,3 +27,6 @@ class Libfyaml(AutotoolsPackage):
     depends_on("c", type="build")  # generated
 
     depends_on("m4", type="build")
+
+    def configure_args(self):
+        return ["--without-libclang"] if self.spec.satisfies("@0.9.6:") else []
