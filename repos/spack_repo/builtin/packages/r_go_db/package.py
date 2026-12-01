@@ -16,6 +16,8 @@ class RGoDb(RPackage):
     bioc = "GO.db"
     url = "https://www.bioconductor.org/packages/release/data/annotation/src/contrib/GO.db_3.4.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     version(
         "3.21.0",
         url="https://bioconductor.org/packages/3.21/data/annotation/src/contrib/GO.db_3.21.0.tar.gz",
