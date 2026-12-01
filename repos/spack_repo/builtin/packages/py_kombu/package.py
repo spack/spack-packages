@@ -12,8 +12,11 @@ class PyKombu(PythonPackage):
 
     pypi = "kombu/kombu-4.3.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("5.7.0", sha256="31e62fdfd2381caa3422f8e02b84a491d9a2180ddda74507b57f4cb1e1c2c2c9")
     version("5.3.5", sha256="30e470f1a6b49c70dc6f6d13c3e4cc4e178aa6c469ceb6bcd55645385fc84b93")
     version("5.3.4", sha256="0bb2e278644d11dea6272c17974a3dbb9688a949f3bb60aeb5b791329c44fadc")
     version("5.3.3", sha256="1491df826cfc5178c80f3e89dd6dfba68e484ef334db81070eb5cb8094b31167")
@@ -34,6 +37,7 @@ class PyKombu(PythonPackage):
     variant("redis", default=False, description="Use redis transport")
 
     depends_on("python@3.7:", type=("build", "run"), when="@5.2.3:")
+    depends_on("python@3.10:", when="@5.7:", type=("build", "run"))
     depends_on("python@2.7:2.8,3.5:", type=("build", "run"))
 
     depends_on("py-setuptools", type="build")
@@ -46,10 +50,14 @@ class PyKombu(PythonPackage):
     depends_on("py-amqp@5.0.6:5.0.8", when="@5.1.0:5.2.2", type=("build", "run"))
     depends_on("py-amqp@5.0.9:5.1.0", when="@5.2.3:5.2.4", type=("build", "run"))
     depends_on("py-amqp@5.1.1:5.1.99", when="@5.3.0:5.3.5", type=("build", "run"))
+    depends_on("py-amqp@5.4.2:", when="@5.7:", type=("build", "run"))
 
     depends_on("py-vine", when="@5.1.0:", type=("build", "run"))
+    depends_on("py-vine@=5.1.0", when="@5.7:", type=("build", "run"))
+    depends_on("py-tzdata@2026.2:", when="@5.7: platform=windows", type=("build", "run"))
     depends_on("py-importlib-metadata@0.18:", type=("build", "run"), when="^python@:3.7")
     depends_on("py-cached-property", type=("build", "run"), when="^python@:3.7")
 
     depends_on("py-redis@3.4.1:3,4.0.2:", when="+redis", type=("build", "run"))
+    depends_on("py-redis@6.4.0:8", when="@5.7: +redis", type=("build", "run"))
     depends_on("py-backports-zoneinfo@0.2.1:", when="^python@:3.8", type=("build", "run"))
