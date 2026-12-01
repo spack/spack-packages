@@ -19,6 +19,20 @@ from spack.package import *
 #    format returned by platform.system() and 'arch' by platform.machine()
 
 _versions = {
+    "27.0.1.1_4": {
+        "Linux-x86_64": (
+            "005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107",
+            "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+        ),
+        "Linux-aarch64": (
+            "fc6986815165fc9506eb6a01ace00942f5c91c993102355ab01cea3e2de9736d",
+            "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_linux_hotspot_27.0.1.1_4.tar.gz",
+        ),
+        "Darwin-arm64": (
+            "bd5ff11de5e247372e8b27df700938bd02fe8fe81e24cd297e1daeb027d3151b",
+            "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_aarch64_mac_hotspot_27.0.1.1_4.tar.gz",
+        ),
+    },
     "25.0.2_10": {
         "Linux-x86_64": (
             "987387933b64b9833846dee373b640440d3e1fd48a04804ec01a6dbf718e8ab8",
@@ -464,6 +478,9 @@ class Openjdk(Package):
     """The free and opensource java implementation"""
 
     homepage = "https://openjdk.org/"
+
+    maintainers("robertexternbrink")
+
     preferred_prefix = "25."
 
     preferred_defined = False
@@ -485,6 +502,7 @@ class Openjdk(Package):
         description=("symlink system certs if requested, otherwise use default package version"),
     )
 
+    provides("java@27", when="@27.0:27")
     provides("java@25", when="@25.0:25")
     provides("java@21", when="@21.0:21")
     provides("java@17", when="@17.0:17")
