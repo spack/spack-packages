@@ -15,6 +15,8 @@ class RAnnotationdbi(RPackage):
 
     bioc = "AnnotationDbi"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
         version("1.74.0", commit="c7dbd19487bbf100ad1a6ab58b475c5ec001cc4b")  # bioc 3.23
         version("1.70.0", commit="a8184e6a1b0bc175040118c73fd22062ddcd3392")  # bioc 3.21
