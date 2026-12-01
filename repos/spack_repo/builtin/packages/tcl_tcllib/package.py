@@ -19,8 +19,15 @@ class TclTcllib(AutotoolsPackage):
     list_url = "https://sourceforge.net/projects/tcllib/files/tcllib/"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("TCL")
 
+    version(
+        "2.0",
+        sha256="642c2c679c9017ab6fded03324e4ce9b5f4292473b62520e82aacebb63c0ce20",
+        url="https://core.tcl-lang.org/tcllib/uv/tcllib-2.0.tar.xz",
+    )
     version("1.19", sha256="01fe87cf1855b96866cf5394b6a786fd40b314022714b34110aeb6af545f6a9c")
     version("1.18", sha256="72667ecbbd41af740157ee346db77734d1245b41dffc13ac80ca678dd3ccb515")
     version("1.17", sha256="00c16aa28512ff6a67f199ffa5e04acaeb7b8464b2b7dc70ad8d00ce4c8d25ce")
@@ -32,3 +39,15 @@ class TclTcllib(AutotoolsPackage):
     depends_on("fortran", type="build")  # generated
 
     extends("tcl")
+    depends_on("tcl@8.5:", when="@2.0:", type=("build", "run"))
+
+    def build(self, spec, prefix):
+        # Tcllib 2.0's default target also installs the optional C accelerators.
+        if spec.satisfies("@:1"):
+            make("V=1")
+
+    @property
+    def install_targets(self):
+        if self.spec.satisfies("@2.0:"):
+            return ["install-tcl"]
+        return ["install"]
