@@ -18,8 +18,15 @@ class Icedtea(AutotoolsPackage):
     homepage = "https://openjdk.java.net/projects/icedtea/"
     url = "https://icedtea.wildebeest.org/download/source/icedtea-3.4.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version(
+        "3.41.0",
+        sha256="5d26f1d1543aeeee849cff5cb40b9493820a2f76e755957fe2eb2cf0971e2a2a",
+        url="https://icedtea.classpath.org/download/source/icedtea-3.41.0.tar.gz",
+    )
     version("3.9.0", sha256="84a63bc59f4e101ce8fa183060a59c7e8cbe270945310e90c92b8609a9b8bc88")
     version("3.8.0", sha256="ef1a9110294d0a905833f1db30da0c8a88bd2bde8d92ddb711d72ec763cd25b0")
     version("3.7.0", sha256="936302694e193791885e81cf72097eeadee5b68ba220889228b0aafbfb2cb654")
@@ -42,6 +49,25 @@ class Icedtea(AutotoolsPackage):
     depends_on("gmake", type="build")
     depends_on("cups")
     depends_on("java", type="build")
+    with when("@3.41:"):
+        depends_on("java@8", type="build")
+        depends_on("bash", type="build")
+        depends_on("coreutils", type="build")
+        depends_on("cpio", type="build")
+        depends_on("diffutils", type="build")
+        depends_on("file", type="build")
+        depends_on("findutils", type="build")
+        depends_on("gawk", type="build")
+        depends_on("grep", type="build")
+        depends_on("gzip", type="build")
+        depends_on("patch", type="build")
+        depends_on("perl", type="build")
+        depends_on("sed", type="build")
+        depends_on("tar", type="build")
+        depends_on("unzip", type="build")
+        depends_on("which", type="build")
+        depends_on("zip", type="build")
+
     # X11 deps required for building even when headless
     depends_on("libx11", when="~X", type="build")
     depends_on("xproto", when="~X", type="build")
@@ -70,7 +96,9 @@ class Icedtea(AutotoolsPackage):
     depends_on("gtkplus", when="+X")
 
     depends_on("freetype@2:")
-    depends_on("wget", type="build")
+    depends_on("fontconfig", when="@3.41: platform=linux")
+    depends_on("iconv", when="@=3.41.0 platform=linux")
+    depends_on("wget", type="build", when="@:3.40")
     depends_on("giflib")
     depends_on("libpng")
     depends_on("jpeg")
@@ -78,9 +106,38 @@ class Icedtea(AutotoolsPackage):
     depends_on("zlib-api")
     depends_on("alsa-lib", when="platform=linux")
 
+    patch("jdk-gnu-iconv.patch", when="@=3.41.0 platform=linux ^[virtuals=iconv] libiconv")
+
     provides("java@8", when="@3.4.0:3")
 
-    force_autoreconf = True
+    @property
+    def force_autoreconf(self):
+        return self.spec.satisfies("@:3.40")
+
+    resource(
+        name="openjdk-forest",
+        placement="openjdk_forest",
+        sha256="5d098bc40698dec6a19231c23dcbaa614ced036021f55937e907e9e7e36b0fda",
+        url="https://icedtea.classpath.org/download/drops/icedtea8/3.41.0/openjdk-git.tar.xz",
+        expand=False,
+        when="@=3.41.0",
+    )
+    resource(
+        name="shenandoah",
+        placement="shenandoah_src",
+        sha256="a78e752b7b11cfd428349bef6c4acce92947136b5c3ecf5a02f478068019ae8a",
+        url="https://icedtea.classpath.org/download/drops/icedtea8/3.41.0/shenandoah-git.tar.xz",
+        expand=False,
+        when="@=3.41.0 +shenandoah",
+    )
+    resource(
+        name="aarch32",
+        placement="aarch32_src",
+        sha256="1a32e0b0fab41a81497534e07b13516bb906098339a3b872732f7443956f987b",
+        url="https://icedtea.classpath.org/download/drops/icedtea8/3.41.0/aarch32-git.tar.xz",
+        expand=False,
+        when="@=3.41.0 target=arm: ~shenandoah",
+    )
 
     resource(
         name="corba",
@@ -186,6 +243,70 @@ class Icedtea(AutotoolsPackage):
             "--with-jdk-home=" + self.spec["jdk"].home,
         ]
         return args
+
+    @when("@3.41:")
+    def configure_args(self):
+        os.environ["POTENTIAL_CXX"] = os.environ["CXX"]
+        os.environ["POTENTIAL_CC"] = os.environ["CC"]
+        archives = {stage.resource.name: stage.archive_file for stage in self.stage[1:]}
+        args = [
+            "--disable-bootstrap",
+            "--disable-downloading",
+            "--disable-maintainer-mode",
+            "--disable-system-kerberos",
+            "--disable-system-pcsc",
+            "--disable-system-sctp",
+            "--with-jdk-home=" + self.spec["java"].home,
+            "--with-openjdk-src-zip=" + archives["openjdk-forest"],
+        ]
+        if self.spec.satisfies("~X"):
+            args.append("--enable-headless")
+        for backend in ("shenandoah", "aarch32"):
+            if backend in archives:
+                args.extend(
+                    [
+                        "--with-hotspot-build=" + backend,
+                        "--with-hotspot-src-zip=" + archives[backend],
+                    ]
+                )
+        return args
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("@3.41: ~X"):
+            # Configure still checks the X11 headers for a headless build.
+            # Build-only dependencies do not add include paths to the compiler wrapper.
+            x11_prefixes = set()
+            for name in (
+                "xproto",
+                "libx11",
+                "libxext",
+                "libxtst",
+                "libxi",
+                "libxt",
+                "libxinerama",
+                "libxrender",
+                "libxcomposite",
+                "libxau",
+                "libxdmcp",
+            ):
+                dependency = self.spec[name]
+                prefix = dependency.prefix
+                env.append_flags("CPPFLAGS", f"-I{prefix.include}")
+                for directory in (prefix.lib, prefix.lib64):
+                    if os.path.isdir(directory):
+                        env.append_flags("LDFLAGS", f"-L{directory}")
+                x11_prefixes.update(dep.prefix for dep in dependency.traverse(deptype="link"))
+
+            # Xt's pkg-config probe also resolves X11's transitive metadata,
+            # which Spack does not expose through build-only dependency edges.
+            for prefix in sorted(x11_prefixes):
+                # Headless OpenJDK leaves X_CFLAGS empty for its size generator.
+                if os.path.isdir(prefix.include):
+                    env.append_path("SPACK_STORE_INCLUDE_DIRS", prefix.include)
+                for directory in ("lib", "lib64", "share"):
+                    pcdir = join_path(prefix, directory, "pkgconfig")
+                    if os.path.isdir(pcdir):
+                        env.prepend_path("PKG_CONFIG_PATH", pcdir)
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         """Set JAVA_HOME."""

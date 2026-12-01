@@ -1,0 +1,30 @@
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -328 +328 @@
+-ICEDTEA_PATCHES += $(DISTRIBUTION_PATCHES)
++ICEDTEA_PATCHES += $(DISTRIBUTION_PATCHES) patches/spack-jdk-gnu-iconv.patch
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -819 +819 @@
+-	$(DISTRIBUTION_PATCHES)
++	$(DISTRIBUTION_PATCHES) patches/spack-jdk-gnu-iconv.patch
+--- /dev/null
++++ b/patches/spack-jdk-gnu-iconv.patch
+@@ -0,0 +1,17 @@
++--- openjdk/jdk/make/lib/CoreLibraries.gmk
+++++ openjdk/jdk/make/lib/CoreLibraries.gmk
++@@ -551,0 +552 @@
+++    LDFLAGS_SUFFIX_linux := -liconv, \
++--- openjdk/jdk/make/lib/ServiceabilityLibraries.gmk
+++++ openjdk/jdk/make/lib/ServiceabilityLibraries.gmk
++@@ -268,3 +268,3 @@
++     LDFLAGS_SUFFIX_solaris := $(LIBZ) -L $(INSTALL_LIBRARIES_HERE)/jli -ljli $(LIBDL) -lc, \
++-    LDFLAGS_SUFFIX_linux := $(LIBZ) -L $(INSTALL_LIBRARIES_HERE)/jli -ljli $(LIBDL), \
+++    LDFLAGS_SUFFIX_linux := $(LIBZ) -L $(INSTALL_LIBRARIES_HERE)/jli -ljli $(LIBDL) -liconv, \
++     LDFLAGS_SUFFIX_aix := $(LIBZ) -L$(JDK_OUTPUTDIR)/objs -ljli_static $(LIBDL),\
++--- openjdk/jdk/make/lib/Awt2dLibraries.gmk
+++++ openjdk/jdk/make/lib/Awt2dLibraries.gmk
++@@ -1324,2 +1324,3 @@
++                         $(GIFLIB_LDFLAGS) $(LIBJPEG_LDFLAGS) $(PNG_LIBS), \
+++      LDFLAGS_SUFFIX_linux := -liconv, \
++       LDFLAGS_SUFFIX_solaris := -lc, \
