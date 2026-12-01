@@ -16,6 +16,8 @@ class PerlListMoreutilsXs(PerlPackage):
     homepage = "https://metacpan.org/pod/List::MoreUtils::XS"
     url = "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/List-MoreUtils-XS-0.428.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("0.430", sha256="e8ce46d57c179eecd8758293e9400ff300aaf20fefe0a9d15b9fe2302b9cb242")
