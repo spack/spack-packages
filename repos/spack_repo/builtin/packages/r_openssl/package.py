@@ -23,8 +23,11 @@ class ROpenssl(RPackage):
 
     cran = "openssl"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("2.6.0", sha256="5c94c361bca1aece2ba88518042617fd501dc8e5e3da72503a3cef3251cee1a8")
     version("2.4.0", sha256="75ccbde2e52fc3f13c146eab3d30aa3d3a80ab66fa203b9b40d09b1f2a0fcd85")
     version("2.2.1", sha256="25a12328d584212d8d4c095b3d2a71152c5d2bc4adda7a9addb25da01136f78d")
     version("2.0.6", sha256="77f3032a16270f0d1734f269b8d348eedc75b277812854386091143082c1b3f3")
@@ -45,6 +48,20 @@ class ROpenssl(RPackage):
     depends_on("r-askpass", type=("build", "run"), when="@1.2:")
     depends_on("openssl@1.0.1:")
     depends_on("openssl@1.0.2:", when="@2.0.2:")
+    depends_on("ca-certificates-mozilla", type="build", when="@2.5:")
+
+    @run_before("install")
+    def use_packaged_ca_bundle(self):
+        if self.spec.satisfies("@2.5:"):
+            with working_dir(self.stage.source_path):
+                filter_file(
+                    r'^"[^"]*/Rscript(?:\.exe)?" tools/cacert\.R$',
+                    ":",
+                    "configure",
+                    "configure.win",
+                )
+                mkdirp("inst")
+                install(self.spec["ca-certificates-mozilla"].pem_path, "inst/cacert.pem")
 
     def flag_handler(self, name, flags):
         if name == "cflags":
