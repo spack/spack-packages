@@ -19,6 +19,9 @@ class Bzip2(Package, SourcewarePackage):
     and six times faster at decompression."""
 
     homepage = "https://sourceware.org/bzip2/"
+
+    maintainers("robertexternbrink")
+
     sourceware_mirror_path = "bzip2/bzip2-1.0.8.tar.gz"
 
     executables = [r"^bzip2$"]
