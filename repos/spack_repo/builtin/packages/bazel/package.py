@@ -218,6 +218,8 @@ class Bazel(Package):
         env.set("BAZEL_LINKOPTS", "")
         env.set("BAZEL_LINKLIBS", "-lstdc++")
 
+        env.set("EMBED_LABEL", str(self.version))
+
         # https://github.com/bazelbuild/bazel/issues/27349
         # https://github.com/bazelbuild/bazel/issues/27401
         if self.spec.satisfies("@7.6.2:7"):
