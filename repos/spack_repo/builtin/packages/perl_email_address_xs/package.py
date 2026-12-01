@@ -15,7 +15,14 @@ class PerlEmailAddressXs(PerlPackage):
 
     maintainers("EbiArnie")
 
-    version("1.05", sha256="1510b7f10d67201037cd50d22c9d6b26eeca55ededa4cdb46bbca27e59a4ea16")
+    version("1.06", sha256="d8de14fa522bb7467782616114264781876832dbf047de38f2e024ee2e396abe")
+
+    # CVE-2026-120362 was fixed in 1.06.
+    version(
+        "1.05",
+        sha256="1510b7f10d67201037cd50d22c9d6b26eeca55ededa4cdb46bbca27e59a4ea16",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 
