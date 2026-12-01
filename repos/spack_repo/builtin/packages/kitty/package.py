@@ -20,6 +20,8 @@ class Kitty(Package):
     url = "https://github.com/kovidgoyal/kitty/archive/v0.12.3.tar.gz"
     git = "https://github.com/kovidgoyal/kitty.git"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-only")
 
     version("0.12.3", sha256="8d8a1f9c48519e618ac53b614056cf4589edb02fd1d19aa26d5f478e7067887e")
