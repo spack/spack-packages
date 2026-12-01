@@ -12,10 +12,14 @@ class Xrdb(AutotoolsPackage, XorgPackage):
     """xrdb - X server resource database utility."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/app/xrdb"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "app/xrdb-1.1.0.tar.gz"
 
     license("MIT")
 
+    version("1.2.3", sha256="89c3d0a5ee77e3f1b25a3a63cce2a322fe899acb061ed8e0bab6920189b61edd")
     version("1.2.1", sha256="e674f5fb081a023e54878c0aac728dc30feb821207c989cff17a60f0c4a80ced")
     version("1.2.0", sha256="7dec50e243d55c6a0623ff828355259b6a110de74a0c65c40529514324ef7938")
     version("1.1.1", sha256="d19f856296c5f1742a703afc620654efc76fedfb86e1afe0bff9f1038b9e8a47")
@@ -27,5 +31,6 @@ class Xrdb(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
 
     depends_on("xproto@7.0.17:", type="build")
+    depends_on("xproto@7.0.25:", type="build", when="@1.2.3:")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
