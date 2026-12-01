@@ -3,18 +3,32 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.meson import MesonPackage
 
 from spack.package import *
 
 
-class Pangomm(AutotoolsPackage):
+class Pangomm(MesonPackage, AutotoolsPackage):
     """Pangomm is a C++ interface to Pango."""
 
     homepage = "https://www.pango.org/"
     url = "https://ftp.gnome.org/pub/GNOME/sources/pangomm/2.14/pangomm-2.14.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later AND GPL-2.0-or-later")
 
+    build_system(
+        conditional("meson", when="@2.58:"),
+        conditional("autotools", when="@:2.57"),
+        default="meson",
+    )
+
+    version(
+        "2.58.0",
+        sha256="217514c1a65035c2fce6e69e33b0d92bafa2594cc474e995a4473441b10f3a33",
+        url="https://download.gnome.org/sources/pangomm/2.58/pangomm-2.58.0.tar.xz",
+    )
     version("2.43.1", sha256="00483967b4ed0869da09dc0617de45625b9ab846c7b07aa25dfc940a4fc540a4")
     version("2.42.0", sha256="ca6da067ff93a6445780c0b4b226eb84f484ab104b8391fb744a45cbc7edbf56")
     version("2.41.5", sha256="5131830d5b37b181ca4fa8f641ad86faa985c0bb7dcc833c98672d294367b304")
@@ -34,10 +48,14 @@ class Pangomm(AutotoolsPackage):
     version("2.14.0", sha256="baa3b231c9498fb1140254e3feb4eb93c638f07e6e26ae0e36c3699ec14d80fd")
 
     depends_on("cxx", type="build")  # generated
+    depends_on("meson@0.62:", type="build", when="build_system=meson")
 
     depends_on("pango")
-    depends_on("glibmm")
-    depends_on("cairomm")
+    depends_on("pango@1.58:", when="build_system=meson")
+    depends_on("glibmm@:2.66", when="build_system=autotools")
+    depends_on("glibmm@2.68:", when="build_system=meson")
+    depends_on("cairomm@:1.14", when="@:2.40,2.42")
+    depends_on("cairomm@1.15.1:", when="@2.41,2.43:")
 
     def url_for_version(self, version):
         """Handle version-based custom URLs."""
