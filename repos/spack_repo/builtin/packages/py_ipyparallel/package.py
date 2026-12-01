@@ -13,6 +13,9 @@ class PyIpyparallel(PythonPackage):
     homepage = "https://github.com/ipython/ipyparallel"
     pypi = "ipyparallel/ipyparallel-7.1.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("9.2.0", sha256="2b31bb4e94708e7ffb4ee6501d7f5f664df7e1c4c572e91e9e0d12484c6a6910")
     version("8.4.1", sha256="670bbe05755381742e1ea01177dc428ff8f3e94af1f0d5642c9d19f37ca8289b")
     version("8.0.0", sha256="95305a886f2c42e9603c034ea684e5c031d9d4222c66ed6d85eb3ae15d631e4b")
     version("7.1.0", sha256="ea756df0d2485bac19cccb0dbf4cafbc855c922b9b5905b4906e6cfac8b3c648")
@@ -21,17 +24,19 @@ class PyIpyparallel(PythonPackage):
     version("6.2.4", sha256="76c7b028962b0ba762e4e45b450ee3a4353e7221526a8af812e817d7ef6ac065")
 
     depends_on("python@3.6:", type=("build", "run"), when="@7.1:")
+    depends_on("python@3.10:", when="@9.1:", type=("build", "run"))
     depends_on("python@3.5:", type=("build", "run"), when="@6.3:")
     depends_on("python@2.7,3.4:", type=("build", "run"))
 
-    depends_on("py-jupyterlab@3.0:3", type="build", when="@7.1:")
+    # The 9.x source distribution includes the prebuilt Jupyter extensions.
+    depends_on("py-jupyterlab@3.0:3", type="build", when="@7.1:8")
     depends_on("py-packaging", type="build", when="@7.1:8.0.0")
     depends_on("py-setuptools@40.8:", type="build", when="@7.1:8.2")
     depends_on("py-setuptools@:60", type="build", when="@:8.2.0")
     depends_on("py-hatchling@0.25:", type="build", when="@8.4:")
 
     depends_on("py-ipython-genutils", type=("build", "run"), when="@:6.3")
-    depends_on("py-entrypoints", type=("build", "run"), when="@7.1:")
+    depends_on("py-entrypoints", type=("build", "run"), when="@7.1:8")
     depends_on("py-decorator", type=("build", "run"))
     depends_on("py-pyzmq@18:", type=("build", "run"), when="@7.1:")
     depends_on("py-pyzmq@13:", type=("build", "run"))
@@ -44,3 +49,11 @@ class PyIpyparallel(PythonPackage):
     depends_on("py-psutil", type=("build", "run"), when="@7.1:")
     depends_on("py-python-dateutil@2.1:", type=("build", "run"))
     depends_on("py-tqdm", type=("build", "run"), when="@7.1:")
+
+    with when("@9:"):
+        depends_on("py-pyzmq@25:", type=("build", "run"))
+        depends_on("py-traitlets@5:", type=("build", "run"))
+        depends_on("py-ipython@5:", type=("build", "run"))
+        depends_on("py-jupyter-client@7:", type=("build", "run"))
+        depends_on("py-ipykernel@6.9.1:", type=("build", "run"))
+        depends_on("py-tornado@6.1:", type=("build", "run"))
