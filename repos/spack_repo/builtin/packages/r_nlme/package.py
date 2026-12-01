@@ -14,8 +14,11 @@ class RNlme(RPackage):
 
     cran = "nlme"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version("3.1-172", sha256="eef55d70b08d6bf8269f0cc2a3e06d098102ec88d04a40f97c60d9ad6f47eef0")
     version("3.1-169", sha256="51b92f1b543d2eb5915478965dab05a9094e1675a160138d49963eb3a0e7fdb8")
     version("3.1-166", sha256="237a14ee8d78755b11a7efe234b95be40b46fbdd1b4aaf463f6d532be1909762")
     version("3.1-162", sha256="ba6da2575554afa2614c4cba9971f8a9f8a07622d201284cb78899f3d6a2dc67")
