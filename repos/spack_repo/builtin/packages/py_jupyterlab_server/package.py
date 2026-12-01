@@ -15,10 +15,13 @@ class PyJupyterlabServer(PythonPackage):
     homepage = "https://github.com/jupyterlab/jupyterlab_server"
     pypi = "jupyterlab_server/jupyterlab_server-1.2.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
     tags = ["build-tools"]
 
+    version("2.28.1", sha256="0c3c2418d51021ce280916e63dfe4cba8386b4e2787be5c25433c98f560ddb31")
     version("2.28.0", sha256="35baa81898b15f93573e2deca50d11ac0ae407ebb688299d3a5213265033712c")
     version("2.27.3", sha256="eb36caca59e74471988f0ae25c77945610b887f777255aa21f8065def9e51ed4")
     version("2.27.2", sha256="15cbb349dc45e954e09bacf81b9f9bcb10815ff660fb2034ecd7417db3a7ea27")
@@ -35,6 +38,7 @@ class PyJupyterlabServer(PythonPackage):
     version("1.2.0", sha256="5431d9dde96659364b7cc877693d5d21e7b80cea7ae3959ecc2b87518e5f5d8c")
     version("1.1.0", sha256="bac27e2ea40f686e592d6429877e7d46947ea76c08c878081b028c2c89f71733")
 
+    depends_on("python@3.10:", when="@2.28.1:", type=("build", "run"))
     depends_on("python@3.8:", when="@2.25:")
     depends_on("python@3.7:", when="@2.22:")
     depends_on("py-hatchling@1.7:", when="@2.25:", type="build")
@@ -47,7 +51,9 @@ class PyJupyterlabServer(PythonPackage):
 
     depends_on("py-babel@2.10:", when="@2.16.4:", type=("build", "run"))
     depends_on("py-babel", when="@2.5.1:", type=("build", "run"))
-    depends_on("py-importlib-metadata@4.8.3:", when="@2.13: ^python@:3.9", type=("build", "run"))
+    depends_on(
+        "py-importlib-metadata@4.8.3:", when="@2.13:2.28.0 ^python@:3.9", type=("build", "run")
+    )
     depends_on("py-jinja2@3.0.3:", when="@2.11:", type=("build", "run"))
     depends_on("py-jinja2@2.10:", type=("build", "run"))
     depends_on("py-json5@0.9.0:", when="@2.16.4:", type=("build", "run"))
