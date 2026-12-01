@@ -18,8 +18,15 @@ class Scala(Package):
     homepage = "https://www.scala-lang.org/"
     url = "https://downloads.lightbend.com/scala/2.12.1/scala-2.12.1.tgz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version(
+        "3.10.1",
+        sha256="02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9",
+        url="https://github.com/scala/scala3/releases/download/3.10.1/scala3-3.10.1.tar.gz",
+    )
     version("2.13.14", sha256="5af0637545f674686697f1ac7c9046bda6db638b07e23d6cf8932fc56bdb84c1")
     version("2.13.10", sha256="b01461599cd0786042c64b533790f45e51babb91c52dc465d846838e97019cc4")
     version("2.13.1", sha256="6918ccc494e34810a7254ad2c4e6f0e1183784c22e7b4801b7dbc8d1994a04db")
@@ -34,8 +41,13 @@ class Scala(Package):
     version("2.10.6", sha256="54adf583dae6734d66328cafa26d9fa03b8c4cf607e27b9f3915f96e9bcd2d67")
 
     depends_on("java")
+    depends_on("java@17:", when="@3.8:")
 
     def install(self, spec, prefix):
+        if spec.satisfies("@3:"):
+            install_tree(".", prefix)
+            return
+
         def install_dir(dirname):
             install_tree(dirname, join_path(prefix, dirname))
 
