@@ -17,6 +17,9 @@ class Systemd(MesonPackage):
 
     homepage = "https://systemd.io/"
     url = "https://github.com/systemd/systemd/archive/refs/tags/v255.tar.gz"
+
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
     version("256.7", sha256="896d76ff65c88f5fd9e42f90d152b0579049158a163431dd77cdc57748b1d7b0")
