@@ -17,6 +17,8 @@ class RShiny(RPackage):
 
     cran = "shiny"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-only OR custom")
 
     version("1.9.1", sha256="854b6a214f127d652de2e0e02d675fd53209b058c11911f56f8d41382ba654e3")
