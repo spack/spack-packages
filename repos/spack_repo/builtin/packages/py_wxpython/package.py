@@ -14,6 +14,8 @@ class PyWxpython(PythonPackage):
     pypi = "wxpython/wxpython-4.0.6.tar.gz"
     git = "https://github.com/wxWidgets/Phoenix.git"
 
+    maintainers("robertexternbrink")
+
     version("4.2.5", sha256="44e836d1bccd99c38790bb034b6ecf70d9060f6734320560f7c4b0d006144793")
     version("4.2.4", sha256="2eb123979c87bcb329e8a2452269d60ff8f9f651e9bf25c67579e53c4ebbae3c")
     version("4.2.3", sha256="20d6e0c927e27ced85643719bd63e9f7fd501df6e9a8aab1489b039897fd7c01")
