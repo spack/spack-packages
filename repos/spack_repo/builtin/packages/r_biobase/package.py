@@ -15,7 +15,10 @@ class RBiobase(RPackage):
 
     bioc = "Biobase"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("2.74.0", commit="e3ea41485cd7c606e31d56a15aeb4676d95da8e3")  # bioc 3.24
         version("2.68.0", commit="9fd33eac9ba400994ea1786c3d9b2ea3be5b71ee")
         version("2.60.0", commit="8dc10d2d26dc0847740ff2b4f16cc1ae2e936464")
         version("2.58.0", commit="767f2f33f158f233616178e12ce08cdb03d2a5a2")
