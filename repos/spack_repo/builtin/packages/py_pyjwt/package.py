@@ -13,6 +13,8 @@ class PyPyjwt(PythonPackage):
     homepage = "https://github.com/jpadilla/pyjwt"
     pypi = "PyJWT/PyJWT-1.7.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("2.13.0", sha256="41571c89ca91598c79e8ef18a2d07367d4810fbbd6f637794879baf1b7703423")
