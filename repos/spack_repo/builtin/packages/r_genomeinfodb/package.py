@@ -18,7 +18,10 @@ class RGenomeinfodb(RPackage):
 
     bioc = "GenomeInfoDb"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.50.0", commit="76d799038579451bb526712ab0299e61a091b5e3")  # bioc 3.24
         version("1.48.0", commit="44b18f529396a2020b4cdf5a5ec62ca87e122832")  # bioc 3.23
         version("1.44.3", commit="8f47cdf578468b8b4d4cce35a3fc08ab6ef1743e")  # bioc 3.21
         version("1.36.0", commit="c380bb93a5480b48e0efbf6d107cefc10d574438")
@@ -36,6 +39,7 @@ class RGenomeinfodb(RPackage):
     depends_on("r@4.0.0:", type=("build", "run"), when="@1.30.1:")
     depends_on("r@3.1:", type=("build", "run"))
 
+    depends_on("r-biocgenerics@0.59.3:", type=("build", "run"), when="@1.49.1:")
     depends_on("r-biocgenerics@0.53.2:", type=("build", "run"), when="@1.43.1:")
     depends_on("r-biocgenerics@0.37.0:", type=("build", "run"), when="@1.30.1:")
     depends_on("r-biocgenerics@0.13.8:", type=("build", "run"))
