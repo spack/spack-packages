@@ -15,6 +15,8 @@ class Openimageio(CMakePackage):
     git = "https://github.com/AcademySoftwareFoundation/OpenImageIO"
     url = "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/refs/tags/v2.5.14.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("2.5.15.0", sha256="7779ef2c3d03c5ed95e13ff292de85c3f8cee301cd46baad0d2dc83c93bfe85c")
