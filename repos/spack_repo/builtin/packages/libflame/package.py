@@ -128,6 +128,8 @@ class Libflame(LibflameBase):
     url = "https://github.com/flame/libflame/archive/5.1.0.tar.gz"
     git = "https://github.com/flame/libflame.git"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
     version("master", branch="master")
