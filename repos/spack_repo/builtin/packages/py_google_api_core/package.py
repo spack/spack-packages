@@ -13,6 +13,8 @@ class PyGoogleApiCore(PythonPackage):
     homepage = "https://github.com/googleapis/python-api-core"
     pypi = "google-api-core/google_api_core-2.17.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     # 'google.api_core.operations_v1' and 'google.api_core.gapic_v1' require 'grpc'.
     # Leave them out of 'import_modules' to avoid optional dependency.
     import_modules = ["google.api_core", "google.api_core.future"]
