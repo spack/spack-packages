@@ -13,8 +13,11 @@ class PyPluggy(PythonPackage):
     homepage = "https://github.com/pytest-dev/pluggy"
     pypi = "pluggy/pluggy-0.13.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("1.7.0", sha256="d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8")
     version("1.6.0", sha256="7dcc130b76258d33b90f61b658791dede3486c3e6bfb003ee5c9bfb396dd22f3")
     version("1.5.0", sha256="2cffa88e94fdc978c4c574f15f9e59b7f4201d439195c3715ca9e2486f1d0cf1")
     version("1.4.0", sha256="8c85c2876142a764e5b7548e7d9a0e0ddb46f5185161049a79b7e974454223be")
@@ -35,6 +38,7 @@ class PyPluggy(PythonPackage):
         depends_on("py-setuptools-scm")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.10:", when="@1.7:")
         depends_on("python@3.9:", when="@1.6:")
         depends_on("python@3.8:", when="@1.3:")
         depends_on("python@3.7:", when="@1.1:")
