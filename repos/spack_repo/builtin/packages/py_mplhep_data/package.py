@@ -13,13 +13,17 @@ class PyMplhepData(PythonPackage):
     homepage = "https://github.com/scikit-hep/mplhep_data"
     pypi = "mplhep_data/mplhep_data-0.0.3.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("0.1.0", sha256="bf9cdcc65c3a9ce7d8f0e3078ff659ef3fcfde119e625a0f71f21b06edabc4c9")
     version("0.0.5", sha256="4e5c4eae3e423762eb3d4ad542060f1be7f122c18a17164f7fcfedcf943fac7d")
     version("0.0.4", sha256="cd1f3ad3af9dbff33aef9e7406d2130d624a0bd1d5aa5970fc713a6421165a4e")
     version("0.0.3", sha256="b54d257f3f53c93a442cda7a6681ce267277e09173c0b41fd78820f78321772f")
 
     depends_on("python@3.7:", type=("build", "run"))
+    depends_on("python@3.10:", type=("build", "run"), when="@0.1:")
     depends_on("python@3.8:", type=("build", "run"), when="@0.0.4:")
     depends_on("py-setuptools@42:", type="build")
     depends_on("py-setuptools-scm@3.4:+toml", type="build")
