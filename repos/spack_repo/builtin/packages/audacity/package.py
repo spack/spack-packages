@@ -17,6 +17,8 @@ class Audacity(CMakePackage):
     homepage = "https://audacity.sourceforge.net"
     url = "https://github.com/audacity/audacity/archive/Audacity-2.4.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-or-later")
 
     version("2.4.2", sha256="cdb4800c8e9d1d4ca19964caf8d24000f80286ebd8a4db566c2622449744c099")
