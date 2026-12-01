@@ -25,7 +25,10 @@ class RBiomart(RPackage):
 
     bioc = "biomaRt"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("2.70.0", commit="e0c959c9b5862ae79a97b998842618490acbac77")  # bioc 3.24
         version("2.68.0", commit="ff932091e5b80231208c17a18a96aba780ebd5fa")  # bioc 3.23
         version("2.64.0", commit="ef2f165e35b76c61133efeeb84e0107b4effff29")  # bioc 3.21
         version("2.56.0", commit="91ca89eff52e63c225f7e4eb24b765d08faf3ed9")
