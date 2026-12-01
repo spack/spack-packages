@@ -15,8 +15,11 @@ class PyMlDtypes(PythonPackage):
     pypi = "ml_dtypes/ml_dtypes-0.3.1.tar.gz"
     git = "https://github.com/jax-ml/ml_dtypes.git"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("0.7.0", tag="v0.7.0", commit="cdf3a65e61de720c7da08df451894c8cbfdfd2ac")
     version("0.6.0", tag="v0.6.0", commit="6bc762dd106292e1aa0d5de98d3867d6b642f209")
     version("0.5.1", tag="v0.5.1", commit="560866cfbb44990c9c68b82e878bf8ee7972a595")
     version("0.4.0", tag="v0.4.0", commit="9fc7e6773acb66fa496ed8d476a008a489a4da49")
@@ -37,7 +40,11 @@ class PyMlDtypes(PythonPackage):
     depends_on("cxx", type="build")
 
     depends_on("python@3.9:", when="@0.3:", type=("build", "link", "run"))
+    depends_on("python@3.10:", when="@0.6:", type=("build", "link", "run"))
     depends_on("py-numpy@1.21:", type=("build", "link", "run"))
+    depends_on("py-numpy@2:", when="@0.6:", type=("build", "link", "run"))
+    depends_on("py-numpy@2.1:", when="@0.6: ^python@3.13:", type=("build", "link", "run"))
+    depends_on("py-numpy@2.3:", when="@0.6: ^python@3.14:", type=("build", "link", "run"))
     # https://github.com/jax-ml/ml_dtypes/pull/143
     depends_on("py-numpy@:1", when="@:0.3", type=("build", "link", "run"))
     # Build dependencies are overconstrained, older versions work just fine
