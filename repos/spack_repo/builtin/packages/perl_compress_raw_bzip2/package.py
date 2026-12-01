@@ -13,13 +13,27 @@ class PerlCompressRawBzip2(PerlPackage):
     homepage = "https://metacpan.org/pod/Compress::Raw::Bzip2"
     url = "http://search.cpan.org/CPAN/authors/id/P/PM/PMQS/Compress-Raw-Bzip2-2.081.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version(
+        "2.225",
+        sha256="5547dd4101411630e33fa04e9f43dfda06f55d6f3c3420d6207efaac7bc43633",
+        url="https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Bzip2-2.225.tar.gz",
+    )
     version("2.212", sha256="6caeee843c428f45fa9646ea98dc675470db63dbac0ee3e2d8e9ee4eb58a856d")
     version("2.204", sha256="ee7b490e67e7e2a7a0e8c1e1aa29a9610066149f46b836921149ad1813f70c69")
-    version("2.081", sha256="8692b5c9db91954408e24e805fbfda222879da80d89d9410791421e3e5bc3520")
+
+    # Bundles bzip2 1.0.6, affected by CVE-2019-12900.
+    version(
+        "2.081",
+        sha256="8692b5c9db91954408e24e805fbfda222879da80d89d9410791421e3e5bc3520",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 
     depends_on("bzip2")
     depends_on("perl-extutils-makemaker", type="build")
+    depends_on("perl@5.8:", type=("build", "link", "run", "test"), when="@2.224:")
