@@ -23,8 +23,11 @@ class Lmod(AutotoolsPackage):
     homepage = "https://tacc.utexas.edu/research/tacc-research/lmod"
     url = "https://github.com/TACC/Lmod/archive/9.0.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("9.5", sha256="85472c15590a2f5d89fc5c15cf1446f68c5e1479e2b1c2bd0e46a68ad1c504ac")
     version("9.1.2", sha256="b7277482677a22c3396b88a1290406ca20bb2564c59632403ca98373f132e65a")
     version("9.0.8", sha256="4b3fad3addc799f643f8c7fb56af892757b77594cd24bd9e405b645cdae4dca0")
     version("9.0.5", sha256="7d5b5db9f252dff7469d3a5369b7b58dbbfd4b3a879a97ee21954f26e04b13e3")
@@ -75,6 +78,7 @@ class Lmod(AutotoolsPackage):
     depends_on("tcl", type=("build", "link", "run"))
     depends_on("lua+shared@5.1:")
     depends_on("lua-luaposix", type=("build", "run"))
+    depends_on("lua-luaposix@33:", when="@9.3:", type=("build", "run"))
     depends_on("lua-luafilesystem", type=("build", "run"))
 
     patch("fix_tclsh_paths.patch", when="@:6.4.3")
