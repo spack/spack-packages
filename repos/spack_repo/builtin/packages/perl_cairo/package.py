@@ -13,6 +13,8 @@ class PerlCairo(PerlPackage):
     homepage = "https://metacpan.org/pod/Cairo"
     url = "http://search.cpan.org/CPAN/authors/id/X/XA/XAOC/Cairo-1.106.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("1.109", sha256="8219736e401c2311da5f515775de43fd87e6384b504da36a192f2b217643077f")
