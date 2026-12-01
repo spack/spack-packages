@@ -14,7 +14,10 @@ class RPreprocesscore(RPackage):
 
     bioc = "preprocessCore"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.76.0", commit="e8acdbbf712e40a1e53737df0c519a66e6c3340d")  # bioc 3.24
         version("1.74.0", commit="d5de515d125c057d154a812373caa16423093ef5")  # bioc 3.23
         version("1.70.0", commit="e1bb66460cd9c6413133bece4b3d8cf39d433a34")  # bioc 3.21
         version("1.62.0", commit="a6e3d339bc8204d15db4e750bd98f0313490b658")
