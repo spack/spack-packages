@@ -17,8 +17,17 @@ class Libexif(AutotoolsPackage, SourceforgePackage):
 
     license("LGPL-2.1-or-later", checked_by="wdconinc")
 
-    version("0.6.24", sha256="d47564c433b733d83b6704c70477e0a4067811d184ec565258ac563d8223f6ae")
-    version("0.6.21", sha256="16cdaeb62eb3e6dfab2435f7d7bccd2f37438d21c5218ec4e58efa9157d4d41a")
+    version("0.6.26", sha256="0830ed253fceeb60444fb309598bc8a9491d3007dc054aad3a50a347c5597c57")
+    version(
+        "0.6.24",
+        sha256="d47564c433b733d83b6704c70477e0a4067811d184ec565258ac563d8223f6ae",
+        deprecated=True,
+    )
+    version(
+        "0.6.21",
+        sha256="16cdaeb62eb3e6dfab2435f7d7bccd2f37438d21c5218ec4e58efa9157d4d41a",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
     depends_on("glib")
