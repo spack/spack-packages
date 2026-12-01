@@ -1733,6 +1733,13 @@ class CMakeBuilder(CMakeBuilder):
         if "+strumpack" in self.spec:
             args.append(self.define("STRUMPACK_REQUIRED_PACKAGES", "MPI"))
 
+        # MFEM's default list assumes SuperLU_DIST was built with ParMETIS.
+        if "+superlu-dist" in self.spec and "^parmetis" not in self.spec["superlu-dist"]:
+            required_packages = ["MPI", "METIS", "LAPACK", "BLAS"]
+            if "~metis" in self.spec:
+                required_packages.remove("METIS")
+            args.append(self.define("SuperLUDist_REQUIRED_PACKAGES", required_packages))
+
         # Static MUMPS and STRUMPACK need their dependencies on the link line
         for name, prefix in (("mumps", "MUMPS"), ("strumpack", "STRUMPACK")):
             if f"+{name}" in self.spec and "~shared" in self.spec[name]:
