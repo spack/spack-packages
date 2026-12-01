@@ -794,6 +794,16 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
                 f"a {language} compiler",
             )
 
+        # Externals may not have a gcc dependency node
+        for gcc in spec.dependencies("gcc", deptype="run"):
+            for language in ("c", "cxx", "fortran"):
+                pkg("*").depends_on(
+                    f"gcc-runtime@{gcc.version}:",
+                    when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
+                    type="link",
+                    description=f"Inject gcc-runtime when oneapi is used as a {language} compiler",
+                )
+
         for fortran_virtual in ("fortran-rt", "libifcore@5"):
             pkg("*").depends_on(
                 fortran_virtual,
