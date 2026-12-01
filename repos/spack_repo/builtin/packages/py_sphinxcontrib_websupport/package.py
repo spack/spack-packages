@@ -14,11 +14,31 @@ class PySphinxcontribWebsupport(PythonPackage):
     homepage = "http://sphinx-doc.org/"
     pypi = "sphinxcontrib-websupport/sphinxcontrib-websupport-1.1.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version("2.0.0", sha256="0b7367d3bac6454b1f97e42aa8c4d4d4a1b756d525fc726ebbe5571e033e79cd")
     version("1.1.2", sha256="1501befb0fdf1d1c29a800fdbf4ef5dc5369377300ddbdd16d2cd40e54c6eefc")
     version("1.1.0", sha256="9de47f375baf1ea07cdb3436ff39d7a9c76042c10a769c52353ec46e4e8fc3b9")
     version("1.0.1", sha256="7a85961326aa3a400cd4ad3c816d70ed6f7c740acd7ce5d78cd0a67825072eb9")
 
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))
-    depends_on("py-setuptools", type="build")
+    depends_on("python@3.5:", when="@1.2:", type=("build", "run"))
+    depends_on("python@3.9:", when="@1.2.5:", type=("build", "run"))
+    depends_on("py-setuptools", when="@:1.2.4", type="build")
+    depends_on("py-flit-core@3.7:", when="@1.2.5:", type="build")
+    depends_on("py-sphinxcontrib-serializinghtml", when="@1.2.4:", type=("build", "run"))
+    depends_on("py-jinja2", when="@1.2.5:", type=("build", "run"))
+    depends_on("py-sphinx@5:", when="@1.2.5:", type=("build", "run"))
+
+    def url_for_version(self, version):
+        name = (
+            "sphinxcontrib_websupport"
+            if version >= Version("1.2.5")
+            else "sphinxcontrib-websupport"
+        )
+        return (
+            "https://files.pythonhosted.org/packages/source/s/sphinxcontrib-websupport/"
+            f"{name}-{version}.tar.gz"
+        )
