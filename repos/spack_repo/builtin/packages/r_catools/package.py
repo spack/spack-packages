@@ -18,6 +18,9 @@ class RCatools(RPackage):
 
     cran = "caTools"
 
+    maintainers("robertexternbrink")
+
+    version("1.18.4", sha256="d4c511b7182d385635f9ac3f4f551e57eaa77a5d04e5156759744dfb875a88e6")
     version("1.18.3", sha256="e71b3942a7a239779028b1104c262ec5f70183128638ac7fb649c8d62c0468d8")
     version("1.18.2", sha256="75d61115afec754b053ed1732cc034f2aeb27b13e6e1932aa0f26bf590cf0293")
     version("1.18.1", sha256="ffeba4ffbeed5d491bf79b1fde3477f413341e412f77316af20439f54447c9f9")
