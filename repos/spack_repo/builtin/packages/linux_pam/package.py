@@ -3,26 +3,37 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.meson import MesonPackage
 
 from spack.package import *
 
 
-class LinuxPam(AutotoolsPackage):
+class LinuxPam(AutotoolsPackage, MesonPackage):
     """Linux PAM (Pluggable Authentication Modules for Linux) project."""
 
     homepage = "http://www.linux-pam.org/"
     url = "https://github.com/linux-pam/linux-pam/releases/download/v1.5.2/Linux-PAM-1.5.2.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
-    version("1.6.1", sha256="f8923c740159052d719dbfc2a2f81942d68dd34fcaf61c706a02c9b80feeef8e")
-    version("1.6.0", sha256="fff4a34e5bbee77e2e8f1992f27631e2329bcbf8a0563ddeb5c3389b4e3169ad")
-    version("1.5.3", sha256="7ac4b50feee004a9fa88f1dfd2d2fa738a82896763050cd773b3c54b0a818283")
-    version("1.5.2", sha256="e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d")
-    version("1.5.1", sha256="201d40730b1135b1b3cdea09f2c28ac634d73181ccd0172ceddee3649c5792fc")
-    version("1.5.0", sha256="02d39854b508fae9dc713f7733bbcdadbe17b50de965aedddd65bcb6cc7852c8")
-    version("1.4.0", sha256="cd6d928c51e64139be3bdb38692c68183a509b83d4f2c221024ccd4bcddfd034")
-    version("1.3.1", sha256="eff47a4ecd833fbf18de9686632a70ee8d0794b79aecb217ebd0ce11db4cd0db")
+    build_system(
+        conditional("autotools", when="@:1.6.1"),
+        conditional("meson", when="@1.7:"),
+        default="meson",
+    )
+
+    version("1.7.3", sha256="2ce4765fd49df6693771ef2941f81e33d8ee14b94a81a5c7b369aa3b137b85a5")
+    with default_args(deprecated=True):
+        version("1.6.1", sha256="f8923c740159052d719dbfc2a2f81942d68dd34fcaf61c706a02c9b80feeef8e")
+        version("1.6.0", sha256="fff4a34e5bbee77e2e8f1992f27631e2329bcbf8a0563ddeb5c3389b4e3169ad")
+        version("1.5.3", sha256="7ac4b50feee004a9fa88f1dfd2d2fa738a82896763050cd773b3c54b0a818283")
+        version("1.5.2", sha256="e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d")
+        version("1.5.1", sha256="201d40730b1135b1b3cdea09f2c28ac634d73181ccd0172ceddee3649c5792fc")
+        version("1.5.0", sha256="02d39854b508fae9dc713f7733bbcdadbe17b50de965aedddd65bcb6cc7852c8")
+        version("1.4.0", sha256="cd6d928c51e64139be3bdb38692c68183a509b83d4f2c221024ccd4bcddfd034")
+        version("1.3.1", sha256="eff47a4ecd833fbf18de9686632a70ee8d0794b79aecb217ebd0ce11db4cd0db")
 
     variant("unix", default=True, description="Build pam_unix model")
     variant("selinux", default=False, description="Build with selinux support")
@@ -30,27 +41,30 @@ class LinuxPam(AutotoolsPackage):
     variant("xauth", default=False, description="Build with xauth support")
     variant("openssl", default=False, description="Build with openssl support")
     variant("lastlog", default=False, description="Build pam_lastlog model")
-    variant("regenerate-docu", default=False, description="Regenerate docs")
+    variant("regenerate-docu", default=False, description="Regenerate docs", when="@:1.6.1")
 
     depends_on("pkgconfig", type="build")
     depends_on("libtirpc")
     depends_on("libxcrypt")
     depends_on("xauth", when="+xauth")
+    depends_on("openssl", when="+openssl")
     depends_on("c", type="build")
 
-    with default_args(type="build"):
+    depends_on("meson@0.62:", type="build", when="build_system=meson")
+    depends_on("gettext", when="+nls", type=("build", "link"))
+
+    with default_args(type="build", when="build_system=autotools"):
         depends_on("m4")
         depends_on("autoconf")
         depends_on("automake")
         depends_on("libtool")
-        depends_on("gettext", when="+nls")
         with when("+regenerate-docu"):
             depends_on("bison")
             depends_on("flex")
             depends_on("yacc")
 
     def flag_handler(self, name, flags):
-        if name == "ldflags" and self.spec.satisfies("+nls"):
+        if name == "ldflags" and self.spec.satisfies("+nls build_system=autotools"):
             flags += ["-lintl"]  # Addresses https://github.com/spack/spack/issues/44637
         return (flags, None, None)
 
@@ -68,4 +82,23 @@ class LinuxPam(AutotoolsPackage):
             xauth = self.spec["xauth"]
             args.append(f"--with-xauth={xauth.prefix.bin.xauth}")
 
+        return args
+
+    def meson_args(self):
+        args = [
+            "-Ddocs=disabled",
+            f"-Dsystemdunitdir={self.prefix.lib.systemd.system}",
+            f"-Dvendordir={self.prefix.share.pam}",
+        ]
+        for feature, variant in (
+            ("i18n", "nls"),
+            ("openssl", "openssl"),
+            ("pam_unix", "unix"),
+            ("pam_lastlog", "lastlog"),
+            ("selinux", "selinux"),
+        ):
+            state = "enabled" if self.spec.satisfies(f"+{variant}") else "disabled"
+            args.append(f"-D{feature}={state}")
+        if self.spec.satisfies("+xauth"):
+            args.append(f"-Dxauth={self.spec['xauth'].prefix.bin.xauth}")
         return args
