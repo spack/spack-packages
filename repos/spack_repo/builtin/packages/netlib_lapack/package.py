@@ -274,7 +274,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             args.extend(
                 [
                     self.define("USE_OPTIMIZED_BLAS", True),
-                    self.define("BLAS_LIBRARIES:PATH", self.spec["blas"].libs.joined(";")),
+                    self.define("BLAS_LIBRARIES", self.spec["blas"].libs.joined(";")),
                 ]
             )
 
