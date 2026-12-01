@@ -11,11 +11,18 @@ class PyGoogleAuth(PythonPackage):
     """This library simplifies using Google's various server-to-server
     authentication mechanisms to access Google APIs."""
 
-    homepage = "https://github.com/GoogleCloudPlatform/google-auth-library-python"
+    homepage = "https://github.com/googleapis/google-cloud-python/tree/main/packages/google-auth"
     pypi = "google-auth/google-auth-1.6.3.tar.gz"
+
+    maintainers("robertexternbrink")
 
     license("Apache-2.0")
 
+    version(
+        "2.63.1",
+        sha256="f69f387dba9abe536fec87483a749485f2ef0c81bfa79f609d9873e57054a1a5",
+        url="https://files.pythonhosted.org/packages/source/g/google-auth/google_auth-2.63.1.tar.gz",
+    )
     version("2.27.0", sha256="e863a56ccc2d8efa83df7a80272601e43487fa9a728a376205c86c26aaefa821")
     version("2.20.0", sha256="030af34138909ccde0fbce611afc178f1d65d32fbff281f25738b1fe1c6f3eaa")
     version("2.16.2", sha256="07e14f34ec288e3f33e00e2e3cc40c8942aa5d4ceac06256a28cd8e786591420")
@@ -25,17 +32,25 @@ class PyGoogleAuth(PythonPackage):
 
     variant("aiohttp", default=False, when="@1.22.1:", description="Enables aiohttp support")
 
-    depends_on("py-setuptools", type=("build", "run"))
-    depends_on("py-cachetools@2:5", when="@2.11:", type=("build", "run"))
+    depends_on("py-setuptools", when="@2.63.1:", type="build")
+    depends_on("python@3.10:", when="@2.63.1:", type=("build", "run"))
+    depends_on("py-cryptography@38.0.3:", when="@2.63.1:", type=("build", "run"))
+    depends_on("py-cryptography@41.0.5:", when="@2.63.1: ^python@3.14:", type=("build", "run"))
+
+    depends_on("py-setuptools", when="@:2.27", type=("build", "run"))
+    depends_on("py-cachetools@2:5", when="@2.11:2.27", type=("build", "run"))
     depends_on("py-cachetools@2:4", when="@2.3", type=("build", "run"))
-    depends_on("py-cachetools@2:", type=("build", "run"))
+    depends_on("py-cachetools@2:", when="@:2.27", type=("build", "run"))
     depends_on("py-pyasn1-modules@0.2.1:", type=("build", "run"))
-    depends_on("py-rsa@3.1.4:4", when="@2.3:", type=("build", "run"))
-    depends_on("py-rsa@3.1.4:", type=("build", "run"))
+    depends_on("py-rsa@3.1.4:4", when="@2.3:2.27", type=("build", "run"))
+    depends_on("py-rsa@3.1.4:", when="@:2.27", type=("build", "run"))
     depends_on("py-six@1.9:", when="@:2.22", type=("build", "run"))
     depends_on("py-urllib3@2.0.5:", when="@2.23.1", type=("build", "run"))
     depends_on("py-urllib3@:1", when="@2.18:2.23.0", type=("build", "run"))
 
     with when("+aiohttp"):
+        depends_on("py-aiohttp@3.8:3", when="@2.63.1:", type=("build", "run"))
+        depends_on("py-aiohttp@3.9:3", when="@2.63.1: ^python@3.14:", type=("build", "run"))
+        depends_on("py-requests@2.30:2", when="@2.63.1:", type=("build", "run"))
         depends_on("py-aiohttp@3.6.2:3", type=("build", "run"))
         depends_on("py-requests@2.20:2", when="@1.30.2:", type=("build", "run"))
