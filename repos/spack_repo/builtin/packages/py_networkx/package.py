@@ -15,6 +15,8 @@ class PyNetworkx(PythonPackage):
     pypi = "networkx/networkx-2.4.tar.gz"
     git = "https://github.com/networkx/networkx.git"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
     version("3.6.1", sha256="26b7c357accc0c8cde558ad486283728b65b6a95d85ee1cd66bafab4c8168509")
