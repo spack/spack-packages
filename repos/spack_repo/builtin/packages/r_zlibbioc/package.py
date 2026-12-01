@@ -17,6 +17,14 @@ class RZlibbioc(RPackage):
 
     bioc = "zlibbioc"
 
+    maintainers("robertexternbrink")
+
+    version(
+        "1.54.0",
+        sha256="2d4bb1af0cf42ef8f86766854d859cb80a61156fe091ca23cec34c9f56d98352",
+        url="https://bioconductor.org/packages/3.21/bioc/src/contrib/zlibbioc_1.54.0.tar.gz",
+    )
+
     with default_args(get_full_repo=True):
         version("1.46.0", commit="f475457ece2c2b5fc9e6a91a3084dcba2345ab0a")
         version("1.44.0", commit="d39f0b02fa108ab907b4042c00a114569430a333")
