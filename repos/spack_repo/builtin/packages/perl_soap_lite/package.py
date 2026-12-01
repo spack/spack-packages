@@ -13,8 +13,15 @@ class PerlSoapLite(PerlPackage):
     homepage = "https://metacpan.org/pod/SOAP::Lite"
     url = "http://search.cpan.org/CPAN/authors/id/P/PH/PHRED/SOAP-Lite-1.22.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version(
+        "1.27",
+        sha256="e359106bab1a45a16044a4c2f8049fad034e5ded1517990bc9b5f8d86dddd301",
+        url="https://cpan.metacpan.org/authors/id/P/PH/PHRED/SOAP-Lite-1.27.tar.gz",
+    )
     version("1.22", sha256="92f492f8722cb3002cd1dce11238cee5599bb5bd451a062966df45223d33693a")
 
     depends_on("perl-io-sessiondata", type=("build", "run"))
