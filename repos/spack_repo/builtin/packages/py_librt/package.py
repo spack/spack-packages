@@ -13,6 +13,8 @@ class PyLibrt(PythonPackage):
     homepage = "https://github.com/mypyc/librt"
     pypi = "librt/librt-0.6.3.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT AND PSF-2.0")
 
     version("0.15.0", sha256="4e66cbe84437497d951b799d3e1551291b6fb3d643820a7014b3655d57a59162")
