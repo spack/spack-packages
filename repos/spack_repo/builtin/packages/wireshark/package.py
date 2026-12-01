@@ -14,13 +14,17 @@ class Wireshark(CMakePackage):
     homepage = "https://www.wireshark.org"
     url = "https://www.wireshark.org/download/src/all-versions/wireshark-2.6.0.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
-    version("3.2.1", sha256="589f640058d6408ebbd695a80ebbd6e7bd99d8db64ecda253d27100dfd27e85b")
-    version("3.2.0", sha256="4cfd33a19a454ff4002243e9d04d6afd64280a109a21ae652a192f2be2b1b66c")
-    version("3.1.0", sha256="a7b54f9e35fc69291dcac5104ecbef8260534a75dec5b8105605b6c423fd3de3")
-    version("3.0.8", sha256="b4bd8189934d82330a053c5b10398f2b625b1e1c8818831ab61739b2d7aa7561")
-    version("2.6.0", sha256="711c7f01d27a8817d58277a5487cef3e3c7bab1c8caaf8f4c92aa21015b9117f")
+    version("4.6.10", sha256="268f41bdf8acee561b670217cf6ea74cf9e779477543e59f92f1cd00294a03dd")
+    with default_args(deprecated=True):
+        version("3.2.1", sha256="589f640058d6408ebbd695a80ebbd6e7bd99d8db64ecda253d27100dfd27e85b")
+        version("3.2.0", sha256="4cfd33a19a454ff4002243e9d04d6afd64280a109a21ae652a192f2be2b1b66c")
+        version("3.1.0", sha256="a7b54f9e35fc69291dcac5104ecbef8260534a75dec5b8105605b6c423fd3de3")
+        version("3.0.8", sha256="b4bd8189934d82330a053c5b10398f2b625b1e1c8818831ab61739b2d7aa7561")
+        version("2.6.0", sha256="711c7f01d27a8817d58277a5487cef3e3c7bab1c8caaf8f4c92aa21015b9117f")
 
     variant("libssh", default=False, description="Build with libssh")
     variant("nghttp2", default=False, description="Build with nghttp2")
@@ -41,19 +45,47 @@ class Wireshark(CMakePackage):
     depends_on("libmaxminddb")
     depends_on("libtool@2.2.2:", type="build")
     depends_on("libpcap")
-    depends_on("lua@5.0.0:5.2")
+    depends_on("lua@5.0.0:5.2", when="@:3.2")
+    depends_on("lua@5.3:5.4", when="@4.6:")
     depends_on("krb5")
     depends_on("pkgconfig", type="build")
     depends_on("libssh", when="+libssh")
     depends_on("nghttp2", when="+nghttp2")
-    depends_on("qt@4.8:", when="+qt")
+    depends_on("speexdsp", when="@4.2:")
+    depends_on("qt@4.8:", when="@:3.2 +qt")
+
+    with when("@4.6:"):
+        depends_on("cmake@3.20:", type="build")
+        depends_on("python@3.6:", type="build")
+        depends_on("glib@2.54.0:")
+        depends_on("libgcrypt@1.8.0:")
+        depends_on("libxml2@2.9.7:")
+        depends_on("pcre2")
+        depends_on("qt@5.15:5", when="+qt")
 
     def patch(self):
-        # These try to capture from the network and run not compiled programs
-        filter_file("suite_capture", "", "CMakeLists.txt")
-        filter_file("suite_unittests", "", "CMakeLists.txt")
+        if self.spec.satisfies("@:3.2"):
+            # These try to capture from the network and run not compiled programs
+            filter_file("suite_capture", "", "CMakeLists.txt")
+            filter_file("suite_unittests", "", "CMakeLists.txt")
 
     def cmake_args(self):
+        if self.spec.satisfies("@4.6:"):
+            return [
+                self.define_from_variant("BUILD_wireshark", "qt"),
+                self.define_from_variant("BUILD_ciscodump", "libssh"),
+                self.define_from_variant("BUILD_sshdump", "libssh"),
+                self.define_from_variant("ENABLE_LIBSSH", "libssh"),
+                self.define_from_variant("ENABLE_NGHTTP2", "nghttp2"),
+                self.define(
+                    "ENABLE_APPLICATION_BUNDLE", self.spec.satisfies("platform=darwin +qt")
+                ),
+                self.define("ENABLE_LUA", True),
+                self.define("ENABLE_PCAP", True),
+                self.define("ENABLE_SMI", False),
+                self.define("USE_qt6", False),
+            ]
+
         args = [
             "-DENEABLE_CARES=ON",
             "-DENABLE_GNUTLS=ON",
@@ -99,7 +131,7 @@ class Wireshark(CMakePackage):
 
     @run_after("install")
     def symlink(self):
-        if self.spec.satisfies("platform=darwin"):
+        if self.spec.satisfies("platform=darwin +qt"):
             symlink(
                 join_path(self.prefix, "Wireshark.app/Contents/MacOS/Wireshark"),
                 self.prefix.bin.wireshark,
@@ -107,7 +139,9 @@ class Wireshark(CMakePackage):
 
     @run_after("install")
     def install_headers(self):
-        if self.spec.satisfies("+headers"):
+        if self.spec.satisfies("@4.6: +headers"):
+            cmake("--install", self.build_directory, "--component", "Development")
+        elif self.spec.satisfies("+headers"):
             folders = [
                 ".",
                 "epan/crypt",
