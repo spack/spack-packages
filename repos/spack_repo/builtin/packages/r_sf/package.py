@@ -18,8 +18,11 @@ class RSf(RPackage):
 
     cran = "sf"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only OR MIT")
 
+    version("1.1-3", sha256="58b6ac4fc001ca03d358c1c227f86a52a18822e52abb56a25b548b2f8b74cd59")
     version("1.1-0", sha256="7ce76026eb51c789c123639901ad655273fedea29be508e3afd35000a122da25")
     version("1.0-23", sha256="4a44abad6e94b648b8a31269fa5a5ff862f69a9dfcdd60b8958a5b9ee3bddceb")
     version("1.0-16", sha256="e96e191011cdf2a073c773bdfc50ffd4a5d80f1da0ba1aa05db8015da45a9987")
@@ -36,6 +39,7 @@ class RSf(RPackage):
     depends_on("cxx", type="build")
 
     depends_on("r@3.3.0:", type=("build", "run"))
+    depends_on("r@4.1.0:", type=("build", "run"), when="@1.1-1:")
     depends_on("r-classint@0.2-1:", type=("build", "run"))
     depends_on("r-classint@0.4-1:", type=("build", "run"), when="@0.9-7:")
     depends_on("r-dbi@0.8:", type=("build", "run"))
