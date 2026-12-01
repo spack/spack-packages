@@ -15,8 +15,11 @@ class PyDecorator(PythonPackage):
     homepage = "https://github.com/micheles/decorator"
     pypi = "decorator/decorator-5.1.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version("5.3.2", sha256="d9883f1b8259e3bfc42565d0bc6fdc760012008552aa449f75efd2d48319b82b")
     version("5.3.1", sha256="4cbcdd55a6efadb9dbea26b858f4fb3264567b52d69ca0d25b721b553f60ea82")
     version("5.2.1", sha256="65f266143752f734b0a7cc83c46f4618af75b8c5911b00ccb61d0ac9b6da0360")
     version("5.1.1", sha256="637996211036b6385ef91435e4fae22989472f9d571faba8927ba8253acbc330")
@@ -33,6 +36,7 @@ class PyDecorator(PythonPackage):
     depends_on("python@2.6:2.8,3.2:", type=("build", "run"))
 
     # uses pyproject.toml only
-    depends_on("py-setuptools@77:", when="@5.3.1:", type="build")
+    depends_on("py-setuptools@75.3.4:", when="@5.3.2:", type="build")
+    depends_on("py-setuptools@77:", when="@5.3.1", type="build")
     depends_on("py-setuptools@61:", when="@5.2.1:", type="build")
     depends_on("py-setuptools", type="build")
