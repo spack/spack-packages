@@ -18,6 +18,9 @@ class _7zip(SourceforgePackage, Package):
     """7-Zip is a file archiver for Windows"""
 
     homepage = "https://sourceforge.net/projects/sevenzip/"
+
+    maintainers("robertexternbrink")
+
     sourceforge_mirror_path = "project/sevenzip/7-Zip/21.07/7z2107-src.tar.xz"
     tags = ["windows"]
 
