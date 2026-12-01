@@ -13,8 +13,11 @@ class PyPytestCov(PythonPackage):
     homepage = "https://github.com/pytest-dev/pytest-cov"
     pypi = "pytest_cov/pytest_cov-7.0.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("7.1.0", sha256="30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2")
     version("7.0.0", sha256="33c97eda2e049a0c5298e91f519302a1334c26ac65c1a483d6206fd458361af1")
     version("4.0.0", sha256="996b79efde6433cdbd0088872dbc5fb3ed7fe1578b68cdbba634f14bb8dd0470")
     version("3.0.0", sha256="e7f0f5b1617d2210a2cabc266dfe2f4c75a8d32fb89eafb7ad9d06f6d076d470")
