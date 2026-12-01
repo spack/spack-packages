@@ -18,8 +18,11 @@ class Gradle(Package):
     homepage = "https://gradle.org"
     url = "https://services.gradle.org/distributions/gradle-3.4-all.zip"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("9.9.3", sha256="5b28389b6ce6c651f4b04d7d190462e436afca9282d16c2c646ca416fd9e2747")
     version("8.10.2", sha256="2ab88d6de2c23e6adae7363ae6e29cbdd2a709e992929b48b6530fd0c7133bd6")
     version("8.10.1", sha256="fdfca5dbc2834f0ece5020465737538e5ba679deeff5ab6c09621d67f8bb1a15")
     version("8.10", sha256="682b4df7fe5accdca84a4d1ef6a3a6ab096b3efd5edf7de2bd8c758d95a93703")
@@ -126,6 +129,7 @@ class Gradle(Package):
     version("0.7", sha256="ca902f52f0789ab94762f7081b06461f8d3a03540ab73bf2d642f2d03e8558ef")
 
     depends_on("java")
+    depends_on("java@17:27", when="@9:")
 
     def install(self, spec, prefix):
         install_tree(".", prefix)
