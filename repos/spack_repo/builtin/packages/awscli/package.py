@@ -14,6 +14,9 @@ class Awscli(PythonPackage):
 
     pypi = "awscli/awscli-1.16.308.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("1.46.3", sha256="9b1146f4159bdf98688d900e2ffd0ac05c18f7fb28641c6b0817e64574e3ce1f")
     version("1.45.40", sha256="d1555eed16b08cf3948eda040598f5f4c3c17bd6b7760cea5ba2ce63128cc8e6")
     version("1.29.41", sha256="c029edd2c0bd72fb49cefe1a8f83ce2b46ba31ab45769677f7ba0771461078cb")
     version("1.27.84", sha256="a27a7d1f3efa9dd2acf9d8bd72b939337d53da4ac71721cde6d5dff94aa446f7")
@@ -52,6 +55,13 @@ class Awscli(PythonPackage):
         depends_on("py-rsa@3.1.2:4.7", when="@1.27:")
         depends_on("py-rsa@3.1.2:3.5.0", when="@1.16")
 
-        depends_on("py-s3transfer@0.19", when="@1.45.40:")
+        depends_on("py-s3transfer@0.19", when="@1.45.40:1.45")
         depends_on("py-s3transfer@0.6", when="@1.27:1.29")
         depends_on("py-s3transfer@0.2", when="@1.16")
+
+        # AWS CLI bundles botocore and s3transfer starting with 1.46.
+        depends_on("py-jmespath@0.7.1:1", when="@1.46:")
+        depends_on("py-python-dateutil@2.1:2", when="@1.46:")
+        depends_on("py-urllib3@1.25.4:2", when="@1.46:")
+
+    conflicts("^py-urllib3@=2.2.0", when="@1.46:")
