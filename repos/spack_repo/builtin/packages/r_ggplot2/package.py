@@ -17,8 +17,11 @@ class RGgplot2(RPackage):
 
     cran = "ggplot2"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("4.0.4", sha256="d3d25e95e2b0c5f777d6cef41ace54ffd7c26ebe707f278bde7c916c76d328c9")
     version("4.0.3", sha256="690224bd61642b6222adb109470988e87f786e193cca77a15c0923cf9da73fa5")
     version("4.0.2", sha256="b915244599222a71ea56e256ba3810e444424190dbc37654de08b366ef144412")
     version("3.5.2", sha256="0a30024a2ff3e569412223c8f14563ed504f3e0851de03e42d1b5f73fe1f06bf")
