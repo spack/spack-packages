@@ -123,8 +123,11 @@ class Nwchem(Package):
     depends_on("python@3", type=("build", "link", "run"), when="@7.2.0:")
 
     depends_on("gmake", type="build")
+    depends_on("findutils", type="build")
+    depends_on("grep", type="build", when="@7.2.0:")
     # for the dftd3 resource (bash is also required, not listed here)
     depends_on("tar", type="build")
+    depends_on("gzip", type="build", when="@7.2.0:")
     depends_on("patch", type="build")
 
     def install(self, spec, prefix):
