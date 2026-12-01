@@ -15,6 +15,8 @@ class Libwnck(MesonPackage, AutotoolsPackage):
     list_url = "https://download.gnome.org/sources/libwnck/"
     list_depth = 2
 
+    maintainers("robertexternbrink")
+
     def url_for_version(self, version):
         base = "https://download.gnome.org/sources/libwnck"
         dirname = version.up_to(1) if version >= Version("40") else version.up_to(2)
@@ -23,6 +25,7 @@ class Libwnck(MesonPackage, AutotoolsPackage):
 
     license("GPLv2", checked_by="teaguesterling")
 
+    version("43.3", sha256="6af8ac41a8f067ade1d3caaed254a83423b5f61ad3f7a460fcacbac2e192bdf7")
     version("43.2", sha256="55a7444ec1fbb95c086d40967388f231b5c0bbc8cffaa086bf9290ae449e51d5")
     version("43.0", sha256="905bcdb85847d6b8f8861e56b30cd6dc61eae67ecef4cd994a9f925a26a2c1fe")
     version("40.1", sha256="03134fa114ef3fbe34075aa83678f58aa2debe9fcef4ea23c0779e28601d6611")
@@ -48,6 +51,7 @@ class Libwnck(MesonPackage, AutotoolsPackage):
     )
 
     with default_args(type="build"):
+        depends_on("c", when="@43.3:")
         depends_on("pkgconfig")
         depends_on("gettext", when="@3.31:")
         depends_on("intltool@0.40.6:", when="@:3.24")
@@ -56,8 +60,11 @@ class Libwnck(MesonPackage, AutotoolsPackage):
 
     with default_args(type=("build", "link", "run")):
         depends_on("glib@2")
+        depends_on("glib@2.44:", when="@43.3:")
         depends_on("gdk-pixbuf")
         depends_on("gtkplus@3.22:")
+        depends_on("libx11", when="@43.3:")
+        depends_on("libxi", when="@43.3:")
 
         depends_on("cairo+X+gobject", when="+cairo")
         depends_on("libxres", when="+xres")
