@@ -17,8 +17,11 @@ class Maven(Package):
     list_url = "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("3.10.2", sha256="8ba13121794243e604dbca50439f6ae649ce602675a167129556fd502947b249")
     version("3.9.8", sha256="067672629075b740e3d0a928e21021dd615a53287af36d4ccca44e87e081d102")
     version("3.8.8", sha256="17811e108701af5985bf5167abbd47c06e92c6c6bd1c13a1a1c095c9b4ecc32a")
     version("3.8.4", sha256="2cdc9c519427bb20fdc25bef5a9063b790e4abd930e7b14b4e9f4863d6f9f13c")
@@ -31,6 +34,7 @@ class Maven(Package):
     version("3.0.4", sha256="d35a876034c08cb7e20ea2fbcf168bcad4dff5801abad82d48055517513faa2f")
 
     depends_on("java", type="run")
+    depends_on("java@8:", type="run", when="@3.9:3")
 
     executables = ["^mvn$"]
 
