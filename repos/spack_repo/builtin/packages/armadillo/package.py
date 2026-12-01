@@ -14,10 +14,13 @@ class Armadillo(CMakePackage):
 
     homepage = "https://arma.sourceforge.net/"
     url = "http://sourceforge.net/projects/arma/files/armadillo-8.100.1.tar.xz"
-    git = "https://gitlab.com/conradsnicta/armadillo-code.git"
+    git = "https://gitlab.com/armadillo-lib/armadillo-code.git"
+
+    maintainers("robertexternbrink")
 
     license("Apache-2.0")
 
+    version("15.8.0", sha256="84cba6695fa523a7bf9d46bd20d000c4d4f108fbdc15ba45c294d507f5def880")
     version("15.2.2", sha256="8ee01cd4da55bc07b7bc7d3cba702ac6e8137d384d7e7185f3f4ae1f0c79704f")
     version("15.0.3", sha256="9f55ec10f0a91fb6479ab4ed2b37a52445aee917706a238d170b5220c022fe43")
     version("14.6.3", sha256="ad1e2aa5b90a389ab714e2d00972ce64da42582b17dd89c18935358551e6e205")
