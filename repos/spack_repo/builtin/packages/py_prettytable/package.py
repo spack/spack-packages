@@ -16,6 +16,9 @@ class PyPrettytable(PythonPackage):
     homepage = "https://github.com/jazzband/prettytable"
     pypi = "prettytable/prettytable-0.7.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("3.19.0", sha256="0ecedd6d9a560b330503bef15791b77954fa46b7123203d91e463330b61959ba")
     version("3.16.0", sha256="3c64b31719d961bf69c9a7e03d0c1e477320906a98da63952bc6698d6164ff57")
     version("3.7.0", sha256="ef8334ee40b7ec721651fc4d37ecc7bb2ef55fde5098d994438f0dfdaa385c0c")
     version("3.4.1", sha256="7d7dd84d0b206f2daac4471a72f299d6907f34516064feb2838e333a4e2567bd")
@@ -24,9 +27,12 @@ class PyPrettytable(PythonPackage):
     version("2.2.1", sha256="6d465005573a5c058d4ca343449a5b28c21252b86afcdfa168cdc6a440f0b24c")
     version("0.7.2", sha256="2d5460dc9db74a32bcc8f9f67de68b2c4f4d2f01fa3bd518764c69156d9cacd9")
 
+    depends_on("python@3.10:", when="@3.17:", type=("build", "run"))
+    depends_on("python@3.11:", when="@3.19:", type=("build", "run"))
     depends_on("py-setuptools", type="build", when="@:3.4")
     depends_on("py-hatchling", type="build", when="@3.7:")
     depends_on("py-hatch-vcs", type="build", when="@3.7:")
     depends_on("py-wcwidth", type=("build", "run"), when="@2.4.0:")
+    depends_on("py-wcwidth@0.3.5:", type=("build", "run"), when="@3.18:")
     depends_on("py-importlib-metadata", type=("build", "run"), when="@2: ^python@:3.7")
     depends_on("py-setuptools-scm", type="build", when="@2.4.0:3.4")
