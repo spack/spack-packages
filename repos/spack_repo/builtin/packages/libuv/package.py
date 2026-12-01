@@ -18,9 +18,14 @@ class Libuv(CMakePackage, AutotoolsPackage):
     list_url = "https://dist.libuv.org/dist"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     if sys.platform == "win32":
+        version(
+            "1.53.0", sha256="cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64"
+        )
         version(
             "1.48.0", sha256="7f1db8ac368d89d1baf163bac1ea5fe5120697a73910c8ae6b2fffb3551d59fb"
         )
@@ -43,6 +48,9 @@ class Libuv(CMakePackage, AutotoolsPackage):
             "1.44.0", sha256="d969fc47b8e39ec909d3f8cfa6a6e616e7c370637068ce2d95fdfcbb7f8467f5"
         )
     else:
+        version(
+            "1.53.0", sha256="21425fa398be98b51181a1885df31428092d5435c4373a396351e427322e5f1b"
+        )
         version(
             "1.48.0", sha256="c593139feb9061699fdd2f7fde47bb6c1ca77761ae9ec04f052083f1ef46c13b"
         )
@@ -102,6 +110,7 @@ class Libuv(CMakePackage, AutotoolsPackage):
         # explicitly require ownlibs to indicate we're short
         # circuiting the cmake<->libuv cyclic dependency here
         depends_on("cmake+ownlibs", type="build")
+        depends_on("cmake@3.10:", when="@1.50:", type="build")
 
     conflicts(
         "%gcc@:4.8",
