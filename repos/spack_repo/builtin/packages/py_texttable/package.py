@@ -14,8 +14,11 @@ class PyTexttable(PythonPackage):
     homepage = "https://github.com/foutaise/texttable/"
     pypi = "texttable/texttable-1.6.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("1.7.4", sha256="b5191c88819aa3a6ef1ffdc22cf80cec773692aee9368a8f44f3471902cab9a0")
     version("1.7.0", sha256="2d2068fb55115807d3ac77a4ca68fa48803e84ebb0ee2340f858107a36522638")
     version("1.6.7", sha256="290348fb67f7746931bcdfd55ac7584ecd4e5b0846ab164333f0794b121760f2")
     version("1.6.6", sha256="e106b1204b788663283784fd6e5dfc23f1574b84e518e5d286c1a1e66dabd42c")
