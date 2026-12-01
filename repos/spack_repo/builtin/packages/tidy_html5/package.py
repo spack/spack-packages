@@ -15,7 +15,12 @@ class TidyHtml5(CMakePackage):
     homepage = "https://www.html-tidy.org/"
     url = "https://github.com/htacg/tidy-html5/archive/5.6.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("5.8.0", sha256="59c86d5b2e452f63c5cdb29c866a12a4c55b1741d7025cf2f3ce0cde99b0660e")
     version("5.7.28", sha256="5caa2c769204f506e24ea4986a45abe23f71d14f0fe968314f20065f342ffdba")
     version("5.6.0", sha256="08a63bba3d9e7618d1570b4ecd6a7daa83c8e18a41c82455b6308bc11fe34958")
 
+    depends_on("c", type="build", when="@5.8.0:")
+    depends_on("cxx", type="build", when="@5.8.0:")
     depends_on("cmake@2.8.12:", type="build")
