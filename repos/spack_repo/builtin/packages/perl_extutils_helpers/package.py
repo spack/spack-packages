@@ -13,6 +13,8 @@ class PerlExtutilsHelpers(PerlPackage):
     homepage = "https://metacpan.org/pod/ExtUtils::Helpers"
     url = "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-Helpers-0.026.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("0.028", sha256="c8574875cce073e7dc5345a7b06d502e52044d68894f9160203fcaab379514fe")
