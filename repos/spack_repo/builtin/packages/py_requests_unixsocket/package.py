@@ -13,6 +13,8 @@ class PyRequestsUnixsocket(PythonPackage):
     homepage = "https://github.com/msabramo/requests-unixsocket"
     pypi = "requests-unixsocket/requests-unixsocket-0.2.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("0.4.1", sha256="b2596158c356ecee68d27ba469a52211230ac6fb0cde8b66afb19f0ed47a1995")
