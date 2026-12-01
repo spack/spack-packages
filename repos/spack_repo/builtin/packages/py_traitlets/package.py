@@ -13,6 +13,9 @@ class PyTraitlets(PythonPackage):
     homepage = "https://github.com/ipython/traitlets"
     pypi = "traitlets/traitlets-5.0.4.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("5.16.1", sha256="ed900c2b631aa3a112811139fa97b8d2c3bad5e989656bba4b7e52c7852c18c1")
     version("5.14.3", sha256="9ed0579d3502c94b4b3732ac120375cda96f923114522847de4b3bb98b96b6b7")
     version("5.13.0", sha256="9b232b9430c8f57288c1024b34a8f0251ddcc47268927367a0dd3eeaca40deb5")
     version("5.12.0", sha256="833273bf645d8ce31dcb613c56999e2e055b1ffe6d09168a164bcd91c36d5d35")
@@ -32,6 +35,9 @@ class PyTraitlets(PythonPackage):
     version("4.2.0", sha256="e4c39210f2f2ff7361b86043b6512adbcf6f024b44b501f7b42fd9a23402dea9")
     version("4.1.0", sha256="440e38dfa5d2a26c086d4b427cfb7aed17d0a2dca78bce90c33354da2592af5b")
     version("4.0.0", sha256="0b140b4a94a4f1951887d9bce4650da211f79600fc9fdb422acc90c5bbe0233b")
+
+    depends_on("python@3.10:", when="@5.16:", type=("build", "run"))
+    depends_on("python@3.9:", when="@5.15:", type=("build", "run"))
 
     depends_on("py-hatchling@1.5:", when="@5.5:", type="build")
     depends_on("py-hatchling@0.25:", when="@5.2.1.post0:", type="build")
