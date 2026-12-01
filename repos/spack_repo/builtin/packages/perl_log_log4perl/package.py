@@ -13,7 +13,10 @@ class PerlLogLog4perl(PerlPackage):
     homepage = "https://metacpan.org/pod/Log::Log4perl"
     url = "https://cpan.metacpan.org/authors/id/M/MS/MSCHILLI/Log-Log4perl-1.46.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("1.58", sha256="48765ea8efb096fec1418e6b1ef8379845c607506fe7e63561cd1b41dd3efef6")
     version("1.49", sha256="b739187f519146cb6bebcfc427c64b1f4138b35c5f4c96f46a21ed4a43872e16")
     version("1.46", sha256="31011a17c04e78016e73eaa4865d0481d2ffc3dc22813c61065d90ad73c64e6f")
