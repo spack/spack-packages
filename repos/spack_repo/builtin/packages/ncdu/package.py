@@ -18,8 +18,20 @@ class Ncdu(Package):
     homepage = "https://dev.yorhel.nl/ncdu"
     url = "https://dev.yorhel.nl/download/ncdu-1.11.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version(
+        "2.13.0",
+        sha256="425cd86b1100ebd85c852f9f8a37aaa29a2bd81685ed0c7ff1ca6a7e95a95d7e",
+        url="https://github.com/BratishkaErik/ncdu/releases/download/v2.13.0/ncdu-2.13.0-src.tar.gz",
+    )
+    version(
+        "1.24.1",
+        sha256="23f7f5b2139a5529ffa01c078f623f4077379b334328129c91530ec5089ac420",
+        url="https://github.com/BratishkaErik/ncdu/releases/download/v1.24.1/ncdu-1.24.1-src.tar.gz",
+    )
     version("1.22", sha256="0ad6c096dc04d5120581104760c01b8f4e97d4191d6c9ef79654fa3c691a176b")
     version("1.19", sha256="30363019180cde0752c7fb006c12e154920412f4e1b5dc3090654698496bb17d")
     version("1.18.1", sha256="7c0fa1eb29d85aaed4ba174164bdbb8f011b5c390d017c57d668fc7231332405")
@@ -35,12 +47,45 @@ class Ncdu(Package):
     version("1.8", sha256="42aaf0418c05e725b39b220166a9c604a9c54c0fbf7692c9c119b36d0ed5d099")
     version("1.7", sha256="70dfe10b4c0843050ee17ab27b7ad4d65714682f117079b85d779f83431fb333")
 
+    with when("@2.13.0"):
+        # Zig's system package directory is keyed by the hashes in the manifests.
+        resource(
+            name="translate-c",
+            url="https://codeberg.org/ziglang/translate-c/archive/2.0.2.tar.gz",
+            sha256="0055bf8e96089eccb2bd231798d26526b8c99bb0f8c387282f711507b64813c8",
+            destination="zig-packages",
+            placement="translate_c-2.0.2-Q_BUWvBNBwBgPKQJPblip6M7AHNK_IPNPmyv4rSIQMQc",
+        )
+        resource(
+            name="aro",
+            url="https://codeberg.org/ziglang/arocc/archive/630d99ed60fe61ccabe721f1af60881f8b2adde3.tar.gz",
+            sha256="0405d59ed5894cb549bc26ea484fa27c48df34d703b25a3cb878a50c299b2609",
+            destination="zig-packages",
+            placement="aro-0.0.0-JSD1QvCRNwC2O1Jkop9TO6sXb1U1vhrH8FnYK1VdEMKn",
+        )
+
     depends_on("c", type="build")  # generated
     depends_on("gmake", type="build")
     depends_on("ncurses")
     depends_on("pkgconfig", type="build")
 
+    depends_on("zig@0.17", type="build", when="@2:")
+    depends_on("zstd", when="@2:")
+
+    def setup_build_environment(self, env):
+        if self.spec.satisfies("@2:"):
+            env.set("ZIG_GLOBAL_CACHE_DIR", join_path(self.stage.path, "zig-global-cache"))
+
     def install(self, spec, prefix):
+        if spec.satisfies("@2:"):
+            make(
+                "install",
+                f"PREFIX={prefix}",
+                f"ZIG={spec['zig'].prefix.bin.zig}",
+                "ZIG_FLAGS=--release=fast --system zig-packages -fsys=ncurses -fsys=zstd",
+            )
+            return
+
         configure("--prefix=%s" % prefix, "--with-ncurses=%s" % spec["ncurses"])
 
         make()
