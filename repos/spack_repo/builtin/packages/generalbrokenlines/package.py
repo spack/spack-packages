@@ -28,7 +28,11 @@ class Generalbrokenlines(CMakePackage):
     version("04-00-01", sha256="69e75cc58d27a93f03553e1cbaa982afeba6229d42db4ae640a2c4af0011179d")
     version("04-00-00", sha256="136d73f9c7d31de110af6eb4dd3329afdd1a9ff1befb3b85b94aaac1395ff6f0")
 
-    patch("cmake-dependencies.patch", when="@4.0.0")
+    patch(
+        "https://github.com/GeneralBrokenLines/GeneralBrokenLines/commit/0f2f38caeb97ac4f1cb1160d5c2f977ab2ca5f9c.patch?full_index=1",
+        sha256="0c9cc7ba753be58fdff2397408dc2be9e0fb154697fec765c077953f96881795",
+        when="@4.0.0",
+    )
 
     variant("root", default=False, description="Enable ROOT support")
 

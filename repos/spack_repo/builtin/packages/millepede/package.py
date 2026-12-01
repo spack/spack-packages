@@ -46,7 +46,11 @@ class Millepede(MakefilePackage, CMakePackage):
     )
 
     # Fix LAPACK handling
-    patch("fix-lapack.patch", when="@5.0.0")
+    patch(
+        "https://github.com/millepede-project/millepede-ii/commit/c778d31c2040b43824644aff06b5f1a89800cadb.patch?full_index=1",
+        sha256="84019bac24b83a039a6f7115645950aa19c582e7c715586441c6a3035ff91444",
+        when="@5.0.0",
+    )
 
     variant("zlib", default=True, description="Enable zlib support")
     variant("root", default=False, description="Enable ROOT support")
