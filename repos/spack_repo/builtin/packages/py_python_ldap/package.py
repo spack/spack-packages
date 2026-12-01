@@ -15,7 +15,11 @@ class PyPythonLdap(PythonPackage):
     homepage = "https://www.python-ldap.org/en/python-ldap-3.2.0/"
     pypi = "python-ldap/python-ldap-3.2.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
+
+    version("3.4.8", sha256="18dc7460470c6ff64ed5c04ee21c56dbfee7ab433a53213ba91e407eea44c34c")
 
     # Note: 3.4.6 is skipped intentionally: it has no sdist on PyPI and its
     # artifacts contained unintended files (see the 3.4.7 release notes)
@@ -34,7 +38,8 @@ class PyPythonLdap(PythonPackage):
     depends_on("c", type="build")  # generated
 
     # See https://github.com/python-ldap/python-ldap/issues/432
-    depends_on("openldap+client_only @:2.4", type=("build", "link", "run"))
+    depends_on("openldap@:2.4+client_only", when="@:3.4.7", type=("build", "link", "run"))
+    depends_on("openldap@2.4.11:+client_only", when="@3.4.8:", type=("build", "link", "run"))
     depends_on("py-setuptools", type="build")
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))
     depends_on("python@3.6:", when="@3.4.0:", type=("build", "run"))
