@@ -13,6 +13,8 @@ class PerlSubExporter(PerlPackage):
     homepage = "https://metacpan.org/pod/Sub::Exporter"
     url = "http://search.cpan.org/CPAN/authors/id/R/RJ/RJBS/Sub-Exporter-0.987.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version("0.991", sha256="2a95695d35c5d0d5373a7e145c96b9b016113b74e94116835ac05450cae4d445")
