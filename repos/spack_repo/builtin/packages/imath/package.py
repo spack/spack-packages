@@ -16,8 +16,12 @@ class Imath(CMakePackage):
     homepage = "https://github.com/AcademySoftwareFoundation/Imath"
     url = "https://github.com/AcademySoftwareFoundation/Imath/archive/refs/tags/v3.1.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("3.2.3", sha256="e10c12b3f21f45bf08e09d4215d9c7691368d747beebd840de0b6fefed2df9f8")
+    version("3.1.12", sha256="8a1bc258f3149b5729c2f4f8ffd337c0e57f09096e4ba9784329f40c4a9035da")
     version("3.1.11", sha256="9057849585e49b8b85abe7cc1e76e22963b01bfdc3b6d83eac90c499cd760063")
     version("3.1.9", sha256="f1d8aacd46afed958babfced3190d2d3c8209b66da451f556abd6da94c165cf3")
     version("3.1.7", sha256="bff1fa140f4af0e7f02c6cb78d41b9a7d5508e6bcdfda3a583e35460eb6d4b47")
@@ -27,3 +31,4 @@ class Imath(CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.12:", type="build")
+    depends_on("cmake@3.14:", when="@3.2:", type="build")
