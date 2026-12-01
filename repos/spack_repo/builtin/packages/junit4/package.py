@@ -13,6 +13,8 @@ class Junit4(MavenPackage):
     homepage = "https://github.com/junit-team/junit4/wiki"
     url = "https://github.com/junit-team/junit4/archive/r4.13.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("EPL-1.0")
 
     version("4.13.2", sha256="1b6d700fc374c82951d247f6d80238951d87c61661ceb151f9fbf40f65413561")
