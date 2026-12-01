@@ -16,8 +16,19 @@ class Xmlto(AutotoolsPackage):
     homepage = "https://pagure.io/xmlto"
     url = "https://releases.pagure.org/xmlto/xmlto-0.0.28.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version(
+        "0.0.29",
+        sha256="40504db68718385a4eaa9154a28f59e51e59d006d1aa14f5bc9d6fded1d6017a",
+        url=(
+            "https://src.fedoraproject.org/repo/pkgs/xmlto/xmlto-0.0.29.tar.gz/sha512/"
+            "95b574262b00c5d6460d156a1be6b0684ed2683f4ee0140016f7c88d8cdd7a46b4e090a9e55cee44b7ce88efb68da9af27ff02a182481d05486ed44bea0cc2ce"
+            "/xmlto-0.0.29.tar.gz"
+        ),
+    )
     version("0.0.28", sha256="2f986b7c9a0e9ac6728147668e776d405465284e13c74d4146c9cbc51fd8aad3")
 
     depends_on("c", type="build")  # generated
@@ -31,11 +42,18 @@ class Xmlto(AutotoolsPackage):
 
     depends_on("docbook-xml", type="run")
 
+    with default_args(type="build", when="@0.0.29:"):
+        depends_on("autoconf")
+        depends_on("automake")
+        depends_on("libtool")
+
     patch(
         "https://src.fedoraproject.org/rpms/xmlto/raw/571fc033c0ff5d6cf448e2ca20d8ae8ac61a7cb8/f/xmlto-c99-1.patch",
         sha256="056c8bebc25d8d1488cc6a3724e2bcafc0e5e0df5c50080559cdef99bd377839",
+        when="@:0.0.28",
     )
     patch(
         "https://src.fedoraproject.org/rpms/xmlto/raw/571fc033c0ff5d6cf448e2ca20d8ae8ac61a7cb8/f/xmlto-c99-2.patch",
         sha256="50e39b1810bbf22a1d67944086c5681bcd58b8c325dfb251d56ac15d088fc17a",
+        when="@:0.0.28",
     )
