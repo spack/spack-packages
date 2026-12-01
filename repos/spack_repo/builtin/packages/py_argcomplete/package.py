@@ -13,8 +13,11 @@ class PyArgcomplete(PythonPackage):
     homepage = "https://github.com/kislyuk/argcomplete"
     pypi = "argcomplete/argcomplete-1.12.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("3.8.0", sha256="0114d634013e11ac92cc329b3a7d886c3506e98ddc7bb23c99b1782aacc8b8bd")
     version("3.7.2", sha256="aad8b69a0b9969edb62db0d1752354c0d50717b10e0cbb00e2a958381b9fc6b9")
     version("3.6.3", sha256="62e8ed4fd6a45864acc8235409461b72c9a28ee785a2011cc5eb78318786c89c")
     version("3.6.2", sha256="d0519b1bc867f5f4f4713c41ad0aba73a4a5f007449716b16f385f2166dc6adf")
