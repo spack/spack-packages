@@ -16,8 +16,11 @@ class PerlError(PerlPackage):
     homepage = "https://metacpan.org/pod/Error"
     url = "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/Error-0.17028.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("0.17031", sha256="0a85374cf9cbde5a5075f16e62246e5d36abde63ec08c5c5694f128f4546852f")
     version("0.17029", sha256="1a23f7913032aed6d4b68321373a3899ca66590f4727391a091ec19c95bf7adc")
     version("0.17028", sha256="3ad85c5e58b31c8903006298424a51bba39f1840e324f5ae612eabc8b935e960")
 
