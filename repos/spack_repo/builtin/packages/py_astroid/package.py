@@ -14,8 +14,11 @@ class PyAstroid(PythonPackage):
     homepage = "https://github.com/PyCQA/astroid"
     pypi = "astroid/astroid-2.8.3.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version("4.3.4", sha256="d515a105722b72098bbe82d430d65e635f742b6cbac3bdfaf8b7c188b87c5e39")
     version("3.3.10", sha256="c332157953060c6deb9caa57303ae0d20b0fbdb2e59b4a4f2a6ba49d0a7961ce")
     version("2.14.2", sha256="a3cf9f02c53dd259144a7e8f3ccd75d67c9a8c716ef183e0c1f291bc5d7bb3cf")
     version("2.12.10", sha256="81f870105d892e73bf535da77a8261aa5bde838fa4ed12bb2f435291a098c581")
@@ -49,6 +52,7 @@ class PyAstroid(PythonPackage):
     depends_on("python@3.6.2:", when="@2.11.4:", type=("build", "run"))
     depends_on("python@3.7.2:", when="@2.12.7:", type=("build", "run"))
     depends_on("python@3.9:", when="@3.3.10:", type=("build", "run"))
+    depends_on("python@3.10:", when="@4:", type=("build", "run"))
     depends_on("py-lazy-object-proxy", when="@2", type=("build", "run"))
     # Starting with astroid 2.3.1, astroid's dependencies were restricted
     # to a given minor version, c.f. commit e1b4e11.
