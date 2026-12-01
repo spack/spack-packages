@@ -17,7 +17,16 @@ class PerlPlack(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
-    version("1.0051", sha256="bebde91c42298ed6ec8e6c82b21433a1b49aa39412c247f3905b80f955acf77b")
+    version(
+        "1.0057",
+        sha256="01cfe036276703f62cf6c1cec7c7e630420677498dfa7bc333ad88eca9d7a765",
+        url="https://cpan.metacpan.org/authors/id/M/MI/MIYAGAWA/Plack-1.0057.tar.gz",
+    )
+    version(
+        "1.0051",
+        sha256="bebde91c42298ed6ec8e6c82b21433a1b49aa39412c247f3905b80f955acf77b",
+        deprecated=True,
+    )
 
     depends_on("perl@5.12.0:", type=("build", "link", "run", "test"))
     depends_on("perl-apache-logformat-compiler@0.33:", type=("build", "run", "test"))
