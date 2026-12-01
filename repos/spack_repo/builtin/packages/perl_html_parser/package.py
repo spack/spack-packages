@@ -13,10 +13,25 @@ class PerlHtmlParser(PerlPackage):
     homepage = "https://metacpan.org/pod/HTML::Parser"
     url = "http://search.cpan.org/CPAN/authors/id/G/GA/GAAS/HTML-Parser-3.72.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("3.72", sha256="ec28c7e1d9e67c45eca197077f7cdc41ead1bb4c538c7f02a3296a4bb92f608b")
+    version(
+        "3.87",
+        sha256="04342b30b3b1675041b28cfecb693a3d3a0c051587cc40b746a7f9a72a7e3b8a",
+        url="https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTML-Parser-3.87.tar.gz",
+    )
+
+    # CVE-2026-8829 was fixed in 3.84.
+    version(
+        "3.72",
+        sha256="ec28c7e1d9e67c45eca197077f7cdc41ead1bb4c538c7f02a3296a4bb92f608b",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 
     depends_on("perl-html-tagset", type=("build", "run"))
+    depends_on("perl-http-message", when="@3.74:", type=("build", "run"))
+    depends_on("perl-uri", when="@3.74:", type=("build", "run"))
