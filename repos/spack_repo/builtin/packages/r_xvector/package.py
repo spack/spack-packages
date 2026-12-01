@@ -16,7 +16,10 @@ class RXvector(RPackage):
 
     bioc = "XVector"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("0.54.0", commit="67a250b1ac77b3407bdd2d2d9fef31037d77b05b")  # bioc 3.24
         version("0.52.0", commit="fa5f5a6296e984f5cb90b52bff781e710d999111")  # bioc 3.23
         version("0.48.0", commit="d4499c26f2c6a6b8681df60fe7a4e330c2e13ddb")  # bioc 3.21
         version("0.40.0", commit="875b4b4469e125737bee42362e7a3c75edd642f1")  # bioc 3.17
