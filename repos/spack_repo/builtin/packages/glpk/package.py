@@ -16,6 +16,9 @@ class Glpk(AutotoolsPackage, GNUMirrorPackage):
     """
 
     homepage = "https://www.gnu.org/software/glpk"
+
+    maintainers("robertexternbrink")
+
     gnu_mirror_path = "glpk/glpk-4.65.tar.gz"
 
     license("GPL-3.0-only")
