@@ -12,10 +12,18 @@ class Imake(AutotoolsPackage, XorgPackage):
     """The imake build system."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/util/imake"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "util/imake-1.0.7.tar.gz"
 
     license("custom")
 
+    version(
+        "1.0.11",
+        sha256="55955527eaebe94633e4083d4fe5f2160a65fe4c6dafdee48b89fea5f1ca8a78",
+        url="https://www.x.org/releases/individual/util/imake-1.0.11.tar.xz",
+    )
     version("1.0.10", sha256="9bbe76b6bb39caf34a437f50010f58a13d7dd6d512e00e765a2b7883e6ae613c")
     version("1.0.9", sha256="ca53ad18c683091490596d72fee8dbee4c6ddb7693709e25f26da140d29687c1")
     version("1.0.7", sha256="6bda266a07eb33445d513f1e3c82a61e4822ccb94d420643d58e1be5f881e5cb")
