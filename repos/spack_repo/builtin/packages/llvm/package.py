@@ -25,7 +25,7 @@ class LlvmDetection(PackageBase):
         reject = re.compile(
             r"-(vscode|cpp|cl|ocl|gpu|tidy|rename|scan-deps|format|refactor|offload|"
             r"check|query|doc|move|extdef|apply|reorder|change-namespace|"
-            r"include-fixer|import-test|dap|server|PerfectShuffle)"
+            r"include-fixer|import-test|dap|server|mcp|PerfectShuffle)"
         )
         return [x for x in exes_in_prefix if not reject.search(x)]
 
@@ -55,6 +55,8 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
     # Note: remember to update `provides("libllvm")` according to major versions listed
 
     # Latest stable
+    version("23.1.6", sha256="66b37a51976c46ad86f49a2304c4dfd64be971f858846dfffaa8a32632474bb8")
+    version("23.1.5", sha256="70642a7e44e63c0ceff6624e5fd077b87766e4ed0bcd4a3ea8e3ffa3827ba538")
     version("23.1.4", sha256="3e1c70b30f623976c2046d94b8eeab6cac536f107914cb4ed7bac572a03131db")
     version("23.1.3", sha256="791b560dee8f65fdf7b19ad5db0b4ac627467824d8b687957d8a437b806103f0")
     version("23.1.2", sha256="75788d759e6987a910975b902f554dc77c08b076b945b2cebde54116d8e831ca")
@@ -529,6 +531,12 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             # fix sanitizer-common build with glibc 2.31
             # see https://reviews.llvm.org/D70662
             patch("sanitizer-ipc_perm_mode.patch", when="@5:9")
+            # glibc 2.42 removed struct termio; fixed upstream in LLVM 20.1.6.
+            patch(
+                "https://github.com/llvm/llvm-project/commit/59978b21ad9c65276ee8e14f26759691b8a65763.patch?full_index=1",
+                sha256="1a66127a4b148b5387ef37322beb2be07d10f67b9748f2b7dd5e1fcf08f08195",
+                when="@19:20.1.5 %glibc@2.42:",
+            )
     del compiler_rt_as
 
     # Backport from llvm upstream gcc ppc const expr long double issue
@@ -934,15 +942,7 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
     @classmethod
     def runtime_constraints(cls, *, spec, pkg):
-        # Very old spec files do not have a gcc dependency node
-        for gcc in spec.dependencies("gcc", deptype="build"):
-            for language in ("c", "cxx", "fortran"):
-                pkg("*").depends_on(
-                    f"gcc-runtime@{gcc.version}:",
-                    when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
-                    type="link",
-                    description=f"Inject gcc-runtime when llvm is used as a {language} compiler",
-                )
+        inject_gcc_runtime(spec=spec, pkg=pkg)
 
     root_cmakelists_dir = "llvm"
 
@@ -1241,9 +1241,6 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             if self.spec.satisfies("+clang"):
                 install_tree("clang/bindings/python", python_platlib)
 
-        with working_dir(self.build_directory):
-            install_tree("bin", join_path(self.prefix, "libexec", "llvm"))
-
         cfg_files = []
         if spec.satisfies("+clang"):
             cfg_files.extend(("clang.cfg", "clang++.cfg"))
@@ -1253,9 +1250,13 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             cfg_files.append("flang.cfg")
         gcc_install_dir_flag = get_gcc_install_dir_flag(spec, self.compiler)
         if gcc_install_dir_flag:
+            gcc_rpath_flag = get_gcc_rpath_flag(spec) if spec.satisfies("@20:") else None
             for cfg in cfg_files:
                 with open(os.path.join(self.prefix.bin, cfg), "w") as f:
                     print(gcc_install_dir_flag, file=f)
+                    # rpath the GCC runtime libraries, like gcc's own specs file does
+                    if gcc_rpath_flag:
+                        print(gcc_rpath_flag, file=f)
                     # make sure LLVM prefers binutils prefix over system default
                     if self.spec.satisfies("^binutils"):
                         print(f"-B{self.spec['binutils'].prefix.bin}", file=f)
@@ -1292,6 +1293,27 @@ def get_gcc_install_dir_flag(spec: Spec, compiler) -> Optional[str]:
         return None
     libgcc_dir = os.path.dirname(libgcc_path)
     return f"--gcc-install-dir={libgcc_dir}" if os.path.exists(libgcc_dir) else None
+
+
+def get_gcc_rpath_flag(spec: Spec) -> Optional[str]:
+    """Get the linker-only $-Wl,-rpath,... flag for the GCC runtime libraries."""
+    if not spec.satisfies("%cxx=gcc %gcc-runtime"):
+        return None
+    return f"$-Wl,-rpath,{spec['gcc-runtime'].prefix.lib}"
+
+
+def inject_gcc_runtime(*, spec: Spec, pkg) -> None:
+    """Make packages compiled by this clang depend on the gcc-runtime of the GCC it was built
+    with, since clang links its runtime libraries."""
+    # Very old spec files do not have a gcc dependency node
+    for gcc in spec.dependencies("gcc", deptype="build"):
+        for language in ("c", "cxx", "fortran"):
+            pkg("*").depends_on(
+                f"gcc-runtime@{gcc.version}:",
+                when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
+                type="link",
+                description=f"Inject gcc-runtime when {spec.name} is the {language} compiler",
+            )
 
 
 def get_llvm_targets_to_build(spec):
