@@ -14,7 +14,10 @@ class RBiocgenerics(RPackage):
 
     bioc = "BiocGenerics"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("0.60.0", commit="eca25248bbef829f36a503975fded8852228a6ad")  # bioc 3.24
         version("0.58.1", commit="995c7b312290a0776eb7c575b88d6c4d3f8d7524")  # bioc 3.23
         version("0.54.1", commit="4fc4bea781f210953e73ad2cc8af29675cb76ad3")  # bioc 3.21
         version("0.46.0", commit="a90f0c5976a24417e47e009ba602fc98515ac9ab")  # bioc 3.17
