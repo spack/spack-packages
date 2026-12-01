@@ -15,6 +15,8 @@ class Libimobiledevice(AutotoolsPackage):
     url = "https://www.libimobiledevice.org/downloads/libimobiledevice-1.2.0.tar.bz2"
     git = "https://git.libimobiledevice.org/libimobiledevice.git"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
     version("master", branch="master")
