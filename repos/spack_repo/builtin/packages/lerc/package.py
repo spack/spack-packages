@@ -18,10 +18,21 @@ class Lerc(CMakePackage):
     homepage = "https://github.com/Esri/lerc"
     url = "https://github.com/Esri/lerc/archive/refs/tags/v3.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
-    version("4.0.0", sha256="91431c2b16d0e3de6cbaea188603359f87caed08259a645fd5a3805784ee30a0")
-    version("3.0", sha256="8c0148f5c22d823eff7b2c999b0781f8095e49a7d3195f13c68c5541dd5740a1")
+    version("4.3.0", sha256="28d74992e0bc0f13ecdda1dd9ca3b40b1a87009369b9ec5a599853f6f311fee7")
+    version(
+        "4.0.0",
+        sha256="91431c2b16d0e3de6cbaea188603359f87caed08259a645fd5a3805784ee30a0",
+        deprecated=True,
+    )
+    version(
+        "3.0",
+        sha256="8c0148f5c22d823eff7b2c999b0781f8095e49a7d3195f13c68c5541dd5740a1",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
