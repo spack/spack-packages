@@ -1,0 +1,16 @@
+--- a/os/backtrace.c
++++ b/os/backtrace.c
+@@ -48,7 +48,7 @@ xorg_backtrace(void)
+     unw_word_t ip;
+     unw_word_t off;
+-    unw_proc_info_t pip;
++    unw_proc_info_t pip = {0};
+     int ret, i = 0;
+     char procname[256];
+     const char *filename;
+     Dl_info dlinfo;
+@@ -56,4 +56,3 @@ xorg_backtrace(void)
+-    pip.unwind_info = NULL;
+     ret = unw_getcontext(&context);
+     if (ret) {
+         ErrorFSigSafe("unw_getcontext failed: %s [%d]\n", unw_strerror(ret),
