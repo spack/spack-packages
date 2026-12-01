@@ -16,6 +16,9 @@ class Opencolorio(CMakePackage):
     url = (
         "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/refs/tags/v2.4.0.tar.gz"
     )
+
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
     version("2.4.0", sha256="0ff3966b9214da0941b2b1cbdab3975a00a51fc6f3417fa860f98f5358f2c282")
