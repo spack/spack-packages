@@ -13,10 +13,14 @@ class Xauth(AutotoolsPackage, XorgPackage):
     information used in connecting to the X server."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/app/xauth"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "app/xauth-1.0.9.tar.gz"
 
     license("custom")
 
+    version("1.1.5", sha256="cf94d3ee1fac0b3d9f9fb8ec5f95bd5f82e7958f929f092ec98c00fc2b7aef68")
     version("1.1.2", sha256="84d27a1023d8da524c134f424b312e53cb96e08871f96868aa20316bfcbbc054")
     version("1.1.1", sha256="0f558ef33e76843cf16a78cd3910ef8ec0809bea85d14e091c559dcec092c671")
     version("1.1", sha256="e9fce796c8c5c9368594b9e8bbba237fb54b6615f5fd60e8d0a5b3c52a92c5ef")
