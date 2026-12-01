@@ -16,7 +16,10 @@ class RAffy(RPackage):
 
     bioc = "affy"
 
+    maintainers("robertexternbrink")
+
     with default_args(get_full_repo=True):
+        version("1.92.0", commit="ea06631af6aea4cb1f5f3e557935b75cf0a11258")  # bioc 3.24
         version("1.90.0", commit="7ed56e774351b32c16e0f1a6314faa2b0a79f36c")  # bioc 3.23
         version("1.86.0", commit="263e70742f3085699839b7762b99f7dfe734a573")  # bioc 3.21
         version("1.78.0", commit="cc7eac358b6e10ee86a7a93d2e436758f6fbd9b5")
