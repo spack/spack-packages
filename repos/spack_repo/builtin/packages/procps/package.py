@@ -16,9 +16,12 @@ class Procps(AutotoolsPackage):
     git = "https://gitlab.com/procps-ng/procps.git"
     url = "https://gitlab.com/procps-ng/procps/-/archive/v4.0.3/procps-v4.0.3.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
     version("master", branch="master")
+    version("4.0.7", sha256="468dfe0f29a77498286b459fcc33e24fcc2031c11a890244ba9cf1481a4f5df7")
     version("4.0.6", sha256="1bbe8ff21dcd05a6adcda99a67d2e99cbd515c9e3a78fd3cc915b12aeb330d40")
     version("4.0.4", sha256="3214fab0f817d169f2c117842ba635bafb1cd6090273e311a8b5c6fc393ddb9d")
     version("4.0.3", sha256="14cc21219c45d196772274ea3f194f6d668b6cc667fbde9ee6d8039121b73fa6")
@@ -54,6 +57,8 @@ class Procps(AutotoolsPackage):
     patch("libintl-3.3.14.patch", when="@3.3.14:3.3")
     patch("libintl-4.0.0.patch", when="@=4.0.0")
     patch("libintl-4.0.1.patch", when="@4.0.1:4.0.3")
+
+    patch("conditionally-link-libpthread.patch", when="@=4.0.7")
 
     def autoreconf(self, spec, prefix):
         sh = which("sh", required=True)
