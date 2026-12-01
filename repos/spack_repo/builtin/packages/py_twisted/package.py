@@ -13,10 +13,21 @@ class PyTwisted(PythonPackage):
     homepage = "https://twistedmatrix.com/"
     pypi = "Twisted/twisted-21.7.0.tar.gz"
 
-    license("Unlicense")
+    maintainers("robertexternbrink")
 
-    version("24.7.0", sha256="5a60147f044187a127ec7da96d170d49bcce50c6fd36f594e60f4587eff4d394")
-    version("22.10.0", sha256="32acbd40a94f5f46e7b42c109bfae2b302250945561783a8b7a059048f2d4d31")
+    license("MIT")
+
+    version("26.10.0", sha256="5f0355403e507fc23ceea85e9dbb4bc59335aabde41dd324e8b8cea180dd38de")
+    version(
+        "24.7.0",
+        sha256="5a60147f044187a127ec7da96d170d49bcce50c6fd36f594e60f4587eff4d394",
+        deprecated=True,
+    )
+    version(
+        "22.10.0",
+        sha256="32acbd40a94f5f46e7b42c109bfae2b302250945561783a8b7a059048f2d4d31",
+        deprecated=True,
+    )
 
     with when("@:22.10"):
         depends_on("py-setuptools", type="build")
@@ -25,7 +36,15 @@ class PyTwisted(PythonPackage):
         depends_on("py-hatchling@1.10.0:", type="build")
         depends_on("py-hatch-fancy-pypi-readme@22.5.0:", type="build")
         depends_on("py-incremental@22.10.0:", type="build")
+    depends_on("py-incremental@24.7.1:", when="@26.10:", type="build")
 
+    depends_on("python@3.10:", when="@26.10:", type=("build", "run"))
+    depends_on("py-zope-interface@8:", when="@26.10:", type=("build", "run"))
+    depends_on("py-automat@24.8.1:", when="@26.10:", type=("build", "run"))
+    depends_on("py-hyperlink@18:", when="@26.10:", type=("build", "run"))
+    depends_on("py-attrs@22.2:", when="@26.10:", type=("build", "run"))
+    depends_on("py-typing-extensions@4.13.2:", when="@26.10:", type=("build", "run"))
+    depends_on("py-incremental@24.7.0:", when="@26.10:", type=("build", "run"))
     depends_on("py-zope-interface@4.4.2:", type=("build", "run"), when="@21.7.0:")
     depends_on("py-zope-interface@5:", type=("build", "run"), when="@23.8.0:")
 
