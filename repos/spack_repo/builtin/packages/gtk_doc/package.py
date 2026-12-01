@@ -2,12 +2,13 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.autotools import AutotoolsBuilder, AutotoolsPackage
+from spack_repo.builtin.build_systems.meson import MesonBuilder, MesonPackage
 
 from spack.package import *
 
 
-class GtkDoc(AutotoolsPackage):
+class GtkDoc(MesonPackage, AutotoolsPackage):
     """GtkDoc is a tool used to extract API documentation from
     C-code like Doxygen, but handles documentation of GObject
     (including signals and properties) that makes it very
@@ -20,21 +21,32 @@ class GtkDoc(AutotoolsPackage):
     list_url = "https://download.gnome.org/sources/gtk-doc/"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later AND GFDL-1.1-or-later")
 
+    version("1.37.1", sha256="2dfab35ba4568b979590af2a7694714ed964bffff0ae0e22a1b64e8d73ddbae0")
     version("1.33.2", sha256="cc1b709a20eb030a278a1f9842a362e00402b7f834ae1df4c1998a723152bf43")
     version("1.32", sha256="de0ef034fb17cb21ab0c635ec730d19746bce52984a6706e7bbec6fb5e0b907c")
+
+    build_system(
+        conditional("meson", when="@1.37:"),
+        conditional("autotools", when="@:1.33"),
+        default="meson",
+    )
 
     # Commented out until package dblatex has been created
     # variant('pdf', default=False, description='Adds PDF support')
 
     depends_on("c", type="build")  # generated
 
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("itstool", type="build")
-    depends_on("libtool", type="build")
-    depends_on("m4", type="build")
+    with when("build_system=autotools"):
+        depends_on("autoconf", type="build")
+        depends_on("automake", type="build")
+        depends_on("itstool", type="build")
+        depends_on("libtool", type="build")
+        depends_on("m4", type="build")
+    depends_on("meson@0.64:", type="build", when="build_system=meson")
     depends_on("pkgconfig", type=("build", "run"))
 
     depends_on("python@3.2:", type=("build", "run"))
@@ -44,18 +56,26 @@ class GtkDoc(AutotoolsPackage):
     depends_on("py-parameterized", type=("test"))
     depends_on("py-six", type=("test"))
     depends_on("libxslt")
+    depends_on("libxslt", type="run", when="build_system=meson")
+    depends_on("glib@2.68:", type="test", when="build_system=meson")
     depends_on("libxml2@2.3.6:")
     depends_on("docbook-xsl")
     depends_on("docbook-xml")
     # depends_on('dblatex', when='+pdf')
 
-    patch("build.patch")
+    patch("build.patch", when="build_system=autotools")
 
+    def url_for_version(self, version):
+        url = "https://download.gnome.org/sources/gtk-doc/{0}/gtk-doc-{1}.tar.xz"
+        return url.format(version.up_to(2), version)
+
+
+class AutotoolsBuilder(AutotoolsBuilder):
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         """If test/tools.sh does not find gtkdocize it starts a sh which blocks"""
         env.prepend_path("PATH", join_path(self.stage.source_path, "buildsystems", "autotools"))
 
-    def install(self, spec, prefix):
+    def install(self, pkg, spec, prefix):
         make("install", "V=1")
         install(join_path("buildsystems", "autotools", "gtkdocize"), prefix.bin)
 
@@ -63,10 +83,15 @@ class GtkDoc(AutotoolsPackage):
         """gtk-doc does not support installcheck properly, skip it"""
         pass
 
-    def url_for_version(self, version):
-        url = "https://download.gnome.org/sources/gtk-doc/{0}/gtk-doc-{1}.tar.xz"
-        return url.format(version.up_to(2), version)
-
     def configure_args(self):
-        args = ["--with-xml-catalog={0}".format(self["docbook-xml"].catalog)]
+        args = ["--with-xml-catalog={0}".format(self.pkg["docbook-xml"].catalog)]
         return args
+
+
+class MesonBuilder(MesonBuilder):
+    def meson_args(self):
+        tests = "true" if self.pkg.run_tests else "false"
+        return [
+            f"-Dtests={tests}",
+            "-Dyelp_manual=false",
+        ]
