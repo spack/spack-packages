@@ -72,6 +72,7 @@ class Libx11(AutotoolsPackage, XorgPackage):
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
     depends_on("perl", type="build")
+    depends_on("findutils", type="build")
 
     def configure_args(self):
         config_args = []
