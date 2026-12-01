@@ -14,8 +14,11 @@ class PyMultidict(PythonPackage):
     homepage = "https://github.com/aio-libs/multidict"
     pypi = "multidict/multidict-6.0.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("7.2.1", sha256="e8af3e6f1bdbc31fd762b094133b478b89988eaebc63cbe82b1d9e3bbd15cede")
     version("7.1.0", sha256="61a4e5d81b8d4e4ad61964b230129e7a2b914793d96289029078fc9009f074ec")
     with default_args(deprecated=True):
         # https://github.com/aio-libs/multidict/security/advisories/GHSA-54p9-h82j-f925
@@ -31,7 +34,8 @@ class PyMultidict(PythonPackage):
 
     # Based on PyPI wheel availability
     with default_args(type=("build", "link", "run")):
-        depends_on("python@3.10:3.15", when="@6.8:")
+        depends_on("python@3.11:3.15", when="@7.2:")
+        depends_on("python@3.10:3.15", when="@6.8:7.1")
         depends_on("python@3.9:3.14", when="@6.7")
         depends_on("python@3.9:3.13", when="@6.2:6.6")
         depends_on("python@3.8:3.13", when="@6.1")
@@ -45,4 +49,4 @@ class PyMultidict(PythonPackage):
         depends_on("py-setuptools@77:", when="@7.1:")
         depends_on("py-setuptools@40:")
 
-    depends_on("py-typing-extensions@4.1:", when="@6.1: ^python@:3.10", type=("build", "run"))
+    depends_on("py-typing-extensions@4.1:", when="@6.1:7.1 ^python@:3.10", type=("build", "run"))
