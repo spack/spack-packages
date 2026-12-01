@@ -14,12 +14,17 @@ class Doctest(CMakePackage):
     homepage = "https://github.com/doctest/doctest"
     url = "https://github.com/doctest/doctest/archive/refs/tags/v2.4.11.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT", checked_by="pranav-sivaraman")
 
+    version("2.5.3", sha256="174ebc4e769928959614789c5b4e9c3d0a0f81a62bb608756b127bfebfb21331")
     version("2.4.11", sha256="632ed2c05a7f53fa961381497bf8069093f0d6628c5f26286161fbd32a560186")
 
     depends_on("cxx", type="build")
-    depends_on("cmake@3:", type="build")
+    depends_on("cmake@3:", type="build", when="@:2.4.11")
+    depends_on("cmake@3.5:", type="build", when="@2.4.12:2.4")
+    depends_on("cmake@3.14:", type="build", when="@2.5:")
 
     def cmake_args(self):
         args = [self.define("DOCTEST_WITH_TESTS", self.run_tests)]
