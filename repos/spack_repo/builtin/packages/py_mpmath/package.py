@@ -13,8 +13,11 @@ class PyMpmath(PythonPackage):
     homepage = "https://mpmath.org"
     pypi = "mpmath/mpmath-1.0.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("1.4.1", sha256="efd6d1b75f09d69524a67609949812668b28e81ecbfe0ab449ced8c13e92642e")
     version("1.3.0", sha256="7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f")
     version("1.2.1", sha256="79ffb45cf9f4b101a807595bcb3e72e0396202e0b1d25d689134b48c4216a81a")
     version("1.1.0", sha256="fc17abe05fbab3382b61a123c398508183406fa132e0223874578e20946499f6")
@@ -23,4 +26,7 @@ class PyMpmath(PythonPackage):
 
     depends_on("py-setuptools", type="build")
     depends_on("py-setuptools@36.7.0:", type="build", when="@1.2.0:")
+    depends_on("py-setuptools@77:", type="build", when="@1.4:")
     depends_on("py-setuptools-scm@1.7.0:", type="build", when="@1.2.0:1.2")
+    depends_on("py-setuptools-scm@8:", type="build", when="@1.4:")
+    depends_on("python@3.9:", type=("build", "run"), when="@1.4:")
