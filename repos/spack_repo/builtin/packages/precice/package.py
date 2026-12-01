@@ -123,6 +123,7 @@ class Precice(CMakePackage):
     depends_on("petsc@3.15:", when="+petsc@3.2:")
     depends_on("petsc@3.19:", when="+petsc@3.5:")
 
+    depends_on("python@3:", when="@3:", type=("run", "test"))
     depends_on("python@3:", when="+python", type=("build", "run"))
     depends_on("py-numpy@1.17:", when="+python", type=("build", "run"))
     depends_on("py-numpy@1.21.5:", when="+python@3.2:", type=("build", "run"))
@@ -175,6 +176,7 @@ class Precice(CMakePackage):
             python_option = "PRECICE_FEATURE_PYTHON_ACTIONS"
 
         cmake_args = [
+            self.define("BUILD_TESTING", self.run_tests),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
             self.define_from_variant(mpi_option, "mpi"),
             self.define_from_variant(petsc_option, "petsc"),
