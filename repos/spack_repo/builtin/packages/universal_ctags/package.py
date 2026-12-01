@@ -17,9 +17,16 @@ class UniversalCtags(AutotoolsPackage):
     url = "https://github.com/universal-ctags/ctags/archive/p5.9.20210912.0.tar.gz"
     git = "https://github.com/universal-ctags/ctags.git"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
     version("master", branch="master")
+    version(
+        "6.2.1",
+        sha256="f56829e9a576025e98955597ee967099a871987b3476fbd8dbbc2b9dc921f824",
+        url="https://github.com/universal-ctags/ctags/archive/refs/tags/v6.2.1.tar.gz",
+    )
     version(
         "6.1.20240505.0", sha256="d9329d9d28c8280fcf8626594813958d9f90160ad6c7f10b0341a577d5b53527"
     )
