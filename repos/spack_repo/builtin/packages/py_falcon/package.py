@@ -14,8 +14,11 @@ class PyFalcon(PythonPackage):
     homepage = "https://github.com/falconry/falcon"
     url = "https://github.com/falconry/falcon/archive/refs/tags/3.0.0a2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0")
 
+    version("4.4.0", sha256="262ed93ad932677912375f6f799cf6126920cec1184f017f2c84f8a811283a6a")
     version("3.0.0a2", sha256="2e8471cf07df33a1b9929de8953aeb301c64a963c86d770ef296ce4dc8af34cd")
     version("3.0.0a1", sha256="cdc47996f664fa8c97041a2a4a586a472442654ee7e86075bb72c720744150ca")
     version("2.0.0rc4", sha256="30bb6a982cf3ab273b9605c9d2ab1e7d01323fee13fe53a485befd92186c3665")
@@ -27,6 +30,12 @@ class PyFalcon(PythonPackage):
     version("2.0.0a2", sha256="a0b6e089c604b5104bc8b8516f7ddce1c4c10690896e2dac833fcb84a34e7257")
     version("2.0.0", sha256="4cdd99706061967bdcd756fe5f474915fedb5ddf4be16fbd25d8456ededa1e9d")
 
+    depends_on("c", when="@4:", type="build")
     depends_on("python", type=("build", "run"))
+    depends_on("python@3.8:", when="@4:", type=("build", "run"))
+    depends_on("python@3.9:", when="@4.2:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-cython", type=("build", "run"))
+    depends_on("py-setuptools@61:", when="@4:", type="build")
+    depends_on("py-setuptools@77.0.3:", when="@4.3:", type="build")
+    depends_on("py-cython", when="@:3", type=("build", "run"))
+    depends_on("py-cython@3.0.8:", when="@4:", type="build")
