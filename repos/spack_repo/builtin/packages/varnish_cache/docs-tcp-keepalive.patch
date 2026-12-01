@@ -1,0 +1,57 @@
+--- a/bin/vinyld/mgt/mgt_param_tcp.c
++++ b/bin/vinyld/mgt/mgt_param_tcp.c
+@@ -40,6 +40,7 @@
+ #include <sys/socket.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h>
+ #include <unistd.h>
+@@ -54,13 +55,12 @@
+ static void
+ tcp_probe(int sock, int nam, const char *param, unsigned def)
+ {
+-	int i;
+ 	socklen_t l;
+ 	unsigned u;
+ 
+ 	l = sizeof u;
+-	i = getsockopt(sock, IPPROTO_TCP, nam, &u, &l);
+-	if (i < 0 || u == 0)
++	if (sock < 0 || getsockopt(sock, IPPROTO_TCP, nam, &u, &l) < 0 ||
++	    u == 0)
+ 		u = def;
+ 	MCF_ParamConf(MCF_DEFAULT, param, "%u", u);
+ }
+@@ -69,12 +69,15 @@
+ tcp_keep_probes(void)
+ {
+ 	const char *err;
+-	int s;
++	int s = -1;
+ 
+-	s = VTCP_listen_on(":0", NULL, 10, &err);
+-	if (err != NULL)
+-		ARGV_ERR("Could not probe TCP keepalives: %s", err);
+-	assert(s > 0);
++	/* Use the fallback defaults for documentation generation. */
++	if (heritage.argc != 3 || strcmp(heritage.argv[1], "-x") != 0) {
++		s = VTCP_listen_on(":0", NULL, 10, &err);
++		if (err != NULL)
++			ARGV_ERR("Could not probe TCP keepalives: %s", err);
++		assert(s > 0);
++	}
+ #ifdef HAVE_TCP_KEEP
+ 	tcp_probe(s, TCP_KEEPIDLE, "tcp_keepalive_time",	600);
+ 	tcp_probe(s, TCP_KEEPCNT, "tcp_keepalive_probes",	5);
+@@ -82,7 +85,8 @@
+ #else
+ 	tcp_probe(s, TCP_KEEPALIVE, "tcp_keepalive_time",	600);
+ #endif
+-	closefd(&s);
++	if (s >= 0)
++		closefd(&s);
+ }
+ #endif
+ 
