@@ -15,8 +15,11 @@ class PyCachetools(PythonPackage):
     homepage = "https://github.com/tkem/cachetools"
     pypi = "cachetools/cachetools-3.1.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("8.0.4", sha256="ce520d6f857f34d792847328f1a55f567650c34f86be6a99ba720330f14b9abd")
     version("7.1.1", sha256="27bdf856d68fd3c71c26c01b5edc312124ed427524d1ddb31aa2b7746fe20d4b")
     version("6.2.6", sha256="16c33e1f276b9a9c0b49ab5782d901e3ad3de0dd6da9bf9bcd29ac5672f2f9e6")
     version("6.2.4", sha256="82c5c05585e70b6ba2d3ae09ea60b79548872185d2f24ae1f2709d37299fd607")
@@ -30,8 +33,11 @@ class PyCachetools(PythonPackage):
         depends_on("python@3.5:3", when="@4.2.2:")
         depends_on("python@3.7:3", when="@5.2.0:")
         depends_on("python@3.9:3", when="@6:")
+        depends_on("python@3.11:3", when="@8:")
 
     with default_args(type="build"):
+        depends_on("py-setuptools@80:", when="@8:")
+        depends_on("py-setuptools-scm@8.2:", when="@8:")
         depends_on("py-setuptools@77:", when="@7.1.1:")
         depends_on("py-setuptools@61:", when="@6.2.3:")
         depends_on("py-setuptools@46.4.0:", when="@4.2.2:")
