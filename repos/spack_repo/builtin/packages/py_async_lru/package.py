@@ -13,8 +13,11 @@ class PyAsyncLru(PythonPackage):
     homepage = "https://github.com/wikibusiness/async_lru"
     pypi = "async-lru/async_lru-2.0.5.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version("2.4.0", sha256="b0b0077d9b7596615b3c12d0aad4f6aeccaaa0ac75ceae472608ede89e764c08")
     version("2.3.0", sha256="89bdb258a0140d7313cf8f4031d816a042202faa61d0ab310a0a538baa1c24b6")
     version("2.0.5", sha256="481d52ccdd27275f42c43a928b4a50c3bfb2d67af4e78b170e3e0bb39c66e5bb")
     version("1.0.3", sha256="c2cb9b2915eb14e6cf3e717154b40f715bf90e596d73623677affd0d1fbcd32a")
