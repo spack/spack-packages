@@ -13,8 +13,15 @@ class Xfsprogs(AutotoolsPackage):
     homepage = "https://github.com/mtanski/xfsprogs"
     url = "http://kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-4.17.0.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version(
+        "7.3.0",
+        sha256="310c11e9e1d336064921cc123de5c84a331d5abe3c3b82aeadb89a191d34b449",
+        url="https://cdn.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.3.0.tar.xz",
+    )
     version("6.11.0", sha256="dae3bb432196f7b183b2e6bd5dc44bf33edbd7d0e85bd37d25c235df81b8100a")
     version("6.10.1", sha256="6cb839be1a9535f8352441b3f6eea521ead5c5c7c913e8106cdfac96aa117041")
     version("6.10.0", sha256="a16e7caa5d8fea1c9652f1a45c8e5f2acc13fc632cf2066fe364ab13bd9df82d")
@@ -37,6 +44,8 @@ class Xfsprogs(AutotoolsPackage):
     version("4.20.0", sha256="beafdfd080352a8c9d543491e0874d0e8809cb643a3b9d352d5feed38d77022a")
 
     depends_on("c", type="build")  # generated
+    depends_on("cxx", when="@7.3:", type="build")
+    depends_on("diffutils", when="@7.3:", type="build")
 
     depends_on("libinih")
     depends_on("gettext")
