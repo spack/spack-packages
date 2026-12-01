@@ -20,6 +20,7 @@ class CBlosc2(CMakePackage):
     license("BSD-3-Clause")
 
     version("develop", branch="master")
+    version("3.9.0", sha256="82c5d37ec947ef6616b542960cbebcf7adec709ab145d98aa306537f82259cbc")
     version("2.15.1", sha256="6cf32fcfc615542b9ba35e021635c8ab9fd3d328fd99d5bf04b7eebc80f1fae2")
     version("2.11.1", sha256="1e9923e0f026eb6e6caee608b4b9a523837806076fc79409055a6386cf5de1ea")
     version("2.10.5", sha256="a88f94bf839c1371aab8207a6a43698ceb92c72f65d0d7fe5b6e59f24c138b4d")
@@ -38,9 +39,10 @@ class CBlosc2(CMakePackage):
 
     variant("avx2", default=True, description="Enable AVX2 support")
 
-    variant("lizard", default=True, description="support for LIZARD (LZ5)")
-    variant("lz4", default=True, description="support for LZ4")
-    variant("snappy", default=True, description="support for SNAPPY")
+    variant("lizard", default=True, description="Support for LIZARD (LZ5)", when="@:2")
+    variant("lz4", default=True, description="Support for LZ4", when="@:2")
+    variant("snappy", default=True, description="Support for SNAPPY", when="@:2")
+    variant("zfp", default=True, description="Support for ZFP", when="@3.9:,develop")
     variant("zlib", default=True, description="support for ZLIB")
     variant("zstd", default=True, description="support for ZSTD")
 
@@ -49,9 +51,12 @@ class CBlosc2(CMakePackage):
     depends_on("cmake@3.16.3:", type="build")
     depends_on("lizard", when="+lizard")
     depends_on("lz4", when="+lz4")
+    depends_on("lz4", when="@3.9:,develop")
+    depends_on("zfp@1.0:", when="+zfp")
     depends_on("snappy", when="+snappy")
     depends_on("zlib-api", when="+zlib")
     depends_on("zstd", when="+zstd")
+    depends_on("zstd@1.6.0:", when="@3.9:,develop +zstd")
 
     conflicts("%oneapi")
 
@@ -59,21 +64,29 @@ class CBlosc2(CMakePackage):
         spec = self.spec
 
         args = [
-            "-DDEACTIVATE_LZ4={0}".format("ON" if "~lz4" in spec else "OFF"),
-            "-DDEACTIVATE_LIZARD={0}".format("ON" if "~lizard" in spec else "OFF"),
-            "-DDEACTIVATE_SNAPPY={0}".format("ON" if "~snappy" in spec else "OFF"),
             "-DDEACTIVATE_ZLIB={0}".format("ON" if "~zlib" in spec else "OFF"),
             "-DDEACTIVATE_ZSTD={0}".format("ON" if "~zstd" in spec else "OFF"),
-            "-DPREFER_EXTERNAL_LIZARD=ON",
-            "-DPREFER_EXTERNAL_LZ4=ON",
-            # snappy is supported via external install only
-            "-DPREFER_EXTERNAL_ZLIB=ON",
-            "-DPREFER_EXTERNAL_ZSTD=ON",
             "-DDEACTIVATE_AVX2={0}".format("ON" if "~avx2" in spec else "OFF"),
             self.define("BUILD_TESTS", self.run_tests),
             self.define("BUILD_BENCHMARKS", self.run_tests),
             self.define("BUILD_EXAMPLES", self.run_tests),
             self.define("BUILD_FUZZERS", self.run_tests),
         ]
+
+        if spec.satisfies("@3.9:,develop"):
+            args += [
+                self.define("BLOSC_DEPENDENCY_MODE", "EXTERNAL"),
+                self.define_from_variant("BLOSC_ENABLE_ZFP", "zfp"),
+            ]
+        else:
+            args += [
+                self.define("DEACTIVATE_LZ4", "~lz4" in spec),
+                self.define("DEACTIVATE_LIZARD", "~lizard" in spec),
+                self.define("DEACTIVATE_SNAPPY", "~snappy" in spec),
+                self.define("PREFER_EXTERNAL_LIZARD", True),
+                self.define("PREFER_EXTERNAL_LZ4", True),
+                self.define("PREFER_EXTERNAL_ZLIB", True),
+                self.define("PREFER_EXTERNAL_ZSTD", True),
+            ]
 
         return args
