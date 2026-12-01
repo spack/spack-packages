@@ -16,8 +16,11 @@ class PyBabel(PythonPackage):
     pypi = "Babel/babel-2.15.0.tar.gz"
     git = "https://github.com/python-babel/babel"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("2.19.0", sha256="fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27")
     version("2.18.0", sha256="b80b99a14bd085fcacfa15c9165f651fbb3406e66cc603abf11c5750937c992d")
     version("2.17.0", sha256="0c54cffb19f690cdcc52a3b50bcbf71e07a808d1c80d549f2459b9d2cf0afb9d")
     version("2.15.0", sha256="8daf0e265d05768bc6c7a314cf1321e9a123afc328cc635c18622a2f30a04413")
@@ -29,8 +32,11 @@ class PyBabel(PythonPackage):
     version("2.4.0", sha256="8c98f5e5f8f5f088571f2c6bd88d530e331cbbcb95a7311a0db69d3dca7ec563")
     version("2.3.4", sha256="c535c4403802f6eb38173cd4863e419e2274921a01a8aad8a5b497c131c62875")
 
-    depends_on("py-setuptools", type=("build", "run"))
-    depends_on("py-pytz@2015.7:", when="@2.12: ^python@:3.8", type=("build", "run"))
+    depends_on("py-hatchling@1.27", when="@2.19:", type="build")
+    depends_on("py-setuptools", when="@:2.18", type="build")
+    depends_on("py-setuptools", type="run")
+    depends_on("python@3.9:", when="@2.19:", type=("build", "run"))
+    depends_on("py-pytz@2015.7:", when="@2.12:2.18 ^python@:3.8", type=("build", "run"))
     depends_on("py-pytz@2015.7:", when="@:2.10", type=("build", "run"))
 
     def url_for_version(self, version):
