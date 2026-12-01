@@ -18,10 +18,17 @@ class PyMarkdown(PythonPackage):
     homepage = "https://python-markdown.github.io/"
     pypi = "markdown/Markdown-2.6.11.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
     # need to update the pypi as the older versions are not visible
     # putting a url for the latest version temporarily
+    version(
+        "3.11.4",
+        sha256="c911a757f33d64a2578bed2d20c57e007b2aedd8a67bceabd593b31143d54ead",
+        url="https://files.pythonhosted.org/packages/source/m/markdown/markdown-3.11.4.tar.gz",
+    )
     version(
         "3.10.2",
         sha256="994d51325d25ad8aa7ce4ebaec003febcce822c3f8c911e3b17c52f7f589f950",
@@ -36,6 +43,7 @@ class PyMarkdown(PythonPackage):
         depends_on("py-setuptools@36.6:", when="@:3.4")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.11:", when="@3.11:")
         depends_on("python@3.10:", when="@3.10.2:")
         depends_on("python@3.7:", when="@3.4.1:")
         depends_on("python@3.6:", when="@3.3.4:")
