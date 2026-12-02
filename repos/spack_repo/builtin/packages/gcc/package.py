@@ -175,7 +175,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         default="c,c++,fortran",
         values=(
             "ada",
-            "brig",
             "c",
             "c++",
             "d",
@@ -330,15 +329,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #    $ grep ^language= gcc/*/config-lang.in
     # See https://gcc.gnu.org/install/configure.html
 
-    # Support for processing BRIG 1.0 files was added in GCC 7
-    # BRIG is a binary format for HSAIL:
-    # (Heterogeneous System Architecture Intermediate Language).
-    # See https://gcc.gnu.org/gcc-7/changes.html
-    conflicts("languages=brig", when="@:6")
-
-    # BRIG does not seem to be supported on macOS
-    conflicts("languages=brig", when="platform=darwin")
-
     # GCC 4.8 added a 'c' language. I'm sure C was always built,
     # but this is the first version that accepts 'c' as a valid language.
     conflicts("languages=c", when="@:4.7")
@@ -387,7 +377,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # GPU offload backend supported by limited languages
     with when("+nvptx"):
         conflicts("languages=ada")
-        conflicts("languages=brig")
         conflicts("languages=go")
         conflicts("languages=java")
         conflicts("languages=jit")
