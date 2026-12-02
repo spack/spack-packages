@@ -12,14 +12,14 @@ class Mdspan(CMakePackage):
     """Extension of std::span to enable multidimensional arrays"""
 
     homepage = "https://github.com/kokkos/mdspan/tree/stable"
-    url = "https://github.com/kokkos/mdspan/archive/5.3.0.tar.gz"
+    url = "https://github.com/kokkos/mdspan/releases/download/5.3.0/mdspan-5.3.0.tar.gz"
     git = "https://github.com/kokkos/mdspan.git"
 
     maintainers("tpadioleau", "nmm0")
 
     version("develop", branch="develop")
     version("stable", branch="stable")
-    version("5.3.0", sha256="ba71517536c646b9160c10e7d83e6aad5663e3289a1f619deb6a3760f252ffae")
+    version("5.3.0", sha256="0d034497e6171c931aabdefa6c50156b95b4a8295c0716f4f42eaaace9abbb6d")
     version(
         "0.6.0",
         sha256="d6b7b9d4f472106df1d28729bd8383a8a7ea7938adf9f82d3be9c151344830d9",
