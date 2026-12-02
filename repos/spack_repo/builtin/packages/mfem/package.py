@@ -355,8 +355,10 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
     depends_on("c", type="build", when="build_system=cmake")
     depends_on("fortran", type="build", when="+strumpack")
     depends_on("fortran", type="build", when="+mumps")
-
+    
     depends_on("gmake", type="build", when="build_system=generic")
+    depends_on("which", type="build", when="build_system=generic+mpi+rocm")
+
 
     depends_on("mpi", when="+mpi")
     depends_on("hipsparse", when="@4.4.0:+rocm")
@@ -1059,16 +1061,18 @@ class GenericBuilder(AnyBuilder, GenericBuilder):
             ]
 
         if "+superlu-dist" in spec:
+            superlu = spec["superlu-dist"]
             lapack_blas = spec["lapack"].libs + spec["blas"].libs
+            superlu_deps = [superlu]
+            superlu_libs = ["superlu_dist"]
+            if superlu.satisfies("^parmetis"):
+                superlu_deps.append(superlu["parmetis"])
+                superlu_libs.append("parmetis")
             options += [
-                "SUPERLU_OPT=-I%s -I%s"
-                % (spec["superlu-dist"].prefix.include, spec["parmetis"].prefix.include),
+                "SUPERLU_OPT=%s" % " ".join("-I%s" % dep.prefix.include for dep in superlu_deps),
                 "SUPERLU_LIB=%s %s"
                 % (
-                    ld_flags_from_dirs(
-                        [spec["superlu-dist"].prefix.lib, spec["parmetis"].prefix.lib],
-                        ["superlu_dist", "parmetis"],
-                    ),
+                    ld_flags_from_dirs([dep.prefix.lib for dep in superlu_deps], superlu_libs),
                     ld_flags_from_library_list(lapack_blas),
                 ),
             ]

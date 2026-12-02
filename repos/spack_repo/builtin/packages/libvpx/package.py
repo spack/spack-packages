@@ -20,6 +20,7 @@ class Libvpx(AutotoolsPackage):
 
     license("BSD-3-Clause")
 
+    version("1.17.0", sha256="1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a")
     version("1.14.1", sha256="901747254d80a7937c933d03bd7c5d41e8e6c883e0665fadcb172542167c7977")
 
     variant("pic", default=True, description="Produce position-independent code (for shared libs)")

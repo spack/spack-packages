@@ -7,12 +7,17 @@ import shutil
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage, generator
 from spack_repo.builtin.build_systems.compiler import CompilerPackage
-from spack_repo.builtin.packages.llvm.package import LlvmDetection
+from spack_repo.builtin.build_systems.rocm import ROCmLibrary
+from spack_repo.builtin.packages.llvm.package import (
+    LlvmDetection,
+    get_gcc_rpath_flag,
+    inject_gcc_runtime,
+)
 
 from spack.package import *
 
 
-class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
+class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     """Toolkit for the construction of highly optimized compilers,
     optimizers, and run-time environments."""
 
@@ -43,15 +48,12 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
 
     license("Apache-2.0")
 
-    def url_for_version(self, version):
-        if version <= Version("7.2.3"):
-            url = "https://github.com/ROCm/llvm-project/archive/rocm-{0}.tar.gz"
-            return url.format(version)
-        else:
-            # For versions >= 7.13, use therock-{major}.{minor} tag format
-            url = "https://github.com/ROCm/llvm-project/archive/refs/tags/therock-{0}.{1}.tar.gz"
-            return url.format(version[0], version[1])
+    rocm_url_map = [
+        ("7.2.3", "https://github.com/ROCm/llvm-project/archive/rocm-{0}.tar.gz"),
+        (None, "https://github.com/ROCm/llvm-project/archive/refs/tags/therock-{1}.{2}.tar.gz"),
+    ]
 
+    version("10.1.0", sha256="db317aadb90366b61af0fd93b0ccf3cefe70a18e4e37c23744d968ea6f900654")
     version("10.0.0", sha256="92dcfe3d2e1ca52b460c7f168d8d74e47cd17370fa8bdffb919174115f94ab0f")
     version("7.14.0", sha256="db365c1f0ab500eeee04a990d29d79a6bb667874f8069f7b69920ca62c352d2f")
     version("7.13.0", sha256="49f5e3d743b51aae87807cd44b00c2aa9fdeb7e78e2fa84f21d69b8be573e161")
@@ -254,6 +256,7 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
         ("7.13", "86162d975c59c2f43eb79187378a9b10615db5c1d73441e7e0b7621a7ef8962c"),
         ("7.14", "8cadf0d5c0f53f334b7b940a78619d1746c913b26ae719e2a09e20a6f7128330"),
         ("10.0", "f30517ed6d9e18cde104eb487f173e62fed0175083a9498ca383f8136a9f4eec"),
+        ("10.1", "31dc4296cb15c3eada729743731d236ee4a52e4a2a301b9da9075b94c012be19"),
     ]:
         resource(
             name="rocm-systems",
@@ -289,6 +292,7 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
         ("7.13.0", "29981f65241605e08b0ede4cfeb999fe3b723c6a"),
         ("7.14.0", "4015a331f5ffd6fc5c6fa7b03e08fb4a692491d7"),
         ("10.0.0", "5c50cbd25a40f8b60e44a2ccc2f1ba3c9e0d0299"),
+        ("10.1.0", "575b6512579ebde466ed3dfc04e413439d14d95d"),
     ]:
         resource(
             name="spirv-headers",
@@ -302,6 +306,7 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
         ("7.13", "22836583c72d40493517ee6932db487256958d3da9afa5b666d046e48477fcc6"),
         ("7.14", "dda1d2bf71c73b840b1a51f44f1bce6884ac0cd3aeee9269800cba533b92c2ee"),
         ("10.0", "1c9c8caf29b60c75422736b31f0d0527a25a9da6d8d8b28e6491a44b4761a224"),
+        ("10.1", "35cbde9f605d0b50dedea4d6915eb19df4c0174a0cb6c0da21c2499c9c684b59"),
     ]:
         resource(
             name="spirv-llvm-translator",
@@ -459,8 +464,9 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
             args.append(self.define("LLVM_ENABLE_LIBCXX", "ON"))
             args.append(self.define("LIBOMPTARGET_ENABLE_DEBUG", "ON"))
             args.append(self.define("LIBOMPTARGET_NO_SANITIZER_AMDGPU", "ON"))
-            args.append(self.define("LIBOMPTARGET_EXTERNAL_PROJECT_HSA_PATH", hsa_path))
-            args.append(self.define("OFFLOAD_EXTERNAL_PROJECT_UNIFIED_ROCR", "ON"))
+            if self.spec.satisfies("@7.1:10.0"):
+                args.append(self.define("LIBOMPTARGET_EXTERNAL_PROJECT_HSA_PATH", hsa_path))
+                args.append(self.define("OFFLOAD_EXTERNAL_PROJECT_UNIFIED_ROCR", "ON"))
             devlibs_dir = os.path.join(self.stage.source_path, "amd/device-libs")
             args.append(
                 self.define("LIBOMPTARGET_EXTERNAL_PROJECT_ROCM_DEVICE_LIBS_PATH", devlibs_dir)
@@ -525,6 +531,13 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
                 ]
             )
 
+        if self.spec.satisfies("%gcc-runtime"):
+            rpath = f"-Wl,-rpath,{self.spec['gcc-runtime'].prefix.lib}"
+            runtime_cmake_args.extend(
+                self.define(f"CMAKE_{kind}_LINKER_FLAGS", rpath)
+                for kind in ("EXE", "SHARED", "MODULE")
+            )
+
         args.append(self.define("RUNTIMES_CMAKE_ARGS", runtime_cmake_args))
         return args
 
@@ -538,6 +551,10 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
     # ROCm 7.13 and later no longer report roc-<version> in --version output.
     # Fall back to /opt/rocm-<ver>/ or /opt/rocm/core-<ver>/
     path_version_regex = r"/opt/rocm(?:/core)?-(\d+\.\d+(?:\.\d+)?)"
+
+    @classmethod
+    def runtime_constraints(cls, *, spec, pkg):
+        inject_gcc_runtime(spec=spec, pkg=pkg)
 
     @classmethod
     def determine_version(cls, exe):
@@ -612,9 +629,13 @@ class LlvmAmdgpu(CMakePackage, LlvmDetection, CompilerPackage):
             cfg_files.append("flang.cfg")
         gcc_install_dir_flag = get_gcc_install_dir_flag(self.spec, self.compiler)
         if gcc_install_dir_flag:
+            gcc_rpath_flag = get_gcc_rpath_flag(self.spec) if self.spec.satisfies("@7:") else None
             for cfg in cfg_files:
                 with open(os.path.join(self.prefix.bin, cfg), "w") as f:
                     print(gcc_install_dir_flag, file=f)
+                    # rpath the GCC runtime libraries, like gcc's own specs file does
+                    if gcc_rpath_flag:
+                        print(gcc_rpath_flag, file=f)
                     # make sure LLVM prefers binutils prefix over system default
                     if self.spec.satisfies("^binutils"):
                         print(f"-B{self.spec['binutils'].prefix.bin}", file=f)

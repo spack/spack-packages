@@ -70,6 +70,9 @@ class LuaImplPackage(MakefilePackage):
 
     # luarocks needs unzip for some packages (e.g. lua-luaposix)
     depends_on("unzip", type=("build", "run"))
+    depends_on("gzip", type=("build", "run"))
+    depends_on("bzip2", type=("build", "run"))
+    depends_on("findutils", type=("build", "run"))
 
     # luarocks needs a fetcher (curl/wget), unfortunately I have not found
     # how to force a choice for curl or wget, but curl seems the default.

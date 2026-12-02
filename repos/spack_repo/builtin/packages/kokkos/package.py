@@ -22,7 +22,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     test_requires_compiler = True
 
-    maintainers("cedricchevalier19", "nmm0", "lucbv", "tpadioleau")
+    maintainers("cedricchevalier19", "nmm0", "lucbv", "tpadioleau", "JBludau")
 
     license("Apache-2.0 WITH LLVM-exception")
 
@@ -112,10 +112,12 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("cmake@3.16:", type="build")
     depends_on("cmake@3.22:", type="build", when="@5:")
     depends_on("cmake@3.25.2:", type="build", when="@5: +cuda +cmake_lang")
+    depends_on("which", type="run", when="@4.5:")
     conflicts("^cmake@3.28", when="@:4.2.01 +cuda")
     conflicts("^cuda@13:", when="@:4.7.0")
 
     depends_on("googletest@1.14:1", type="test", when="@5:")
+    depends_on("googletest +gmock", type="test", when="@5.4:")
 
     # device : (default value, when clause, description)
     devices_variants = {
@@ -174,6 +176,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "armv8.1a": ("ARMV81", None),
         "armv8.4a": ("ARMV84", "@4.7.00:"),
         "neoverse_v2": ("ARMV9_GRACE", "@4.7.04:4,5.1:"),
+        "olympus": ("ARMV9_VERA", "@5.3:"),
         "u74mc": ("RISCV_U74MC", "@4.7.00:"),
         "a64fx": ("A64FX", None),
         "thunderx2": ("ARMV8_THUNDERX2", None),
@@ -233,6 +236,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "90": ("hopper90", None),
         "100": ("blackwell100", "@4.7.00:"),
         "103": ("blackwell103", "@5.1.0:"),
+        "107": ("rubin107", "@5.3:"),
         "120": ("blackwell120", "@4.7.00:"),
         "121": ("blackwell121", "@5.1.0:"),
     }
@@ -413,7 +417,6 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     # sanity check
     sanity_check_is_file = [
-        join_path("include", "KokkosCore_config.h"),
         join_path("include", "Kokkos_Core.hpp"),
     ]
     sanity_check_is_dir = ["bin", "include"]

@@ -17,8 +17,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          # Depth 2 is required for this check
-          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Fetch previous commit
+        run: git fetch --no-tags --depth=1 origin "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
 
       - name: Checkout Spack
         uses: ./.github/actions/checkout-spack
@@ -47,7 +51,7 @@ jobs:
 
           echo "Creating mirror for:"
           echo "$SPECS"
-          spack -c concretizer:unify:false mirror create -d src-mirror $SPECS
+          spack -c concretizer:unify:false mirror create --deprecated -d src-mirror $SPECS
           echo "new-specs=true" >> $GITHUB_OUTPUT
 
       - name: Configure AWS credentials
