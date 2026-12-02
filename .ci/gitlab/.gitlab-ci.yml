@@ -110,7 +110,7 @@ default:
     - spack --version
     - spack env activate --without-view ${SPACK_CI_PACKAGES_ROOT}/stacks/${SPACK_CI_STACK_NAME}
     - spack repo list
-    - spack compiler find ${SPACK_CI_COMPILER_PATHS}
+    - spack compiler find
     - spack audit configs
     - spack python ${SPACK_CI_SCRIPTS_ROOT}/common/expand_vars.py
       "${SPACK_CI_CONFIG_ROOT}/${PIPELINE_MIRROR_TEMPLATE}"
@@ -210,11 +210,10 @@ default:
   extends: [ ".generate-base" ]
   tags: ["spack", "public", "medium", "neoverse_v2"]
 
-# Image for linux stacks. Only compilers in SPACK_CI_COMPILER_PATHS are registered.
+# Image for linux stacks. Its compilers are in /opt/ci/gcc.yaml and /opt/ci/llvm.yaml.
 .linux-gnu:
   image: ghcr.io/spack/linux-gnu:2026-12-02-46986676451
   variables:
-    SPACK_CI_COMPILER_PATHS: /opt/view/gcc/bin
     # The runners' pre_build_script looks for PY3, python3 or python on PATH.
     PY3: /opt/view/bin/python3
 

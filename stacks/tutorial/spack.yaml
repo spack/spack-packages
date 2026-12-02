@@ -3,6 +3,8 @@ spack:
 
   include:
   - ../../.ci/gitlab/
+  # clang of the linux-gnu image, for the %clang specs
+  - /opt/ci/llvm.yaml
 
   packages:
     all:
@@ -10,20 +12,6 @@ spack:
       - target=x86_64_v3
     tbb:
       require: intel-tbb
-    # The image's clang, for the %clang specs. It depends on the image's gcc,
-    # so that its binaries link gcc-runtime.
-    llvm:
-      externals:
-      - spec: llvm@23.1.5+clang~flang+lld~lldb
-        prefix: /opt/view/llvm
-        dependencies:
-        - spec: gcc@14.4.0
-          deptypes: build
-          virtuals: c,cxx
-        extra_attributes:
-          compilers:
-            c: /opt/view/llvm/bin/clang
-            cxx: /opt/view/llvm/bin/clang++
 
   specs:
   - group: compiler
