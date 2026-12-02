@@ -503,7 +503,7 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
     # oneAPI is not compiled, but it uses the GCC toolchain it is "compiled" with
     depends_on("c", type="build")
     depends_on("cxx", type="build")
-    requires("%gcc", msg="intel-oneapi-compilers requires a GCC toolchain")
+    depends_on("gcc languages=c,c++", type="build")
 
     for v in versions:
         version(v["version"], expand=False, **v["cpp"])
