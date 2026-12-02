@@ -23,7 +23,7 @@ class Moab(CMakePackage, AutotoolsPackage):
     git = "https://bitbucket.org/fathomteam/moab.git"
     url = "https://web.cels.anl.gov/projects/sigma/downloads/moab/moab-5.6.0.tar.gz"
 
-    maintainers("vijaysm", "iulian787", "xylar", "andrewdnolan")
+    maintainers("vijaysm", "xylar", "andrewdnolan")
 
     license("LGPL-3.0-only")
 
