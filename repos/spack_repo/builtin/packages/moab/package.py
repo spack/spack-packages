@@ -27,6 +27,7 @@ class Moab(AutotoolsPackage):
 
     version("develop", branch="develop")
     version("master", branch="master")
+    version("5.7.0", sha256="0203b8d83fe484d2f9b9c8e23db2228a305a87001c79ca9330164565e05fba64")
     version("5.6.0", sha256="8d24a38619eb9fd326c7bdf9fdb01466149a0ab7dc3ef1caffda728858bf5a85")
     version("5.5.1", sha256="67b6ed3a13c235cec16f60f8f46f9bf0371fd321cf36dea113d0e09f09d0d438")
     version("5.5.0", sha256="58969f8a1b209ec9036c08c53a6b7078b368eb3bf99d0368a4de5a2f2a8db678")
@@ -95,8 +96,9 @@ class Moab(AutotoolsPackage):
     depends_on("cgm", when="+cgm")
     depends_on("metis", when="+metis")
     depends_on("parmetis", when="+parmetis")
-    # MOAB does not enable the C++14 that Eigen 5 requires
-    depends_on("eigen@:3", when="+eigen")
+    # MOAB enables the C++14 that Eigen 5 requires only from 5.7.0
+    depends_on("eigen@:3", when="@:5.6 +eigen")
+    depends_on("eigen@3.4:", when="@5.7: +eigen")
     # FIXME it seems that zoltan needs to be built without fortran
     depends_on("zoltan~fortran", when="+zoltan")
     with when("+tempest"):
@@ -107,7 +109,8 @@ class Moab(AutotoolsPackage):
         depends_on("tempestremap@2.0.5", when="@5.2.1")
         depends_on("tempestremap@2.0.3", when="@5.2.0")
         depends_on("tempestremap@2.0.2", when="@5.1.0")
-        depends_on("eigen@:3")
+        depends_on("eigen@:3", when="@:5.6")
+        depends_on("eigen@3.4:", when="@5.7:")
 
     patch("tools-492.patch", when="@4.9.2")
 
