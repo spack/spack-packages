@@ -79,7 +79,6 @@ spack:
     # ensure we can use a jobserver build and do this fast
   - gmake
   - ninja   # should be @kitware, can't be because of meson requirement
-  - openssl certs=system     # must be this, system external does not work
   - libtree
   - patchelf
   - sed
