@@ -123,6 +123,7 @@ class Precice(CMakePackage):
     depends_on("petsc@3.15:", when="+petsc@3.2:")
     depends_on("petsc@3.19:", when="+petsc@3.5:")
 
+    # precice-profiling requires python at runtime
     depends_on("python@3:", when="@3:", type=("run", "test"))
     depends_on("python@3:", when="+python", type=("build", "link", "run"))
     depends_on("py-numpy@1.17:", when="+python", type=("build", "run"))
