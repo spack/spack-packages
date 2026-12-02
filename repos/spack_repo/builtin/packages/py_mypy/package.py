@@ -84,7 +84,7 @@ class PyMypy(PythonPackage):
         depends_on("python@3.8:", when="@1.5:")
         depends_on("python@3.7:", when="@0.981:")
 
-        depends_on("py-typing-extensions@4.15:", when="@2.4.1: ^python@3.15:")
+        depends_on("py-typing-extensions@4.16:", when="@2.4.1: ^python@3.15:")
         depends_on("py-typing-extensions@4.14:", when="@:2.3.1 ^python@3.15:")
         depends_on("py-typing-extensions@4.6:", when="@1.11:")
         depends_on("py-typing-extensions@4.1:", when="@1.5:")
