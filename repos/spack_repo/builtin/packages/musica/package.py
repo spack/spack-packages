@@ -24,7 +24,7 @@ class Musica(CMakePackage):
     url = "https://github.com/NCAR/musica/archive/refs/tags/v0.19.0.tar.gz"
     git = "https://github.com/NCAR/musica.git"
 
-    maintainers("kshores", "boulderdaze")
+    maintainers("kshores", "mwaxmonsky")
 
     license("Apache-2.0", checked_by="kshores")
 
