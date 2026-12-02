@@ -831,32 +831,39 @@ class CudaManifestInstaller:
     def __init__(self, extracted: str, prefix: str) -> None:
         self.extracted = extracted
         self.prefix = prefix
-        manifest = glob(join_path(extracted, "manifests", "cuda_*.xml"))[0]
-        self.root = ElementTree.parse(manifest).getroot()
+        manifests = glob(join_path(extracted, "manifests", "cuda_*.xml"))
+        if len(manifests) != 1:
+            raise InstallError(f"Expected one manifest in {extracted}/manifests: {manifests}")
+        root = ElementTree.parse(manifests[0]).getroot()
+        # Top-level packages, such as the toolkit, its documentation, and the driver
+        self.packages = root.findall("package")
         # e.g. x86_64-linux or sbsa-linux, from the targets/<target> directory
         self.target = next(
-            d.text.split("/")[1] for d in self.root.iter("dir") if d.text.startswith("targets/")
+            d.text.split("/")[1] for d in root.iter("dir") if d.text.startswith("targets/")
         )
 
-    def install(self) -> None:
-        # --toolkit installs the toolkit and its documentation, not the samples or the driver
-        for package in self.root.findall("package"):
-            if package.findtext("type") in ("toolkit", "doc"):
-                self._install_package(package)
+    def find_packages(self, type: str) -> list:
+        """Return top-level packages of the given type, such as toolkit or doc."""
+        return [package for package in self.packages if package.findtext("type") == type]
 
-    def _install_package(self, package: ElementTree.Element, in_libraries: bool = False) -> None:
+    def install(self, package: ElementTree.Element, in_libraries: bool = False) -> None:
         """Install a manifest package and its subpackages."""
+        name = package.get("name")
+        # cuda-installer --toolkit skips packages not selected by default, such as the cuda-gdb
+        # sources
         if package.get("selected") == "false":
+            tty.info(f"Skipping {name}: not selected by default")
             return
         in_libraries = in_libraries or package.findtext("type") == "libraries"
         build_path = package.findtext("buildPath")
         if build_path:
+            tty.info(f"Installing {name} from {build_path}")
             self._install_files(package, join_path(self.extracted, build_path))
             # cuda-installer only writes pkg-config files for the libraries
             if in_libraries:
                 self._write_pkgconfig_files(package)
         for subpackage in package.findall("package"):
-            self._install_package(subpackage, in_libraries)
+            self.install(subpackage, in_libraries)
 
     def _install_files(self, package: ElementTree.Element, src_dir: str) -> None:
         for d in package.findall("dir"):
@@ -868,8 +875,12 @@ class CudaManifestInstaller:
 
     def _copy_matches(self, src_dir: str, pattern: str, dst_dir: str) -> None:
         """Copy the paths under src_dir that match pattern to dst_dir. A matching directory is
-        copied as a whole. Patterns may match through symlinked directories, e.g. include/.*
-        for 13.0's crt, where include is a symlink to targets/<target>/include."""
+        copied as a whole.
+
+        A ``<file>`` pattern is a regex, such as ``targets/x86_64-linux/lib/.*\\.so``. Most are
+        plain paths like ``include``. Some (e.g. ``bin/cu++filt``) are not valid regexes, so
+        literal matches count too. Patterns may match through symlinked directories, such as
+        ``include/.*`` for 13.0's crt, where include is a symlink to targets/<target>/include."""
         try:
             regex = re.compile(pattern)
         except re.error:  # a literal path, e.g. bin/cu++filt
@@ -1044,7 +1055,10 @@ class Cuda(Package):
         if spec.satisfies("@11:"):
             extracted = join_path(self.stage.path, "runfile")
             which("sh", required=True)(runfile, "--noexec", "--target", extracted)
-            CudaManifestInstaller(extracted, prefix).install()
+            installer = CudaManifestInstaller(extracted, prefix)
+            # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
+            for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
+                installer.install(package)
         else:
             self._install_with_cuda_installer(spec, prefix, runfile)
 
