@@ -170,13 +170,26 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
     )
 
     def patch(self):
-        """Fix bad code in ncgen/CMakeLists.txt that removes
-        the rpath for dependencies like hdf5."""
+        """Apply small in-place source fixes.
+
+        * CMake builds: keep the dependencies' library directories in ncgen's RPATH.
+        * @:4.8.0: include <stdint.h>, which the CVE-2025-14933 patch requires.
+        """
         if self.spec.satisfies("build_system=cmake"):
             filter_file(
                 "SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)",
                 "SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)",
                 "ncgen/CMakeLists.txt",
+                string=True,
+            )
+        # Needed due to the patch applied to fix CVE-2025-14933.
+        # A `#include <stdint.h>` is introduced in version 4.8.1.
+        # Refer to https://github.com/spack/spack-packages/issues/5524
+        if self.spec.satisfies("@:4.8.0"):
+            filter_file(
+                "#define NCCONFIGURE_H 1",
+                "#define NCCONFIGURE_H 1\n\n#ifdef HAVE_STDINT_H\n#include <stdint.h>\n#endif",
+                "include/ncconfigure.h",
                 string=True,
             )
 
@@ -370,18 +383,6 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
                 if "+optimize" in self.spec:
                     flags.append("-O2")
         return flags, None, None
-
-    def patch(self):
-        # Needed due to the patch applied to fix CVE-2025-14933.
-        # A `#include <stdint.h>` is introduced in version 4.8.1.
-        # Refer to https://github.com/spack/spack-packages/issues/5524
-        if self.spec.satisfies("@:4.8.0"):
-            filter_file(
-                "#define NCCONFIGURE_H 1",
-                "#define NCCONFIGURE_H 1\n\n#ifdef HAVE_STDINT_H\n#include <stdint.h>\n#endif",
-                "include/ncconfigure.h",
-                string=True,
-            )
 
     @property
     def libs(self):
