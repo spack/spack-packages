@@ -953,12 +953,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         else:
             options.extend(["--disable-libsanitizer"])
 
-        # enable_libsanitizera
-        with when("platform=linux"):
-            if spec.satisfies("+futex"):
-                options.extend(["--enable-linux-futex"])
-            else:
-                options.extend(["--disable-linux-futex"])
+        options.extend(self.enable_or_disable("linux-futex", variant="futex"))
 
         # Configure include and lib directories explicitly for these
         # dependencies since the short GCC option assumes that libraries
