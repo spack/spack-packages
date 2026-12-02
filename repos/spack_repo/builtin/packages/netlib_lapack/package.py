@@ -121,6 +121,11 @@ class NetlibLapack(CMakePackage):
     patch("ibm-xl-3.9.1.patch", when="@3.9.1 %xl_r")
     patch("ibm-xl-3.9.1.patch", when="@3.9.1 %cce@13:")
 
+    # Fix for Cray CCE build:
+    #   Correct path to mangling config.
+    #   Patches version 3.9.0.
+    patch("cblas-mangling-3.9.0-cce.patch", when="@3.9.0 %cce@13:")
+
     # https://github.com/Reference-LAPACK/lapack/issues/228
     patch("undefined_declarations.patch", when="@3.8.0:3.8")
 
@@ -238,6 +243,11 @@ class NetlibLapack(CMakePackage):
         lapacke_h = join_path(include_dir, "lapacke.h")
         return HeaderList([cblas_h, lapacke_h])
 
+    def flag_handler(self, name, flags):
+        if name == "fflags":
+            return build_system_flags(name, flags)
+        return inject_flags(name, flags)
+
 
 class CMakeBuilder(cmake.CMakeBuilder):
     def cmake_args(self):
@@ -274,7 +284,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             args.extend(
                 [
                     self.define("USE_OPTIMIZED_BLAS", True),
-                    self.define("BLAS_LIBRARIES:PATH", self.spec["blas"].libs.joined(";")),
+                    self.define("BLAS_LIBRARIES", self.spec["blas"].libs.joined(";")),
                 ]
             )
 

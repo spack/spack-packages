@@ -61,6 +61,7 @@ class SpiralSoftware(CMakePackage):
     # Dependencies
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3:", type="build")
 
     for pkg in ["fftx", "simt", "mpi", "jit", "hcol"]:
         depends_on(f"spiral-package-{pkg}", when=f"+{pkg}")

@@ -54,6 +54,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     version("master", branch="master")
     version("develop", branch="develop")
+    version("17.3.0", sha256="8094740da60bf75b675ad556ed00e337c8547be0dc9603893c4894f4abf0396b")
     version("17.2.1", sha256="b1d076c9c474893ddb340f0e2418a2dec50f52edaf134b54e4c01c5c53032eae")
     version(
         "17.2.0",
@@ -418,10 +419,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     conflicts("+rocm~rocm_rdc", when="@:16 +stk")
     conflicts("+rocm~rocm_rdc", when="@17: +stk ^hip@:6.2")
-    # rocm@7 conflicts with cxxstd=20 per https://github.com/llvm/llvm-project/issues/184856
-    # this conflict can be updated once https://github.com/llvm/llvm-project/pull/184894
-    # makes it into hip
-    conflicts("cxxstd=20", when="+rocm ^hip@7:")
+    # https://github.com/llvm/llvm-project/issues/184856, fixed in ROCm 7.13
+    conflicts("cxxstd=20", when="+rocm ^hip@7:7.2")
 
     # TRIbits dependencies only relied on by testing are invoked regardless,
     # whether +test or ~test. see https://github.com/TriBITSPub/TriBITS/issues/56
@@ -527,6 +526,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("kokkos-kernels+cusparse", when="+cusparse")
         depends_on("kokkos~complex_align")
         depends_on("kokkos@=5.2.2", when="@master:")
+        depends_on("kokkos@=5.2.2", when="@17.3.0")
         depends_on("kokkos@=5.2.1", when="@17.2.1")
         depends_on("kokkos@=5.2.1", when="@17.2.0")
         depends_on("kokkos@=5.1.1", when="@17.1.2")
@@ -541,6 +541,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("kokkos@=4.2.01", when="@15.1:15")
         depends_on("kokkos@=4.1.00", when="@14.4:15.0")
         depends_on("kokkos-kernels@=5.2.2", when="@master:")
+        depends_on("kokkos-kernels@=5.2.2", when="@17.3.0")
         depends_on("kokkos-kernels@=5.2.1", when="@17.2.1")
         depends_on("kokkos-kernels@=5.2.1", when="@17.2.0")
         depends_on("kokkos-kernels@=5.1.1", when="@17.1.2")
