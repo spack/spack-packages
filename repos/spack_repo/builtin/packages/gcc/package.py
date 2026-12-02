@@ -704,12 +704,13 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "17": [("@5", "-std=c++1z"), ("@6:", "-std=c++17")],
                 "20": [("@8:10", "-std=c++2a"), ("@11:", "-std=c++20")],
                 "23": [("@11:13", "-std=c++2b"), ("@14:", "-std=c++23")],
+                "26": [("@14:", "-std=c++26")],
             },
             "c": {
                 "99": [("@4.5:", "-std=c99")],
                 "11": [("@4.7:", "-std=c11")],
                 "17": [("@8:", "-std=c17")],
-                "23": [("@14:", "-std=c23")],
+                "23": [("@9:13", "-std=c2x"), ("@14:", "-std=c23")],
             },
         }
         for condition, flag in flags[language][standard]:
