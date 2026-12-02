@@ -413,6 +413,9 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                         "--bazel_startup_options=--bazelrc=build/rocm/rocm.bazelrc",
                         "--bazel_options=--config=rocm_clang_local",
                         f"--bazel_options=--action_env=PATH={path}",
+                        f"--bazel_options=--host_action_env=PATH={path}",
+                        # local_config_clang reads it from the repository environment
+                        f"--bazel_options=--repo_env=CLANG_COMPILER_PATH={spack_cc}",
                     ]
                 )
             if spec.satisfies("@0.12:"):
