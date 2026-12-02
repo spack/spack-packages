@@ -159,6 +159,9 @@ class Moab(CMakePackage, AutotoolsPackage):
     # Download the meshes the tests use only when the tests are built
     patch("cmake-download-meshes-only-for-tests-5.6.0.patch", when="@5.6.0")
     patch("cmake-download-meshes-only-for-tests-5.7.0.patch", when="@5.7.0")
+    # Build DGMSolver, HiReconstruction and DataCoupler, as autotools does
+    patch("cmake-build-all-library-sources-5.6.0.patch", when="@5.6.0")
+    patch("cmake-build-all-library-sources-5.7.0.patch", when="@5.7.0")
 
     def url_for_version(self, version):
         # The release tarballs are made by autotools and leave out files the
