@@ -50,13 +50,15 @@ class Moab(AutotoolsPackage):
     variant("pnetcdf", default=False, description="Enable parallel-Netcdf library support")
     variant("zoltan", default=True, description="Enable Zoltan partitioner support")
     variant("eigen", default=True, description="Enable Eigen template library for linear algebra")
-    variant("cgm", default=False, description="Enable the Common Geometry Module")
     variant("metis", default=False, description="Enable Metis partitioner")
     variant("parmetis", default=False, description="Enable Parmetis partitioner")
-    variant("irel", default=False, description="Enable iRel interface")
-    variant("fbigeom", default=False, description="Enable FBiGeom interface")
     variant("coupler", default=False, description="Enable mbcoupler tool")
-    variant("dagmc", default=False, description="Enable DagMC tool")
+    # MOAB 5.6.0 removed CGM, iRel and FBiGeom
+    variant("cgm", default=False, when="@:5.5", description="Enable the Common Geometry Module")
+    variant("irel", default=False, when="@:5.5", description="Enable iRel interface")
+    variant("fbigeom", default=False, when="@:5.5", description="Enable FBiGeom interface")
+    # DagMC was split out of MOAB after 4.9.2
+    variant("dagmc", default=False, when="@:4", description="Enable DagMC tool")
     variant(
         "tempest", default=False, when="@5.1: +hdf5 +netcdf", description="Enable mbtempest tool"
     )
@@ -170,28 +172,30 @@ class Moab(AutotoolsPackage):
         else:
             options.append("--without-pnetcdf")
 
-        if "+cgm" in spec:
-            options.append("--with-cgm=%s" % spec["cgm"].prefix)
-            if "+irel" in spec:
-                options.append("--enable-irel")
+        if spec.satisfies("@:5.5"):
+            if "+cgm" in spec:
+                options.append("--with-cgm=%s" % spec["cgm"].prefix)
+                if "+irel" in spec:
+                    options.append("--enable-irel")
+                else:
+                    options.append("--disable-irel")
             else:
-                options.append("--disable-irel")
-        else:
-            options.append("--without-cgm")
-        if "+fbigeom" in spec:
-            options.append("--enable-fbigeom")
-        else:
-            options.append("--disable-fbigeom")
+                options.append("--without-cgm")
+            if "+fbigeom" in spec:
+                options.append("--enable-fbigeom")
+            else:
+                options.append("--disable-fbigeom")
 
         if "+coupler" in spec:
             options.append("--enable-mbcoupler")
         else:
             options.append("--disable-mbcoupler")
 
-        if "+dagmc" in spec:
-            options.append("--enable-dagmc")
-        else:
-            options.append("--disable-dagmc")
+        if spec.satisfies("@:4"):
+            if "+dagmc" in spec:
+                options.append("--enable-dagmc")
+            else:
+                options.append("--disable-dagmc")
 
         if "+metis" in spec:
             options.append("--with-metis=%s" % spec["metis"].prefix)
