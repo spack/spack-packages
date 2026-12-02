@@ -143,6 +143,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     depends_on("cmake@3.1.0:", type="build", when="@2017.7:")
 
     depends_on("hwloc", when="@2021.1.1:")
+    depends_on("hwloc@2.5:", when="+tcm")
 
     # Patch for pedantic warnings (#10836).  This was fixed in the TBB
     # source tree in 2019.6.
