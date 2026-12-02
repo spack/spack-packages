@@ -6,6 +6,7 @@ import os
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+from spack_repo.builtin.packages.mdspan.package import Mdspan
 
 from spack.package import *
 
@@ -344,8 +345,9 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("rocthrust", when="@4.3: +rocm")
     depends_on("llvm-openmp", when="+openmp %apple-clang")
 
-    # TODO: for minor and major add lockstep release
-    depends_on("mdspan@5.3", when="@5.3")
+    # Lockstep for each minor version (ignore patch version as they may not exist in mdspan)
+    for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
+        depends_on(f"mdspan@{v}", when=f"@{v}")
 
     for opt, (dflt, when, desc) in options_variants.items():
         variant(opt, default=dflt, description=desc, when=when)
