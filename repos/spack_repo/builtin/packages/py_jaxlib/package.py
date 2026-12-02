@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 import glob
+import os
 
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.python import PythonPackage, PythonPipBuilder
@@ -403,10 +404,15 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                     "--bazel_options=--extra_toolchains=@local_config_rocm//crosstool:toolchain-linux-x86_64"
                 )
             if spec.satisfies("@0.11:"):
+                # The host compiler, instead of Ubuntu's clang.
+                filter_file(r"/usr/lib/llvm-\d+/bin/clang", spack_cc, "build/rocm/rocm.bazelrc")
+                # The crosstool wrapper starts with "#!/usr/bin/env python3".
+                path = f"{os.path.dirname(python.path)}:/usr/bin:/bin"
                 args.extend(
                     [
                         "--bazel_startup_options=--bazelrc=build/rocm/rocm.bazelrc",
                         "--bazel_options=--config=rocm_clang_local",
+                        f"--bazel_options=--action_env=PATH={path}",
                     ]
                 )
             if spec.satisfies("@0.12:"):

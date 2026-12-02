@@ -202,6 +202,7 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build", when="build_system=cmake")
+    depends_on("findutils", type="build", when="build_system=autotools")
 
     with when("build_system=cmake"):
         # Based on the versions required by the root CMakeLists.txt:

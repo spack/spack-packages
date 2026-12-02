@@ -77,6 +77,7 @@ class UtilLinux(AutotoolsPackage):
 
     depends_on("python@2.7:", type="build")
     depends_on("pkgconfig", type="build")
+    depends_on("findutils", type="build")
     depends_on("ncurses")
     depends_on("zlib-api")  # sbin/mkfs.cramfs
     depends_on("libxcrypt")  # sbin/sulogin
