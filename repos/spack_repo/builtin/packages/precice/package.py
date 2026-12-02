@@ -124,7 +124,7 @@ class Precice(CMakePackage):
     depends_on("petsc@3.19:", when="+petsc@3.5:")
 
     depends_on("python@3:", when="@3:", type=("run", "test"))
-    depends_on("python@3:", when="+python", type=("build", "run"))
+    depends_on("python@3:", when="+python", type=("build", "link", "run"))
     depends_on("py-numpy@1.17:", when="+python", type=("build", "run"))
     depends_on("py-numpy@1.21.5:", when="+python@3.2:", type=("build", "run"))
     depends_on("py-numpy@1.26.4:", when="+python@3.5:", type=("build", "run"))
