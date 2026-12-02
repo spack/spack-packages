@@ -275,7 +275,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # https://gcc.gnu.org/install/test.html
     with default_args(type="test"):
-        depends_on("dejagnu@1.4.4")
+        depends_on("dejagnu@1.4.4:")
+        depends_on("dejagnu@1.5.3:", when="@12:")
         depends_on("expect")
         depends_on("tcl")
         depends_on("autogen@5.5.4:")
