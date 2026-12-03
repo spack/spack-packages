@@ -8,7 +8,7 @@ import re
 import shutil
 import xml.etree.ElementTree as ElementTree
 from glob import glob
-from typing import Callable, NamedTuple
+from typing import Callable
 
 from spack_repo.builtin.build_systems.generic import Package
 
@@ -957,49 +957,28 @@ class CudaManifestInstaller:
                 )
 
 
-class _Component(NamedTuple):
-    """An optional part of the toolkit, selected by the variant of the same name."""
-
-    description: str
-    #: regex for the names of the manifest packages it covers, including the "-dev" ones and the
-    #: names used by other versions (one that a version lacks is simply not installed)
-    packages: str
-    #: versions that have the component (and so the variant)
-    versions: str = "@11:"
-
-
-# Optional components of the toolkit (cuda@11: only), which are installed unless the variant of the
-# same name is disabled. Add future components here.
-_OPTIONAL_COMPONENTS = {
-    "nsight": _Component(
-        "Nsight Compute and Nsight Systems profilers (the largest tools)",
-        r"nsight-compute|nsight-systems|cuda-nsight-(compute|systems)-integration",
-    ),
-    "gui": _Component(
-        "Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler",
-        r"nsight|nvvp",
-        "@11:12",
-    ),
-    "gdb": _Component("cuda-gdb debugger", r"cuda-gdb"),
-    "sanitizer": _Component("compute-sanitizer", r"compute-sanitizer(-integration)?"),
-    "cupti": _Component(
-        "CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"
-    ),
-    "cublas": _Component("cuBLAS and cuBLASLt", r"libcublas[0-9]*(-dev)?"),
-    "cufft": _Component("cuFFT", r"libcufft(-dev)?"),
-    "cusolver": _Component("cuSOLVER", r"libcusolver(-dev)?"),
-    "cusparse": _Component("cuSPARSE", r"libcusparse(-dev)?"),
-    "curand": _Component("cuRAND, including its device headers", r"libcurand(-dev)?"),
-    "npp": _Component("NVIDIA Performance Primitives", r"libnpp(-dev)?"),
-    "nvjpeg": _Component("nvJPEG", r"libnvjpeg(-dev)?"),
-    "nvrtc": _Component("NVRTC runtime compilation", r"cuda-nvrtc(-dev)?"),
-    "nvjitlink": _Component("nvJitLink", r"libnvjitlink(-dev)?"),
-    "cufile": _Component(
-        "GPUDirect Storage (cuFile and cuObject client)", r"libcu(file|objclient)(-dev)?"
-    ),
-    "tileiras": _Component("Tile IR assembler", r"tileiras", "@13.1:"),
-    "demo": _Component("Demo suite", r"CUDA Demo Suite [0-9.]+", "@11:12"),
-    "doc": _Component("Documentation", r"CUDA Documentation [0-9.]+"),
+# Regexes for the names of the manifest packages (including the "-dev" ones and the names used by
+# other versions: one that a version lacks is simply not installed) of the optional components of
+# cuda@11:, each selected by the variant of the same name. Keep in sync with the variants below.
+_COMPONENT_PACKAGES = {
+    "nsight": r"nsight-compute|nsight-systems|cuda-nsight-(compute|systems)-integration",
+    "gui": r"nsight|nvvp",
+    "gdb": r"cuda-gdb",
+    "sanitizer": r"compute-sanitizer(-integration)?",
+    "cupti": r"cuda-cupti|nvprof",
+    "cublas": r"libcublas[0-9]*(-dev)?",
+    "cufft": r"libcufft(-dev)?",
+    "cusolver": r"libcusolver(-dev)?",
+    "cusparse": r"libcusparse(-dev)?",
+    "curand": r"libcurand(-dev)?",
+    "npp": r"libnpp(-dev)?",
+    "nvjpeg": r"libnvjpeg(-dev)?",
+    "nvrtc": r"cuda-nvrtc(-dev)?",
+    "nvjitlink": r"libnvjitlink(-dev)?",
+    "cufile": r"libcu(file|objclient)(-dev)?",
+    "tileiras": r"tileiras",
+    "demo": r"CUDA Demo Suite [0-9.]+",
+    "doc": r"CUDA Documentation [0-9.]+",
 }
 
 
@@ -1059,9 +1038,114 @@ class Cuda(Package):
     # Components that can be left out for a minimal toolkit (e.g. for CI) that still has the
     # compiler, cudart, CCCL (CUB/Thrust), NVTX, and the headers/stubs for the driver and NVML.
     # All are installed by default, like cuda-installer --toolkit.
-    for _name, _component in _OPTIONAL_COMPONENTS.items():
-        variant(_name, default=True, when=_component.versions, description=_component.description)
-
+    variant(
+        "nsight",
+        default=True,
+        when="@11:",
+        description="Nsight Compute and Nsight Systems profilers (the largest tools)",
+    )
+    variant(
+        "gui",
+        default=True,
+        when="@11:12",
+        description="Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler",
+    )
+    variant(
+        "gdb",
+        default=True,
+        when="@11:",
+        description="cuda-gdb debugger",
+    )
+    variant(
+        "sanitizer",
+        default=True,
+        when="@11:",
+        description="compute-sanitizer",
+    )
+    variant(
+        "cupti",
+        default=True,
+        when="@11:",
+        description="CUPTI profiling API (and legacy nvprof in cuda@:12)",
+    )
+    variant(
+        "cublas",
+        default=True,
+        when="@11:",
+        description="cuBLAS and cuBLASLt",
+    )
+    variant(
+        "cufft",
+        default=True,
+        when="@11:",
+        description="cuFFT",
+    )
+    variant(
+        "cusolver",
+        default=True,
+        when="@11:",
+        description="cuSOLVER",
+    )
+    variant(
+        "cusparse",
+        default=True,
+        when="@11:",
+        description="cuSPARSE",
+    )
+    variant(
+        "curand",
+        default=True,
+        when="@11:",
+        description="cuRAND, including its device headers",
+    )
+    variant(
+        "npp",
+        default=True,
+        when="@11:",
+        description="NVIDIA Performance Primitives",
+    )
+    variant(
+        "nvjpeg",
+        default=True,
+        when="@11:",
+        description="nvJPEG",
+    )
+    variant(
+        "nvrtc",
+        default=True,
+        when="@11:",
+        description="NVRTC runtime compilation",
+    )
+    variant(
+        "nvjitlink",
+        default=True,
+        when="@11:",
+        description="nvJitLink",
+    )
+    variant(
+        "cufile",
+        default=True,
+        when="@11:",
+        description="GPUDirect Storage (cuFile and cuObject client)",
+    )
+    variant(
+        "tileiras",
+        default=True,
+        when="@13.1:",
+        description="Tile IR assembler",
+    )
+    variant(
+        "demo",
+        default=True,
+        when="@11:12",
+        description="Demo suite",
+    )
+    variant(
+        "doc",
+        default=True,
+        when="@11:",
+        description="Documentation",
+    )
     # Libraries needed by the others, found from the DT_NEEDED entries and dlopen calls in the
     # libraries of cuda@13.4
     requires(
@@ -1130,15 +1214,16 @@ class Cuda(Package):
             extracted = join_path(self.stage.path, "runfile")
             which("sh", required=True)(runfile, "--noexec", "--target", extracted)
             disabled = [
-                f"(?:{component.packages})"
-                for name, component in _OPTIONAL_COMPONENTS.items()
+                f"(?:{regex})"
+                for name, regex in _COMPONENT_PACKAGES.items()
                 if spec.satisfies(f"~{name}")
             ]
-            skipped = re.compile("|".join(disabled)) if disabled else None
+            # A regex that never matches a package name when nothing is disabled
+            skipped = re.compile("|".join(disabled) or "^$")
             installer = CudaManifestInstaller(extracted, prefix)
             # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
             for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
-                installer.install(package, lambda name: not (skipped and skipped.fullmatch(name)))
+                installer.install(package, lambda name: not skipped.fullmatch(name))
         else:
             self._install_with_cuda_installer(spec, prefix, runfile)
 
