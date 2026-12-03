@@ -8,7 +8,7 @@ import re
 import shutil
 import xml.etree.ElementTree as ElementTree
 from glob import glob
-from typing import Sequence
+from typing import Callable, NamedTuple
 
 from spack_repo.builtin.build_systems.generic import Package
 
@@ -829,11 +829,9 @@ class CudaManifestInstaller:
     cuda-installer's.
     """
 
-    def __init__(self, extracted: str, prefix: str, skip: Sequence[str] = ()) -> None:
+    def __init__(self, extracted: str, prefix: str) -> None:
         self.extracted = extracted
         self.prefix = prefix
-        # Regexes matching the names of manifest packages (and their subpackages) not to install
-        self.skip = [re.compile(pattern) for pattern in skip]
         manifests = glob(join_path(extracted, "manifests", "cuda_*.xml"))
         if len(manifests) != 1:
             raise InstallError(f"Expected one manifest in {extracted}/manifests: {manifests}")
@@ -849,15 +847,23 @@ class CudaManifestInstaller:
         """Return top-level packages of the given type, such as toolkit or doc."""
         return [package for package in self.packages if package.findtext("type") == type]
 
-    def install(self, package: ElementTree.Element, in_libraries: bool = False) -> None:
-        """Install a manifest package and its subpackages."""
+    def install(
+        self,
+        package: ElementTree.Element,
+        select: Callable[[str], bool] = lambda name: True,
+        in_libraries: bool = False,
+    ) -> None:
+        """Install a manifest package and its subpackages.
+
+        ``select`` is called with the name of each package (and subpackage), and the package is
+        skipped, along with its subpackages, if it returns False."""
         name = package.get("name")
         # cuda-installer --toolkit skips packages not selected by default, such as the cuda-gdb
         # sources
         if package.get("selected") == "false":
             tty.info(f"Skipping {name}: not selected by default")
             return
-        if any(pattern.fullmatch(name) for pattern in self.skip):
+        if not select(name):
             tty.info(f"Skipping {name}: disabled by a variant")
             return
         in_libraries = in_libraries or package.findtext("type") == "libraries"
@@ -869,7 +875,7 @@ class CudaManifestInstaller:
             if in_libraries:
                 self._write_pkgconfig_files(package)
         for subpackage in package.findall("package"):
-            self.install(subpackage, in_libraries)
+            self.install(subpackage, select, in_libraries)
 
     def _install_files(self, package: ElementTree.Element, src_dir: str) -> None:
         for d in package.findall("dir"):
@@ -951,35 +957,47 @@ class CudaManifestInstaller:
                 )
 
 
+class _Component(NamedTuple):
+    """An optional part of the toolkit, selected by the variant of the same name."""
+
+    description: str
+    #: regex for the names of the manifest packages it covers, including the "-dev" ones and the
+    #: names used by other versions (one that a version lacks is simply not installed)
+    packages: str
+    #: versions that have the component (and so the variant)
+    versions: str = "@11:"
+
+
 # Optional components of the toolkit (cuda@11: only), which are installed unless the variant of the
-# same name is disabled. Each value is the variant description and a regex for the names of the
-# manifest packages it covers, including the "-dev" ones and the names used by other versions.
-# A component that a version does not have is simply not installed.
+# same name is disabled. Add future components here.
 _OPTIONAL_COMPONENTS = {
-    "nsight": (
+    "nsight": _Component(
         "Nsight Compute and Nsight Systems profilers (the largest tools)",
         r"nsight-compute|nsight-systems|cuda-nsight-(compute|systems)-integration",
     ),
-    "gui": (
-        "Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler (cuda@:12)",
+    "gui": _Component(
+        "Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler",
         r"nsight|nvvp",
+        "@11:12",
     ),
-    "gdb": ("cuda-gdb debugger", r"cuda-gdb"),
-    "sanitizer": ("compute-sanitizer", r"compute-sanitizer(-integration)?"),
-    "cupti": ("CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"),
-    "cublas": ("cuBLAS and cuBLASLt", r"libcublas[0-9]*(-dev)?"),
-    "cufft": ("cuFFT", r"libcufft(-dev)?"),
-    "cusolver": ("cuSOLVER", r"libcusolver(-dev)?"),
-    "cusparse": ("cuSPARSE", r"libcusparse(-dev)?"),
-    "curand": ("cuRAND, including its device headers", r"libcurand(-dev)?"),
-    "npp": ("NVIDIA Performance Primitives", r"libnpp(-dev)?"),
-    "nvjpeg": ("nvJPEG", r"libnvjpeg(-dev)?"),
-    "nvrtc": ("NVRTC runtime compilation", r"cuda-nvrtc(-dev)?"),
-    "nvjitlink": ("nvJitLink", r"libnvjitlink(-dev)?"),
-    "cufile": ("GPUDirect Storage (cuFile and cuObject client)", r"libcu(file|objclient)(-dev)?"),
-    "tileiras": ("Tile IR assembler (cuda@13.1:)", r"tileiras"),
-    "demo": ("Demo suite (cuda@:12)", r"CUDA Demo Suite [0-9.]+"),
-    "doc": ("Documentation", r"CUDA Documentation [0-9.]+"),
+    "gdb": _Component("cuda-gdb debugger", r"cuda-gdb"),
+    "sanitizer": _Component("compute-sanitizer", r"compute-sanitizer(-integration)?"),
+    "cupti": _Component("CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"),
+    "cublas": _Component("cuBLAS and cuBLASLt", r"libcublas[0-9]*(-dev)?"),
+    "cufft": _Component("cuFFT", r"libcufft(-dev)?"),
+    "cusolver": _Component("cuSOLVER", r"libcusolver(-dev)?"),
+    "cusparse": _Component("cuSPARSE", r"libcusparse(-dev)?"),
+    "curand": _Component("cuRAND, including its device headers", r"libcurand(-dev)?"),
+    "npp": _Component("NVIDIA Performance Primitives", r"libnpp(-dev)?"),
+    "nvjpeg": _Component("nvJPEG", r"libnvjpeg(-dev)?"),
+    "nvrtc": _Component("NVRTC runtime compilation", r"cuda-nvrtc(-dev)?"),
+    "nvjitlink": _Component("nvJitLink", r"libnvjitlink(-dev)?"),
+    "cufile": _Component(
+        "GPUDirect Storage (cuFile and cuObject client)", r"libcu(file|objclient)(-dev)?"
+    ),
+    "tileiras": _Component("Tile IR assembler", r"tileiras", "@13.1:"),
+    "demo": _Component("Demo suite", r"CUDA Demo Suite [0-9.]+", "@11:12"),
+    "doc": _Component("Documentation", r"CUDA Documentation [0-9.]+"),
 }
 
 
@@ -1039,8 +1057,8 @@ class Cuda(Package):
     # Components that can be left out for a minimal toolkit (e.g. for CI) that still has the
     # compiler, cudart, CCCL (CUB/Thrust), NVTX, and the headers/stubs for the driver and NVML.
     # All are installed by default, like cuda-installer --toolkit.
-    for _name, (_description, _) in _OPTIONAL_COMPONENTS.items():
-        variant(_name, default=True, when="@11:", description=_description)
+    for _name, _component in _OPTIONAL_COMPONENTS.items():
+        variant(_name, default=True, when=_component.versions, description=_component.description)
 
     # Libraries needed by the others, found from the DT_NEEDED entries and dlopen calls in the
     # libraries of cuda@13.4
@@ -1109,15 +1127,16 @@ class Cuda(Package):
         if spec.satisfies("@11:"):
             extracted = join_path(self.stage.path, "runfile")
             which("sh", required=True)(runfile, "--noexec", "--target", extracted)
-            skip = [
-                regex
-                for name, (_, regex) in _OPTIONAL_COMPONENTS.items()
+            disabled = [
+                f"(?:{component.packages})"
+                for name, component in _OPTIONAL_COMPONENTS.items()
                 if spec.satisfies(f"~{name}")
             ]
-            installer = CudaManifestInstaller(extracted, prefix, skip)
+            skipped = re.compile("|".join(disabled)) if disabled else None
+            installer = CudaManifestInstaller(extracted, prefix)
             # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
             for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
-                installer.install(package)
+                installer.install(package, lambda name: not (skipped and skipped.fullmatch(name)))
         else:
             self._install_with_cuda_installer(spec, prefix, runfile)
 
