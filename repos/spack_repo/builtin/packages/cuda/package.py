@@ -8,6 +8,7 @@ import re
 import shutil
 import xml.etree.ElementTree as ElementTree
 from glob import glob
+from typing import Sequence
 
 from spack_repo.builtin.build_systems.generic import Package
 
@@ -828,9 +829,11 @@ class CudaManifestInstaller:
     cuda-installer's.
     """
 
-    def __init__(self, extracted: str, prefix: str) -> None:
+    def __init__(self, extracted: str, prefix: str, skip: Sequence[str] = ()) -> None:
         self.extracted = extracted
         self.prefix = prefix
+        # Regexes matching the names of manifest packages (and their subpackages) not to install
+        self.skip = [re.compile(pattern) for pattern in skip]
         manifests = glob(join_path(extracted, "manifests", "cuda_*.xml"))
         if len(manifests) != 1:
             raise InstallError(f"Expected one manifest in {extracted}/manifests: {manifests}")
@@ -853,6 +856,9 @@ class CudaManifestInstaller:
         # sources
         if package.get("selected") == "false":
             tty.info(f"Skipping {name}: not selected by default")
+            return
+        if any(pattern.fullmatch(name) for pattern in self.skip):
+            tty.info(f"Skipping {name}: disabled by a variant")
             return
         in_libraries = in_libraries or package.findtext("type") == "libraries"
         build_path = package.findtext("buildPath")
@@ -945,6 +951,38 @@ class CudaManifestInstaller:
                 )
 
 
+# Optional components of the toolkit (cuda@11: only), which are installed unless the variant of the
+# same name is disabled. Each value is the variant description and a regex for the names of the
+# manifest packages it covers, including the "-dev" ones and the names used by other versions.
+# A component that a version does not have is simply not installed.
+_OPTIONAL_COMPONENTS = {
+    "nsight": (
+        "Nsight Compute and Nsight Systems profilers (the largest tools)",
+        r"nsight-compute|nsight-systems|cuda-nsight-(compute|systems)-integration",
+    ),
+    "gui": (
+        "Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler (cuda@:12)",
+        r"nsight|nvvp",
+    ),
+    "gdb": ("cuda-gdb debugger", r"cuda-gdb"),
+    "sanitizer": ("compute-sanitizer", r"compute-sanitizer(-integration)?"),
+    "cupti": ("CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"),
+    "cublas": ("cuBLAS and cuBLASLt", r"libcublas[0-9]*(-dev)?"),
+    "cufft": ("cuFFT", r"libcufft(-dev)?"),
+    "cusolver": ("cuSOLVER", r"libcusolver(-dev)?"),
+    "cusparse": ("cuSPARSE", r"libcusparse(-dev)?"),
+    "curand": ("cuRAND, including its device headers", r"libcurand(-dev)?"),
+    "npp": ("NVIDIA Performance Primitives", r"libnpp(-dev)?"),
+    "nvjpeg": ("nvJPEG", r"libnvjpeg(-dev)?"),
+    "nvrtc": ("NVRTC runtime compilation", r"cuda-nvrtc(-dev)?"),
+    "nvjitlink": ("nvJitLink", r"libnvjitlink(-dev)?"),
+    "cufile": ("GPUDirect Storage (cuFile and cuObject client)", r"libcu(file|objclient)(-dev)?"),
+    "tileiras": ("Tile IR assembler (cuda@13.1:)", r"tileiras"),
+    "demo": ("Demo suite (cuda@:12)", r"CUDA Demo Suite [0-9.]+"),
+    "doc": ("Documentation", r"CUDA Documentation [0-9.]+"),
+}
+
+
 class Cuda(Package):
     """CUDA is a parallel computing platform and programming model invented
     by NVIDIA. It enables dramatic increases in computing performance by
@@ -997,6 +1035,22 @@ class Cuda(Package):
         sticky=True,
         description="Allow unsupported host compiler and CUDA version combinations",
     )
+
+    # Components that can be left out for a minimal toolkit (e.g. for CI) that still has the
+    # compiler, cudart, CCCL (CUB/Thrust), NVTX, and the headers/stubs for the driver and NVML.
+    # All are installed by default, like cuda-installer --toolkit.
+    for _name, (_description, _) in _OPTIONAL_COMPONENTS.items():
+        variant(_name, default=True, when="@11:", description=_description)
+
+    # Libraries needed by the others, found from the DT_NEEDED entries and dlopen calls in the
+    # libraries of cuda@13.4
+    requires(
+        "+cublas +cusparse +nvjitlink",
+        when="@11: +cusolver",
+        msg="cuSOLVER requires cuBLAS, cuSPARSE, and nvJitLink",
+    )
+    requires("+nvjitlink", when="@11: +cusparse", msg="cuSPARSE requires nvJitLink")
+    requires("+nvjitlink +nvrtc", when="@11: +cufft", msg="cuFFT requires nvJitLink and NVRTC")
 
     # cuda-installer needs libxml2.so.2; from 11.0 the toolkit is installed without it
     depends_on("libxml2", when="@10.1.243:10", type="build")
@@ -1055,7 +1109,12 @@ class Cuda(Package):
         if spec.satisfies("@11:"):
             extracted = join_path(self.stage.path, "runfile")
             which("sh", required=True)(runfile, "--noexec", "--target", extracted)
-            installer = CudaManifestInstaller(extracted, prefix)
+            skip = [
+                regex
+                for name, (_, regex) in _OPTIONAL_COMPONENTS.items()
+                if spec.satisfies(f"~{name}")
+            ]
+            installer = CudaManifestInstaller(extracted, prefix, skip)
             # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
             for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
                 installer.install(package)
