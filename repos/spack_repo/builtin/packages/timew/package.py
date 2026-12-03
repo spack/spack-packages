@@ -28,7 +28,7 @@ class Timew(CMakePackage):
     def install_completions(self):
 
         mkdirp(bash_completion_path(self.prefix))
-        copy("completion/timew-completion.bash", bash_completion_path(self.prefix))
+        copy("completion/timew-completion.bash", bash_completion_path(self.prefix) / "timew")
 
         if self.spec.satisfies("@1.8.0:"):
             mkdirp(zsh_completion_path(self.prefix))
