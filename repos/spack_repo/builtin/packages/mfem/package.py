@@ -355,10 +355,9 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
     depends_on("c", type="build", when="build_system=cmake")
     depends_on("fortran", type="build", when="+strumpack")
     depends_on("fortran", type="build", when="+mumps")
-    
-    depends_on("gmake", type="build", when="build_system=generic")
-    depends_on("which", type="build", when="build_system=generic+mpi+rocm")
 
+    depends_on("gmake", type="build", when="build_system=generic")
+    depends_on("which", type="build", when="+mpi+rocm build_system=generic")
 
     depends_on("mpi", when="+mpi")
     depends_on("hipsparse", when="@4.4.0:+rocm")
