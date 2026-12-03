@@ -30,8 +30,9 @@ class Timew(CMakePackage):
         mkdirp(bash_completion_path(self.prefix))
         copy("completion/timew-completion.bash", bash_completion_path(self.prefix))
 
-        mkdirp(zsh_completion_path(self.prefix))
-        copy("completion/timew.zsh", zsh_completion_path(self.prefix) / "_timew")
+        if self.spec.satisfies("@1.8.0:"):
+            mkdirp(zsh_completion_path(self.prefix))
+            copy("completion/timew.zsh", zsh_completion_path(self.prefix) / "_timew")
 
         mkdirp(fish_completion_path(self.prefix))
         copy("completion/timew.fish", fish_completion_path(self.prefix))
