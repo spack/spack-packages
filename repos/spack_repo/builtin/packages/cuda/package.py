@@ -8,7 +8,7 @@ import re
 import shutil
 import xml.etree.ElementTree as ElementTree
 from glob import glob
-from typing import Callable
+from typing import Any, Callable
 
 from spack_repo.builtin.build_systems.generic import Package
 
@@ -850,20 +850,21 @@ class CudaManifestInstaller:
     def install(
         self,
         package: ElementTree.Element,
-        select: Callable[[str], bool] = lambda name: True,
+        skip_name: Callable[[str], Any] = lambda name: False,
         in_libraries: bool = False,
     ) -> None:
         """Install a manifest package and its subpackages.
 
-        ``select`` is called with the name of each package (and subpackage), and the package is
-        skipped, along with its subpackages, if it returns False."""
+        ``skip_name`` is called with the name of each package (and subpackage), and the package is
+        skipped, along with its subpackages, if it returns a true value (e.g. ``re.fullmatch``
+        of a compiled regex)."""
         name = package.get("name")
         # cuda-installer --toolkit skips packages not selected by default, such as the cuda-gdb
         # sources
         if package.get("selected") == "false":
             tty.info(f"Skipping {name}: not selected by default")
             return
-        if not select(name):
+        if skip_name(name):
             tty.info(f"Skipping {name}: disabled by a variant")
             return
         in_libraries = in_libraries or package.findtext("type") == "libraries"
@@ -875,7 +876,7 @@ class CudaManifestInstaller:
             if in_libraries:
                 self._write_pkgconfig_files(package)
         for subpackage in package.findall("package"):
-            self.install(subpackage, select, in_libraries)
+            self.install(subpackage, skip_name, in_libraries)
 
     def _install_files(self, package: ElementTree.Element, src_dir: str) -> None:
         for d in package.findall("dir"):
@@ -1219,11 +1220,11 @@ class Cuda(Package):
                 if spec.satisfies(f"~{name}")
             ]
             # A regex that never matches a package name when nothing is disabled
-            skipped = re.compile("|".join(disabled) or "^$")
+            skip_regex = re.compile("|".join(disabled) or "^$")
             installer = CudaManifestInstaller(extracted, prefix)
             # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
             for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
-                installer.install(package, lambda name: not skipped.fullmatch(name))
+                installer.install(package, skip_regex.fullmatch)
         else:
             self._install_with_cuda_installer(spec, prefix, runfile)
 
