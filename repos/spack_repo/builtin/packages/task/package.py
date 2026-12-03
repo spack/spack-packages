@@ -50,10 +50,10 @@ class Task(CMakePackage):
     def install_completions(self):
 
         mkdirp(bash_completion_path(self.prefix))
-        copy("scripts/bash/task.sh", bash_completion_path(self.prefix))
+        install("scripts/bash/task.sh", bash_completion_path(self.prefix) / "task")
 
         mkdirp(zsh_completion_path(self.prefix))
-        copy("scripts/zsh/_task", zsh_completion_path(self.prefix))
+        install("scripts/zsh/_task", zsh_completion_path(self.prefix))
 
         mkdirp(fish_completion_path(self.prefix))
-        copy("scripts/fish/task.fish", fish_completion_path(self.prefix))
+        install("scripts/fish/task.fish", fish_completion_path(self.prefix))
