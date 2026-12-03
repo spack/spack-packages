@@ -982,7 +982,9 @@ _OPTIONAL_COMPONENTS = {
     ),
     "gdb": _Component("cuda-gdb debugger", r"cuda-gdb"),
     "sanitizer": _Component("compute-sanitizer", r"compute-sanitizer(-integration)?"),
-    "cupti": _Component("CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"),
+    "cupti": _Component(
+        "CUPTI profiling API (and legacy nvprof in cuda@:12)", r"cuda-cupti|nvprof"
+    ),
     "cublas": _Component("cuBLAS and cuBLASLt", r"libcublas[0-9]*(-dev)?"),
     "cufft": _Component("cuFFT", r"libcufft(-dev)?"),
     "cusolver": _Component("cuSOLVER", r"libcusolver(-dev)?"),
