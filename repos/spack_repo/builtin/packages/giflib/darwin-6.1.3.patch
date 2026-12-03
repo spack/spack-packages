@@ -9,19 +9,6 @@
  else
  	$(CC) $(CFLAGS) $(CPPFLAGS) -shared $(LDFLAGS) -Wl,-soname -Wl,$(LIBGIFSOMAJOR) -o $(LIBGIFSO) $(OBJECTS)
  endif
-@@ -131,9 +131,9 @@
- libgif.a: $(OBJECTS) $(HEADERS)
- 	$(AR) rcs libgif.a $(OBJECTS)
- 
--$(LIBUTILSO): $(UOBJECTS) $(UHEADERS)
--ifeq ($(UNAME), Darwin)
--	$(CC) $(CFLAGS) -dynamiclib -current_version $(LIBVER) $(UOBJECTS) -o $(LIBUTILSO)
-+$(LIBUTILSO): $(UOBJECTS) $(UHEADERS) $(LIBGIFSO)
-+ifeq ($(UNAME), Darwin)
-+	$(CC) $(CFLAGS) -dynamiclib -current_version $(LIBVER) $(UOBJECTS) $(LIBGIFSO) -o $(LIBUTILSO)
- else
- 	$(CC) $(CFLAGS) $(CPPLAGS) -shared $(LDFLAGS) -Wl,-soname -Wl,$(LIBUTILSOMAJOR) -o $(LIBUTILSO) $(UOBJECTS)
- endif
 --- a/tests/makefile
 +++ b/tests/makefile
 @@ -106,9 +106,9 @@
