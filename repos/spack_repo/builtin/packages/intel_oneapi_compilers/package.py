@@ -500,7 +500,10 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         description="Fix unresolved symbols from libc/libm in runtime libraries libirc/libimf",
     )
 
-    # oneAPI is not compiled, but it uses the GCC toolchain it is "compiled" with
+    # The compilers use a GCC toolchain, which also gives oneAPI a gcc-runtime.
+    # Ideally this is requires("%c,cxx=gcc"), but reused and external oneAPI
+    # specs cannot satisfy that yet (spack/spack#53427). depends_on("gcc") is a
+    # workaround: it does not guarantee that this gcc also provides c and cxx.
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("gcc languages=c,c++", type="build")
