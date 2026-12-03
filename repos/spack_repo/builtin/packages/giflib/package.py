@@ -44,6 +44,8 @@ class Giflib(MakefilePackage, SourceforgePackage):
         when="@5.2.0:5.2.1 platform=darwin",
     )
     patch("bsd-head.patch", when="@:5")
+    # https://sourceforge.net/p/giflib/bugs/189/
+    patch("darwin-6.1.3.patch", when="@6.1.3 platform=darwin")
 
     # error: no such file or directory: 'dgif_lib.o'
     parallel = False
