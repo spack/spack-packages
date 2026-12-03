@@ -64,6 +64,8 @@ class SocialmediascraperMcp(Package):
         install_tree("src", join_path(app, "src"))
         install_tree("catalog", join_path(app, "catalog"))
         install(join_path(metadata, "npm-shrinkwrap.json"), join_path(app, "npm-shrinkwrap.json"))
+        # npm12 reads package-lock.json; use the original verified lock bytes.
+        install(join_path(metadata, "npm-shrinkwrap.json"), join_path(app, "package-lock.json"))
 
         # Preserve exact source and install only integrity-locked production
         # dependencies. Do not execute dependency lifecycle scripts.
@@ -78,6 +80,10 @@ class SocialmediascraperMcp(Package):
         npm.add_default_env("NPM_TOKEN", "")
         with working_dir(app):
             npm("ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund")
+        with open(join_path(app, "npm-shrinkwrap.json"), "rb") as original:
+            with open(join_path(app, "package-lock.json"), "rb") as compatible:
+                if original.read() != compatible.read():
+                    raise InstallError("Compatibility lock differs from original verified bytes")
         with open(join_path(app, "npm-shrinkwrap.json"), encoding="utf-8") as stream:
             lock = json.load(stream)
         for directory, info in lock["packages"].items():
