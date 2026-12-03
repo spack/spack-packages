@@ -20,6 +20,7 @@ class Dimemas(AutotoolsPackage):
     version("5.5.0", sha256="062ed79bea9caaffe588f1f6959e235208902eeadab855d5c62b9074b93ea899")
     version("5.4.2", sha256="735a9b556103893a14a2316b56f4fe670564f82a0deabb08bf54f992360413d1")
     version("5.4.1", sha256="ad584310a9a9e789484386ea7fe874bcd979f7a5c2948dc35bb3fe743880cd44")
+    deprecated("@5.4.1:5.5.0", reason="retired", msg="use @5.6.0, which is maintained")
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
@@ -30,17 +31,16 @@ class Dimemas(AutotoolsPackage):
     depends_on("m4", type="build")
 
     depends_on(Boost.with_default_variants)
-    depends_on("openjdk")
+    depends_on("java", type=("build", "run"))
 
     def configure_args(self):
         spec = self.spec
 
         args = [
-            f"--prefix={self.prefix}",
-            f"--with-boost={self.spec['boost'].prefix}",
-            f"JAVA={self.spec['openjdk'].prefix.bin}/java",
-            f"JAVAC={self.spec['openjdk'].prefix.bin}/javac",
-            f"JAR={self.spec['openjdk'].prefix.bin}/jar",
+            f"--with-boost={spec['boost'].prefix}",
+            f"JAVA={spec['java'].prefix.bin}/java",
+            f"JAVAC={spec['java'].prefix.bin}/javac",
+            f"JAR={spec['java'].prefix.bin}/jar",
             "--enable-irecv-startup",
             "--enable-wait-logical-recv",
         ]
