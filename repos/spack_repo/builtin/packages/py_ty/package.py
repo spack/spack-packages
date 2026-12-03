@@ -16,6 +16,7 @@ class PyTy(PythonPackage):
     license("MIT")
     maintainers("adamjstewart")
 
+    version("1.0.0", sha256="f44c2c8febc10a3ef0a6afddf694ded0d7a6ce07f5a8f586ba6989cfba9cfc40")
     version("0.0.98", sha256="91778c8201da22ba553fb51c5b01c346b7ab37bbf0267536c86e5be4f09467ad")
     version("0.0.85", sha256="ef442cbc2fd6dad02eb00dee4213c1e0f18e09bcbeec2cdce6aa802603c5c6bb")
     version("0.0.72", sha256="ec2b8066b618df18cab4cb8e992f8da45d360332acb23fa34df7fa29cd1b9d3a")
@@ -43,6 +44,7 @@ class PyTy(PythonPackage):
         depends_on("c")
         depends_on("gmake")
         # ruff/Cargo.toml
+        depends_on("rust@1.98:", when="@0.0.105:")
         depends_on("rust@1.97:", when="@0.0.85:")
         depends_on("rust@1.95:", when="@0.0.60:")
         depends_on("rust@1.92:", when="@0.0.25:")
