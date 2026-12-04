@@ -47,9 +47,23 @@
 #         Remote git ref to fetch.
 #             ie. commit sha, develop, refs/pull/XXXX/head), etc.
 ###############################################################################
+.local_workspace: &local_workspace
+  # Use tmpfs for both git clones, build stages and the user cache. This
+  # is required to reduce load on CI_PROJECT_DIR for clustered environments
+  # where the project dir is backed by a shared NFS file system. The script
+  # keeps only artifacts and misc_cache as the two exports that are written
+  # back to the shared file system so they can be saved as GitLab artifacts.
+  - export SPACK_CI_LOCAL_ROOT=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
+
+.clone_packages: &clone_packages
+  - cd "${CI_PROJECT_DIR}"
+  - git init -q "${SPACK_CI_LOCAL_ROOT}/packages"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" fetch --depth 2 "${CI_REPOSITORY_URL}" "${CI_COMMIT_SHA}"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" checkout --force FETCH_HEAD
+
 .clone_spack: &clone_spack
-  - mkdir .ci/tmp
-  - mkdir .ci/tmp/spack
+  # .ci/tmp may already exist as a symlink (via setup_local_workspace.sh)
+  - mkdir -p .ci/tmp/spack
   - cd .ci/tmp/spack
   - git init
   - git remote add origin https://github.com/${SPACK_CHECKOUT_REPO}.git
@@ -131,10 +145,11 @@
       - "${CI_PROJECT_DIR}/tmp/_user_cache/cache/tags"
   variables:
     SPACK_CI_GENERATE: "generate"
+    SPACK_CI_TIMEOUT_MINUTES: 60
     # avoid moving targets like branches and tags
     SPACK_CONCRETIZER_REQUIRE_CHECKSUM: 1
   interruptible: true
-  timeout: 60 minutes
+  timeout: 60 minutes  # keep in sync with SPACK_CI_TIMEOUT_MINUTES
   # Retry for everything but "legitimate build failures" (script_failure)
   retry:
     max: 2
@@ -185,8 +200,13 @@
   variables:
     SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
     PY3: /opt/view/bin/python3
+    GIT_STRATEGY: "empty"
   extends: [ ".generate-common" ]
   before_script:
+    - *local_workspace
+    - *clone_packages
+    - . "${SPACK_CI_LOCAL_ROOT}/packages/.ci/gitlab/scripts/common/setup_local_workspace.sh"
+    - *clone_spack
     # Check if bypass for noop is set
     - |
       [ ! -z ${NOOP_JOB} ] && \
@@ -199,7 +219,6 @@
     - nproc || true
     - cat /proc/loadavg || true
     - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
-    - *clone_spack
     - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
     - spack arch
   after_script:
@@ -281,18 +300,21 @@
 .generate-linux-gnu-x86_64:
   variables:
     SPACK_CI_TARGET: "x86_64_v3"
+    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS} -t ${SPACK_CI_TIMEOUT_MINUTES}m"
   extends: [ ".generate-sh" ]
   tags: ["spack", "public", "medium", "x86_64_v3"]
 
 .generate-linux-gnu-x86_64_v3:
   variables:
     SPACK_CI_TARGET: "x86_64_v3"
+    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS} -t ${SPACK_CI_TIMEOUT_MINUTES}m"
   extends: [ ".generate-sh" ]
   tags: ["spack", "public", "medium", "x86_64_v3"]
 
 .generate-linux-gnu-x86_64_v4:
   variables:
     SPACK_CI_TARGET: "x86_64_v4"
+    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS} -t ${SPACK_CI_TIMEOUT_MINUTES}m"
   extends: [ ".generate-sh" ]
   tags: ["spack", "public", "medium", "x86_64_v4"]
 

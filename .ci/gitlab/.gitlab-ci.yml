@@ -8,6 +8,11 @@ variables:
     value: /cray|developer-tools-darwin|ml-darwin-aarch64-mps/
     expand: false
 
+default:
+  id_tokens:
+    SITE_ID_TOKEN:
+      aud: https://gitlab.spack.io
+
 include:
   - local: /.ci/gitlab/workflow/rules.yml
   ###############################################
@@ -171,6 +176,7 @@ dotenv:
   - echo "$WRITE_DOTENV_SCRIPT_SHA256  write_dotenv.py" | sha256sum -c
   - python3 write_dotenv.py .ci/env
   - cat env
+
 force_pipeline_status:
   extends: [.status_job_rules]
   stage: generate
@@ -234,50 +240,3 @@ sign-pkgs:
   id_tokens:
     GITLAB_OIDC_TOKEN:
       aud: "protected_binary_mirror"
-.checkout_repository: &checkout_repository
-  # Only the job shell uses /tmp; Jacamar and artifact uploads keep the shared directory.
-  - export SPACK_CI_SHARED_PROJECT_DIR="${CI_PROJECT_DIR}"
-  - CI_PROJECT_DIR=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
-  - cd "${CI_PROJECT_DIR}"
-  - export CI_PROJECT_DIR="$(pwd -P)"
-  - git init
-  - git config remote.origin.url "${CI_REPOSITORY_URL}"
-  - git fetch --depth 2 origin "${CI_COMMIT_SHA}"
-  - git checkout --force FETCH_HEAD
-  - *clone_spack
-  - . "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/local_workspace.sh"
-.generate-x86_64:
-  variables:
-    SPACK_CI_TARGET: "x86_64_v3"
-    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
-  extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "x86_64_v3"]
-.generate-aarch64:
-  variables:
-    SPACK_CI_TARGET: "aarch64"
-  extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "aarch64"]
-.generate-neoverse_v1:
-  variables:
-    SPACK_CI_TARGET: "neoverse_v1"
-  extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "aarch64", "neoverse_v1"]
-.generate-neoverse-v2:
-  variables:
-    SPACK_CI_TARGET: "neoverse_v2"
-  extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "neoverse_v2"]
-
-# Image for linux stacks. Its compilers are in /opt/ci/gcc.yaml and /opt/ci/llvm.yaml.
-.local_workspace: &local_workspace
-  # Use tmpfs for both git clones, build stages and the user cache. This
-  # is required to reduce load on CI_PROJECT_DIR for clustered environments
-  # where the project dir is backed by a shared NFS file system. The script
-  # keeps only artifacts and misc_cache as the two exports that are written
-  # back to the shared file system so they can be saved as GitLab artifacts.
-  - export SPACK_CI_LOCAL_ROOT=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
-.clone_packages: &clone_packages
-  - cd "${CI_PROJECT_DIR}"
-  - git init -q "${SPACK_CI_LOCAL_ROOT}/packages"
-  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" fetch --depth 2 "${CI_REPOSITORY_URL}" "${CI_COMMIT_SHA}"
-  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" checkout --force FETCH_HEAD
