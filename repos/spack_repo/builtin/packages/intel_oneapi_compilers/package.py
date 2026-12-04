@@ -9,6 +9,7 @@ import warnings
 
 from spack_repo.builtin.build_systems.compiler import CompilerPackage
 from spack_repo.builtin.build_systems.oneapi import IntelOneApiPackage
+from spack_repo.builtin.packages.llvm.package import inject_gcc_runtime
 
 from spack.package import *
 
@@ -499,7 +500,13 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         description="Fix unresolved symbols from libc/libm in runtime libraries libirc/libimf",
     )
 
-    depends_on("gcc languages=c,c++", type="run")
+    # The compilers use a GCC toolchain, which also gives oneAPI a gcc-runtime.
+    # Ideally this is requires("%c,cxx=gcc"), but reused and external oneAPI
+    # specs cannot satisfy that yet (spack/spack#53427). depends_on("gcc") is a
+    # workaround: it does not guarantee that this gcc also provides c and cxx.
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("gcc languages=c,c++", type="build")
 
     for v in versions:
         version(v["version"], expand=False, **v["cpp"])
@@ -719,6 +726,10 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         else:
             common_flags = ["-Wl,-rpath,{}".format(d) for d in self._ld_library_path()]
 
+        # The compilers link libstdc++ etc. of their GCC toolchain, so rpath gcc-runtime
+        if self.spec.satisfies("%gcc-runtime"):
+            common_flags.append(f"-Wl,-rpath,{self.spec['gcc-runtime'].prefix.lib}")
+
         # Make sure that underlying clang gets the right GCC toolchain by default
         gcc = self.spec["gcc"].package
         llvm_flags = [f"--gcc-toolchain={gcc.prefix}"]
@@ -794,6 +805,8 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
                 f"a {language} compiler",
             )
 
+        inject_gcc_runtime(spec=spec, pkg=pkg)
+
         for fortran_virtual in ("fortran-rt", "libifcore@5"):
             pkg("*").depends_on(
                 fortran_virtual,
@@ -808,16 +821,12 @@ class IntelOneapiCompilers(IntelOneApiPackage, CompilerPackage):
         )
 
         # If the compiler depends on gcc@X.Y, the runtime must depend on gcc-runtime@X.Y
-        if spec.satisfies("%gcc"):
-            try:
-                gcc = spec["gcc"]
-                pkg("intel-oneapi-runtime").requires(
-                    f"@{spec.versions} %gcc-runtime@{gcc.version}",
-                    when=f"%[deptypes=build] {spec.name}/{spec.dag_hash()}",
-                )
-            except (RuntimeError, KeyError):
-                # Externals may not have gcc as a dependency, but still satisfy %gcc
-                pass
+        # Externals may not have a gcc dependency node
+        for gcc in spec.dependencies("gcc", deptype="build"):
+            pkg("intel-oneapi-runtime").requires(
+                f"@{spec.versions} %gcc-runtime@{gcc.version}",
+                when=f"%[deptypes=build] {spec.name}/{spec.dag_hash()}",
+            )
 
         # If a node used %intel-oneapi-runtime@X.Y its dependencies must use @:X.Y
         # (technically @:X is broader than ... <= @=X but this should work in practice)
