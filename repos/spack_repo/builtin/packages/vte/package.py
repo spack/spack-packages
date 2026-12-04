@@ -35,7 +35,7 @@ class Vte(MesonPackage):
 
     def url_for_version(self, version):
         return f"https://download.gnome.org/sources/vte/{version.up_to(2)}/vte-{version}.tar.xz"
-      
+
     def meson_args(self):
         return [
             "-Dgtk3=true",
