@@ -19,7 +19,7 @@ variables:
   #   value: /^.*(darwin).*$/
   #   expand: false
   SPACK_CI_ENABLE_STACKS:
-    value: /^.*(darwin).*/
+    value: /^.*(darwin).*$/
     expand: false
 
 default:
