@@ -269,3 +269,15 @@ sign-pkgs:
   tags: ["litmus", "public", "medium", "neoverse_v2"]
 
 # Image for linux stacks. Its compilers are in /opt/ci/gcc.yaml and /opt/ci/llvm.yaml.
+.local_workspace: &local_workspace
+  # Use tmpfs for both git clones, build stages and the user cache. This
+  # is required to reduce load on CI_PROJECT_DIR for clustered environments
+  # where the project dir is backed by a shared NFS file system. The script
+  # keeps only artifacts and misc_cache as the two exports that are written
+  # back to the shared file system so they can be saved as GitLab artifacts.
+  - export SPACK_CI_LOCAL_ROOT=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
+.clone_packages: &clone_packages
+  - cd "${CI_PROJECT_DIR}"
+  - git init -q "${SPACK_CI_LOCAL_ROOT}/packages"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" fetch --depth 2 "${CI_REPOSITORY_URL}" "${CI_COMMIT_SHA}"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" checkout --force FETCH_HEAD
