@@ -144,7 +144,15 @@ class Musica(CMakePackage):
             self.define("TEST_MICM", self.spec.satisfies("+micm")),
             self.define("TEST_MIEM", self.spec.satisfies("+miem")),
             self.define("TEST_CONFIG", config),
+            # Build the consumer with the compilers that built musica, not
+            # with the first compiler on PATH
+            self.define("CMAKE_C_COMPILER", self.spec["c"].package.cc),
+            self.define("CMAKE_CXX_COMPILER", self.spec["cxx"].package.cxx),
         ]
+        if self.spec.satisfies("+fortran"):
+            args.append(
+                self.define("CMAKE_Fortran_COMPILER", self.spec["fortran"].package.fortran)
+            )
 
         with test_part(self, "test_installation_cmake", purpose="configure consumer project"):
             cmake(*args)
