@@ -51,8 +51,12 @@ class Spindle(AutotoolsPackage):
 
     depends_on("numactl", when="+numa")
 
-    when("@1.0rc1:")
-
+    #These are soft conflicts. By removing them you could build a spindle that
+    #runs across mutliple nodes, but doesn't not lock down its ports.
+    #But doing so would be unwise. 
+    conflicts("~munge", when="rm=slurm")
+    conflicts("~munge", when="rm=flux")
+    
     def configure_args(self):
         args = []
         if self.spec.satisfies("+tests"):
@@ -74,18 +78,10 @@ class Spindle(AutotoolsPackage):
         if self.spec.satisfies("+numa"):
             args.append("--enable-numa")
 
-        if self.spec.satisfies("munge"):
+        if self.spec.satisfies("+munge"):
             args.append("--enable-sec-munge")
         else:
             # Spindle security disabled. You don't want this for production deployments.
             args.append("--enable-sec-none")
         args.append("--enable-crash-dedup")
         return args
-
-    # Workaround for:
-    # spindle_logd.cc:65:76: error: narrowing conversion of '255' from 'int' to 'char'
-    # spindle_logd.cc:65:76: error: narrowing conversion of '223' from 'int' to 'char'
-    # spindle_logd.cc:65:76: error: narrowing conversion of '191' from 'int' to 'char'
-    @when("@0.8.1 %gcc")
-    def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        env.append_flags("CPPFLAGS", "-Wno-narrowing")
