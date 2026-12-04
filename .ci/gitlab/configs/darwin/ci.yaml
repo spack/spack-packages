@@ -24,5 +24,6 @@ ci:
         SPACK_GNUPGHOME: ${CI_PROJECT_DIR}/.gpg
       before_script:
       - mkdir ${SPACK_GNUPGHOME}
+      image: ghcr.io/johnwparent/macos-tahoe-xcode:20261204-b82a43aa
   - build-job-remove:
       image:: macos-run-on-metal
