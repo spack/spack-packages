@@ -16,7 +16,7 @@ variables:
   #   value: /^.*(cray).*$/
   #   expand: falses
   SPACK_CI_DISABLE_STACKS:
-    value: /^.*(darwin).*$/
+    value: /^.*(cray|darwin|pcluster-neoverse).*$/
     expand: false
 
 default:
