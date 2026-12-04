@@ -89,6 +89,13 @@ default:
       when: always
       variables:
         NOOP_JOB: 1
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages" && $SPACK_CI_STACK_NAME =~ /^leakcheck-/
+      # Always run the leak checks on PRs
+      when: on_success
+      variables:
+        <<: *common_pr_vars
+        SPACK_PRUNE_UNTOUCHED: "False"
+
     - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
       # Pipelines on PR branches rebuild only what's missing, and do extra pruning
       when: on_success
@@ -926,3 +933,70 @@ bootstrap-aarch64-darwin-build:
   needs:
     - artifacts: true
       job: bootstrap-aarch64-darwin-generate
+
+#######################################
+# Leak check darwin
+#######################################
+.leakcheck-darwin:
+  variables:
+    SPACK_CI_STACK_NAME: leakcheck-darwin
+    SPACK_PRUNE_UP_TO_DATE: "False"
+
+leakcheck-darwin-generate:
+  tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
+  extends: [.leakcheck-darwin, .generate-base]
+
+leakcheck-darwin-build:
+  extends: [.leakcheck-darwin, .build]
+  trigger:
+    << : *trigger_build
+    include:
+      - artifact: jobs_scratch_dir/leakcheck-darwin/cloud-ci-pipeline.yml
+        job: leakcheck-darwin-generate
+  needs:
+    - artifacts: true
+      job: leakcheck-darwin-generate
+
+#######################################
+# Leak check linux
+#######################################
+.leakcheck-linux:
+  variables:
+    SPACK_CI_STACK_NAME: leakcheck-linux
+    SPACK_PRUNE_UP_TO_DATE: "False"
+
+leakcheck-linux-generate:
+  extends: [.leakcheck-linux, .generate-x86_64]
+
+leakcheck-linux-build:
+  extends: [.leakcheck-linux, .build]
+  trigger:
+    << : *trigger_build
+    include:
+      - artifact: jobs_scratch_dir/leakcheck-linux/cloud-ci-pipeline.yml
+        job: leakcheck-linux-generate
+  needs:
+    - artifacts: true
+      job: leakcheck-linux-generate
+
+#######################################
+# Leak check windows
+#######################################
+.leakcheck-win64:
+  variables:
+    SPACK_CI_STACK_NAME: leakcheck-win64
+    SPACK_PRUNE_UP_TO_DATE: "False"
+
+leakcheck-win64-generate:
+  extends: [.leakcheck-win64, .generate-win64]
+
+leakcheck-win64-build:
+  extends: [.leakcheck-win64, .build]
+  trigger:
+    << : *trigger_build
+    include:
+      - artifact: jobs_scratch_dir/leakcheck-win64/cloud-ci-pipeline.yml
+        job: leakcheck-win64-generate
+  needs:
+    - artifacts: true
+      job: leakcheck-win64-generate
