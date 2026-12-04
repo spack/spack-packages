@@ -207,28 +207,25 @@ default:
 .generate-x86_64:
   variables:
     SPACK_CI_TARGET: "x86_64_v3"
-    SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
+    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
   extends: [ ".generate-base" ]
   tags: ["litmus", "public", "medium", "x86_64_v3"]
 
 .generate-aarch64:
   variables:
     SPACK_CI_TARGET: "aarch64"
-    SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
   extends: [ ".generate-base" ]
   tags: ["litmus", "public", "medium", "aarch64"]
 
 .generate-neoverse_v1:
   variables:
     SPACK_CI_TARGET: "neoverse_v1"
-    SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
   extends: [ ".generate-base" ]
   tags: ["litmus", "public", "medium", "aarch64", "neoverse_v1"]
 
 .generate-neoverse-v2:
   variables:
     SPACK_CI_TARGET: "neoverse_v2"
-    SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c ${SPACK_CONCRETIZE_JOBS}"
   extends: [ ".generate-base" ]
   tags: ["litmus", "public", "medium", "neoverse_v2"]
 
