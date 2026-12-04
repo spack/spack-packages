@@ -18,6 +18,9 @@ class Cgal(CMakePackage):
     homepage = "https://www.cgal.org/"
     url = "https://github.com/CGAL/cgal/releases/download/v5.4.1/CGAL-5.4.1.tar.xz"
 
+    version("6.2.1", sha256="b6be77c60765a8456335de991eeaf6ffec55256984e4a9ecc6a97c37bbfe85bf")
+    version("6.1.3", sha256="7d8580bb2283e083ce53380d412d3a5f7c038b058b9cc4fe0984edeae41c8ed0")
+    version("6.0.3", sha256="b83fdf5de2cd8b3de3b159d222d3a76add91dec0ff2b0d6b3d433e6197195c47")
     version("6.0.2", sha256="f30c5be7c25a2a3ea24bccbaab5cf63fafda63c0279f34d7e7f8b3212821fed6")
     version("6.0.1", sha256="0acdfbf317c556630dd526f3253780f29b6ec9713ee92903e81b5c93c0f59b7f")
     version("6.0", sha256="6b0c9b47c7735a2462ff34a6c3c749d1ff4addc1454924b76263dc60ab119268")
@@ -80,11 +83,13 @@ class Cgal(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("cmake@3.12:3", type="build", when="@6:")
+    depends_on("cmake@3.15:3", type="build", when="@6.2:")
     depends_on("cmake@2.8.11:", type="build", when="@:5")
 
     # Essential Third Party Libraries
     depends_on("boost+exception+math+random+container", when="@5.0:")
     depends_on("boost@1.72.0:+exception+math+random+container", when="@6:")
+    depends_on("boost@1.74.0:+exception+math+random+container", when="@6.1:")
     depends_on("boost+thread+system", when="@:5.0")
 
     depends_on("gmp", when="@:5")
