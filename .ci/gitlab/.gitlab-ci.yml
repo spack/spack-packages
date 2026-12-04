@@ -918,6 +918,7 @@ bootstrap-x86_64-linux-gnu-build:
 bootstrap-aarch64-darwin-generate:
   tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
   extends: [.bootstrap-aarch64-darwin, .generate-base]
+  image: ghcr.io/johnwparent/macos-tahoe-xcode:20261204-b82a43aa
 
 bootstrap-aarch64-darwin-build:
   extends: [.bootstrap-aarch64-darwin, .build]
