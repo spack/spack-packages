@@ -34,10 +34,11 @@ class Tumbler(AutotoolsPackage):
     # variant("libgsf", default=True, description="Build with odf support")
     # variant("libopenraw-gnome", default=True, description="Build with raw image support")
 
-    conflicts("%gcc@13:", when="@:4.18", msg="GCC 13+ fails on implicit pointer casting")
+    conflicts("%gcc@14:", when="@:4.18", msg="GCC 14+ fails on implicit pointer casting")
 
     # Base requirements
     with default_args(type="build"):
+        depends_on("c")
         depends_on("intltool@0.35.0:")
         depends_on("gettext")
     depends_on("pkgconfig", type=("build", "link"))
