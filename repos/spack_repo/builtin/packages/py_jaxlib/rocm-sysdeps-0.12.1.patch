@@ -1,14 +1,66 @@
 diff -ruN a/MODULE.bazel b/MODULE.bazel
 --- a/MODULE.bazel
 +++ b/MODULE.bazel
-@@ -37,6 +37,7 @@
+@@ -37,6 +37,8 @@
      patch_strip = 1,
      patches = [
          "//third_party:xla/wsl_vmm_large_allocations.patch",
 +        "//third_party:xla/rocm_sysdeps_path.patch",
++        "//third_party:xla/rocm_host_compiler_prefix.patch",
      ],
      strip_prefix = "xla-97b8433b3ed82b78b742f751d2c7f510e5d78d25",
      urls = ["https://github.com/openxla/xla/archive/97b8433b3ed82b78b742f751d2c7f510e5d78d25.tar.gz"],
+diff -ruN a/third_party/xla/rocm_host_compiler_prefix.patch b/third_party/xla/rocm_host_compiler_prefix.patch
+--- a/third_party/xla/rocm_host_compiler_prefix.patch
++++ b/third_party/xla/rocm_host_compiler_prefix.patch
+@@ -0,0 +1,47 @@
++# Take the directory of ar, nm, objcopy, strip etc. of the ROCm crosstool from
++# GCC_HOST_COMPILER_PREFIX instead of hardcoding /usr/bin.
++diff --git a/third_party/gpus/crosstool/BUILD.rocm.tpl b/third_party/gpus/crosstool/BUILD.rocm.tpl
++--- a/third_party/gpus/crosstool/BUILD.rocm.tpl
+++++ b/third_party/gpus/crosstool/BUILD.rocm.tpl
++@@ -84,7 +84,7 @@ cc_toolchain_config(
++     cxx_flags = ["-std=c++17"],
++     dbg_compile_flags = ["-g"],
++     host_compiler_path = "clang/bin/crosstool_wrapper_driver_is_not_gcc",
++-    host_compiler_prefix = "/usr/bin",
+++    host_compiler_prefix = "%{host_compiler_prefix}",
++     host_system_name = "local",
++     link_flags = [
++         "-fuse-ld=lld",
++diff --git a/third_party/gpus/rocm_configure.bzl b/third_party/gpus/rocm_configure.bzl
++--- a/third_party/gpus/rocm_configure.bzl
+++++ b/third_party/gpus/rocm_configure.bzl
++@@ -45,6 +45,7 @@ _TF_ROCM_CONFIG_REPO = "TF_ROCM_CONFIG_REPO"
++ _TF_ROCM_MULTIPLE_PATHS = "TF_ROCM_MULTIPLE_PATHS"
++ _LLVM_PATH = "LLVM_PATH"
++ _TF_ROCM_SYSDEPS_PATHS = "TF_ROCM_SYSDEPS_PATHS"
+++_GCC_HOST_COMPILER_PREFIX = "GCC_HOST_COMPILER_PREFIX"
++ _DISTRIBUTION_PATH = "rocm/rocm_dist"
++ _ROCM_DISTRO_VERSION = "ROCM_DISTRO_VERSION"
++ _ROCM_DISTRO_URL = "ROCM_DISTRO_URL"
++@@ -457,6 +458,13 @@ def _create_local_rocm_repository(repository_ctx):
++     repository_ctx.template(
++         "crosstool/BUILD",
++         tpl_paths["crosstool:BUILD.rocm"],
+++        {
+++            "%{host_compiler_prefix}": get_host_environ(
+++                repository_ctx,
+++                _GCC_HOST_COMPILER_PREFIX,
+++                "/usr/bin",
+++            ),
+++        },
++     )
++ 
++     # No templating of cc_toolchain_config - use attributes and templatize the
++@@ -566,6 +574,7 @@ _ENVIRONS = [
++     _TF_ROCM_MULTIPLE_PATHS,
++     _LLVM_PATH,
++     _TF_ROCM_SYSDEPS_PATHS,
+++    _GCC_HOST_COMPILER_PREFIX,
++     _TF_ROCM_RBE_DOCKER_IMAGE,
++     _TF_ROCM_RBE_POOL,
++     _TF_ROCM_RBE_SINGLE_GPU_POOL,
 diff -ruN a/third_party/xla/rocm_sysdeps_path.patch b/third_party/xla/rocm_sysdeps_path.patch
 --- a/third_party/xla/rocm_sysdeps_path.patch
 +++ b/third_party/xla/rocm_sysdeps_path.patch
