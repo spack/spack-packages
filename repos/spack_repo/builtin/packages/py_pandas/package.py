@@ -79,6 +79,8 @@ class PyPandas(PythonPackage):
     variant("excel", when="@1.4:", default=False, description="Build with support for Excel")
     variant("parquet", when="@2:", default=False, description="Build with support for Parquet")
     variant("output_formatting", when="@2:", default=False, description="Build with output formatting")
+    variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
+    requires("+pyarrow", when="+parquet")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -193,8 +195,6 @@ class PyPandas(PythonPackage):
             depends_on("py-xlsxwriter@1.2.2:", when="@1.4:")
 
         with when("+parquet"):
-            depends_on("py-pyarrow@13.0.0:", when="@3.0:")
-            depends_on("py-pyarrow@10.0.1:")
             depends_on("arrow+parquet")
 
         with when("+output_formatting"):
@@ -205,5 +205,11 @@ class PyPandas(PythonPackage):
             depends_on("py-tabulate@0.9.0:", when="@2.2:")
             depends_on("py-tabulate@0.8.10:", when="@2.1.0:")
             depends_on("py-tabulate@0.8.9:")
+
+        with when("+pyarrow"):
+            depends_on("py-pyarrow@16.0.0:", when="@3.1:")
+            depends_on("py-pyarrow@13.0.0:", when="@3.0:")
+            depends_on("py-pyarrow@10.0.1:", when="@2.2:")
+            depends_on("py-pyarrow@7.0.0:")
 
     conflicts("py-numexpr@2.14.1")
