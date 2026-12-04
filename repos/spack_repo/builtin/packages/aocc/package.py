@@ -28,6 +28,9 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
     https://www.amd.com/en/developer/aocc/aocc-compiler/eula.html
 
     Example for installation: \'spack install aocc +license-agreed\'
+
+    AOCC 6.0 and later ship two driver sets, selected with the ``frontend``
+    variant when building applications.
     """
 
     _name = "aocc"
@@ -38,6 +41,11 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
     redistribute(source=False, binary=False)
     license("LicenseRef-AMD-Proprietary", checked_by="tgamblin")
 
+    version(
+        ver="6.0.0",
+        sha256="28b97b6c5d8ea6b3ea08a5e52b2c784d41dddb655e2251bdddd6932ef1888d92",
+        url="https://download.amd.com/developer/eula/aocc/aocc-6-0/aocc-compiler-6.0.0.tar",
+    )
     version(
         ver="5.2.0",
         sha256="f98af7e2ae8801dd4ba443520653acb739536a86c2a1caf096310c3cfd554ca0",
@@ -83,7 +91,7 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
-    depends_on("patchelf@:0.17", when="@:5 %gcc", type="build")
+    depends_on("patchelf@:0.17", when="%gcc", type="build")
 
     depends_on("libxml2")
     depends_on("zlib-api")
@@ -95,6 +103,29 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
         default=False,
         sticky=True,
         description="Confirm acceptance of the EULA ({0})".format(license_url),
+    )
+
+    variant(
+        "frontend",
+        default="flang",
+        values=("flang", "aof"),
+        when="@6:",
+        description=(
+            "Driver set used to build applications:\n"
+            "  flang: classic AOCC, clang/clang++/flang (default)\n"
+            "  aof  : LLVM Flang, aoc/aoc++/aof\n"
+            "Every AOCC 6 install contains both driver sets, so one install is enough.\n"
+            "Installing frontend=aof separately copies the same binaries again.\n"
+            "To register both frontends from one install:\n"
+            "  spack install aocc@6.0.0 +license-agreed\n"
+            "  spack compiler find <aocc-6.0.0-prefix>/bin\n"
+            "Keep that prefix installed while the registered compilers are in use.\n"
+            "With more than one aocc@6.0.0 installed, spack location -i aocc@6.0.0\n"
+            "is ambiguous. Use the hash instead (spack find -l aocc, then\n"
+            "spack location -i /<hash>), or put the variant before the compiler:\n"
+            "aocc@6.0.0 frontend=aof %gcc.\n"
+            "spack compiler info aocc shows frontend. spack compilers may not."
+        ),
     )
 
     conflicts(
@@ -124,35 +155,88 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
         print("Installing AOCC Compiler ... ")
         install_tree(".", prefix)
 
+    def _gcc_cfg_line(self):
+        """Flags for the Clang config files written into the AOCC prefix.
+
+        AOCC 6 selects those files by driver mode: aoc reads clang.cfg, aoc++
+        reads clang++.cfg, and aof reads flang.cfg. For AOCC 6 the rpath makes a
+        direct link runnable without LD_LIBRARY_PATH. Compile-only invocations do
+        not consume -Wl, so the unused-argument warning is suppressed. AOCC 5 and
+        earlier only get --gcc-toolchain.
+        """
+        line = "--gcc-toolchain={0}".format(self.compiler.prefix)
+        if self.spec.satisfies("@:5") or self.compiler.prefix == "/usr":
+            return line
+        libdir = self._libquadmath_dir()
+        if not libdir:
+            return line
+        return "{0} -Wno-unused-command-line-argument -Wl,-rpath,{1}".format(line, libdir)
+
+    def _patch_flang_driver_rpath(self, libdir):
+        """Give flang1 and flang2 an RPATH to the GCC quadmath directory.
+
+        AOCC 5 flang1 does not need libLLVM, so its RPATH is replaced with the
+        GCC directory. AOCC 6 flang1 and flang2 also need $ORIGIN/../lib for
+        libLLVM.so.21.1, so that path stays first and the GCC directory is
+        appended. patchelf is invoked directly so $ORIGIN is not expanded.
+        """
+        binaries = [join_path(self.prefix.bin, name) for name in ("flang1", "flang2")]
+        if not all(os.path.isfile(binary) for binary in binaries):
+            return
+
+        patchelf = which("patchelf", required=True)
+        if self.spec.satisfies("@:5"):
+            patchelf.add_default_arg("--set-rpath", libdir)
+            for binary in binaries:
+                patchelf(binary)
+            return
+
+        for binary in binaries:
+            current = (patchelf("--print-rpath", binary, output=str) or "").strip()
+            if not current:
+                updated = "$ORIGIN/../lib:{0}".format(libdir)
+            elif libdir in current.split(":"):
+                continue
+            else:
+                updated = "{0}:{1}".format(current, libdir)
+            patchelf("--set-rpath", updated, binary)
+
     @run_after("install")
     def cfg_files(self):
-        # Add path to gcc/g++ such that clang/clang++ can always find a full gcc installation
-        # including libstdc++.so and header files.
-        if self.spec.satisfies("%gcc") and self.compiler.cxx is not None:
-            compiler_options = "--gcc-toolchain={}".format(self.compiler.prefix)
-            for compiler in ["clang", "clang++"]:
-                with open(join_path(self.prefix.bin, "{}.cfg".format(compiler)), "w") as f:
-                    f.write(compiler_options)
+        if not (self.spec.satisfies("%gcc") and self.compiler.cxx is not None):
+            return
 
-        # help flang find gcc
-        if self.spec.satisfies("@:5 %gcc") and self.compiler.prefix != "/usr":
-            # help flang{1,2} find libquadmath
+        compiler_options = self._gcc_cfg_line()
+        # aoc.cfg, aoc++.cfg, and aof.cfg are not read when the mode file exists.
+        cfg_names = ["clang", "clang++"]
+        if self.spec.satisfies("@6:"):
+            cfg_names.append("flang")
+        for name in cfg_names:
+            with open(join_path(self.prefix.bin, "{0}.cfg".format(name)), "w") as cfg:
+                cfg.write(compiler_options)
+
+        # flang1/flang2 cannot find libquadmath of a GCC outside /usr
+        libdir = None
+        if self.compiler.prefix != "/usr":
             libdir = self._libquadmath_dir()
-            patchelf = which("patchelf", required=True)
-            patchelf.add_default_arg("--set-rpath", libdir)
-            patchelf(join_path(self.prefix.bin, "flang1"))
-            patchelf(join_path(self.prefix.bin, "flang2"))
+            if libdir is not None:
+                self._patch_flang_driver_rpath(libdir)
 
-            # pass --gcc-toolchain & -Wl,-rpath to flang
-            # flang.cfg is ignored, so replace the flang symlink with a wrapper script
-            compiler_options += ' -Wno-unused-command-line-argument "-Wl,-rpath,{libdir}"'
-            clang = join_path(self.prefix.bin, "clang")
-            flang = join_path(self.prefix.bin, "flang")
-            assert os.path.islink(flang)
-            os.unlink(flang)
-            with open(flang, "x") as f:
-                f.write(f'#!/bin/sh\nexec -a "$0" "{clang}" {compiler_options} "$@"\n')
-            set_executable(flang)
+        # Before 6.0 flang ignores flang.cfg, and without --gcc-toolchain it picks the
+        # newest GCC it finds (e.g. a gcc-toolset), which may lack libquadmath
+        if not self.spec.satisfies("@:5") or self.compiler.prefix == "/usr":
+            return
+
+        compiler_options = "--gcc-toolchain={}".format(self.compiler.prefix)
+        if libdir is not None:
+            compiler_options += f' -Wno-unused-command-line-argument "-Wl,-rpath,{libdir}"'
+        clang = join_path(self.prefix.bin, "clang")
+        flang = join_path(self.prefix.bin, "flang")
+        assert os.path.islink(flang)
+        os.unlink(flang)
+        with open(flang, "x") as f:
+            f.write(f'#!/bin/bash\nexec -a "$0" "{clang}" {compiler_options} "$@"\n')
+        set_executable(flang)
 
     def _libquadmath_dir(self):
         for lib in ["lib64", "lib"]:
@@ -167,17 +251,64 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
                     return root
         return None
 
+    _AOF_NAMES = {"c": "aoc", "cxx": "aoc++", "fortran": "aof"}
+    _CLASSIC_NAMES = {"c": "clang", "cxx": "clang++", "fortran": "flang"}
+
+    def _driver_names(self):
+        if self.spec.satisfies("@6: frontend=aof"):
+            return self._AOF_NAMES
+        return self._CLASSIC_NAMES
+
     def _cc_path(self):
-        return os.path.join(self.spec.prefix.bin, "clang")
+        return os.path.join(self.spec.prefix.bin, self._driver_names()["c"])
 
     def _cxx_path(self):
-        return os.path.join(self.spec.prefix.bin, "clang++")
+        return os.path.join(self.spec.prefix.bin, self._driver_names()["cxx"])
 
     def _fortran_path(self):
-        return os.path.join(self.spec.prefix.bin, "flang")
+        return os.path.join(self.spec.prefix.bin, self._driver_names()["fortran"])
 
+    @property
+    def compiler_wrapper_link_paths(self):
+        return {lang: os.path.join("aocc", name) for lang, name in self._driver_names().items()}
+
+    # determine_variants splits these into one spec per frontend
     compiler_version_regex = r"AOCC_(\d+[._]\d+[._]\d+)"
-    fortran_names = ["flang"]
+    c_names = ["clang", "aoc"]
+    cxx_names = ["clang++", "aoc++"]
+    fortran_names = ["flang", "aof"]
+
+    @classmethod
+    def determine_variants(cls, exes, version_str):
+        classic_paths = {}
+        aof_paths = {}
+
+        for exe in exes:
+            bn = os.path.basename(exe)
+            for lang, name in cls._CLASSIC_NAMES.items():
+                if bn == name:
+                    classic_paths.setdefault(lang, exe)
+            for lang, name in cls._AOF_NAMES.items():
+                if bn == name:
+                    aof_paths.setdefault(lang, exe)
+
+        results = []
+        if Version(version_str) >= Version("6"):
+            if classic_paths:
+                results.append(("frontend=flang", {"compilers": classic_paths}))
+            if aof_paths:
+                results.append(("frontend=aof", {"compilers": aof_paths}))
+        elif classic_paths:
+            results.append(("", {"compilers": classic_paths}))
+
+        if not results:
+            results.append(("", {"compilers": cls.determine_compiler_paths(exes)}))
+
+        return results
+
+    implicit_rpath_libs = ["libclang"]
+
+    stdcxx_libs = ("-lstdc++",)
 
     debug_flags = [
         "-gcodeview",
@@ -192,18 +323,22 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
 
     opt_flags = ["-O0", "-O1", "-O2", "-O3", "-Ofast", "-Os", "-Oz", "-Og", "-O", "-O4"]
 
-    compiler_wrapper_link_paths = {
-        "c": os.path.join("aocc", "clang"),
-        "cxx": os.path.join("aocc", "clang++"),
-        "fortran": os.path.join("aocc", "flang"),
-    }
-
-    implicit_rpath_libs = ["libclang"]
-    stdcxx_libs = ("-lstdc++",)
-
     def _standard_flag(self, *, language: str, standard: str) -> str:
         flags = {
-            "cxx": {"11": "-std=c++11", "14": "-std=c++14", "17": "-std=c++17"},
-            "c": {"99": "-std=c99", "11": "-std=c11"},
+            "cxx": {
+                "11": "-std=c++11",
+                "14": "-std=c++14",
+                "17": "-std=c++17",
+                "20": "-std=c++20",
+            },
+            "c": {
+                "99": "-std=c99",
+                "11": "-std=c11",
+                "17": "-std=c17",
+            },
+            "fortran": {},
         }
+        # Classic flang warns and drops -std=f2018. aof accepts only that value.
+        if self.spec.satisfies("@6: frontend=aof"):
+            flags["fortran"]["2018"] = "-std=f2018"
         return flags[language][standard]

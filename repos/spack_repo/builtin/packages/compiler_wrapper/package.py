@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 import pathlib
+import re
 import shutil
 import sys
 
@@ -51,6 +52,30 @@ class CompilerWrapper(Package):
         # their way to the default view
         return pathlib.Path(str(self.prefix)) / "libexec" / "spack"
 
+    # AOCC 6 driver names. Each one is inserted after its matching amdclang/amdflang
+    # entry in cc.sh, which works across compiler-wrapper releases. Remove this once a
+    # compiler-wrapper release includes these names.
+    _aocc_names = {"amdclang": "aoc", "amdclang++": "aoc++", "amdflang": "aof"}
+
+    def patch(self):
+        if sys.platform == "win32":
+            return
+
+        cc = pathlib.Path(self.stage.source_path) / "cc.sh"
+        if not cc.exists():
+            raise InstallError(f"compiler-wrapper: {cc} not found, cannot add AOCC driver names")
+
+        text = cc.read_text()
+        for anchor, name in self._aocc_names.items():
+            if f"|{name}|" in text:
+                continue
+            text, count = re.subn(rf"\|{re.escape(anchor)}\|", f"|{anchor}|{name}|", text)
+            if count != 1:
+                raise InstallError(
+                    f"compiler-wrapper: expected one '{anchor}' entry in cc.sh, found {count}"
+                )
+        cc.write_text(text)
+
     def install(self, spec, prefix):
         if sys.platform == "win32":
             placeholder = self.bin_dir() / "placeholder-wrapper"
@@ -90,6 +115,9 @@ class CompilerWrapper(Package):
             ("aocc", "clang"),
             ("aocc", "clang++"),
             ("aocc", "flang"),
+            ("aocc", "aoc"),
+            ("aocc", "aoc++"),
+            ("aocc", "aof"),
             ("arm", "armclang"),
             ("arm", "armclang++"),
             ("arm", "armflang"),
