@@ -150,9 +150,7 @@ class Musica(CMakePackage):
             self.define("CMAKE_CXX_COMPILER", self["cxx"].cxx),
         ]
         if self.spec.satisfies("+fortran"):
-            args.append(
-                self.define("CMAKE_Fortran_COMPILER", self["fortran"].fortran)
-            )
+            args.append(self.define("CMAKE_Fortran_COMPILER", self["fortran"].fortran))
 
         with test_part(self, "test_installation_cmake", purpose="configure consumer project"):
             cmake(*args)
