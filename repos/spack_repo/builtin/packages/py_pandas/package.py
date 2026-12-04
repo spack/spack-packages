@@ -78,6 +78,7 @@ class PyPandas(PythonPackage):
     variant("performance", default=True, description="Build recommended performance dependencies")
     variant("excel", when="@1.4:", default=False, description="Build with support for Excel")
     variant("parquet", when="@2:", default=False, description="Build with support for Parquet")
+    variant("output_formatting", when="@2:", default=False, description="Build with output formatting")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -195,5 +196,14 @@ class PyPandas(PythonPackage):
             depends_on("py-pyarrow@13.0.0:", when="@3.0:")
             depends_on("py-pyarrow@10.0.1:")
             depends_on("arrow+parquet")
+
+        with when("+output_formatting"):
+            depends_on("py-jinja2@3.1.6:", when="@3.1:")
+            depends_on("py-jinja2@3.1.5:", when="@3.0:")
+            depends_on("py-jinja2@3.1.2:", when="@2.1.0:")
+            depends_on("py-jinja2@3.0.0:")
+            depends_on("py-tabulate@0.9.0:", when="@2.2:")
+            depends_on("py-tabulate@0.8.10:", when="@2.1.0:")
+            depends_on("py-tabulate@0.8.9:")
 
     conflicts("py-numexpr@2.14.1")
