@@ -32,6 +32,7 @@ ci:
       variables:
         CI_JOB_SIZE: "default"
         SPACK_BUILD_JOBS: "4"
+        SPACK_CI_TIMEOUT_MINUTES: "60"
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
         CI_GPG_KEY_ROOT: /mnt/key
