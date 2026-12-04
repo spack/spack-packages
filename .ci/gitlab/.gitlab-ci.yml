@@ -25,9 +25,23 @@ default:
       aud: https://gitlab.spack.io
   image: { "name": "ghcr.io/spack/e4s-ubuntu-18.04:v2021-10-18", "entrypoint": [""] }
 
+.local_workspace: &local_workspace
+  # Use tmpfs for both git clones, build stages and the user cache. This
+  # is required to reduce load on CI_PROJECT_DIR for clustered environments
+  # where the project dir is backed by a shared NFS file system. The script
+  # keeps only artifacts and misc_cache as the two exports that are written
+  # back to the shared file system so they can be saved as GitLab artifacts.
+  - export SPACK_CI_LOCAL_ROOT=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
+
+.clone_packages: &clone_packages
+  - cd "${CI_PROJECT_DIR}"
+  - git init -q "${SPACK_CI_LOCAL_ROOT}/packages"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" fetch --depth 2 "${CI_REPOSITORY_URL}" "${CI_COMMIT_SHA}"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" checkout --force FETCH_HEAD
+
 .clone_spack: &clone_spack
-  - mkdir .ci/tmp
-  - mkdir .ci/tmp/spack
+  # .ci/tmp/spack may already exist as a symlink (via setup_local_workspace.sh)
+  - mkdir -p .ci/tmp/spack
   - cd .ci/tmp/spack
   - git init
   - git remote add origin https://github.com/${SPACK_CHECKOUT_REPO}.git
@@ -35,19 +49,6 @@ default:
   - git fetch --depth 1 origin ${SPACK_CHECKOUT_VERSION}
   - git checkout FETCH_HEAD
   - cd ${CI_PROJECT_DIR}
-
-.checkout_repository: &checkout_repository
-  # Only the job shell uses /tmp; Jacamar and artifact uploads keep the shared directory.
-  - export SPACK_CI_SHARED_PROJECT_DIR="${CI_PROJECT_DIR}"
-  - CI_PROJECT_DIR=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
-  - cd "${CI_PROJECT_DIR}"
-  - export CI_PROJECT_DIR="$(pwd -P)"
-  - git init
-  - git config remote.origin.url "${CI_REPOSITORY_URL}"
-  - git fetch --depth 2 origin "${CI_COMMIT_SHA}"
-  - git checkout --force FETCH_HEAD
-  - *clone_spack
-  - . "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/local_workspace.sh"
 
 .trigger_build: &trigger_build
   strategy: depend
@@ -185,7 +186,10 @@ default:
   variables:
     GIT_STRATEGY: "empty"
   before_script:
-    - *checkout_repository
+    - *local_workspace
+    - *clone_packages
+    - . "${SPACK_CI_LOCAL_ROOT}/packages/.ci/gitlab/scripts/common/setup_local_workspace.sh"
+    - *clone_spack
     # Check if bypass for noop is set
     - |
       [ ! -z ${NOOP_JOB} ] && \
