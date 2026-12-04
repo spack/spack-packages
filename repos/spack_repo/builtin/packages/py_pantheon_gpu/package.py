@@ -41,8 +41,13 @@ class PyPantheonGpu(PythonPackage):
     depends_on("py-nvidia-ml-py", type=("build", "run"))
 
     depends_on("gmake", type="run")
+    # The CPU backend compiles its workload with g++ on the node at run time,
+    # so a C++ compiler is needed to run and to test the package, and the
+    # Makefile names g++ explicitly.
+    depends_on("cxx", type=("run", "test"))
+    requires("%[virtuals=cxx] gcc", msg="Pantheon's CPU backend compiles with g++")
     depends_on("cuda", when="+cuda", type="run")
-    depends_on("hip", when="+rocm", type="run")
+    depends_on("hip+rocm", when="+rocm", type="run")
 
     conflicts("platform=darwin", msg="Pantheon runs on Linux")
     conflicts("platform=windows", msg="Pantheon runs on Linux")
@@ -59,8 +64,9 @@ class PyPantheonGpu(PythonPackage):
         # compiler and checks what it returns, which proves the kernel sources
         # are in place. The compiled workload goes to the test stage, not to
         # the installation.
-        if which("g++") is None:
-            raise SkipTest("g++ is needed to compile the workload")
+        cxx = which(self.spec["cxx"].package.cxx)
+        if cxx is None:
+            raise SkipTest("the C++ compiler of the spec is needed to compile the workload")
         pantheon = which(self.prefix.bin.pantheon)
         with working_dir(self.test_suite.current_test_cache_dir, create=True):
             out = pantheon(
