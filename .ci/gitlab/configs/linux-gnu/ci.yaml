@@ -8,20 +8,19 @@ ci:
         GIT_STRATEGY: "empty"
   - copy-job:
       variables:
-        SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c 1"
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1"
   - cleanup-job:
       variables:
-        SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c 1"
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1"
   - noop-job:
       variables:
-        SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c 1"
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1"
   - reindex-job:
       variables:
-        SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c 1"
-  - signing-job:
-      variables:
-        SCHEDULER_PARAMETERS: "-q cts2 -n 1 -c 1"
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1"
   - build-job:
+      variables:
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_BUILD_JOBS}"
       before_script-:
       # Test package relocation on linux using a modified prefix
       # This is not well supported on MacOS (https://github.com/spack/spack/issues/37162)
