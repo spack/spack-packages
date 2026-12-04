@@ -30,7 +30,7 @@ class Libxrandr(AutotoolsPackage, XorgPackage):
     depends_on("libxext")
     depends_on("libxrender")
 
-    depends_on("randrproto@1.5:", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("xextproto", type="build")
     depends_on("renderproto", type="build")
     depends_on("pkgconfig", type="build")
