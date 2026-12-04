@@ -51,12 +51,12 @@ class Spindle(AutotoolsPackage):
 
     depends_on("numactl", when="+numa")
 
-    #These are soft conflicts. By removing them you could build a spindle that
-    #runs across mutliple nodes, but doesn't not lock down its ports.
-    #But doing so would be unwise. 
+    # These are soft conflicts. By removing them you could build a spindle that
+    # runs across mutliple nodes, but doesn't not lock down its ports.
+    # But doing so would be unwise.
     conflicts("~munge", when="rm=slurm")
     conflicts("~munge", when="rm=flux")
-    
+
     def configure_args(self):
         args = []
         if self.spec.satisfies("+tests"):
