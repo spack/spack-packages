@@ -17,10 +17,12 @@ class Spindle(AutotoolsPackage):
     homepage = "https://computing.llnl.gov/projects/spindle"
     url = "https://github.com/hpc/Spindle/archive/v1.0rc1.tar.gz"
 
-    maintainers = ["mplegendre", "nchaimov", "rountree"]
+    maintainers("mplegendre", "nchaimov", "rountree")
     license("LGPL-2.1-or-later")
 
-    version("devel", git="https://github.com/llnl/spindle", branch="devel")
+    version("develop",
+            git="https://github.com/llnl/spindle",
+            branch="devel")
     version("1.0rc1", sha256="a9d130864539ef8802fd45d22a6ef2e5a11ecd245f363ebdccdeba3d00356956")
     version("0.12", sha256="3fd9d0afefa9072fffdf2cfd80a0b5e557e201a0b0eb02e7379eae65e64eb1f2")
     version("0.8.1", sha256="c1e099e913faa8199be5811dc7b8be0266f0d1fd65f0a3a25bb46fbc70954ed6")
@@ -54,26 +56,26 @@ class Spindle(AutotoolsPackage):
 
     def configure_args(self):
         args = []
-        if "+tests" in self.spec:
+        if self.spec.satisfies("+tests"):
             # If we're building tests, then what should be the default RM to run tests
-            if "rm=slurm" in self.spec:
+            if self.spec.satisfies("rm=slurm"):
                 args.append("--with-testrm=slurm")
-            if "rm=flux" in self.spec:
+            elif self.spec.satisfies("rm=flux"):
                 args.append("--with-testrm=flux")
             else:
                 args.append("--with-testrm=serial")
         else:
             args.append("--disable-testsuite")
 
-        if "rm=slurm" in self.spec:
+        if self.spec.satisfies("rm=slurm"):
             args.append("--enable-slurm")
             args.append("--enable-slurm-plugin")
-        if "rm=flux" in self.spec:
+        if self.spec.satisfies("rm=flux"):
             args.append("--enable-flux-plugin")
-        if "+numa" in self.spec:
+        if self.spec.satisfies("+numa"):
             args.append("--enable-numa")
 
-        if "munge" in self.spec:
+        if self.spec.satisfies("munge"):
             args.append("--enable-sec-munge")
         else:
             # Spindle security disabled. You don't want this for production deployments.
