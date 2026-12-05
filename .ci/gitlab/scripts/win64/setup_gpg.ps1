@@ -1,7 +1,7 @@
 # Trust the mounted CI keys into a temporary keyring. Dot-source this script.
 #
 # With $env:GPG_STRIP_SECRETS set, the keyring is replaced by one holding only the
-# public keys, so secret keys are not available to the build.
+# public keys.
 
 if (-not (Get-Command spack.ps1 -ErrorAction SilentlyContinue)) {
   throw "Cannot find spack command."
@@ -45,7 +45,7 @@ if ($env:CI_GPG_KEY_ROOT) {
 }
 Remove-Item -Path "Env:CI_GPG_KEY_ROOT" -ErrorAction SilentlyContinue
 
-# Strip secret keys from the trusted keychain and purge secrets
+# Give the build a keyring with the public keys only
 if ($env:GPG_STRIP_SECRETS) {
   Remove-Item -Path "Env:GPG_STRIP_SECRETS" -ErrorAction SilentlyContinue
 
@@ -53,15 +53,19 @@ if ($env:GPG_STRIP_SECRETS) {
   $gpg_export_dir = New-GpgTempDir
   if (-not $gpg_export_dir) {
     Write-Warning "Failed to create a temporary directory for the public keys"
-    # Never leave the build pointed at the keyring with secret keys
+    # Stop using the keyring that holds secret keys
     . (Join-Path $PSScriptRoot "clear_gpg.ps1")
     return
   }
   $gpg_public_keys = Join-Path $gpg_export_dir "public_keys"
+  $gpg_export_failed = $false
   try {
-    spack.ps1 gpg export "$gpg_public_keys"
+    spack.ps1 python (Join-Path $PSScriptRoot "..\common\export_public_keys.py") "$gpg_public_keys"
+    # A failing native command sets LASTEXITCODE instead of throwing
+    if ($LASTEXITCODE) { $gpg_export_failed = $true }
   } catch {
     Write-Warning "Failed to export public keys: $_"
+    $gpg_export_failed = $true
   }
 
   . (Join-Path $PSScriptRoot "clear_gpg.ps1")
@@ -70,7 +74,9 @@ if ($env:GPG_STRIP_SECRETS) {
   # clear_gpg.ps1 removes it when CLEAR_JOB_GPG_HOME is set.
   $env:SPACK_GNUPGHOME = Join-Path ([System.IO.Path]::GetTempPath()) "spack-build-gpg-$env:CI_JOB_ID"
   New-Item -ItemType Directory -Path $env:SPACK_GNUPGHOME -Force | Out-Null
-  if ((Test-Path -Path $gpg_public_keys -PathType Leaf) -and (Get-Item $gpg_public_keys).Length -gt 0) {
+  if ($gpg_export_failed) {
+    Write-Warning "ERROR: Failed to export the public keys, signed binaries cannot be verified"
+  } elseif ((Test-Path -Path $gpg_public_keys -PathType Leaf) -and (Get-Item $gpg_public_keys).Length -gt 0) {
     Invoke-GpgTrust $gpg_public_keys
   } else {
     Write-Warning "No public keys to trust, signed binaries cannot be verified"

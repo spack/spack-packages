@@ -18,17 +18,18 @@ while IFS= read -r keyfile; do
 done <"$CI_SCRIPTS_ROOT/common/gpg_key_files.txt"
 unset CI_GPG_KEY_ROOT
 
-# Strip secret keys from the trusted keychain and purge secrets
+# Give the build a keyring with the public keys only
 if [[ ! -z "$GPG_STRIP_SECRETS" ]]; then
   # Export the public keys only
   if ! export_dir="$(mktemp -d)"; then
     echo "ERROR: Failed to create a temporary directory for the public keys" >&2
-    # Never leave the build pointed at the keyring with secret keys
+    # Stop using the keyring that holds secret keys
     . "${CI_SCRIPTS_ROOT}/unix/clear_gpg.sh"
     return 1
   fi
   keyfile="$export_dir/public_keys"
-  spack gpg export "$keyfile" || true
+  export_failed=""
+  spack python "${CI_SCRIPTS_ROOT}/common/export_public_keys.py" "$keyfile" || export_failed=1
 
   . "${CI_SCRIPTS_ROOT}/unix/clear_gpg.sh"
 
@@ -36,7 +37,9 @@ if [[ ! -z "$GPG_STRIP_SECRETS" ]]; then
   # clear_gpg.sh removes it when CLEAR_JOB_GPG_HOME is set.
   export SPACK_GNUPGHOME="${TMPDIR:-/tmp}/spack-build-gpg-${CI_JOB_ID}"
   mkdir -p -m 700 "$SPACK_GNUPGHOME"
-  if [[ -s "$keyfile" ]]; then
+  if [[ -n "$export_failed" ]]; then
+    echo "ERROR: Failed to export the public keys, signed binaries cannot be verified" >&2
+  elif [[ -s "$keyfile" ]]; then
     spack gpg trust -y "$keyfile" || true
   else
     echo "WARNING: No public keys to trust, signed binaries cannot be verified" >&2
