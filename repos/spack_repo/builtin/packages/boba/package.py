@@ -41,9 +41,16 @@ class Boba(CMakePackage):
             self.define("BLT_CXX_STD", "c++20"),
             self.define("CMAKE_POSITION_INDEPENDENT_CODE", True),
             self.define_from_variant("ENABLE_OPENMP", "openmp"),
+            # BoBa's own switches, plus BLT's global ones (which also cover BLT's built-in
+            # third-party targets such as gtest)
+            self.define("BOBA_ENABLE_TESTS", False),
+            self.define("BOBA_ENABLE_EXAMPLES", False),
+            self.define("BOBA_ENABLE_TUTORIALS", False),
+            self.define("BOBA_ENABLE_BENCHMARKS", False),
             self.define("ENABLE_TESTS", False),
             self.define("ENABLE_EXAMPLES", False),
             self.define("ENABLE_TUTORIALS", False),
+            self.define("ENABLE_BENCHMARKS", False),
             self.define("ENABLE_DOCS", False),
             self.define("ENABLE_MPI", False),
             self.define("ENABLE_CUDA", False),
