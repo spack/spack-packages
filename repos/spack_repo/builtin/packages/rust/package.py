@@ -181,41 +181,10 @@ class Rust(Package):
         ar = which("ar", required=True)
         env.set("AR", ar.path)
 
-        self._set_cargo_cainfo(env)
-
-    def _set_cargo_cainfo(self, env: EnvironmentModifications) -> None:
-        """Let cargo use openssl's certs, if present via Spack or via external openssl."""
-
-        def get_test_path(p):
-            certs = join_path(p, "cert.pem")
-            if os.path.exists(certs):
-                return certs
-            return None
-
-        # find certs, don't set if no file is found in case
-        # ca-certificates isn't installed
-        certs = None
-        openssl = self.spec["openssl"]
-        if openssl.external:
-            try:
-                output = which("openssl", required=True)("version", "-d", output=str, error=str)
-                openssl_dir = re.match('OPENSSLDIR: "([^"]+)"', output)
-                if openssl_dir:
-                    certs = get_test_path(openssl_dir.group(1))
-            except ProcessError:
-                pass
-
-        if certs is None:
-            certs = get_test_path(join_path(openssl.prefix, "etc/openssl"))
-
-        if certs is not None:
-            env.set("CARGO_HTTP_CAINFO", certs)
-
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
         env.set("CARGO_HOME", join_path(dependent_spec.package.stage.path, "cargo"))
-        self._set_cargo_cainfo(env)
 
         # Until we get a little more integration with cargo or offload solving to spack
         # (how to do this is TBD), we need it to fall back to older package versions

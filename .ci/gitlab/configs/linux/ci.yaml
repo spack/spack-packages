@@ -65,6 +65,7 @@ ci:
 
     - match:
       - ginkgo
+      - hipsparselt
       - llvm
       - py-torchaudio
       - rocblas

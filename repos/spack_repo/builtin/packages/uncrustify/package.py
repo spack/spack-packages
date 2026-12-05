@@ -20,6 +20,7 @@ class Uncrustify(CMakePackage, AutotoolsPackage):
     license("GPL-2.0-or-later")
 
     version("master", branch="master")
+    version("0.83.0", commit="1cfbe058d6a226b44a6b8c841598699e98598e77")
     version("0.74", commit="62048b01507304653ea98a74b31e0edbadaf7496")
     version("0.73", commit="25b765b4ccf1fc50302df3779188ccd402962ee0")
     version("0.72", commit="1d3d8fa5e81bece0fac4b81316b0844f7cc35926")
@@ -35,15 +36,16 @@ class Uncrustify(CMakePackage, AutotoolsPackage):
     version("0.62", commit="5987f2223f16b993dbece1360363eef9515fe5e8")
     version("0.61", sha256="1df0e5a2716e256f0a4993db12f23d10195b3030326fdf2e07f8e6421e172df9")
 
-    depends_on("c", type="build")  # generated
-    depends_on("cxx", type="build")  # generated
-    depends_on("python", type="build", when="@0.68:")
-
     build_system(
         conditional("cmake", when="@0.64:"),
         conditional("autotools", when="@:0.63"),
         default="cmake",
     )
+
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("cmake@3.10:", type="build", when="@0.80.1:")
+    depends_on("python", type="build", when="@0.68:")
 
     with when("build_system=autotools"):
         depends_on("automake", type="build")

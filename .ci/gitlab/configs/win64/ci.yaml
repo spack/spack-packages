@@ -1,8 +1,29 @@
 ci:
   pipeline-gen:
+  - match_behavior: first
+    submapping:
+    - match:
+      - leak-check
+      build-job:
+        # Don't upload leak-check
+        after_script::
+          - Write-Output "Leak Check complete"
+
   - build-job:
       after_script::
+      - . ${SPACK_CI_SPACK_ROOT}\share\spack\setup-env.ps1
+      - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
+      # Setup GPG for signing, only needed when there is something to push.
+      # Failures here must not block the push
+      - if ($env:CI_JOB_STATUS -eq "success") { try { . ${SPACK_CI_PACKAGES_ROOT}\.ci\gitlab\scripts\win64\setup_gpg.ps1 } catch { Write-Warning "GPG setup failed - $_" } }
+      # Keep the status on the same line so the runner's exit check does not skip cleanup
+      - spack.ps1 python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/upload_binaries.py; $push_status = $LASTEXITCODE
+      # Purge secrets
+      - - $env:CLEAR_JOB_GPG_HOME=1
+        - . ${SPACK_CI_PACKAGES_ROOT}\.ci\gitlab\scripts\win64\clear_secrets.ps1
+        - . ${SPACK_CI_PACKAGES_ROOT}\.ci\gitlab\scripts\win64\clear_gpg.ps1
       - Write-Output "Done"
+      - exit ([int]$push_status)
 
       before_script::
       - - mkdir .ci/tmp/spack
@@ -14,17 +35,19 @@ ci:
         - cd ${CI_PROJECT_DIR}
       - fsutil 8dot3name set C:\ 0
       - . ${SPACK_CI_SPACK_ROOT}\share\spack\setup-env.ps1
-      # AWS runners mount E4S public key (verification), UO runners mount public/private (signing/verification)
-      - If (Test-Path -path C:\\key\e4s.gpg) { spack.ps1 gpg trust -y C:\\key\e4s.gpg }
-      # UO runners mount intermediate ci public key (verification), AWS runners mount public/private (signing/verification)
-      - If (Test-Path -path C:\\key\intermediate_ci_signing_key.gpg) { spack.ps1 gpg trust -y C:\\key\intermediate_ci_signing_key.gpg }
-      - If (Test-Path -path C:\\key\spack_public_key.gpg) { spack.ps1 gpg trust -y C:\\key\spack_public_key.gpg }
+      # Setup secrets for CI
+      - - $env:GPG_STRIP_SECRETS=1
+        - . ${SPACK_CI_PACKAGES_ROOT}\.ci\gitlab\scripts\win64\setup_gpg.ps1
+        - . ${SPACK_CI_PACKAGES_ROOT}\.ci\gitlab\scripts\win64\clear_secrets.ps1
 
       script::
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
       - spack.ps1 config add "config:install_tree:projections:${SPACK_JOB_SPEC_PKG_NAME}/${SPACK_JOB_SPEC_DAG_HASH}:'morepadding/{hash}'"
       - mkdir ${SPACK_ARTIFACTS_ROOT}/user_data
-      - spack.ps1 --backtrace ci rebuild | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"
+      - spack.ps1 --backtrace ci rebuild --no-push | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"
+      variables:
+        # Windows runners mount the GPG keys here
+        CI_GPG_KEY_ROOT: 'C:\key'
       image: {
         name: "ghcr.io/johnwparent/windows-server21h2:sha-1c12b61",
         entrypoint: [""]
