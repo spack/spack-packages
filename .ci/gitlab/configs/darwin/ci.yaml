@@ -20,5 +20,9 @@ ci:
   - build-job:
       timeout: 240 minutes
       tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
+      variables:
+        SPACK_GNUPGHOME: ${CI_PROJECT_DIR}/.gpg
+      before_script:
+      - mkdir ${SPACK_GNUPGHOME}
   - build-job-remove:
       image:: macos-run-on-metal
