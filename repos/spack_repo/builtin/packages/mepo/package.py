@@ -36,3 +36,5 @@ class Mepo(PythonPackage):
     depends_on("py-pyyaml@6.0.1:", type=("build", "run"))
 
     depends_on("py-hatchling", type="build")
+
+    depends_on("git@2.36:", type="run", when="@2.7:")
