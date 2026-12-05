@@ -1,4 +1,4 @@
-stages: [ "generate", "build" ]
+stages: [ "generate", "build", "sign" ]
 
 variables:
   SPACK_DISABLE_LOCAL_CONFIG: "1"
@@ -288,6 +288,36 @@ force_pipeline_status:
     KUBERNETES_MEMORY_REQUEST: "5M"
   script:
   - echo "This job is a placeholder job to ensure a pipeline status is posted even if no jobs are run"
+
+sign-pkgs:
+  rules:
+    # Only run signing on protected refs
+    - if: $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME =~ /^releases\/v.*/
+      when: always
+    - when: never
+  image:
+    name: ghcr.io/spack/notary@sha256:600180c9d2edf53d77f5cadaa1395c7ebe924228d947e579594995cf5cc52155
+    entrypoint: [""]
+  stage: sign
+  tags: ["spack", "aws", "notary", "protected"]
+  script:
+  - - export BUILD_CACHE="${SPACK_BUILDCACHE_DESTINATION}/${SPACK_BUILDCACHE_RELATIVE_SPECS_URL}"
+    - mkdir -p /tmp/input /tmp/output
+    - aws s3 sync --only-show-errors --exclude "*" --include "*spec.manifest.json" ${BUILD_CACHE} /tmp/input
+    # sign.sh signs every good manifest even when it rejects some, so upload
+    # those before failing the job
+    - /sign.sh || sign_status=$?
+    - aws s3 sync --no-progress --exclude "*" --include "*spec.manifest.json" /tmp/output ${BUILD_CACHE}
+    - |+
+      for keyfile in $( find /tmp/public_keys -type f );
+      do
+        spack gpg trust -y $keyfile
+      done
+    - spack gpg publish --update-index --mirror-url ${SPACK_BUILDCACHE_DESTINATION}
+    - exit ${sign_status:-0}
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: "${OIDC_TOKEN_AUDIENCE}"
 
 ########################################
 # TEMPLATE FOR ADDING ANOTHER PIPELINE
