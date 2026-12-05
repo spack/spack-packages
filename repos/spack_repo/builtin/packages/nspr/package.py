@@ -16,6 +16,8 @@ class Nspr(AutotoolsPackage):
     )
     url = "https://ftp.mozilla.org/pub/nspr/releases/v4.13.1/src/nspr-4.13.1.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MPL-2.0")
 
     version("4.41", sha256="c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6")

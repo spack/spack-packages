@@ -14,8 +14,15 @@ class LibnetfilterConntrack(AutotoolsPackage):
     homepage = "https://netfilter.org/projects/libnetfilter_conntrack/"
     url = "https://www.netfilter.org/projects/libnetfilter_conntrack/files/libnetfilter_conntrack-1.0.5.tar.bz2"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later", checked_by="wdconinc")
 
+    version(
+        "1.1.1",
+        sha256="769d3eaf57fa4fbdb05dd12873b6cb9a5be7844d8937e222b647381d44284820",
+        url="https://www.netfilter.org/pub/libnetfilter_conntrack/libnetfilter_conntrack-1.1.1.tar.xz",
+    )
     version("1.0.9", sha256="67bd9df49fe34e8b82144f6dfb93b320f384a8ea59727e92ff8d18b5f4b579a8")
     version("1.0.8", sha256="0cd13be008923528687af6c6b860f35392d49251c04ee0648282d36b1faec1cf")
     version("1.0.7", sha256="33685351e29dff93cc21f5344b6e628e41e32b9f9e567f4bec0478eb41f989b6")

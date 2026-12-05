@@ -15,8 +15,16 @@ class Libfs(AutotoolsPackage, XorgPackage):
     xfsinfo, fslsfonts, and the X servers themselves."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libFS"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "lib/libFS-1.0.7.tar.gz"
 
+    version(
+        "1.0.10",
+        sha256="9babbd3c86069c98563da044045fdc0ece4ec0c93dcdd2c68aa74eb34b4f3b77",
+        url="https://www.x.org/releases/individual/lib/libFS-1.0.10.tar.xz",
+    )
     version("1.0.9", sha256="8bc2762f63178905228a28670539badcfa2c8793f7b6ce3f597b7741b932054a")
     version("1.0.7", sha256="91bf1c5ce4115b7dbf4e314fdbee54052708e8f7b6a2ec6e82c309bcbe40ef3d")
 

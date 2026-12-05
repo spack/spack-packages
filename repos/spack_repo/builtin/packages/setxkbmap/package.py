@@ -14,10 +14,18 @@ class Setxkbmap(AutotoolsPackage, XorgPackage):
     on the command line."""
 
     homepage = "https://cgit.freedesktop.org/xorg/app/setxkbmap"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "app/setxkbmap-1.3.1.tar.gz"
 
     license("MIT")
 
+    version(
+        "1.3.5",
+        sha256="360193cecc93f906d8383a8fb5c1f3a7eed35e6ced0e118a64ee56ae13c88cac",
+        url="https://www.x.org/releases/individual/app/setxkbmap-1.3.5.tar.xz",
+    )
     version("1.3.4", sha256="cc4113eab3cd70c28c986174aa30e62690e789723c874acc53e8d1f058d11f92")
     version("1.3.3", sha256="51ba28edf93a464a7444b53b154fd5e93dedd1e9bbcc85b636f4cf56986c4842")
     version("1.3.2", sha256="7e934afc55f161406f7dd99b5be8837e5d1478d8263776697b159d48461a1d3c")

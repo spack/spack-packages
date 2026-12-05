@@ -16,8 +16,20 @@ class Lmdb(MakefilePackage):
     homepage = "https://lmdb.tech/"
     url = "https://github.com/LMDB/lmdb/archive/LMDB_0.9.21.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("OLDAP-2.8")
 
+    version(
+        "1.0.3",
+        sha256="015f482ba647e926fbddc9cea49ed59281229c12896cd18675484c36712b98bd",
+        url="https://gitlab.com/openldap/openldap/-/archive/LMDB_1.0.3/openldap-LMDB_1.0.3.tar.bz2",
+    )
+    version(
+        "0.9.37",
+        sha256="b294d8194123490f7a366e702c8ebaafa15b07fc9499989155d6ac45e172a1ab",
+        url="https://gitlab.com/openldap/openldap/-/archive/LMDB_0.9.37/openldap-LMDB_0.9.37.tar.bz2",
+    )
     version("0.9.35", sha256="18b021fd589d30cc08860a9550a30ae51637117451385e9581616da751326632")
     version("0.9.31", sha256="dd70a8c67807b3b8532b3e987b0a4e998962ecc28643e1af5ec77696b081c9b0")
     version("0.9.29", sha256="22054926b426c66d8f2bc22071365df6e35f3aacf19ad943bc6167d4cae3bebb")

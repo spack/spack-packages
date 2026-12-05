@@ -14,8 +14,15 @@ class Libnl(AutotoolsPackage):
     homepage = "https://www.infradead.org/~tgr/libnl/"
     url = "https://github.com/thom311/libnl/releases/download/libnl3_3_0/libnl-3.3.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version(
+        "3.12.0",
+        sha256="fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18",
+        url="https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz",
+    )
     version("3.3.0", sha256="705468b5ae4cd1eb099d2d1c476d6a3abe519bc2810becf12fb1e32de1e074e4")
 
     depends_on("c", type="build")  # generated

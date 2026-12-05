@@ -15,6 +15,14 @@ class Openipmi(AutotoolsPackage):
     homepage = "https://sourceforge.net/projects/openipmi/"
     url = "https://sourceforge.net/projects/openipmi/files/OpenIPMI%202.0%20Library/OpenIPMI-2.0.29.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version(
+        "2.0.38",
+        sha256="614097444340519eeeacb1d5d052103b1e6dd353e1141d7da524e09068442f5a",
+        url="https://downloads.sourceforge.net/project/openipmi/"
+        "OpenIPMI%202.0%20Library/OpenIPMI-2.0.38.tar.gz",
+    )
     version("2.0.35", sha256="b059114f6299d73f04ff6e76a0857a0ab81aa362dee99644d256b223872437ad")
     version("2.0.29", sha256="2244124579afb14e569f34393e9ac61e658a28b6ffa8e5c0d2c1c12a8ce695cd")
     version("2.0.28", sha256="8e8b1de2a9a041b419133ecb21f956e999841cf2e759e973eeba9a36f8b40996")

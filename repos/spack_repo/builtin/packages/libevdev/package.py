@@ -15,8 +15,15 @@ class Libevdev(AutotoolsPackage):
     homepage = "https://cgit.freedesktop.org/libevdev"
     url = "https://github.com/whot/libevdev/archive/libevdev-1.5.4.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
+    version(
+        "1.14.0",
+        sha256="5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332",
+        url="https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz",
+    )
     version("1.5.4", sha256="11ef3510970c049b0e30985be3149d27b4b36b7cbe14ca678746aac1ca86744d")
     version("1.5.3", sha256="14575ecac843af1f05dd90099a3163086da5b7a888da9d14263036b7b93894eb")
     version("1.5.2", sha256="75780467d76ee93ecaf62cfd0fa6020629231289230548dae04638936af1e1c8")

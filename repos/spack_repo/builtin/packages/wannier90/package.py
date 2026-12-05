@@ -15,6 +15,8 @@ class Wannier90(makefile.MakefilePackage, cmake.CMakePackage):
     Wannier90 is released under the GNU General Public License.
     """
 
+    maintainers("robertexternbrink")
+
     # Use Makefile for @:3 and CMake for @4:
     # Makefile is technically supported for @4: but due to several changes,
     # this is not currently implemented/supported by the Spack package
@@ -34,6 +36,7 @@ class Wannier90(makefile.MakefilePackage, cmake.CMakePackage):
     tags = ["e4s"]
 
     version("develop", branch="develop")
+    version("4.0.4", sha256="3e54227eb3ca7e49c13a930d6613214ad774a907b851a4f7cc5d99ea218ef98d")
     version(
         "4.0.2",
         sha256="2d48b371eefa8b58a6c8088c1bdffc13fe3e761111e15c8566e2ee055d8bcdb0",
