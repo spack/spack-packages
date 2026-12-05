@@ -20,9 +20,12 @@ class PyFilelock(PythonPackage):
     license("Unlicense", when="@:3.22")
     license("MIT", when="@3.23:")
 
-    version("4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d")
+    version("4.3.3", sha256="91d2427a74e2a5e78a1c94fc348dc8803b5f3f64dc5d6e6bab10bad29278650f")
     with default_args(deprecated=True):
         # https://github.com/tox-dev/filelock/security
+        version(
+            "4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d"
+        )
         version(
             "3.29.1", sha256="d97e6b1b9757569626c58caa07dc4beb1613f4a2938b1e8cc81afca398906c9e"
         )
@@ -65,24 +68,28 @@ class PyFilelock(PythonPackage):
         version("2.0.9", sha256="0f91dce339c9f25d6f2e0733a17e4f9a47b139dffda52619a0e61e013e5c6782")
         version("2.0.8", sha256="7e48e4906de3c9a5d64d8f235eb3ae1050dfefa63fd65eaf318cc915c935212b")
 
-    depends_on("python@3.11:", when="@4.1.1:", type=("build", "run"))
-    depends_on("python@3.10:", when="@3.20:", type=("build", "run"))
-    depends_on("python@3.9:", when="@3.17:", type=("build", "run"))
-    depends_on("python@3.8:", when="@3.12.3:", type=("build", "run"))
+    with default_args(type=("build", "run")):
+        depends_on("python@3.11:", when="@4.1.1:")
+        depends_on("python@3.10:", when="@3.20:")
+        depends_on("python@3.9:", when="@3.17:")
+        depends_on("python@3.8:", when="@3.12.3:")
 
-    depends_on("py-hatch-vcs@0.5:", when="@3.19:", type="build")
-    depends_on("py-hatch-vcs@0.3:", when="@3.8:", type="build")
-    depends_on("py-hatchling@1.29:", when="@3.25.1:", type="build")
-    depends_on("py-hatchling@1.27:", when="@3.17:", type="build")
-    depends_on("py-hatchling@1.18:", when="@3.12.3:", type="build")
-    depends_on("py-hatchling@1.14:", when="@3.8:", type="build")
+    with default_args(type="build"):
+        depends_on("py-hatch-fancy-pypi-readme@25.1:", when="@4.2.5:")
+        depends_on("py-hatch-vcs@0.5:", when="@3.19:")
+        depends_on("py-hatch-vcs@0.3:", when="@3.8:")
+        depends_on("py-hatchling@1.29:", when="@3.25.1:")
+        depends_on("py-hatchling@1.27:", when="@3.17:")
+        depends_on("py-hatchling@1.18:", when="@3.12.3:")
+        depends_on("py-hatchling@1.14:", when="@3.8:")
+        depends_on("py-python-sbom@0.1.2: build_backend=hatch", when="@4.2.10:")
 
-    # Historical dependencies
-    with when("@:3.8.0"):
-        depends_on("py-setuptools@63.4:", when="@3.8:", type="build")
-        depends_on("py-setuptools@41:", when="@3.1:", type="build")
-        depends_on("py-setuptools", type="build")
-        depends_on("py-setuptools-scm@7.0.5:", when="@3.8:", type="build")
-        depends_on("py-setuptools-scm@2:", when="@3.1:", type="build")
+        # Historical dependencies
+        with when("@:3.8.0"):
+            depends_on("py-setuptools@63.4:", when="@3.8:")
+            depends_on("py-setuptools@41:", when="@3.1:")
+            depends_on("py-setuptools")
+            depends_on("py-setuptools-scm@7.0.5:", when="@3.8:")
+            depends_on("py-setuptools-scm@2:", when="@3.1:")
 
-    depends_on("py-wheel@0.30:", when="@3.1:3.7", type="build")
+        depends_on("py-wheel@0.30:", when="@3.1:3.7")
