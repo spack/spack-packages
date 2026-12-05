@@ -20,11 +20,28 @@ variables:
     expand: false
 
 default:
+  id_tokens:
+    SITE_ID_TOKEN:
+      aud: https://gitlab.spack.io
   image: { "name": "ghcr.io/spack/e4s-ubuntu-18.04:v2021-10-18", "entrypoint": [""] }
 
+.local_workspace: &local_workspace
+  # Use tmpfs for both git clones, build stages and the user cache. This
+  # is required to reduce load on CI_PROJECT_DIR for clustered environments
+  # where the project dir is backed by a shared NFS file system. The script
+  # keeps only artifacts and misc_cache as the two exports that are written
+  # back to the shared file system so they can be saved as GitLab artifacts.
+  - export SPACK_CI_LOCAL_ROOT=$(mktemp -d /tmp/spack-ci.XXXXXXXXXX)
+
+.clone_packages: &clone_packages
+  - cd "${CI_PROJECT_DIR}"
+  - git init -q "${SPACK_CI_LOCAL_ROOT}/packages"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" fetch --depth 2 "${CI_REPOSITORY_URL}" "${CI_COMMIT_SHA}"
+  - git -C "${SPACK_CI_LOCAL_ROOT}/packages" checkout --force FETCH_HEAD
+
 .clone_spack: &clone_spack
-  - mkdir .ci/tmp
-  - mkdir .ci/tmp/spack
+  # .ci/tmp/spack may already exist as a symlink (via setup_local_workspace.sh)
+  - mkdir -p .ci/tmp/spack
   - cd .ci/tmp/spack
   - git init
   - git remote add origin https://github.com/${SPACK_CHECKOUT_REPO}.git
@@ -139,12 +156,13 @@ default:
   variables:
     SPACK_CI_GENERATE: "generate"
     SPACK_CONCRETIZE_JOBS: 8
+    SPACK_CI_TIMEOUT_MINUTES: 60
     KUBERNETES_CPU_REQUEST: 8000m
     KUBERNETES_MEMORY_REQUEST: 16G
     # avoid moving targets like branches and tags
     SPACK_CONCRETIZER_REQUIRE_CHECKSUM: 1
   interruptible: true
-  timeout: 60 minutes
+  timeout: 60 minutes  # keep in sync with SPACK_CI_TIMEOUT_MINUTES
   # Retry for everything but "legitimate build failures" (script_failure)
   retry:
     max: 2
@@ -166,7 +184,13 @@ default:
 # Generate without tags for cases using external runners
 .generate-base:
   extends: [ ".base-job", ".generate-common" ]
+  variables:
+    GIT_STRATEGY: "empty"
   before_script:
+    - *local_workspace
+    - *clone_packages
+    - . "${SPACK_CI_LOCAL_ROOT}/packages/.ci/gitlab/scripts/common/setup_local_workspace.sh"
+    - *clone_spack
     # Check if bypass for noop is set
     - |
       [ ! -z ${NOOP_JOB} ] && \
@@ -179,7 +203,6 @@ default:
     - nproc || true
     - cat /proc/loadavg || true
     - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
-    - *clone_spack
     - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
     - spack arch
   after_script:
@@ -189,26 +212,27 @@ default:
 .generate-x86_64:
   variables:
     SPACK_CI_TARGET: "x86_64_v3"
+    SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS} -t ${SPACK_CI_TIMEOUT_MINUTES}m"
   extends: [ ".generate-base" ]
-  tags: ["spack", "public", "medium", "x86_64_v3"]
+  tags: ["litmus", "public", "medium", "x86_64_v3"]
 
 .generate-aarch64:
   variables:
     SPACK_CI_TARGET: "aarch64"
   extends: [ ".generate-base" ]
-  tags: ["spack", "public", "medium", "aarch64"]
+  tags: ["litmus", "public", "medium", "aarch64"]
 
 .generate-neoverse_v1:
   variables:
     SPACK_CI_TARGET: "neoverse_v1"
   extends: [ ".generate-base" ]
-  tags: ["spack", "public", "medium", "aarch64", "neoverse_v1"]
+  tags: ["litmus", "public", "medium", "aarch64", "neoverse_v1"]
 
 .generate-neoverse-v2:
   variables:
     SPACK_CI_TARGET: "neoverse_v2"
   extends: [ ".generate-base" ]
-  tags: ["spack", "public", "medium", "neoverse_v2"]
+  tags: ["litmus", "public", "medium", "neoverse_v2"]
 
 .generate-win64:
   extends: [ ".base-job", ".generate-common" ]
@@ -602,7 +626,7 @@ radiuss-build:
 .tags-x86_64_v4:
   variables:
     SPACK_CI_TARGET: "x86_64_v4"
-  tags: ["spack", "public", "medium", "x86_64_v4"]
+  tags: ["litmus", "public", "medium", "x86_64_v4"]
 
 # Parallel Pipeline for aarch64 (reuses override image, but generates and builds on aarch64)
 
