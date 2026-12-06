@@ -389,6 +389,16 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
         shared = "+shared" in self.spec
         return find_libraries("libnetcdf", root=self.prefix, shared=shared, recursive=True)
 
+    def test_plugins(self):
+        """check that the filter plugins are installed where HDF5_PLUGIN_PATH points"""
+        if not self.spec.satisfies("@4.9.3:+shared"):
+            raise SkipTest("Test requires version 4.9.3 or newer and +shared")
+        plugins = os.listdir(self.prefix.plugins) if os.path.isdir(self.prefix.plugins) else []
+        expected = ["deflate"] + [f for f in ["szip", "blosc", "zstd"] if f"+{f}" in self.spec]
+        # lib__nch5<name>.so or .dylib, __nch5<name>.dll on Windows:
+        missing = [f for f in expected if not any(f"__nch5{f}." in p for p in plugins)]
+        assert not missing, f"plugins {missing} not found in {self.prefix.plugins}"
+
 
 class AnyBuilder(BaseBuilder):
     def setup_dependent_build_environment(
@@ -460,11 +470,16 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
 
         # The plugins are not built when the shared libraries are disabled:
         if self.spec.satisfies("@4.9.3:+shared"):
-            # This toggle is not defined in the top-level CMake parameters but is still
-            # used by the plugin config; so we work around this bug for now
+            # plugins/CMakeLists.txt checks the undeclared ENABLE_PLUGIN_INSTALL in 4.9.3 and the
+            # NETCDF_PLUGIN_INSTALL option (default OFF) starting 4.10.0, see
+            # https://github.com/Unidata/netcdf-c/commit/9eb36ef1cd24d6219b1a480ca9820e67c7748d67
+            if self.spec.satisfies("@4.10:"):
+                plugin_install = "NETCDF_PLUGIN_INSTALL"
+            else:
+                plugin_install = "ENABLE_PLUGIN_INSTALL"
             base_cmake_args.extend(
                 [
-                    self.define("ENABLE_PLUGIN_INSTALL", True),
+                    self.define(plugin_install, True),
                     self.define(
                         "NETCDF_WITH_PLUGIN_DIR", pathlib.Path(self.prefix.plugins).as_posix()
                     ),
