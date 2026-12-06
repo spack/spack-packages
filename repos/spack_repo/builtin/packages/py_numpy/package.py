@@ -120,7 +120,7 @@ class PyNumpy(PythonPackage):
         depends_on("py-meson-python@0.15:", when="@1.26.4:")
         depends_on("py-cython@3.1.0:", when="@2.5.2:")
         depends_on("py-cython@3.0.6:", when="@2:")
-        depends_on("py-cython@0.29.34:", when="@1.26:")
+        depends_on("py-cython@0.29.34:3.0", when="@1.26")
         depends_on("py-cython@0.29.34:2", when="@1.25")
         depends_on("py-cython@0.29.30:2", when="@1.22.4:1.24")
         depends_on("py-cython@0.29.24:2", when="@1.21.2:1.22.3")
