@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 import os
+from tempfile import TemporaryDirectory
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
@@ -625,15 +626,21 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         cmake_source_path = join_path(self.stage.source_path, self.test_script_relative_path)
         if not os.path.exists(cmake_source_path):
             return
-        # Copy test
-        cmake_out_path = join_path(self.test_script_relative_path, "out")
-        cmake_args = [
-            cmake_source_path,
-            self.define("SPACK_PACKAGE_SOURCE_DIR", self.stage.source_path),
-            self.define(
-                "SPACK_PACKAGE_TEST_ROOT_DIR", join_path(install_test_root(self), cmake_out_path)
-            ),
-            self.define("SPACK_PACKAGE_INSTALL_DIR", self.prefix),
-        ]
-        cmake(*cmake_args)
-        cache_extra_test_sources(self, cmake_out_path)
+
+        # The generator writes to its source directory as well as its build directory.
+        test_install_path = join_path(
+            install_test_root(self), self.test_script_relative_path, "out"
+        )
+        with TemporaryDirectory(prefix="spack-kokkos-tests-") as work_dir:
+            test_source_path = join_path(work_dir, "source")
+            copy_tree(cmake_source_path, test_source_path, ignore=lambda path: path == "out")
+            cmake(
+                "-S",
+                test_source_path,
+                "-B",
+                join_path(work_dir, "build"),
+                self.define("SPACK_PACKAGE_SOURCE_DIR", self.stage.source_path),
+                self.define("SPACK_PACKAGE_TEST_ROOT_DIR", test_install_path),
+                self.define("SPACK_PACKAGE_INSTALL_DIR", self.prefix),
+            )
+            install_tree(join_path(test_source_path, "out"), test_install_path)
