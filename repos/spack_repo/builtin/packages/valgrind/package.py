@@ -26,10 +26,13 @@ class Valgrind(AutotoolsPackage, SourcewarePackage):
     sourceware_mirror_path = "valgrind/valgrind-3.13.0.tar.bz2"
     git = "git://sourceware.org/git/valgrind.git"
 
+    maintainers("robertexternbrink")
+
     license("GPL-3.0-only", when="@3.26:")
     license("GPL-2.0-or-later", when="@:3.25")
 
     version("develop", branch="master")
+    version("3.28.0", sha256="9f7a18d128f05d3a80fea53e6953f34aad7200a425ceaee46099a8a798a7dd9c")
     version("3.27.1", sha256="5d589152eb8071c02feab8ce6ab719e431a1fbc3e2b1700f5432632a8b9264dc")
     version("3.26.0", sha256="8d54c717029106f1644aadaf802ab9692e53d93dd015cbd19e74190eba616bd7")
     version("3.25.1", sha256="61deb8d0727b45c268efdc1b3b6c9e679cd97cbf5ee4b28d1dead7c8b7a271af")
