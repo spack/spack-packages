@@ -1,8 +1,0 @@
-spack:
-  view: false
-  include:
-  - ../../.ci/gitlab/
-
-  specs:
-    - leak-check
-

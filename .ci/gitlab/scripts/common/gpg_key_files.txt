@@ -1,3 +1,0 @@
-e4s.gpg
-intermediate_ci_signing_key.gpg
-spack_public_key.gpg
