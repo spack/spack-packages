@@ -39,6 +39,15 @@ spack:
     - macsio@1.1+scr ^scr@2.0.0~fortran ^silo~fortran ^hdf5~fortran
     - julia ^llvm ~clang ~gold ~lldb ~lua ~polly compiler-rt=none libcxx=none libunwind=none targets=x86 ^openblas threads=openmp
     - vim
+    # The image's gcc, not gcc@16 of the compiler group.
+    override:
+      packages:
+        c:
+          prefer: [gcc@14]
+        cxx:
+          prefer: [gcc@14]
+        fortran:
+          prefer: [gcc@14]
 
   - group: scalapacks
     needs: [compiler]
