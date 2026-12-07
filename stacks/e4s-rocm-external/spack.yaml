@@ -4,6 +4,11 @@ spack:
   include:
   - ../../.ci/gitlab/
 
+  # The sandbox config of the linux-gnu image does not apply to this image
+  config:
+    sandbox:
+      enable: false
+
   concretizer:
     reuse: false
     unify: false
