@@ -63,7 +63,11 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     version("main", branch="main")
 
-    version("2.11.0", sha256="f2d1da4c61eeb3d94e5b24710689fd40c167f2c81a123a90bde7b5d063562884", url="https://chapel-lang.org/tmp/chapel-2.11.0.tar.gz")
+    version(
+        "2.11.0",
+        sha256="f2d1da4c61eeb3d94e5b24710689fd40c167f2c81a123a90bde7b5d063562884",
+        url="https://chapel-lang.org/tmp/chapel-2.11.0.tar.gz",
+    )
     version("2.10.0", sha256="55234b391e32757fbdcf78a4c9517a1f0f8075e4d73a68005fc4ac251ef6b5d4")
     version("2.9.0", sha256="d91ececfc070f0e94c979dd08cdd3f6da84db4ee48fe06f3187ad259ea9553e7")
 
