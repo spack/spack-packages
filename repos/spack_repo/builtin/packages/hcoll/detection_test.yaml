@@ -1,0 +1,40 @@
+paths:
+# A HCOLL that is not part of HPC-X is not detected (only HPC-X is, for now)
+- layout:
+  - executables:
+    - "lib/libhcoll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "include/hcoll/api/hcoll_version.h"
+    script: |
+      #define HCOLL_VERNO_STRING "4.8.3230"
+  results: []
+  platforms: [linux]
+# NVIDIA HPC-X: depends on the SHARP next to it
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/lib/libhcoll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/include/hcoll/api/hcoll_version.h"
+    script: |
+      #define HCOLL_VERNO_STRING "4.8.3236"
+  - executables:
+    - "hpcx-v2.52-test/sharp/lib/libsharp_coll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/include/sharp/api/version.h"
+    script: |
+      #define SHARP_VERNO_MAJOR            3
+      #define SHARP_VERNO_MINOR            17
+      #define SHARP_VERNO_REV              "3"
+  results:
+  - spec: "hcoll@4.8.3236 ^nvidia-sharp@3.17.3"
+  platforms: [linux]

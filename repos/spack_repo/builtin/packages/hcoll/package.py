@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
+import re
+
 from spack_repo.builtin.build_systems.generic import Package
+from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
+from spack_repo.builtin.packages.nvidia_sharp.package import NvidiaSharp
 
 from spack.package import *
 
@@ -10,13 +15,19 @@ from spack.package import *
 class Hcoll(Package):
     """Modern interface for Mellanox Fabric Collective Accelerator (FCA). FCA
     is a MPI-integrated software package that utilizes CORE-Direct technology
-    for implementing the MPI collective communications."""
+    for implementing the MPI collective communications.
+
+    This package is for external specs only. ``spack external find`` currently detects only the
+    HCOLL of an NVIDIA HPC-X installation (``<root>/hcoll``, next to ``<root>/hpcx-init.sh``);
+    other installations have to be added to packages.yaml by hand."""
 
     homepage = "https://developer.nvidia.com/networking/hpc-x"
     has_code = False
+    tags = ["hpcx"]
 
     # To get the version number
     # grep HCOLL_VERNO_STRING path/include/hcoll/api/hcoll_version.h
+    # (this is also what external detection does, for an HPC-X installation)
     version("4.8.3230")  # HPC-X 2.21, UCX 1.18
     version("4.8.3228")  # HPC-X 2.20, UCX 1.17
     version("4.8.3227")  # HPC-X 2.18/2.19, UCX 1.16/1.17
@@ -50,6 +61,42 @@ class Hcoll(Package):
     #     externals:
     #     - spec: hcoll@3.9.1927
     #       prefix: /opt/mellanox/hcoll (path to your HCOLL installation)
+
+    # The SHARP of HPC-X is a run-time plugin (hmca_sharp_sharp.so). Only HPC-X trees record it.
+    depends_on("nvidia-sharp", type=("link", "run"))
+
+    libraries = [r"libhcoll\.so"]
+
+    @classmethod
+    def determine_version(cls, lib):
+        # <prefix>/lib/libhcoll.so -> <prefix>/include/hcoll/api/hcoll_version.h
+        # Only the HCOLL of an HPC-X installation is detected for now.
+        if not hpcx_root(os.path.dirname(lib), "hcoll/lib"):
+            return None
+        prefix = os.path.dirname(os.path.dirname(lib))
+        header = join_path(prefix, "include", "hcoll", "api", "hcoll_version.h")
+        try:
+            with open(header) as f:
+                text = f.read()
+        except OSError:
+            return None
+        match = re.search(r'#\s*define\s+HCOLL_VERNO_STRING\s+"([0-9][^"]*)"', text)
+        return match.group(1) if match else None
+
+    @classmethod
+    def determine_variants(cls, libs, version):
+        # In an HPC-X installation (<root>/hcoll/lib), HCOLL uses the SHARP next to it. The
+        # reference to it is resolved when packages.yaml is read, so it has to be detected in
+        # the same "spack external find" run (see hpcx-mpi).
+        root = hpcx_root(os.path.dirname(next(iter(libs))), "hcoll/lib")
+        return " ".join(hpcx_references(root, NvidiaSharp)) if root else ""
+
+    @classmethod
+    def hpcx_spec(cls, root):
+        """Spec string of the HCOLL of the NVIDIA HPC-X installation in ``root``
+        ("hcoll@4.8.3236"), as detected by ``spack external find``, or None."""
+        version = cls.determine_version(join_path(root, "hcoll", "lib", "libhcoll.so"))
+        return f"hcoll@{version}" if version else None
 
     def install(self, spec, prefix):
         raise InstallError(
