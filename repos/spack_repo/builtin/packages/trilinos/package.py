@@ -1093,6 +1093,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
             ("Netcdf", "netcdf-c"),
             ("SCALAPACK", "scalapack"),
             ("Zlib", "zlib-api"),
+            # yaml-cpp is only a dependency with +krino (it also changes Teuchos' YAML parsing)
+            ("yamlcpp", "yaml-cpp"),
         ]
         if spec.satisfies("@12.12.1:"):
             tpl_dep_map.append(("Pnetcdf", "parallel-netcdf"))
@@ -1101,10 +1103,6 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
         for tpl_name, dep_name in tpl_dep_map:
             define_tpl(tpl_name, dep_name, dep_name in spec)
-
-        # Only enable yaml-cpp for Krino, since it also changes Teuchos' YAML parsing
-        if spec.satisfies("+krino"):
-            define_tpl("yamlcpp", "yaml-cpp", True)
 
         # External Kokkos
         if spec.satisfies("@14.4.0: +kokkos"):
