@@ -394,11 +394,12 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         "4.3.0.20230120": "83a62a99af59e38eb9b0c58ed092ee24d700fff43a22c03e433955113ef35150",
         "4.4.0.20231231": "0c166a39e1bf0951dfafcd68949fe0e4b6d3658081d6282f39aeefc6310f2f13",
         "4.5.0.20241231": "33f12605e0054965996c25c1382b3e463b0af91799001f5bb8c0630f2ec8c852",
+        "4.6.0.20260123": "6ff27e3bf022666f43f7802255be680eeff722ac181b1725d21e2e8318604ee3",
     }
 
     with when("+nvptx"):
         depends_on("cuda")
-        nvptx_newlib_ver = "4.5.0.20241231"
+        nvptx_newlib_ver = "4.6.0.20260123"
         resource(
             name="newlib",
             url=f"https://sourceware.org/pub/newlib/newlib-{nvptx_newlib_ver}.tar.gz",
@@ -407,8 +408,11 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             fetch_options=timeout,
         )
 
-        nvptx_tools_ver = "2023-09-13"
-        depends_on("nvptx-tools@" + nvptx_tools_ver, type="build")
+        depends_on("nvptx-tools@2023-09-13:", type="build")
+        # GCC 15 supports global constructors and destructors on nvptx, which needs
+        # nvptx-tools 96f8fc59a7 (2024-05-29) and its fix 87ce9dc599 (2024-06-03).
+        # See https://gcc.gnu.org/gcc-15/changes.html#nvptx
+        depends_on("nvptx-tools@2024-06-03:", type="build", when="@15:")
 
         # NVPTX offloading supported in 7 and later by limited languages
         conflicts("@:6", msg="NVPTX only supported in gcc 7 and above")
@@ -806,7 +810,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "@zlibinc@", "-I{0}".format(spec["zlib-api"].prefix.include), "gcc/Makefile.in"
             )
 
-        if spec.satisfies("+nvptx"):
+        # GCC 11 already defaults to sm_35, and GCC 13 and later set the default in config.gcc
+        if spec.satisfies("+nvptx @:10,12"):
             # backport of 383400a6078d upstream to allow support of cuda@11:
             filter_file(
                 '#define ASM_SPEC "%{misa=*:-m %*}"',
@@ -1021,9 +1026,13 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         gcc_bin_path = self.prefix.bin
         mkdirp(gcc_bin_path)
         copy_list = ["as", "ld", "nm", "run", "run-single"]
+        optional = ["run", "run-single"]
         for file in copy_list:
             fullname = f"nvptx-none-{file}"
-            copy(join_path(nvptx_tools_bin_path, fullname), join_path(gcc_bin_path, fullname))
+            src = join_path(nvptx_tools_bin_path, fullname)
+            if file in optional and not os.path.exists(src):
+                continue
+            copy(src, join_path(gcc_bin_path, fullname))
         link_list = ["ar", "ranlib"]
         for file in link_list:
             fullname = f"nvptx-none-{file}"
