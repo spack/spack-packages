@@ -45,6 +45,7 @@ class Bricks(CMakePackage):
     # See https://github.com/spack/spack-packages/pull/2059#issuecomment-3443184517 for CUDA 13
     depends_on("cuda@:12", when="+cuda")
     depends_on("mpi")
+    depends_on("python@3.6:", type=("build", "run"))
 
     patch("bricks-cmakelists-option-opencl.patch")
 

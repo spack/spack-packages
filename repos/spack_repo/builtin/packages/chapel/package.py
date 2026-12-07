@@ -54,7 +54,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     # A list of GitHub accounts to notify when the package is updated.
     # TODO: add chapel-project github account
-    maintainers("arezaii", "bonachea", "arifthpe")
+    maintainers("arezaii", "bonachea", "arifthpe", "bradcray")
 
     tags = ["e4s"]
 
@@ -171,7 +171,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         "libevent": "libevent",
         "protobuf": "protobuf",
         "ssl": "openssl",
-        "yaml": "libyaml@0.1",
+        "yaml": "libyaml",
         "zmq": "libzmq",
     }
 

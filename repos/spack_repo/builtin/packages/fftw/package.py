@@ -252,6 +252,7 @@ class Fftw(FftwBase):
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
+    depends_on("findutils", type="build")
 
     variant(
         "pfft_patches",

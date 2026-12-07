@@ -69,6 +69,7 @@ class Rivet(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("findutils", type="run", when="@4:")
 
     # According to A. Buckley (main Rivet developer):
     # "typically a given Rivet version will work with

@@ -37,6 +37,7 @@ class Munge(AutotoolsPackage):
     )
 
     depends_on("c", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("openssl")
     depends_on("libgcrypt")

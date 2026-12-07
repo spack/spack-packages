@@ -5,6 +5,8 @@
 import os
 import platform
 import re
+import shutil
+import xml.etree.ElementTree as ElementTree
 from glob import glob
 
 from spack_repo.builtin.build_systems.generic import Package
@@ -810,6 +812,139 @@ _versions = {
 }
 
 
+class CudaManifestInstaller:
+    """Install the toolkit from an extracted runfile (``--noexec``) the way
+    ``cuda-installer --toolkit`` does, without running cuda-installer.
+
+    What to install is described by ``manifests/cuda_<arch>.xml``, a tree of ``<package>``
+    elements. Packages with a ``<buildPath>`` (a directory in the extracted runfile) list:
+
+    * ``<dir>``: directories to create in the prefix
+    * ``<file>``: paths relative to the build path, as regex or literal path, to copy to the
+      prefix (or to its ``dir`` attribute)
+    * ``<pcfile>``: pkg-config files that cuda-installer generates
+
+    The file matching and pkg-config contents are derived from comparing the result with
+    cuda-installer's.
+    """
+
+    def __init__(self, extracted: str, prefix: str) -> None:
+        self.extracted = extracted
+        self.prefix = prefix
+        manifests = glob(join_path(extracted, "manifests", "cuda_*.xml"))
+        if len(manifests) != 1:
+            raise InstallError(f"Expected one manifest in {extracted}/manifests: {manifests}")
+        root = ElementTree.parse(manifests[0]).getroot()
+        # Top-level packages, such as the toolkit, its documentation, and the driver
+        self.packages = root.findall("package")
+        # e.g. x86_64-linux or sbsa-linux, from the targets/<target> directory
+        self.target = next(
+            d.text.split("/")[1] for d in root.iter("dir") if d.text.startswith("targets/")
+        )
+
+    def find_packages(self, type: str) -> list:
+        """Return top-level packages of the given type, such as toolkit or doc."""
+        return [package for package in self.packages if package.findtext("type") == type]
+
+    def install(self, package: ElementTree.Element, in_libraries: bool = False) -> None:
+        """Install a manifest package and its subpackages."""
+        name = package.get("name")
+        # cuda-installer --toolkit skips packages not selected by default, such as the cuda-gdb
+        # sources
+        if package.get("selected") == "false":
+            tty.info(f"Skipping {name}: not selected by default")
+            return
+        in_libraries = in_libraries or package.findtext("type") == "libraries"
+        build_path = package.findtext("buildPath")
+        if build_path:
+            tty.info(f"Installing {name} from {build_path}")
+            self._install_files(package, join_path(self.extracted, build_path))
+            # cuda-installer only writes pkg-config files for the libraries
+            if in_libraries:
+                self._write_pkgconfig_files(package)
+        for subpackage in package.findall("package"):
+            self.install(subpackage, in_libraries)
+
+    def _install_files(self, package: ElementTree.Element, src_dir: str) -> None:
+        for d in package.findall("dir"):
+            self._mkdirp(join_path(self.prefix, d.text))
+        for f in package.findall("file"):
+            if f.text == "bin/cuda-uninstaller":  # Spack uninstalls the prefix
+                continue
+            self._copy_matches(src_dir, f.text, join_path(self.prefix, f.get("dir", "")))
+
+    def _copy_matches(self, src_dir: str, pattern: str, dst_dir: str) -> None:
+        """Copy the paths under src_dir that match pattern to dst_dir. A matching directory is
+        copied as a whole.
+
+        A ``<file>`` pattern is a regex, such as ``targets/x86_64-linux/lib/.*\\.so``. Most are
+        plain paths like ``include``. Some (e.g. ``bin/cu++filt``) are not valid regexes, so
+        literal matches count too. Patterns may match through symlinked directories, such as
+        ``include/.*`` for 13.0's crt, where include is a symlink to targets/<target>/include."""
+        try:
+            regex = re.compile(pattern)
+        except re.error:  # a literal path, e.g. bin/cu++filt
+            regex = None
+
+        for root, dirs, files in os.walk(src_dir, followlinks=True):
+            rel_root = os.path.relpath(root, src_dir)
+
+            def copy_if_matches(name: str) -> bool:
+                rel = os.path.normpath(join_path(rel_root, name))
+                if rel != pattern and not (regex and regex.fullmatch(rel)):
+                    return False
+                self._copy(join_path(root, name), join_path(dst_dir, rel))
+                return True
+
+            for name in sorted(files):
+                copy_if_matches(name)
+            # do not descend into directories that were copied as a whole
+            dirs[:] = [name for name in sorted(dirs) if not copy_if_matches(name)]
+
+    def _copy(self, src: str, dst: str) -> None:
+        """Copy a file, symlink or directory, merging into existing directories."""
+        self._mkdirp(os.path.dirname(dst))
+        if os.path.islink(src):
+            force_symlink(os.readlink(src), dst)
+        elif os.path.isdir(src):
+            self._mkdirp(dst)
+            for name in os.listdir(src):
+                self._copy(join_path(src, name), join_path(dst, name))
+        else:
+            shutil.copy2(src, dst)
+
+    @staticmethod
+    def _mkdirp(path: str) -> None:
+        """Create a directory, also through a symlink whose target does not exist yet, like
+        cuda-installer, e.g. include -> targets/<target>/include."""
+        mkdirp(os.path.realpath(path))
+
+    def _write_pkgconfig_files(self, package: ElementTree.Element) -> None:
+        """Write the package's pkg-config files, like cuda-installer does itself from e.g.
+        ``<pcfile description="CUDA Runtime Library">cudart-13.4.pc</pcfile>``."""
+        pcfiles = package.findall("pcfile")
+        if not pcfiles:
+            return
+        pkgconfig = join_path(self.prefix, "pkgconfig")
+        mkdirp(pkgconfig)
+        for pc in pcfiles:
+            name, version = re.fullmatch(r"(.+)-([0-9.]+)\.pc", pc.text).groups()
+            libdir = f"lib{pc.get('subdir', '')}"
+            with open(join_path(pkgconfig, pc.text), "w", encoding="utf-8") as out:
+                # the trailing slash of cudaroot is as cuda-installer writes it
+                out.write(
+                    f"cudaroot={self.prefix}/\n"
+                    f"libdir=${{cudaroot}}/targets/{self.target}/{libdir}\n"
+                    f"includedir=${{cudaroot}}/targets/{self.target}/include\n"
+                    "\n"
+                    f"Name: {name}\n"
+                    f"Description: {pc.get('description')}\n"
+                    f"Version: {version}\n"
+                    f"Libs: -L${{libdir}} -l{name}\n"
+                    "Cflags: -I${includedir}\n"
+                )
+
+
 class Cuda(Package):
     """CUDA is a parallel computing platform and programming model invented
     by NVIDIA. It enables dramatic increases in computing performance by
@@ -863,12 +998,8 @@ class Cuda(Package):
         description="Allow unsupported host compiler and CUDA version combinations",
     )
 
-    # `cuda_installer` binary contained in run script depends on libxml2.so.2
-    # To verify this is true in the future:
-    # 1. stage the installer with `spack stage cuda`
-    # 2. extract the installer exe with `./cuda_*.run --noexec --target {temp dir}`
-    # 3. check links with `readelf -d {temp-dir}/cuda_files/cuda-installer`
-    depends_on("libxml2", when="@10.1.243:", type="build")
+    # cuda-installer needs libxml2.so.2; from 11.0 the toolkit is installed without it
+    depends_on("libxml2", when="@10.1.243:10", type="build")
     # cuda-gdb needed libncurses.so.5 before 11.4.0
     # see https://docs.nvidia.com/cuda/archive/11.3.1/cuda-gdb/index.html#common-issues-oss
     # see https://docs.nvidia.com/cuda/archive/11.4.0/cuda-gdb/index.html#release-notes
@@ -876,6 +1007,7 @@ class Cuda(Package):
 
     depends_on("gzip", type="build")
     depends_on("coreutils", type="build")
+    depends_on("tar", type="build")
 
     provides("opencl@:1.2", when="@7:")
     provides("opencl@:1.1", when="@:6")
@@ -919,6 +1051,18 @@ class Cuda(Package):
         env.set("NVHPC_CUDA_HOME", self.prefix)
 
     def install(self, spec, prefix):
+        runfile = glob(join_path(self.stage.source_path, "cuda*_linux*"))[0]
+        if spec.satisfies("@11:"):
+            extracted = join_path(self.stage.path, "runfile")
+            which("sh", required=True)(runfile, "--noexec", "--target", extracted)
+            installer = CudaManifestInstaller(extracted, prefix)
+            # Like cuda-installer --toolkit: the toolkit and its documentation, not the driver
+            for package in installer.find_packages("toolkit") + installer.find_packages("doc"):
+                installer.install(package)
+        else:
+            self._install_with_cuda_installer(spec, prefix, runfile)
+
+    def _install_with_cuda_installer(self, spec, prefix, runfile):
         if os.path.exists("/tmp/cuda-installer.log"):
             try:
                 os.remove("/tmp/cuda-installer.log")
@@ -929,7 +1073,6 @@ class Cuda(Package):
                         "presence of /tmp/cuda-installer.log "
                         "please remove the file and try again "
                     )
-        runfile = glob(join_path(self.stage.source_path, "cuda*_linux*"))[0]
 
         # Note: NVIDIA does not officially support many newer versions of
         # compilers.  For example, on CentOS 6, you must use GCC 4.4.7 or
