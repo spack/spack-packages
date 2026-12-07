@@ -1,0 +1,94 @@
+paths:
+# A UCC that is not part of HPC-X is not detected (only HPC-X is, for now)
+- layout:
+  - executables:
+    - "bin/ucc_info"
+    script: |
+      echo "# UCC version=1.9.0 revision abcdef01"
+  results: []
+  platforms: [linux]
+# With CUDA and NCCL components
+- layout:
+  - executables:
+    - "bin/ucc_info"
+    script: |
+      echo "# UCC version=1.9.0 revision abcdef01"
+  - executables:
+    - "lib/ucc/libucc_mc_cuda.so"
+    - "lib/ucc/libucc_tl_nccl.so"
+    script: |
+      echo "mock"
+  results: []
+  platforms: [linux]
+# With the SHARP TL, outside of HPC-X: not detected either
+- layout:
+  - executables:
+    - "bin/ucc_info"
+    script: |
+      echo "# UCC version=1.9.0 revision abcdef01"
+  - executables:
+    - "lib/ucc/libucc_tl_sharp.so"
+    script: |
+      echo "mock"
+  results: []
+  platforms: [linux]
+# NVIDIA HPC-X: depends on the UCX next to it
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  - executables:
+    - "hpcx-v2.52-test/ucc/bin/ucc_info"
+    script: |
+      echo "# UCC version=1.10.0 revision abcdef01"
+  results:
+  - spec: "ucc@1.10.0 ~cuda~rocm~sharp ^ucx@1.23.0+thread_multiple"
+  platforms: [linux]
+# NVIDIA HPC-X with the SHARP TL: depends on the UCX and the SHARP next to it
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/lib/libsharp_coll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/include/sharp/api/version.h"
+    script: |
+      #define SHARP_VERNO_MAJOR            3
+      #define SHARP_VERNO_MINOR            17
+      #define SHARP_VERNO_REV              "3"
+  - executables:
+    - "hpcx-v2.52-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  - executables:
+    - "hpcx-v2.52-test/ucc/bin/ucc_info"
+    script: |
+      echo "# UCC version=1.10.0 revision abcdef01"
+  - executables:
+    - "hpcx-v2.52-test/ucc/lib/ucc/libucc_tl_sharp.so"
+    script: |
+      echo "mock"
+  results:
+  - spec: "ucc@1.10.0 ~cuda~rocm+sharp ^nvidia-sharp@3.17.3 ^ucx@1.23.0+thread_multiple"
+  platforms: [linux]

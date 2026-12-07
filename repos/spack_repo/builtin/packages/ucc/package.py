@@ -1,9 +1,16 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
+import glob
+import os
+import re
+
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+from spack_repo.builtin.packages.nvidia_sharp.package import NvidiaSharp
+from spack_repo.builtin.packages.ucx.package import Ucx
 
 from spack.package import *
 
@@ -11,12 +18,19 @@ from spack.package import *
 class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
     """UCC is a collective communication operations API and library that is
     flexible, complete, and feature-rich for current and emerging programming
-    models and runtimes."""
+    models and runtimes.
+
+    ``spack external find`` currently detects only the UCC of an NVIDIA HPC-X installation
+    (``<root>/ucc``, next to ``<root>/hpcx-init.sh``); other installations have to be added to
+    packages.yaml by hand."""
 
     homepage = "https://openucx.github.io/ucc/"
     url = "https://github.com/openucx/ucc/archive/refs/tags/v1.2.0.tar.gz"
 
     maintainers("zzzoom")
+    tags = ["hpcx"]
+
+    executables = ["^ucc_info$"]
 
     version("1.9.0", sha256="88f9d6049f80b7215cc21e2c1be04bab8bf5cc8aac39fa42d1927995b0f8fb4a")
     version("1.8.0", sha256="1fc0b7c5d6e5592ae1efff13705ff5cee2e67eba67914c2c70039e6854310b67")
@@ -31,6 +45,7 @@ class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
     variant("cuda", default=False, description="Enable CUDA TL")
     variant("nccl", default=False, description="Enable NCCL TL", when="+cuda")
     variant("rccl", default=False, description="Enable RCCL TL", when="+rocm")
+    variant("sharp", default=False, description="Enable SHARP TL")
 
     # https://github.com/openucx/ucc/pull/847
     patch(
@@ -50,12 +65,60 @@ class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     depends_on("nccl", when="+nccl")
     depends_on("rccl", when="+rccl")
+    depends_on("nvidia-sharp", when="+sharp")
 
     with when("+nccl"):
         for arch in CudaPackage.cuda_arch_values:
             depends_on(
                 "nccl +cuda cuda_arch={0}".format(arch), when="+cuda cuda_arch={0}".format(arch)
             )
+
+    @classmethod
+    def determine_version(cls, exe):
+        # Only the UCC of an HPC-X installation (<root>/ucc/bin/ucc_info) is detected for now
+        if not hpcx_root(os.path.dirname(exe), "ucc/bin"):
+            return None
+        output = Executable(exe)("-v", output=str, error=str)
+        match = re.search(r"UCC version[=:\s]+(\d\S*)", output)
+        return match.group(1) if match else None
+
+    @classmethod
+    def hpcx_spec(cls, root):
+        """Spec string of the UCC of the NVIDIA HPC-X installation in ``root`` ("ucc@1.10.0"), as
+        detected by ``spack external find``, or None."""
+        exe = join_path(root, "ucc", "bin", "ucc_info")
+        version = cls.determine_version(exe) if os.path.isfile(exe) else None
+        return f"ucc@{version}" if version else None
+
+    @classmethod
+    def determine_variants(cls, exes, version):
+        results = []
+        for exe in exes:
+            prefix = os.path.dirname(os.path.dirname(exe))
+            # The GPU support is built as components that are loaded at run time
+            components = join_path(prefix, "lib", "ucc")
+
+            def built(name):
+                return bool(glob.glob(join_path(components, f"libucc_{name}.so*")))
+
+            variants = []
+            cuda, rocm = built("mc_cuda"), built("mc_rocm")
+            variants.append("+cuda" if cuda else "~cuda")
+            if cuda:
+                variants.append("+nccl" if built("tl_nccl") else "~nccl")
+            variants.append("+rocm" if rocm else "~rocm")
+            if rocm:
+                variants.append("+rccl" if built("tl_rccl") else "~rccl")
+            sharp = built("tl_sharp")
+            variants.append("+sharp" if sharp else "~sharp")
+            # In an HPC-X installation, UCC is built against the UCX next to it. A reference to
+            # another external is resolved when packages.yaml is read: the UCX has to be detected
+            # in the same "spack external find" run (see hpcx-mpi).
+            root = hpcx_root(os.path.dirname(exe), "ucc/bin")
+            if root:
+                variants += hpcx_references(root, Ucx, *([NvidiaSharp] if sharp else []))
+            results.append(" ".join(variants))
+        return results
 
     def autoreconf(self, spec, prefix):
         Executable("./autogen.sh")()
@@ -64,6 +127,10 @@ class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
         args = []
         args.extend(self.with_or_without("cuda", activation_value="prefix"))
         args.extend(self.with_or_without("nccl", activation_value="prefix"))
+        if self.spec.satisfies("+sharp"):
+            args.append(f"--with-sharp={self.spec['nvidia-sharp'].prefix}")
+        else:
+            args.append("--without-sharp")
 
         if "+cuda" in self.spec:
             if self.spec.variants["cuda_arch"].values != ("none",):
