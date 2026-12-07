@@ -1,0 +1,89 @@
+paths:
+# NVIDIA HPC-X: the Open MPI of an HPC-X tree is an hpcx-mpi, with references to its components
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/ompi5/bin/ompi_info"
+    script: |
+      # components are only found with OPAL_PREFIX in an HPC-X tree, and must not be set elsewhere
+      root=$(dirname $(dirname $0))
+      echo "                Open MPI: 5.0.11rc1"
+      if [ "$OPAL_PREFIX" = "$root" ]; then
+        echo "                 MCA pml: ucx (MCA v2.1.0, API v2.1.0, Component v5.0.11rc1)"
+        echo "                MCA coll: hcoll (MCA v2.1.0, API v2.4.0, Component v5.0.11rc1)"
+        echo "                MCA coll: ucc (MCA v2.1.0, API v2.4.0, Component v5.0.11rc1)"
+      fi
+  - executables:
+    - "hpcx-v2.52-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  - executables:
+    - "hpcx-v2.52-test/ucc/bin/ucc_info"
+    script: |
+      echo "# UCC version=1.10.0 revision abcdef01"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/lib/libhcoll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/include/hcoll/api/hcoll_version.h"
+    script: |
+      #define HCOLL_VERNO_STRING "4.8.3236"
+  - executables:
+    - "hpcx-v2.52-test/sharp/lib/libsharp_coll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/include/sharp/api/version.h"
+    script: |
+      #define SHARP_VERNO_MAJOR            3
+      #define SHARP_VERNO_MINOR            17
+      #define SHARP_VERNO_REV              "3"
+  results:
+  - spec: "hpcx-mpi@2.52 ^hcoll@4.8.3236 ^nvidia-sharp@3.17.3 ^openmpi@5.0.11rc1 ^ucc@1.10.0 ^ucx@1.23.0+thread_multiple"
+  platforms: [linux]
+# A future HPC-X with Open MPI 6 in ompi6 (only UCX here)
+- layout:
+  - executables:
+    - "hpcx-v2.60-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.60-test/ompi6/bin/ompi_info"
+    script: |
+      echo "                Open MPI: 6.0.0"
+  - executables:
+    - "hpcx-v2.60-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.25.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  results:
+  - spec: "hpcx-mpi@2.60 ^openmpi@6.0.0 ^ucx@1.25.0+thread_multiple"
+  platforms: [linux]
+# Any other Open MPI is not an hpcx-mpi
+- layout:
+  - executables:
+    - "bin/ompi_info"
+    script: |
+      # components are only found with OPAL_PREFIX in an HPC-X tree, and must not be set elsewhere
+      root=$(dirname $(dirname $0))
+      echo "                Open MPI: 5.0.10"
+      if [ -z "$OPAL_PREFIX" ]; then
+        echo "                 MCA pml: ucx (MCA v2.1.0, API v2.1.0, Component v5.0.10)"
+        echo "                MCA coll: hcoll (MCA v2.1.0, API v2.4.0, Component v5.0.10)"
+        echo "                MCA coll: ucc (MCA v2.1.0, API v2.4.0, Component v5.0.10)"
+      fi
+  results: []
+  platforms: [linux]
