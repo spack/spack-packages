@@ -212,7 +212,7 @@ default:
 
 # Image for linux stacks. Its compilers are in /opt/ci/gcc.yaml and /opt/ci/llvm.yaml.
 .linux-gnu:
-  image: ghcr.io/spack/linux-gnu:2026-12-03-47003226782
+  image: ghcr.io/spack/linux-gnu:2026-12-07-47892349844
   variables:
     # The runners' pre_build_script looks for PY3, python3 or python on PATH.
     PY3: /opt/view/bin/python3
