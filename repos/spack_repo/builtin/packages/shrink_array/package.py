@@ -27,7 +27,7 @@ class ShrinkArray(CMakePackage):
     versions still provide these names, deprecated."""
 
     homepage = "https://github.com/cea-hpc/shrink-array"
-    url = "https://github.com/cea-hpc/shrink-array/archive/refs/tags/v0.4.0.tar.gz"
+    url = "https://github.com/cea-hpc/shrink-array/archive/refs/tags/v0.4.1.tar.gz"
     git = "https://github.com/cea-hpc/shrink-array.git"
 
     maintainers("phil12692")
@@ -35,6 +35,7 @@ class ShrinkArray(CMakePackage):
     license("Apache-2.0")
 
     version("develop", branch="develop")
+    version("0.4.1", sha256="b28736564ba46c7b31f2d483e94d0b389da7ca83f51bd6da99eb40788a57947d")
     version("0.4.0", sha256="0ce2504792d1a3bbd618ec3223a90036adf1d50548930482281f835b08b115cd")
     version("0.3.0", sha256="d223c1d83fc4ac339980f6883bb6ed170f9e84c14b048e655c657647cc33d16c")
     version("0.2.1", sha256="323fdc97caed6b1c59b589e73a7f92d0b68e20ac8657c36c4aad9109c9d60b6c")
@@ -104,8 +105,10 @@ class ShrinkArray(CMakePackage):
     depends_on("c", type="build")
     depends_on("cmake@3.20:", type="build")
     depends_on("tbb", when="+tbb")
-    # shrink_bench compresses its reference data (find_package(BZip2 REQUIRED)).
+    # shrink_bench compresses its reference data (find_package(BZip2 REQUIRED));
+    # from 0.4.1, with libzstd, much faster (SHRINK_BENCH_ZSTD, found when present).
     depends_on("bzip2", when="+examples")
+    depends_on("zstd", when="@0.4.1: +examples")
     # The source checks registered as tests (scripts/check_*.py) and the scripts
     # the validation runs.
     depends_on("python@3.8:", type="test")
