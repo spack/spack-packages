@@ -45,7 +45,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     version("15.2.0", sha256="438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e")
     version("15.1.0", sha256="e2b09ec21660f01fecffb715e0120265216943f038d0e48a9868713e54f06cea")
 
-    # Final releases of previous versions
+    # Latest releases of previous series
     version("14.4.0", sha256="752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9")
     version(
         "14.2.0",
@@ -175,7 +175,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         default="c,c++,fortran",
         values=(
             "ada",
-            "brig",
             "c",
             "c++",
             "d",
@@ -244,7 +243,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #   https://github.com/spack/spack/issues/6902#issuecomment-433030376
     depends_on("mpfr@2.4.2:3.1.6", when="@:9.9")
     depends_on("mpfr@3.1.0:", when="@10:")
-    depends_on("mpc@1.0.1:", when="@4.5:")
+    depends_on("mpc@1.0.1:")
 
     # Already released GCC versions do not support any newer version of ISL
     #   GCC 5.4 https://github.com/spack/spack/issues/6902#issuecomment-433072097
@@ -276,7 +275,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # https://gcc.gnu.org/install/test.html
     with default_args(type="test"):
-        depends_on("dejagnu@1.4.4")
+        depends_on("dejagnu@1.4.4:")
+        depends_on("dejagnu@1.5.3:", when="@12:")
         depends_on("expect")
         depends_on("tcl")
         depends_on("autogen@5.5.4:")
@@ -330,15 +330,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #    $ grep ^language= gcc/*/config-lang.in
     # See https://gcc.gnu.org/install/configure.html
 
-    # Support for processing BRIG 1.0 files was added in GCC 7
-    # BRIG is a binary format for HSAIL:
-    # (Heterogeneous System Architecture Intermediate Language).
-    # See https://gcc.gnu.org/gcc-7/changes.html
-    conflicts("languages=brig", when="@:6")
-
-    # BRIG does not seem to be supported on macOS
-    conflicts("languages=brig", when="platform=darwin")
-
     # GCC 4.8 added a 'c' language. I'm sure C was always built,
     # but this is the first version that accepts 'c' as a valid language.
     conflicts("languages=c", when="@:4.7")
@@ -387,7 +378,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # GPU offload backend supported by limited languages
     with when("+nvptx"):
         conflicts("languages=ada")
-        conflicts("languages=brig")
         conflicts("languages=go")
         conflicts("languages=java")
         conflicts("languages=jit")
@@ -411,7 +401,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         nvptx_newlib_ver = "4.5.0.20241231"
         resource(
             name="newlib",
-            url="ftp://sourceware.org/pub/newlib/newlib-{0}.tar.gz".format(nvptx_newlib_ver),
+            url=f"https://sourceware.org/pub/newlib/newlib-{nvptx_newlib_ver}.tar.gz",
             sha256=newlib_shasum[nvptx_newlib_ver],
             destination="newlibsource",
             fetch_options=timeout,
@@ -714,12 +704,13 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "17": [("@5", "-std=c++1z"), ("@6:", "-std=c++17")],
                 "20": [("@8:10", "-std=c++2a"), ("@11:", "-std=c++20")],
                 "23": [("@11:13", "-std=c++2b"), ("@14:", "-std=c++23")],
+                "26": [("@14:", "-std=c++26")],
             },
             "c": {
                 "99": [("@4.5:", "-std=c99")],
                 "11": [("@4.7:", "-std=c11")],
                 "17": [("@8:", "-std=c17")],
-                "23": [("@14:", "-std=c23")],
+                "23": [("@9:13", "-std=c2x"), ("@14:", "-std=c23")],
             },
         }
         for condition, flag in flags[language][standard]:
@@ -805,21 +796,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     def patch(self):
         spec = self.spec
-        prefix = self.spec.prefix
-
-        # Fix a standard header file for OS X Yosemite that
-        # is GCC incompatible by replacing non-GCC compliant macros
-        if "yosemite" in spec.architecture:
-            if os.path.isfile("/usr/include/dispatch/object.h"):
-                new_dispatch_dir = join_path(prefix, "include", "dispatch")
-                mkdirp(new_dispatch_dir)
-                new_header = join_path(new_dispatch_dir, "object.h")
-                install("/usr/include/dispatch/object.h", new_header)
-                filter_file(
-                    r"typedef void \(\^dispatch_block_t\)\(void\)",
-                    "typedef void* dispatch_block_t",
-                    new_header,
-                )
 
         # Use installed libz
         if self.version >= Version("6"):
@@ -911,7 +887,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         options = [
             # Distributor options
             "--with-pkgversion=Spack GCC",
-            "--with-bugurl=https://github.com/spack/spack/issues",
+            "--with-bugurl=https://github.com/spack/spack-packages/issues",
             # Xcode 10 dropped 32-bit support
             "--disable-multilib",
             "--enable-languages={0}".format(",".join(spec.variants["languages"].value)),
@@ -953,12 +929,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         else:
             options.extend(["--disable-libsanitizer"])
 
-        # enable_libsanitizera
-        with when("platform=linux"):
-            if spec.satisfies("+futex"):
-                options.extend(["--enable-linux-futex"])
-            else:
-                options.extend(["--disable-linux-futex"])
+        options.extend(self.enable_or_disable("linux-futex", variant="futex"))
 
         # Configure include and lib directories explicitly for these
         # dependencies since the short GCC option assumes that libraries

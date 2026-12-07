@@ -264,7 +264,12 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
 
     def patch(self):
         purelib = self.spec["python"].package.purelib
-        joblib_path = os.path.join(self.spec["py-joblib"].prefix, purelib)
+        # py-joblib@1.6: no longer vendors cloudpickle
+        joblib_path = ":".join(
+            os.path.join(self.spec[dep].prefix, purelib)
+            for dep in ("py-joblib", "py-cloudpickle")
+            if dep in self.spec
+        )
         if self.spec.satisfies("@6.3:6.4"):
             filter_file(
                 "${rocm_path}/llvm/bin",
@@ -360,6 +365,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             self.define("MSGPACK_DIR", self.spec["msgpack-c"].prefix),
             self.define_from_variant("ADDRESS_SANITIZER", "asan"),
             self.define("BUILD_CLIENTS_TESTS", self.run_tests),
+            self.define("CMAKE_INSTALL_LIBDIR", "lib"),
         ]
         if "auto" not in self.spec.variants["amdgpu_target"]:
             if self.spec.satisfies("@7.1:"):

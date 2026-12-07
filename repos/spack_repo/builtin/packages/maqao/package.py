@@ -10,6 +10,16 @@ from spack.package import *
 
 # Declaring versions depending on architecture
 _versions = {
+    "2026.2.0": {
+        "x86_64": (
+            "ca73896d6b7111de3753fae01efdc40f89687eee3b8e9683e7a0f05cb7d20e2b",
+            "https://www.maqao.org/maqao_archive/maqao.x86_64.2026.2.0.tar.xz",
+        ),
+        "aarch64": (
+            "fe889102f2d19e6f8a9e066dfdfcc93148145a7113db7882d44e59ca7303338b",
+            "https://www.maqao.org/maqao_archive/maqao.aarch64.2026.2.0.tar.xz",
+        ),
+    },
     "2026.1.0": {
         "x86_64": (
             "b444932c388617ecc511dd8b364c571eba0215c05eeb0e12bbbc58ee059c0056",

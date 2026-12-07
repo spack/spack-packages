@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
 import re
 
 from spack_repo.builtin.build_systems.generic import Package
@@ -25,6 +26,7 @@ class Bazel(Package):
 
     license("Apache-2.0")
 
+    version("9.3.2", sha256="53a1cc021ac515b667ab8bf2114b50184fbfc492cd35ff4584b40617a64c7413")
     version("9.3.0", sha256="2574404ada2d6dbbda58b02aa88b17c479763790e18cb875078c40c849cf6710")
     version("8.8.0", sha256="71cea4e6df77d5d85e185db7f238d96db50132bf40c94e4978a35d92eaf42108")
     version("7.7.1", sha256="6181b3570c2f657d989b1141fb0c1a08eb5f08106ca577dc7dc52e7d0238379a")
@@ -72,9 +74,23 @@ class Bazel(Package):
     )
 
     # https://github.com/bazelbuild/bazel/blob/master/docs/install/compile-source.mdx
-    depends_on("bash", type="build")
+    depends_on("bash", type=("build", "run"))
     depends_on("zip", when="platform=linux", type=("build", "run"))
     depends_on("unzip", when="platform=linux", type=("build", "run"))
+
+    # Tools that shell actions may run without declaring them
+    with default_args(type=("build", "run")):
+        depends_on("coreutils")
+        depends_on("diffutils")
+        depends_on("file")
+        depends_on("findutils")
+        depends_on("gawk")
+        depends_on("grep")
+        depends_on("gzip")
+        depends_on("patch")
+        depends_on("sed")
+        depends_on("tar")
+        depends_on("which")
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("java@25", when="@10:", type=("build", "run"))
@@ -215,6 +231,8 @@ class Bazel(Package):
         env.set("BAZEL_LINKOPTS", "")
         env.set("BAZEL_LINKLIBS", "-lstdc++")
 
+        env.set("EMBED_LABEL", str(self.version))
+
         # https://github.com/bazelbuild/bazel/issues/27349
         # https://github.com/bazelbuild/bazel/issues/27401
         if self.spec.satisfies("@7.6.2:7"):
@@ -251,14 +269,60 @@ class Bazel(Package):
 
         env.set("EXTRA_BAZEL_ARGS", " ".join(args))
 
+    def _write_default_shell(self, path: str) -> None:
+        """Write the shell that bazel runs actions with: bash with the default tools on PATH."""
+        tools = (
+            "coreutils",
+            "diffutils",
+            "file",
+            "findutils",
+            "gawk",
+            "grep",
+            "gzip",
+            "patch",
+            "python",
+            "sed",
+            "tar",
+            "unzip",
+            "which",
+            "zip",
+        )
+        tool_path = ":".join(self.spec[t].prefix.bin for t in tools if t in self.spec)
+        mkdirp(os.path.dirname(path))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(
+                "#!/bin/sh\n"
+                f'PATH="${{PATH:+$PATH:}}{tool_path}"\n'
+                "export PATH\n"
+                f'exec {self.spec["bash"].prefix.bin.bash} "$@"\n'
+            )
+        set_executable(path)
+
+    @property
+    def default_shell(self) -> str:
+        return join_path(self.prefix.libexec, "bazel", "bash")
+
     @run_before("install")
     def bootstrap(self):
+        default_shell = join_path(self.stage.path, "default-shell", "bash")
+        self._write_default_shell(default_shell)
         bash = which("bash", required=True)
-        bash("./compile.sh")
+        bash("./compile.sh", extra_env={"BAZEL_SH": default_shell})
 
     def install(self, spec, prefix):
         mkdir(prefix.bin)
         install("output/bazel", prefix.bin)
+        self._write_default_shell(self.default_shell)
+
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        # Externals and installations from older recipes do not have the default shell
+        if os.path.exists(self.default_shell):
+            env.set("BAZEL_SH", self.default_shell)
+
+    def setup_dependent_build_environment(
+        self, env: EnvironmentModifications, dependent_spec: Spec
+    ) -> None:
+        self.setup_run_environment(env)
 
     @run_after("install")
     @on_package_attributes(run_tests=True)
