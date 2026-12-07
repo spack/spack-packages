@@ -24,7 +24,7 @@ class Turbovnc(CMakePackage):
     variant("server", default=True, description="Build the TurboVNC server")
     variant("x11deps", default=True, description="Build with X11 dependencies")
 
-    depends_on("libjpeg-turbo@1.5.1:", when="@2.1:")
+    depends_on("libjpeg-turbo@1.5.1: libs=shared", when="@2.1:")
     depends_on("openssl")
     depends_on("java@17")
 
@@ -94,11 +94,13 @@ class Turbovnc(CMakePackage):
                 ]
             )
 
-        options.append(
-            self.define(
-                "TJPEG_LIBRARY",
-                self.spec["libjpeg-turbo"].prefix.lib.join("libturbojpeg.a"),
-            )
+        tjpeg_lib = find_libraries(
+            "libturbojpeg",
+            root=self.spec["libjpeg-turbo"].prefix,
+            shared=True,
+            recursive=True,
         )
+
+        options.append(self.define("TJPEG_LIBRARY", tjpeg_lib[0]))
 
         return options

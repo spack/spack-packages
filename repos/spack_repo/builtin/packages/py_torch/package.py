@@ -292,8 +292,7 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     patch("fj-ssl2_1.11.patch", when="^fujitsu-ssl2")
 
     # https://github.com/pytorch/pytorch/pull/188263
-    patch("air_gapped_nnpack_cmake_2.14.patch", when="@2.14:")
-    patch("air_gapped_nnpack_cmake_2.12.patch", when="@2.12:2.13")
+    patch("air_gapped_nnpack_cmake_2.12.patch", when="@2.12:2.15")
     patch("air_gapped_nnpack_cmake_2.11.patch", when="@:2.11")
 
     # Backport the generic environment forwarding fix from PyTorch PR 188242.
@@ -375,8 +374,13 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
             elif "~" + variant in self.spec:
                 env.set(keyword + "_" + var, "OFF")
 
-        # Build in parallel to speed up build times
-        env.set("MAX_JOBS", str(make_jobs))
+        # Build in parallel to speed up build times. From 2.14, MAX_JOBS only sets
+        # CMAKE_BUILD_PARALLEL_LEVEL; without it, make joins an inherited jobserver.
+        jobs = make_jobs
+        if self.spec.satisfies("@2.14:"):
+            jobs = get_effective_jobs(make_jobs, parallel=self.parallel, supports_jobserver=True)
+        if jobs is not None:
+            env.set("MAX_JOBS", str(jobs))
 
         # Spack logs have trouble handling colored output
         env.set("COLORIZE_OUTPUT", "OFF")
@@ -504,13 +508,13 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
             env.set("BLAS", "ATLAS")
             env.set("WITH_BLAS", "atlas")
             env.set("Atlas_ROOT_DIR", self.spec["atlas"].prefix)
-        elif self.spec["blas"].name in ["blis", "amdblis"]:
+        elif self.spec["blas"].name in ["blis", "amdblis", "aocl-blas"]:
             env.set("BLAS", "BLIS")
             env.set("WITH_BLAS", "blis")
             env.set("BLIS_HOME", self.spec["blas"].prefix)
         elif self.spec["blas"].name == "eigen":
             env.set("BLAS", "Eigen")
-        elif self.spec["lapack"].name in ["libflame", "amdlibflame"]:
+        elif self.spec["lapack"].name in ["libflame", "amdlibflame", "aocl-lapack"]:
             env.set("BLAS", "FLAME")
             env.set("WITH_BLAS", "FLAME")
         elif self.spec["blas"].name == "intel-oneapi-mkl":

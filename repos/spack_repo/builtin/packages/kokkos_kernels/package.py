@@ -27,6 +27,7 @@ class KokkosKernels(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop")
 
+    version("5.3.0", sha256="0d320eace1fc314291c74b3d4d87f9be9ca81584b187f5c50cbb24cdef81787e")
     version("5.2.2", sha256="4b95ac27319714a393b9a9ddf3a77fb7ffe751fe215a02084dd781856814d55f")
     version("5.2.1", sha256="346068d9c3bf25293f0460a8edc16cb02edf327d2c4197840ecd26ac37844df7")
     version("5.2.0", sha256="57f278e7a25940f9a1237d8b370a1de7f09ea282626b4594e4880042181acdcd")
@@ -163,7 +164,9 @@ class KokkosKernels(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("kokkos+cuda_lambda", when="@4+cuda")
     depends_on("cmake@3.16:", type="build")
 
-    for v in Kokkos.versions:
+    # The compatibility range could be larger but we choose
+    # to lock them up to minor versions for stability
+    for v in set(v.up_to(2) for v in Kokkos.versions):
         depends_on(f"kokkos@{v}", when=f"@{v}")
 
     tpls = {
@@ -219,7 +222,9 @@ class KokkosKernels(CMakePackage, CudaPackage, ROCmPackage):
             options.append(self.define("HIP_RELOCATABLE_DEVICE_CODE", True))
 
         options.append(self.define("Kokkos_ROOT", spec["kokkos"].prefix))
-        if spec.satisfies("^kokkos+rocm") and not (
+        if spec.satisfies("@4.4: %kokkos+rocm+cmake_lang"):
+            pass  # compiled with CMake's HIP language
+        elif spec.satisfies("^kokkos+rocm") and not (
             spec.satisfies("^kokkos %cxx=clang") or spec.satisfies("^kokkos %cxx=rocmcc")
         ):
             options.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
