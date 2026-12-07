@@ -5,6 +5,7 @@ ci:
       - Write-Output "Done"
 
       before_script::
+      - - $env:SPACK_USER_CACHE_PATH="${env:CI_PROJECT_DIR}/tmp/_user_cache/"
       - - mkdir .ci/tmp/spack
         - cd .ci/tmp/spack
         - git init
