@@ -7,7 +7,11 @@ import sys
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+from spack_repo.builtin.packages.hcoll.package import Hcoll
+from spack_repo.builtin.packages.ucc.package import Ucc
+from spack_repo.builtin.packages.ucx.package import Ucx
 
 from spack.package import *
 
@@ -69,7 +73,7 @@ class Openmpi(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     executables = ["^ompi_info$"]
 
-    tags = ["e4s"]
+    tags = ["e4s", "hpcx"]
 
     license("custom")
 
@@ -854,7 +858,15 @@ with '-Wl,-commons,use_dylibs' and without
         results = []
         for exe in exes:
             variants = []
-            output = Executable(exe)("-a", output=str, error=str)
+            ompi_info = Executable(exe)
+            # In an NVIDIA HPC-X tree (<root>/ompi5/bin/ompi_info, also ompi4, ompi6 ...), which
+            # is relocatable, the components are only found with OPAL_PREFIX. Other
+            # installations are left alone.
+            root = hpcx_root(os.path.dirname(exe), "ompi*/bin")
+            in_hpcx = root is not None
+            if in_hpcx:
+                ompi_info.add_default_env("OPAL_PREFIX", os.path.dirname(os.path.dirname(exe)))
+            output = ompi_info("-a", output=str, error=str)
             # Some of these options we have to find by hoping the
             # configure string is in the ompi_info output. While this
             # is usually true, it's not guaranteed.  For anything that
@@ -965,7 +977,9 @@ with '-Wl,-commons,use_dylibs' and without
             # fabrics
             used_fabrics = []
             for fabric in cls.FABRICS:
-                match = re.search(r"\bMCA (?:mtl|btl|pml): %s\b" % fabric, output)
+                # In HPC-X, hcoll and ucc are collective components (not detected elsewhere yet)
+                components = "mtl|btl|pml|coll" if in_hpcx else "mtl|btl|pml"
+                match = re.search(r"\bMCA (?:%s): %s\b" % (components, fabric), output)
                 if match:
                     used_fabrics.append(fabric)
             if used_fabrics:
@@ -991,6 +1005,13 @@ with '-Wl,-commons,use_dylibs' and without
                 compiler_spec = get_spack_compiler_spec(compiler)
                 if compiler_spec:
                     variants.append("%" + str(compiler_spec))
+            # In an HPC-X installation, the components of the fabrics are the ones next to it. A
+            # reference to another external is resolved when packages.yaml is read: they have to
+            # be detected in the same "spack external find" run (see hpcx-mpi).
+            if in_hpcx:
+                packages = {"ucx": Ucx, "ucc": Ucc, "hcoll": Hcoll}
+                used = [packages[fabric] for fabric in used_fabrics if fabric in packages]
+                variants += hpcx_references(root, *used)
             results.append(" ".join(variants))
         return results
 

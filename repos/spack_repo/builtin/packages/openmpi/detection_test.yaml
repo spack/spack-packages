@@ -1,0 +1,85 @@
+paths:
+# An Open MPI that is not part of HPC-X: ompi_info is run as before (no OPAL_PREFIX), the coll
+# components (hcoll, ucc) are not counted as fabrics, and there are no dependencies on other externals
+- layout:
+  - executables:
+    - "bin/ompi_info"
+    script: |
+      # components are only found with OPAL_PREFIX in an HPC-X tree, and must not be set elsewhere
+      root=$(dirname $(dirname $0))
+      echo "                Open MPI: 5.0.10"
+      if [ -z "$OPAL_PREFIX" ]; then
+        echo "                 MCA pml: ucx (MCA v2.1.0, API v2.1.0, Component v5.0.10)"
+        echo "                MCA coll: hcoll (MCA v2.1.0, API v2.4.0, Component v5.0.10)"
+        echo "                MCA coll: ucc (MCA v2.1.0, API v2.4.0, Component v5.0.10)"
+      fi
+  results:
+  - spec: "openmpi@5.0.10 ~cuda~java~memchecker~rocm~wrapper-rpath fabrics=ucx schedulers=none"
+  platforms: ["darwin", "linux"]
+# NVIDIA HPC-X: OPAL_PREFIX is set for ompi_info, and the components are references
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/ompi5/bin/ompi_info"
+    script: |
+      # components are only found with OPAL_PREFIX in an HPC-X tree, and must not be set elsewhere
+      root=$(dirname $(dirname $0))
+      echo "                Open MPI: 5.0.11rc1"
+      if [ "$OPAL_PREFIX" = "$root" ]; then
+        echo "                 MCA pml: ucx (MCA v2.1.0, API v2.1.0, Component v5.0.11rc1)"
+        echo "                MCA coll: hcoll (MCA v2.1.0, API v2.4.0, Component v5.0.11rc1)"
+        echo "                MCA coll: ucc (MCA v2.1.0, API v2.4.0, Component v5.0.11rc1)"
+      fi
+  - executables:
+    - "hpcx-v2.52-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  - executables:
+    - "hpcx-v2.52-test/ucc/bin/ucc_info"
+    script: |
+      echo "# UCC version=1.10.0 revision abcdef01"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/lib/libhcoll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/hcoll/include/hcoll/api/hcoll_version.h"
+    script: |
+      #define HCOLL_VERNO_STRING "4.8.3236"
+  results:
+  - spec: "openmpi@5.0.11rc1 ~cuda~java~memchecker~rocm~wrapper-rpath fabrics=hcoll,ucc,ucx schedulers=none ^hcoll@4.8.3236 ^ucc@1.10.0 ^ucx@1.23.0+thread_multiple"
+  platforms: [linux]
+# A future HPC-X with Open MPI 6 in ompi6: same detection
+- layout:
+  - executables:
+    - "hpcx-v2.60-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.60-test/ompi6/bin/ompi_info"
+    script: |
+      root=$(dirname $(dirname $0))
+      echo "                Open MPI: 6.0.0"
+      if [ "$OPAL_PREFIX" = "$root" ]; then
+        echo "                 MCA pml: ucx (MCA v2.1.0, API v2.1.0, Component v6.0.0)"
+      fi
+  - executables:
+    - "hpcx-v2.60-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.25.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  results:
+  - spec: "openmpi@6.0.0 ~cuda~java~memchecker~rocm~wrapper-rpath fabrics=ucx schedulers=none ^ucx@1.25.0+thread_multiple"
+  platforms: [linux]
