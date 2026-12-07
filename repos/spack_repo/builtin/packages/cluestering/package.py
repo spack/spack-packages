@@ -20,6 +20,7 @@ class Cluestering(CMakePackage):
     license("MPL-2.0")
 
     version("main", branch="main")
+    version("2.14.3", sha256="ee1ad06ce13aaaf88af7eaf5c7d60cf7a8f6de8bcc7679f74d207b0e5c7f75f6")
     version("2.14.2", sha256="ff95fac879eac511170f07f289b96bbfea447f5592ad9f0f418e709022f535ae")
     version("2.14.0", sha256="21e7b8b44a4c8e151573a7783497754f72e1a1b6f39b223b6060be4adbd60f30")
     version("2.13.0", sha256="8d8b4b9c6e9fbd77464571ee3268f7fad66d3dbe6557ba342e64bd2fc3646b1b")

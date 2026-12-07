@@ -313,6 +313,7 @@ class Lammps(CMakePackage, CudaPackage, ROCmPackage, PythonExtension):
     depends_on("opencl", when="+opencl")
     depends_on("python", when="+python")
     depends_on("python@3.6:", when="@20250402: +python")
+    depends_on("python@3.6:", when="@20250402:", type="build")
     depends_on("mpi", when="+latboltz")
     depends_on("mpi", when="+h5md")
     depends_on("pkg-config", when="+qmmm-xtb")
@@ -610,7 +611,8 @@ class Lammps(CMakePackage, CudaPackage, ROCmPackage, PythonExtension):
             args.append(self.define("N2P2_DIR", self.spec["n2p2"].prefix))
 
         if spec.satisfies("+rocm"):
-            args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
+            if spec.satisfies("+kokkos") or not spec.satisfies("@20261113:"):
+                args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
             args.append(self.define("HIP_PATH", spec["hip"].prefix))
 
         return args

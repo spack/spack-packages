@@ -77,6 +77,7 @@ class Fjcontrib(AutotoolsPackage):
     patch("configure-1.100.patch", when="@1.100")
 
     depends_on("cxx", type="build")  # generated
+    depends_on("findutils", type="build")
 
     depends_on("fastjet")
 

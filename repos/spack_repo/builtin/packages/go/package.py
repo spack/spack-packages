@@ -219,9 +219,19 @@ class Go(Package):
 
     provides("golang")
 
+    variant(
+        "certs",
+        default="mozilla",
+        values=("mozilla", "system"),
+        multi=False,
+        description="Use certificates from the ca-certificates-mozilla package, or the system's",
+    )
+
     depends_on("bash", type="build")
     depends_on("grep", type="build")
     depends_on("sed", type="build")
+
+    depends_on("ca-certificates-mozilla", type="run", when="certs=mozilla")
 
     depends_on("go-or-gccgo-bootstrap@1.24.6:", type="build", when="@1.26:")
     depends_on("go-or-gccgo-bootstrap@1.22.6:", type="build", when="@1.24:")
@@ -265,6 +275,15 @@ class Go(Package):
         env.set("GOTOOLCHAIN", "local")
         env.set("GOMAXPROCS", str(make_jobs))
         env.set("GOPATH", join_path(dependent_spec.package.stage.path, "go"))
+        self._set_certs(env)
+
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        self._set_certs(env)
+
+    def _set_certs(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("certs=mozilla"):
+            cacert = join_path(self.spec["ca-certificates-mozilla"].prefix.share, "cacert.pem")
+            env.set("SSL_CERT_FILE", cacert)
 
     def setup_dependent_package(self, module, dependent_spec):
         """Called before go modules' build(), install() methods.

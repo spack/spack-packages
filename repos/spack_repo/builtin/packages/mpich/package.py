@@ -370,6 +370,7 @@ supported, and netmod is ignored if device is ch3:sock.""",
 
     # MPICH's Yaksa submodule requires python to configure
     depends_on("python@3.0:", when="@5:", type="build")
+    depends_on("python@3.0:", when="@4.0 +fortran", type="build")
 
     depends_on("cray-pmi", when="pmi=cray")
     depends_on("oneapi-level-zero", when="+level_zero")

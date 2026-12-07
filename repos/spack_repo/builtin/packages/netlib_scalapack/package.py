@@ -43,6 +43,17 @@ class ScalapackBase(CMakePackage):
     # From Homebrew, integrated @upstream in different form over multiple commits
     patch("fix-build-macos.patch", when="@2.2.0")
 
+    def patch(self):
+        # Fixes broken .pc file
+        # See cleanups in https://github.com/Reference-ScaLAPACK/scalapack/pull/170
+        if self.spec.satisfies("@2.0.0:2.2.3"):
+            filter_file(
+                r"(configure_file\([^)]*scalapack\.pc\.in[^)]*\.pc)\)",
+                r"\1 @ONLY)",
+                "CMakeLists.txt",
+            )
+            filter_file(r"^Requires:.*$", "", "scalapack.pc.in")
+
     def flag_handler(self, name, flags):
         if name == "cflags":
             if self.spec.satisfies("%cce"):
