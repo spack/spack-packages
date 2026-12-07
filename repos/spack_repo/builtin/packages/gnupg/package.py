@@ -22,9 +22,10 @@ class Gnupg(AutotoolsPackage):
     version("2.5.24", sha256="bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039")
     version("2.5.21", sha256="e3af2c8caa46a66a9329fa7c6880af260451914d819595beabc2c26597b31352")
     version("2.4.9", sha256="dd17ab2e9a04fd79d39d853f599cbc852062ddb9ab52a4ddeb4176fd8b302964")
-    version("2.3.8", sha256="540b7a40e57da261fb10ef521a282e0021532a80fd023e75fb71757e8a4969ed")
-    version("2.2.40", sha256="1164b29a75e8ab93ea15033300149e1872a7ef6bdda3d7c78229a735f8204c28")
 
+    # 2.3 and 2.2 are EOL and have no release fixing the armor parser memory corruption
+    # (T7906, fixed in 2.4.9 and 2.5.14)
+    # https://github.com/gpg/gnupg/commit/115d138ba599328005c5321c0ef9f00355838ca9
     with default_args(deprecated=True):
         version(
             "2.5.20", sha256="6461266e99c308419a379abe6c356d54c214136c4589bd65951091138989ffc6"
@@ -54,7 +55,11 @@ class Gnupg(AutotoolsPackage):
         version("2.4.2", sha256="97eb47df8ae5a3ff744f868005a090da5ab45cb48ee9836dbf5ee739a4e5cf49")
         version("2.4.1", sha256="76b71e5aeb443bfd910ce9cbc8281b617c8341687afb67bae455877972b59de8")
         version("2.4.0", sha256="1d79158dd01d992431dd2e3facb89fdac97127f89784ea2cb610c600fb0c1483")
+        version("2.3.8", sha256="540b7a40e57da261fb10ef521a282e0021532a80fd023e75fb71757e8a4969ed")
         version("2.3.7", sha256="ee163a5fb9ec99ffc1b18e65faef8d086800c5713d15a672ab57d3799da83669")
+        version(
+            "2.2.40", sha256="1164b29a75e8ab93ea15033300149e1872a7ef6bdda3d7c78229a735f8204c28"
+        )
 
     depends_on("c", type="build")
 
@@ -74,6 +79,8 @@ class Gnupg(AutotoolsPackage):
     depends_on("libgcrypt@1.9.1:", when="@2.3:")
     # https://github.com/gpg/gnupg/commit/f305e703d51079a17bcfc15d54f4c5f591dcff56
     depends_on("libgcrypt@1.11:", when="@2.5:")
+    # https://github.com/gpg/gnupg/commit/2e6549f5de5307e3e84c1ffa5e762d14266546ba
+    depends_on("libgcrypt@1.12:", when="@2.5.23:")
 
     depends_on("libksba@1.3.4:")
     depends_on("libksba@1.6.3:", when="@2.4:")
