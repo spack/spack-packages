@@ -110,6 +110,7 @@ class Nwchem(Package):
     depends_on("blas")
     depends_on("lapack")
     depends_on("mpi")
+    depends_on("which", type="build")
     depends_on("cuda", when="+tcecuda")
     depends_on("armcimpi", when="armci=armcimpi")
     depends_on("libfabric", when="armci=ofi")
@@ -122,8 +123,11 @@ class Nwchem(Package):
     depends_on("python@3", type=("build", "link", "run"), when="@7.2.0:")
 
     depends_on("gmake", type="build")
+    depends_on("findutils", type="build")
+    depends_on("grep", type="build", when="@7.2.0:")
     # for the dftd3 resource (bash is also required, not listed here)
     depends_on("tar", type="build")
+    depends_on("gzip", type="build", when="@7.2.0:")
     depends_on("patch", type="build")
 
     def install(self, spec, prefix):
@@ -271,6 +275,11 @@ class Nwchem(Package):
             with open(".nwchemrc", "w") as f:
                 f.write(nwchemrc)
             install(".nwchemrc", share_path)
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # armci's configure in the bundled Global Arrays requires a remote shell for TCGMSG,
+        # but never uses it
+        env.set("ga_cv_path_rsh", "/usr/bin/ssh")
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("NWCHEM_BASIS_LIBRARY", join_path(self.prefix, "share/nwchem/libraries/"))

@@ -419,10 +419,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     conflicts("+rocm~rocm_rdc", when="@:16 +stk")
     conflicts("+rocm~rocm_rdc", when="@17: +stk ^hip@:6.2")
-    # rocm@7 conflicts with cxxstd=20 per https://github.com/llvm/llvm-project/issues/184856
-    # this conflict can be updated once https://github.com/llvm/llvm-project/pull/184894
-    # makes it into hip
-    conflicts("cxxstd=20", when="+rocm ^hip@7:")
+    # https://github.com/llvm/llvm-project/issues/184856, fixed in ROCm 7.13
+    conflicts("cxxstd=20", when="+rocm ^hip@7:7.2")
 
     # TRIbits dependencies only relied on by testing are invoked regardless,
     # whether +test or ~test. see https://github.com/TriBITSPub/TriBITS/issues/56
@@ -1086,6 +1084,13 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
             options.append(define_tpl_enable("Kokkos"))
         if spec.satisfies("@15.1: +kokkos"):
             options.append(define_tpl_enable("KokkosKernels", True))
+        if spec.satisfies("@14.4.0: +kokkos +cuda ~wrapper"):
+            # kokkos_launch_compiler sends C++ commands that use Kokkos to the compiler Kokkos
+            # was built with, so that a regular C++ compiler can stay CMAKE_CXX_COMPILER while
+            # Kokkos code goes to nvcc_wrapper. With ~wrapper, clang compiles CUDA itself and
+            # gets the CUDA flags from the Kokkos target, so keep CMAKE_CXX_COMPILER (the MPI or
+            # Spack compiler wrapper, whose flags the redirect would drop).
+            options.append(define("Kokkos_LAUNCH_COMPILER", False))
 
         # MPI settings
         options.append(define_tpl_enable("MPI"))
@@ -1226,13 +1231,9 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
                 )
                 if "+tpetra" in spec:
                     options.append(define("Tpetra_INST_HIP", True))
-                amdgpu_arch_map = Kokkos.amdgpu_arch_map
                 for amd_target in spec.variants["amdgpu_target"].value:
-                    try:
-                        arch = amdgpu_arch_map[amd_target][0]
-                    except KeyError:
-                        pass
-                    else:
+                    arch = Kokkos.get_amd_arch_name(amd_target, spec["kokkos"])
+                    if arch:
                         options.append(define("Kokkos_ARCH_" + arch.upper(), True))
 
         # ################# System-specific ######################

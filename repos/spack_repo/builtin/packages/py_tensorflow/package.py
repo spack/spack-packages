@@ -44,6 +44,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
     maintainers("adamjstewart", "aweits", "afzpatel")
     tags = ["e4s"]
 
+    version("2.22.0", sha256="9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91")
     version(
         "2.21.0-rocm-enhanced",
         git="https://github.com/ROCm/tensorflow-upstream.git",
@@ -222,7 +223,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
     with default_args(type=("build", "run")):
         # Python support based on wheel availability
-        depends_on("python@3.10:3.13", when="@2.21:")
+        depends_on("python@3.10:3.14", when="@2.22:")
+        depends_on("python@3.10:3.13", when="@2.21")
         depends_on("python@3.9:3.13", when="@2.20")
         depends_on("python@3.9:3.12", when="@2.16:2.19")
         depends_on("python@3.9:3.11", when="@2.14:2.15")
@@ -474,6 +476,13 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "https://github.com/tensorflow/tensorflow/pull/99046.patch?full_index=1",
         sha256="2912121c181de1a695f1ee791cf94f8d71fca4955e8095e506e814d07eac5825",
         when="@2.20",
+    )
+
+    # https://github.com/tensorflow/tensorflow/pull/125229
+    patch(
+        "https://github.com/tensorflow/tensorflow/commit/4a8dbbe3ae35c2ad269642bf38c3eb3719e34b7b.patch?full_index=1",
+        sha256="93ba3cc8963694924078317e28b7a41d388abf51047b7d2e54c45d3f61a8ba4d",
+        when="@2.20 %cxx=gcc",
     )
 
     # https://github.com/spack/spack/issues/49958

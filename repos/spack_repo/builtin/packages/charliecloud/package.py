@@ -52,7 +52,7 @@ class Charliecloud(AutotoolsPackage):
     depends_on("pkgconfig", type="build", when="@0.36")
 
     # Image manipulation.
-    depends_on("python@3.6:", type="run")
+    depends_on("python@3.6:", type=("build", "run"))
     depends_on("py-requests", type="run")
     depends_on("git@2.28.1:", type="run")  # build cache
 

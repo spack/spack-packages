@@ -39,6 +39,7 @@ class Lz4(CMakePackage, MakefilePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    depends_on("findutils", type="build", when="@1.11: build_system=makefile")
     depends_on("valgrind", type="test")
 
     build_system("cmake", "makefile", default="makefile")

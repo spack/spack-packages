@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 import glob
+import os
 
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.python import PythonPackage, PythonPipBuilder
@@ -137,6 +138,8 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("rocm-smi-lib", when="@0.11:0.11.1")
         depends_on("amdsmi", when="@0.11.2:")
         depends_on("libdrm", when="@0.12:")
+        # ar, nm, objcopy etc. of the ROCm crosstool
+        depends_on("binutils", type="build", when="@0.12.1")
         depends_on("numactl", when="@0.12:")
         depends_on("py-nanobind")
 
@@ -251,6 +254,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     )
     # https://github.com/openxla/xla/pull/52224
     # Teach the bzlmod XLA pin to merge TF_ROCM_SYSDEPS_PATHS under lib/rocm_sysdeps.
+    # For 0.12.1 also take the crosstool's binutils directory from GCC_HOST_COMPILER_PREFIX.
     patch("rocm-sysdeps.patch", when="@0.12.0 +rocm")
     patch("rocm-sysdeps-0.12.1.patch", when="@0.12.1 +rocm")
 
@@ -403,12 +407,23 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                     "--bazel_options=--extra_toolchains=@local_config_rocm//crosstool:toolchain-linux-x86_64"
                 )
             if spec.satisfies("@0.11:"):
+                # The host compiler, instead of Ubuntu's clang.
+                filter_file(r"/usr/lib/llvm-\d+/bin/clang", spack_cc, "build/rocm/rocm.bazelrc")
+                # The crosstool wrapper starts with "#!/usr/bin/env python3".
+                path = f"{os.path.dirname(python.path)}:/usr/bin:/bin"
                 args.extend(
                     [
                         "--bazel_startup_options=--bazelrc=build/rocm/rocm.bazelrc",
                         "--bazel_options=--config=rocm_clang_local",
+                        f"--bazel_options=--action_env=PATH={path}",
+                        f"--bazel_options=--host_action_env=PATH={path}",
+                        # local_config_clang reads it from the repository environment
+                        f"--bazel_options=--repo_env=CLANG_COMPILER_PATH={spack_cc}",
                     ]
                 )
+            if spec.satisfies("@0.12.1"):
+                prefix = spec["binutils"].prefix.bin
+                args.append(f"--bazel_options=--repo_env=GCC_HOST_COMPILER_PREFIX={prefix}")
             if spec.satisfies("@0.12:"):
                 # Links pass -fuse-ld=lld, which Bazel does not find on PATH.
                 lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")

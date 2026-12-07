@@ -21,6 +21,7 @@ class PyPetsc4py(PythonPackage):
     license("BSD-2-Clause")
 
     version("main", branch="main")
+    version("3.26.2", sha256="06dfb4c80135804015fec0d2842022baddd49f4302bd2450fe2f9abfa60cc1a2")
     version("3.26.1", sha256="66a5c31de33293faefa72d6edc5abad5586f438c28842804de0044d8763087a2")
     version("3.26.0", sha256="0a34bd083e24bee1a6759c4639a45d10c0117855eb9f0466834450245f75d7e5")
     version("3.25.6", sha256="5804a1aeca7ecb04e71c3547c0015d61cfa408cccd411bf1459fd8a8d976c462")
