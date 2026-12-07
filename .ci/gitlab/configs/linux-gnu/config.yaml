@@ -1,0 +1,13 @@
+config:
+  sandbox:
+    enable: auto
+    allow_read:
+    - /dev
+    - /etc
+    - /opt/ci
+    - /opt/spack
+    - /proc
+    - /sys
+    - /usr
+    allow_write:
+    - /dev/shm

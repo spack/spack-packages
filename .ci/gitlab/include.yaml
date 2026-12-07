@@ -16,6 +16,9 @@ include:
   - path: /opt/ci/gcc.yaml
     when: platform == "linux" and not env.get("CRAYPE_VERSION")
     optional: true
+  # build sandbox for the linux-gnu image
+  - path: configs/linux-gnu
+    when: platform == "linux" and not env.get("CRAYPE_VERSION")
   # ARM
   - path: configs/linux/neoverse_v2
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "neoverse_v2"

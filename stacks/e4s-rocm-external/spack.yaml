@@ -4,6 +4,10 @@ spack:
   include:
   - ../../.ci/gitlab/
 
+  config:
+    sandbox:
+      enable: false
+
   concretizer:
     reuse: false
     unify: false
