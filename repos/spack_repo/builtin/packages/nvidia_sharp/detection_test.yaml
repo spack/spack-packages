@@ -1,0 +1,35 @@
+paths:
+# A SHARP that is not part of HPC-X is not detected (only HPC-X is, for now)
+- layout:
+  - executables:
+    - "lib/libsharp_coll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "include/sharp/api/version.h"
+    script: |
+      #define SHARP_VERNO_MAJOR            3
+      #define SHARP_VERNO_MINOR            17
+      #define SHARP_VERNO_REV              "3"
+  results: []
+  platforms: [linux]
+# NVIDIA HPC-X
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/lib/libsharp_coll.so"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/sharp/include/sharp/api/version.h"
+    script: |
+      #define SHARP_VERNO_MAJOR            3
+      #define SHARP_VERNO_MINOR            17
+      #define SHARP_VERNO_REV              "3"
+      #define SHARP_VERNO_STRING           "3.17"
+  results:
+  - spec: "nvidia-sharp@3.17.3"
+  platforms: [linux]
