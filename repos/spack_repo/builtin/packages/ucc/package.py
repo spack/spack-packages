@@ -7,7 +7,11 @@ import re
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
-from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
+from spack_repo.builtin.build_systems.hpcx import (
+    detect_hpcx_dependencies,
+    hpcx_dependencies,
+    hpcx_root,
+)
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
 from spack_repo.builtin.packages.nvidia_sharp.package import NvidiaSharp
 from spack_repo.builtin.packages.ucx.package import Ucx
@@ -15,6 +19,7 @@ from spack_repo.builtin.packages.ucx.package import Ucx
 from spack.package import *
 
 
+@detect_hpcx_dependencies("ucc/bin")
 class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
     """UCC is a collective communication operations API and library that is
     flexible, complete, and feature-rich for current and emerging programming
@@ -83,12 +88,13 @@ class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
         return match.group(1) if match else None
 
     @classmethod
-    def hpcx_spec(cls, root):
-        """Spec string of the UCC of the NVIDIA HPC-X installation in ``root`` ("ucc@1.10.0"), as
-        detected by ``spack external find``, or None."""
-        exe = join_path(root, "ucc", "bin", "ucc_info")
+    def hpcx_spec(cls, root, mpi_prefix=None):
+        """Spec of the UCC of the NVIDIA HPC-X installation in ``root`` with its prefix
+        ("ucc@1.10.0" in <root>/ucc), as a dependency of other externals, or None."""
+        prefix = join_path(root, "ucc")
+        exe = join_path(prefix, "bin", "ucc_info")
         version = cls.determine_version(exe) if os.path.isfile(exe) else None
-        return f"ucc@{version}" if version else None
+        return Spec.from_detection(f"ucc@{version}", external_path=prefix) if version else None
 
     @classmethod
     def determine_variants(cls, exes, version):
@@ -109,16 +115,15 @@ class Ucc(AutotoolsPackage, CudaPackage, ROCmPackage):
             variants.append("+rocm" if rocm else "~rocm")
             if rocm:
                 variants.append("+rccl" if built("tl_rccl") else "~rccl")
-            sharp = built("tl_sharp")
-            variants.append("+sharp" if sharp else "~sharp")
-            # In an HPC-X installation, UCC is built against the UCX next to it. A reference to
-            # another external is resolved when packages.yaml is read: the UCX has to be detected
-            # in the same "spack external find" run (see hpcx-mpi).
-            root = hpcx_root(os.path.dirname(exe), "ucc/bin")
-            if root:
-                variants += hpcx_references(root, Ucx, *([NvidiaSharp] if sharp else []))
+            variants.append("+sharp" if built("tl_sharp") else "~sharp")
             results.append(" ".join(variants))
         return results
+
+    @classmethod
+    def hpcx_dependencies(cls, root, prefix, spec):
+        # In an HPC-X installation, UCC is built against the UCX (and SHARP) next to it
+        sharp = [NvidiaSharp] if spec.satisfies("+sharp") else []
+        return hpcx_dependencies(root, Ucx, *sharp)
 
     def autoreconf(self, spec, prefix):
         Executable("./autogen.sh")()

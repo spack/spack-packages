@@ -6,7 +6,7 @@ import os
 import re
 
 from spack_repo.builtin.build_systems.generic import Package
-from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
+from spack_repo.builtin.build_systems.hpcx import add_dependencies, hpcx_dependencies, hpcx_root
 from spack_repo.builtin.packages.hcoll.package import Hcoll
 from spack_repo.builtin.packages.nvidia_sharp.package import NvidiaSharp
 from spack_repo.builtin.packages.openmpi.package import Openmpi
@@ -38,15 +38,16 @@ class HpcxMpi(Package):
     single-threaded UCX in its RUNPATH, so without ``LD_LIBRARY_PATH`` (ucx/mt first) it uses
     that one, and MPI_THREAD_MULTIPLE fails with UCX.
 
-    The detected entries refer to each other with dependencies in the spec string, e.g.
-    ``hpcx-mpi@2.52 ^openmpi@5.0.11rc1 ^ucx@1.23.0+thread_multiple ^ucc@1.10.0 ^hcoll@4.8.3236``,
-    which Spack resolves against the other externals when it reads packages.yaml. Limitations:
-    the components must be detected in the same run (a reference without a matching external is
-    an error for every spack command), and if two entries match a reference (e.g. two HPC-X
-    installations with the same UCX build) every concretization fails with "multiple external
-    specs that could satisfy the request"; then edit the entries by hand (use ``id`` and
-    ``dependencies``, see the packages.yaml documentation). The multi-threaded UCX (ucx/mt) is
-    the one that is referenced if there is one.
+    The detected entries refer to the components at their prefixes with ``id`` and
+    ``dependencies`` entries, so several HPC-X installations can be detected (one per run). The
+    multi-threaded UCX (ucx/mt) is the dependency if there is one. Spack versions whose
+    ``spack external find`` doesn't write ``id`` references put the dependencies into the spec
+    string instead (``hpcx-mpi@2.52 ^openmpi@5.0.11rc1 ^ucx@1.23.0+thread_multiple ...``), which
+    Spack resolves against the other externals when it reads packages.yaml: then all components
+    must be detected in the same run (a reference without a matching external is an error for
+    every spack command), and two entries that match a reference (e.g. two HPC-X installations
+    with the same UCX build) make every concretization fail; edit the entries by hand in that
+    case (``id`` and ``dependencies``, see the packages.yaml documentation).
 
     The environment variables that ``hpcx_load`` and the ``hpcx`` module set are set by this
     package for everything that depends on it (``%mpi=hpcx-mpi``), derived from the prefixes of
@@ -71,6 +72,15 @@ class HpcxMpi(Package):
     tags = ["hpcx"]
 
     provides("mpi")
+
+    # Tells apart the Open MPI builds of one HPC-X installation (the same prefix)
+    variant(
+        "mpi_dir",
+        default="ompi5",
+        values=lambda x: True,
+        description="Directory of the Open MPI in the HPC-X installation: ompi5, ompi4, or the "
+        "directory of a rebuild with utils/hpcx_rebuild.sh",
+    )
 
     requires("platform=linux")
 
@@ -103,7 +113,8 @@ class HpcxMpi(Package):
     }
 
     #: Search paths as set by ``hpcx_load`` (``hpcx-init.sh``) and the ``hpcx`` module: the
-    #: directories of the components, from highest to lowest priority. "mpi" is the Open MPI.
+    #: directories of the components, from highest to lowest priority. "mpi" is the Open MPI,
+    #: "tests" its tests directory.
     search_paths = (
         (
             "PATH",
@@ -113,7 +124,7 @@ class HpcxMpi(Package):
                 ("hcoll", "bin"),
                 ("ucc", "bin"),
                 ("ucx", "bin"),
-                ("mpi", "tests/imb"),
+                ("tests", "imb"),
                 ("mpi", "bin"),
             ),
         ),
@@ -177,35 +188,41 @@ class HpcxMpi(Package):
         "PMIX_INSTALL_PREFIX",
     )
 
-    #: Variables that name a directory in the Open MPI installation, if it exists (the tests and
-    #: PRTE/PMIx directories exist from Open MPI 5 on, not in ompi4).
-    mpi_directory_variables = (
-        ("HPCX_MPI_TESTS_DIR", "tests"),
-        ("HPCX_OSU_DIR", "tests/osu-micro-benchmarks"),
-        ("HPCX_OSU_CUDA_DIR", "tests/osu-micro-benchmarks-cuda"),
-        ("PRTE_PREFIX", "share/prte"),
-        ("PMIX_PREFIX", "share/pmix"),
+    #: Variables that name the prefix of Open MPI if it has PRTE/PMIx (Open MPI 5 on, not ompi4)
+    mpi_directory_variables = (("PRTE_PREFIX", "share/prte"), ("PMIX_PREFIX", "share/pmix"))
+
+    #: Variables that name a directory in the tests of Open MPI (see ``tests_prefix``)
+    tests_variables = (
+        ("HPCX_MPI_TESTS_DIR", ""),
+        ("HPCX_OSU_DIR", "osu-micro-benchmarks"),
+        ("HPCX_OSU_CUDA_DIR", "osu-micro-benchmarks-cuda"),
     )
 
     @classmethod
     def determine_spec_details(cls, prefix, exes_in_prefix):
-        # prefix: the bin directory of an Open MPI of HPC-X (<root>/ompi5/bin, also ompi6 ...)
-        root = hpcx_root(prefix, "ompi*/bin")
+        # prefix: the bin directory of an Open MPI of HPC-X (<root>/ompi5/bin, also ompi4, ompi6
+        # or the <root>/<name> of a rebuild with utils/hpcx_rebuild.sh)
+        root = hpcx_root(prefix, "*/bin")
         if root is None:
             return None
         version = cls.determine_hpcx_version(root)
         if version is None:
             return None
-        # The components are references to the externals that the detection of their packages
-        # finds in the same "spack external find" run, so name them precisely: the Open MPI
-        # that was found, the multi-threaded UCX (ucx/mt, as hpcx-mt-init.sh; the
-        # single-threaded one only if there is none), UCC and HCOLL.
         ompi_info = join_path(prefix, "ompi_info")
         ompi_version = Openmpi.determine_version(ompi_info) if os.path.isfile(ompi_info) else None
-        references = [f"^openmpi@{ompi_version}"] if ompi_version else []
-        references += hpcx_references(root, Ucx, Ucc, Hcoll, NvidiaSharp)
-        spec = " ".join([f"hpcx-mpi@{version}"] + references)
-        return Spec.from_detection(spec, external_path=root)
+        if not ompi_version:
+            return None
+        # The components are the externals at their prefixes: the Open MPI that was found, and
+        # the UCX, UCC, HCOLL and SHARP as its init script sets them (the multi-threaded UCX,
+        # ucx/mt, as hpcx-mt-init.sh, or the UCX of a rebuild).
+        ompi_prefix = os.path.dirname(prefix)
+        dependencies = [Spec.from_detection(f"openmpi@{ompi_version}", external_path=ompi_prefix)]
+        dependencies += hpcx_dependencies(
+            root, Ucx, Ucc, Hcoll, NvidiaSharp, mpi_prefix=ompi_prefix
+        )
+        mpi_dir = os.path.basename(ompi_prefix)
+        spec = Spec.from_detection(f"hpcx-mpi@{version} mpi_dir={mpi_dir}", external_path=root)
+        return add_dependencies(spec, dependencies)
 
     @classmethod
     def determine_hpcx_version(cls, root):
@@ -238,6 +255,17 @@ class HpcxMpi(Package):
         path = join_path(self.prefix, self.root_components[name][1])
         return path if os.path.isdir(path) else None
 
+    @property
+    def tests_prefix(self):
+        """The tests of the Open MPI (only Open MPI 5 has them), or None: <mpi>/tests, else the
+        ones of the Open MPI of HPC-X with the same major version (<root>/ompi5/tests), as the
+        init script of a rebuild with utils/hpcx_rebuild.sh sets them."""
+        stock = join_path(self.prefix, f"ompi{self.mpi.version.up_to(1)}")
+        for path in (join_path(self.mpi.prefix, "tests"), join_path(stock, "tests")):
+            if os.path.isdir(path):
+                return path
+        return None
+
     def make_base_environment(self, env):
         """The environment of ``hpcx_load`` that is specific to HPC-X"""
         mpi = self.mpi.prefix
@@ -245,11 +273,17 @@ class HpcxMpi(Package):
             env.set(name, mpi)
         for name, subdir in self.mpi_directory_variables:
             if os.path.isdir(join_path(mpi, subdir)):
-                env.set(name, mpi if name.endswith("_PREFIX") else join_path(mpi, subdir))
+                env.set(name, mpi)
+        tests = self.tests_prefix
+        for name, subdir in self.tests_variables:
+            if tests and os.path.isdir(join_path(tests, subdir)):
+                env.set(name, join_path(tests, subdir) if subdir else tests)
 
         env.set("HPCX_DIR", self.prefix)
         env.set("HPCX_HOME", self.prefix)
         prefixes = {"mpi": mpi}
+        if tests:
+            prefixes["tests"] = tests
         variables = {name: var for name, (var, _) in self.root_components.items()}
         variables.update({name: var for name, (var, _) in self.dependency_components.items()})
         for name, variable in variables.items():

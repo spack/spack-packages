@@ -1,13 +1,14 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
+import glob
 import os
 import re
 import shutil
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
-from spack_repo.builtin.build_systems.hpcx import hpcx_root
+from spack_repo.builtin.build_systems.hpcx import hpcx_component_dir, hpcx_root
 
 from spack.package import *
 
@@ -215,36 +216,43 @@ class Ucx(AutotoolsPackage, CudaPackage):
 
     @classmethod
     def _hpcx_root(cls, exe):
-        """The root of the NVIDIA HPC-X installation if ``exe`` is the ucx_info of its UCX
-        (<root>/ucx/bin or <root>/ucx/mt/bin), else None. Only these get HPC-X specific
-        detection."""
-        return hpcx_root(os.path.dirname(exe), "ucx/bin", "ucx/mt/bin")
+        """The root of the NVIDIA HPC-X installation if ``exe`` is the ucx_info of one of its UCX
+        (<root>/ucx/bin, <root>/ucx/mt/bin, or <root>/ucx/<name>/bin of a rebuild with
+        utils/hpcx_rebuild.sh), else None. Only these get HPC-X specific detection."""
+        return hpcx_root(os.path.dirname(exe), "ucx/bin", "ucx/*/bin")
 
     @classmethod
     def filter_detected_exes(cls, prefix, exes):
         """NVIDIA HPC-X has a single-threaded UCX in <root>/ucx and a multi-threaded one in
-        <root>/ucx/mt, and which of them is on PATH depends on the init script that was loaded.
-        Both are detected, whichever of them was found. Nothing changes for other installations."""
+        <root>/ucx/mt (and a rebuilt one in <root>/ucx/<name>), and which of them is on PATH
+        depends on the init script that was loaded. All are detected, whichever of them was
+        found. Nothing changes for other installations."""
         exes = list(exes)
         for exe in list(exes):
             root = cls._hpcx_root(exe)
             if root is None:
                 continue
             ucx_dir = join_path(root, "ucx")
-            for flavor in (ucx_dir, join_path(ucx_dir, "mt")):
-                other = join_path(flavor, "bin", "ucx_info")
+            others = [join_path(ucx_dir, "bin", "ucx_info")]
+            others += sorted(glob.glob(join_path(ucx_dir, "*", "bin", "ucx_info")))
+            for other in others:
                 if other not in exes and os.path.isfile(other):
                     exes.append(other)
         return exes
 
     @classmethod
-    def hpcx_spec(cls, root):
-        """Spec string of the UCX of the NVIDIA HPC-X installation in ``root``, as detected by
-        ``spack external find`` ("ucx@1.23.0+thread_multiple"): the multi-threaded one (ucx/mt) if
-        there is one, else the single-threaded one. None if there is no UCX. Other externals refer
-        to it with this string."""
-        for flavor in ("mt", ""):
-            exe = join_path(root, "ucx", flavor, "bin", "ucx_info")
+    def hpcx_spec(cls, root, mpi_prefix=None):
+        """Spec of the UCX of the NVIDIA HPC-X installation in ``root`` with its prefix
+        ("ucx@1.23.0+thread_multiple" in <root>/ucx/mt), as a dependency of other externals: the
+        one that the init script of the Open MPI in ``mpi_prefix`` uses (<root>/<name>.sh of a
+        rebuild in <root>/<name>, else hpcx-mt-init.sh), else the multi-threaded one (ucx/mt),
+        else the single-threaded one. None if there is no UCX."""
+        prefixes = [join_path(root, "ucx", "mt"), join_path(root, "ucx")]
+        script_dir = hpcx_component_dir(root, "HPCX_UCX_DIR", mpi_prefix)
+        if script_dir:
+            prefixes.insert(0, script_dir)
+        for prefix in prefixes:
+            exe = join_path(prefix, "bin", "ucx_info")
             if not os.path.isfile(exe):
                 continue
             version = cls.determine_version(exe)
@@ -253,7 +261,7 @@ class Ucx(AutotoolsPackage, CudaPackage):
                 threads = (
                     "+thread_multiple" if "+thread_multiple" in variants else "~thread_multiple"
                 )
-                return f"ucx@{version}{threads}"
+                return Spec.from_detection(f"ucx@{version}{threads}", external_path=prefix)
         return None
 
     @classmethod

@@ -55,12 +55,14 @@ class NvidiaSharp(Package):
         return ".".join(values[k] for k in ("MAJOR", "MINOR", "REV") if k in values)
 
     @classmethod
-    def hpcx_spec(cls, root):
-        """Spec string of the SHARP of the NVIDIA HPC-X installation in ``root``
-        ("nvidia-sharp@3.17.3"), as detected by ``spack external find``, or None. Other
-        externals refer to it with this string."""
-        version = cls.determine_version(join_path(root, "sharp", "lib", "libsharp_coll.so"))
-        return f"nvidia-sharp@{version}" if version else None
+    def hpcx_spec(cls, root, mpi_prefix=None):
+        """Spec of the SHARP of the NVIDIA HPC-X installation in ``root`` with its prefix
+        ("nvidia-sharp@3.17.3" in <root>/sharp), as a dependency of other externals, or None."""
+        prefix = join_path(root, "sharp")
+        version = cls.determine_version(join_path(prefix, "lib", "libsharp_coll.so"))
+        if not version:
+            return None
+        return Spec.from_detection(f"nvidia-sharp@{version}", external_path=prefix)
 
     @property
     def libs(self):

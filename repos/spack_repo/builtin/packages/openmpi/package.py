@@ -7,7 +7,11 @@ import sys
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
-from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
+from spack_repo.builtin.build_systems.hpcx import (
+    detect_hpcx_dependencies,
+    hpcx_dependencies,
+    hpcx_root,
+)
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
 from spack_repo.builtin.packages.hcoll.package import Hcoll
 from spack_repo.builtin.packages.ucc.package import Ucc
@@ -50,6 +54,7 @@ def check_FI_HMEM_ROCR():
     return False
 
 
+@detect_hpcx_dependencies("*/bin")
 class Openmpi(AutotoolsPackage, CudaPackage, ROCmPackage):
     """An open source Message Passing Interface implementation.
 
@@ -859,11 +864,10 @@ with '-Wl,-commons,use_dylibs' and without
         for exe in exes:
             variants = []
             ompi_info = Executable(exe)
-            # In an NVIDIA HPC-X tree (<root>/ompi5/bin/ompi_info, also ompi4, ompi6 ...), which
-            # is relocatable, the components are only found with OPAL_PREFIX. Other
-            # installations are left alone.
-            root = hpcx_root(os.path.dirname(exe), "ompi*/bin")
-            in_hpcx = root is not None
+            # In an NVIDIA HPC-X tree (<root>/ompi5/bin/ompi_info, also ompi4, ompi6 or the
+            # <root>/<name> of a rebuild), which is relocatable, the components are only found
+            # with OPAL_PREFIX. Other installations are left alone.
+            in_hpcx = hpcx_root(os.path.dirname(exe), "*/bin") is not None
             if in_hpcx:
                 ompi_info.add_default_env("OPAL_PREFIX", os.path.dirname(os.path.dirname(exe)))
             output = ompi_info("-a", output=str, error=str)
@@ -1005,15 +1009,16 @@ with '-Wl,-commons,use_dylibs' and without
                 compiler_spec = get_spack_compiler_spec(compiler)
                 if compiler_spec:
                     variants.append("%" + str(compiler_spec))
-            # In an HPC-X installation, the components of the fabrics are the ones next to it. A
-            # reference to another external is resolved when packages.yaml is read: they have to
-            # be detected in the same "spack external find" run (see hpcx-mpi).
-            if in_hpcx:
-                packages = {"ucx": Ucx, "ucc": Ucc, "hcoll": Hcoll}
-                used = [packages[fabric] for fabric in used_fabrics if fabric in packages]
-                variants += hpcx_references(root, *used)
             results.append(" ".join(variants))
         return results
+
+    @classmethod
+    def hpcx_dependencies(cls, root, prefix, spec):
+        # In an HPC-X installation, the components of the fabrics are the ones next to it, as the
+        # init script of this Open MPI sets them (<root>/<name>.sh of a rebuild in <root>/<name>)
+        packages = {"ucx": Ucx, "ucc": Ucc, "hcoll": Hcoll}
+        used = [packages[name] for name in packages if spec.satisfies(f"fabrics={name}")]
+        return hpcx_dependencies(root, *used, mpi_prefix=prefix)
 
     def url_for_version(self, version):
         url = "https://download.open-mpi.org/release/open-mpi/v{0}/openmpi-{1}.tar.bz2"

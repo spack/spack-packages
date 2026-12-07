@@ -6,12 +6,17 @@ import os
 import re
 
 from spack_repo.builtin.build_systems.generic import Package
-from spack_repo.builtin.build_systems.hpcx import hpcx_references, hpcx_root
+from spack_repo.builtin.build_systems.hpcx import (
+    detect_hpcx_dependencies,
+    hpcx_dependencies,
+    hpcx_root,
+)
 from spack_repo.builtin.packages.nvidia_sharp.package import NvidiaSharp
 
 from spack.package import *
 
 
+@detect_hpcx_dependencies("hcoll/lib")
 class Hcoll(Package):
     """Modern interface for Mellanox Fabric Collective Accelerator (FCA). FCA
     is a MPI-integrated software package that utilizes CORE-Direct technology
@@ -84,19 +89,17 @@ class Hcoll(Package):
         return match.group(1) if match else None
 
     @classmethod
-    def determine_variants(cls, libs, version):
-        # In an HPC-X installation (<root>/hcoll/lib), HCOLL uses the SHARP next to it. The
-        # reference to it is resolved when packages.yaml is read, so it has to be detected in
-        # the same "spack external find" run (see hpcx-mpi).
-        root = hpcx_root(os.path.dirname(next(iter(libs))), "hcoll/lib")
-        return " ".join(hpcx_references(root, NvidiaSharp)) if root else ""
+    def hpcx_dependencies(cls, root, prefix, spec):
+        # In an HPC-X installation (<root>/hcoll/lib), HCOLL uses the SHARP next to it
+        return hpcx_dependencies(root, NvidiaSharp)
 
     @classmethod
-    def hpcx_spec(cls, root):
-        """Spec string of the HCOLL of the NVIDIA HPC-X installation in ``root``
-        ("hcoll@4.8.3236"), as detected by ``spack external find``, or None."""
-        version = cls.determine_version(join_path(root, "hcoll", "lib", "libhcoll.so"))
-        return f"hcoll@{version}" if version else None
+    def hpcx_spec(cls, root, mpi_prefix=None):
+        """Spec of the HCOLL of the NVIDIA HPC-X installation in ``root`` with its prefix
+        ("hcoll@4.8.3236" in <root>/hcoll), as a dependency of other externals, or None."""
+        prefix = join_path(root, "hcoll")
+        version = cls.determine_version(join_path(prefix, "lib", "libhcoll.so"))
+        return Spec.from_detection(f"hcoll@{version}", external_path=prefix) if version else None
 
     def install(self, spec, prefix):
         raise InstallError(
