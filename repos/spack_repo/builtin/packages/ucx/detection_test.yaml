@@ -1,0 +1,46 @@
+paths:
+# A UCX that is not part of NVIDIA HPC-X: detected as before (one spec, prefix = the usual one)
+- layout:
+  - executables:
+    - "bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.22.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 0"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  results:
+  - spec: "ucx@1.22.0~assertions~backtrace_detail+cma~cuda~dc~debug~dm~gdrcopy~ib_hw_tm~java~knem~logging~mlx5_dv~parameter_checking+rc~rdmacm~rocm~ud+verbs~vfs~xpmem~thread_multiple"
+  platforms: [linux]
+# NVIDIA HPC-X: ucx/ and ucx/mt are detected together
+- layout:
+  - executables:
+    - "hpcx-v2.52-test/hpcx-init.sh"
+    script: |
+      echo "mock"
+  - executables:
+    - "hpcx-v2.52-test/ucx/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 0"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  - executables:
+    - "hpcx-v2.52-test/ucx/mt/bin/ucx_info"
+    script: |
+      case "$1" in
+        -v) echo "# Library version: 1.23.0"; echo "# Configured with: --disable-logging" ;;
+        -b) echo "#define ENABLE_MT                 1"
+            echo "#define HAVE_IB                   1"
+            echo "#define HAVE_TL_RC                1"
+            echo '#define uct_MODULES               ":cma"' ;;
+      esac
+  results:
+  - spec: "ucx@1.23.0~assertions~backtrace_detail+cma~cuda~dc~debug~dm~gdrcopy~ib_hw_tm~java~knem~logging~mlx5_dv~parameter_checking+rc~rdmacm~rocm~ud+verbs~vfs~xpmem~thread_multiple"
+  - spec: "ucx@1.23.0~assertions~backtrace_detail+cma~cuda~dc~debug~dm~gdrcopy~ib_hw_tm~java~knem~logging~mlx5_dv~parameter_checking+rc~rdmacm~rocm~ud+verbs~vfs~xpmem+thread_multiple"
+  platforms: [linux]

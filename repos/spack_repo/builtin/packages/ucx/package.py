@@ -1,11 +1,13 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
+import os
 import re
 import shutil
 
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.hpcx import hpcx_root
 
 from spack.package import *
 
@@ -19,6 +21,7 @@ class Ucx(AutotoolsPackage, CudaPackage):
     git = "https://github.com/openucx/ucx.git"
 
     maintainers("hppritcha")
+    tags = ["hpcx"]
 
     license("BSD-3-Clause")
 
@@ -211,6 +214,49 @@ class Ucx(AutotoolsPackage, CudaPackage):
     }
 
     @classmethod
+    def _hpcx_root(cls, exe):
+        """The root of the NVIDIA HPC-X installation if ``exe`` is the ucx_info of its UCX
+        (<root>/ucx/bin or <root>/ucx/mt/bin), else None. Only these get HPC-X specific
+        detection."""
+        return hpcx_root(os.path.dirname(exe), "ucx/bin", "ucx/mt/bin")
+
+    @classmethod
+    def filter_detected_exes(cls, prefix, exes):
+        """NVIDIA HPC-X has a single-threaded UCX in <root>/ucx and a multi-threaded one in
+        <root>/ucx/mt, and which of them is on PATH depends on the init script that was loaded.
+        Both are detected, whichever of them was found. Nothing changes for other installations."""
+        exes = list(exes)
+        for exe in list(exes):
+            root = cls._hpcx_root(exe)
+            if root is None:
+                continue
+            ucx_dir = join_path(root, "ucx")
+            for flavor in (ucx_dir, join_path(ucx_dir, "mt")):
+                other = join_path(flavor, "bin", "ucx_info")
+                if other not in exes and os.path.isfile(other):
+                    exes.append(other)
+        return exes
+
+    @classmethod
+    def hpcx_spec(cls, root):
+        """Spec string of the UCX of the NVIDIA HPC-X installation in ``root``, as detected by
+        ``spack external find`` ("ucx@1.23.0+thread_multiple"): the multi-threaded one (ucx/mt) if
+        there is one, else the single-threaded one. None if there is no UCX. Other externals refer
+        to it with this string."""
+        for flavor in ("mt", ""):
+            exe = join_path(root, "ucx", flavor, "bin", "ucx_info")
+            if not os.path.isfile(exe):
+                continue
+            version = cls.determine_version(exe)
+            if version:
+                variants, _ = cls.determine_variants([exe], version)[0]
+                threads = (
+                    "+thread_multiple" if "+thread_multiple" in variants else "~thread_multiple"
+                )
+                return f"ucx@{version}{threads}"
+        return None
+
+    @classmethod
     def determine_version(cls, exe):
         output = Executable(exe)("-v", output=str, error=str)
         match = re.search(r"# Library version:\s+(\S+)", output)
@@ -258,9 +304,13 @@ class Ucx(AutotoolsPackage, CudaPackage):
             if version not in ver("1.11.0:"):
                 found.pop("vfs", None)
 
-            results.append(
-                " ".join(("+" if on else "~") + name for name, on in sorted(found.items()))
-            )
+            variants = " ".join(("+" if on else "~") + name for name, on in sorted(found.items()))
+            if cls._hpcx_root(exe) is None:
+                results.append(variants)
+            else:
+                # The two UCX of an HPC-X tree are detected together, so each has its prefix
+                prefix = os.path.dirname(os.path.dirname(exe))
+                results.append((variants, {"prefix": prefix}))
         return results
 
     configure_abs_path = "contrib/configure-release"
