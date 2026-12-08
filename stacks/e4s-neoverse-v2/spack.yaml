@@ -23,8 +23,6 @@ spack:
       require: gcc
     fortran:
       require: gcc
-    binutils:
-      variants: +ld +gold +headers +libiberty ~nls
     blas:
       require:
       - openblas

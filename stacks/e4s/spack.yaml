@@ -31,8 +31,6 @@ spack:
       - openblas +shared
     opengl:
       buildable: false
-    binutils:
-      variants: +ld +gold +headers +libiberty ~nls
     hdf5:
       prefer:
       - +fortran +hl +shared
@@ -43,8 +41,6 @@ spack:
       - ~cuda
       - fabrics=sockets,tcp,udp,rxm
       - target=x86_64_v3
-    libunwind:
-      variants: +pic +xz
     llvm:
       require:
       - ~cuda
@@ -440,6 +436,8 @@ spack:
             - ~cuda
             - +rocm
             - amdgpu_target=gfx90a
+        gl:
+          require: osmesa
         trilinos:
           prefer:
           - +rocm amdgpu_target=gfx90a ~cuda
