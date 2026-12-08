@@ -29,8 +29,6 @@ class TsneCuda(CMakePackage, CudaPackage, PythonExtension):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
-    # No ceiling: with faiss getting a real cuda_arch (see below), builds are clean through
-    # cmake 4.3.3, the highest version tested; no specific break is known beyond it.
     depends_on("cmake@3.20:", type="build")
 
     depends_on("cuda@9:")
@@ -38,8 +36,7 @@ class TsneCuda(CMakePackage, CudaPackage, PythonExtension):
     depends_on("lapack")
     depends_on("gflags@2.2:")
     depends_on("googletest@1.10:", type=("build", "link", "run"))
-    # faiss (also a CudaPackage) must receive a real cuda_arch: with its default cuda_arch=none,
-    # its cmake_args() passes -DCMAKE_CUDA_ARCHITECTURES=none, a literal newer CMake rejects.
+    # Build faiss for the same GPU architectures
     for arch in CudaPackage.cuda_arch_values:
         depends_on(
             f"faiss@1.6.5: +cuda +shared cuda_arch={arch}",
