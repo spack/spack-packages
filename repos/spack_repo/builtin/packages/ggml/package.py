@@ -27,6 +27,8 @@ class GGMLPackageBase(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("git", type="build")
 
     depends_on("blas", when="+blas")
+    # ggml-blas uses pkg-config to find the BLAS headers (except for Apple Accelerate)
+    depends_on("pkgconfig", type="build", when="+blas")
     depends_on("llvm-openmp", when="+openmp platform=darwin %apple-clang")
 
     depends_on("hipblas", when="+rocm")
