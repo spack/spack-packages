@@ -20,7 +20,7 @@ class Icon(AutotoolsPackage):
     git = "https://gitlab.dkrz.de/icon/icon-model.git"
     submodules = True
 
-    maintainers("skosukhin", "Try2Code")
+    maintainers("leclairm", "stelliom")
 
     license("BSD-3-Clause", checked_by="skosukhin")
 

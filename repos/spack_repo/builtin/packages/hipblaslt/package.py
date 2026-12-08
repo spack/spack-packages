@@ -365,6 +365,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             self.define("MSGPACK_DIR", self.spec["msgpack-c"].prefix),
             self.define_from_variant("ADDRESS_SANITIZER", "asan"),
             self.define("BUILD_CLIENTS_TESTS", self.run_tests),
+            self.define("CMAKE_INSTALL_LIBDIR", "lib"),
         ]
         if "auto" not in self.spec.variants["amdgpu_target"]:
             if self.spec.satisfies("@7.1:"):

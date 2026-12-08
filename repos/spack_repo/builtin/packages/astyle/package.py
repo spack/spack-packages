@@ -23,6 +23,7 @@ class Astyle(CMakePackage, MakefilePackage):
 
     license("MIT")
 
+    version("3.6.29", sha256="7330b1277aaf46cafe0df7d3bf06c2a5a93adcae9db4dc3f97c9c0c9751930ae")
     version("3.4.11", sha256="15b22bc6cbc038ccd8cef3804efec02f35c6f2538b75c93bc7f76e4de98aba92")
     version("3.3.1", sha256="246979db8ba82948d2925f823293321617e4a51dcac8719b370b670782e9c57d")
     version("3.2.1", sha256="191576fbd1f4abe55a25769c176da78294ec590f96f27037a4746bda0f84fe60")
@@ -35,6 +36,7 @@ class Astyle(CMakePackage, MakefilePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.8.0:", type="build", when="@3.2.0:")
+    depends_on("cmake@3.10.0:", type="build", when="@3.6.5:")
 
     build_system(conditional("cmake", when="@3.2.0:"), "makefile", default="cmake")
 

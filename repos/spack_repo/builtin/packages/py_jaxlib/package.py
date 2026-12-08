@@ -50,6 +50,9 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     license("Apache-2.0")
     maintainers("adamjstewart", "jonas-eschle", "afzpatel")
 
+    # The GPU plugins import jax, which depends on jaxlib
+    skip_modules = ["jax_plugins"]
+
     version("0.12.1", sha256="be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a")
     version("0.12.0", sha256="341203199c5f331beefb73ecb3a8eec239b44e58aca63c5fdf85b0c97a638b1d")
     version("0.11.2", sha256="12dd77d86ec5a316be6038c9a597a1479bce13c828722a249b022e774b2eff75")
@@ -138,6 +141,8 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("rocm-smi-lib", when="@0.11:0.11.1")
         depends_on("amdsmi", when="@0.11.2:")
         depends_on("libdrm", when="@0.12:")
+        # ar, nm, objcopy etc. of the ROCm crosstool
+        depends_on("binutils", type="build", when="@0.12.1")
         depends_on("numactl", when="@0.12:")
         depends_on("py-nanobind")
 
@@ -252,6 +257,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     )
     # https://github.com/openxla/xla/pull/52224
     # Teach the bzlmod XLA pin to merge TF_ROCM_SYSDEPS_PATHS under lib/rocm_sysdeps.
+    # For 0.12.1 also take the crosstool's binutils directory from GCC_HOST_COMPILER_PREFIX.
     patch("rocm-sysdeps.patch", when="@0.12.0 +rocm")
     patch("rocm-sysdeps-0.12.1.patch", when="@0.12.1 +rocm")
 
@@ -413,8 +419,14 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                         "--bazel_startup_options=--bazelrc=build/rocm/rocm.bazelrc",
                         "--bazel_options=--config=rocm_clang_local",
                         f"--bazel_options=--action_env=PATH={path}",
+                        f"--bazel_options=--host_action_env=PATH={path}",
+                        # local_config_clang reads it from the repository environment
+                        f"--bazel_options=--repo_env=CLANG_COMPILER_PATH={spack_cc}",
                     ]
                 )
+            if spec.satisfies("@0.12.1"):
+                prefix = spec["binutils"].prefix.bin
+                args.append(f"--bazel_options=--repo_env=GCC_HOST_COMPILER_PREFIX={prefix}")
             if spec.satisfies("@0.12:"):
                 # Links pass -fuse-ld=lld, which Bazel does not find on PATH.
                 lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")

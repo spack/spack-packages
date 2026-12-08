@@ -84,6 +84,10 @@ class Rust(Package):
     depends_on("python", type="build")
     depends_on("zlib-api")
 
+    # Apply llvm.build-config to LLD too, for CMAKE_INSTALL_RPATH_USE_LINK_PATH
+    # https://github.com/rust-lang/rust/pull/166819
+    patch("llvm-build-config-lld.patch", when="@1.75:1.101")
+
     # cmake dependency comes from LLVM. Rust has their own fork of LLVM, with tags corresponding
     # to each Rust release, so it's easy to loop through tags and grep for "cmake_minimum_required"
     depends_on("cmake@3.4.3:", type="build", when="@:1.51")
@@ -177,34 +181,6 @@ class Rust(Package):
         ar = which("ar", required=True)
         env.set("AR", ar.path)
 
-        # Manually inject the path of openssl's certs for build
-        # if certs are present on system via Spack or via external
-        # openssl.
-        def get_test_path(p):
-            certs = join_path(p, "cert.pem")
-            if os.path.exists(certs):
-                return certs
-            return None
-
-        # find certs, don't set if no file is found in case
-        # ca-certificates isn't installed
-        certs = None
-        openssl = self.spec["openssl"]
-        if openssl.external:
-            try:
-                output = which("openssl", required=True)("version", "-d", output=str, error=str)
-                openssl_dir = re.match('OPENSSLDIR: "([^"]+)"', output)
-                if openssl_dir:
-                    certs = get_test_path(openssl_dir.group(1))
-            except ProcessError:
-                pass
-
-        if certs is None:
-            certs = get_test_path(join_path(openssl.prefix, "etc/openssl"))
-
-        if certs is not None:
-            env.set("CARGO_HTTP_CAINFO", certs)
-
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
@@ -246,6 +222,8 @@ class Rust(Package):
         # Disable bootstrap LLVM download.
         opts.append("llvm.download-ci-llvm=false")
 
+        opts.append("llvm.build-config.CMAKE_INSTALL_RPATH_USE_LINK_PATH=ON")
+
         # Use vendored resources to perform offline build.
         opts.append("build.vendor=true")
 
@@ -277,6 +255,3 @@ class Rust(Package):
 
     def install(self, spec, prefix):
         python("./x.py", "install", "-j", str(make_jobs))
-
-    # known issue: https://github.com/rust-lang/rust/issues/132604
-    unresolved_libraries = ["libz.so.*"]

@@ -139,6 +139,8 @@ class Amdsmi(ROCmLibrary, CMakePackage):
         args = []
         args.append(self.define("BUILD_TESTS", "ON"))
         args.append("-DCMAKE_INSTALL_LIBDIR=lib")
+        if self.spec.satisfies("@10.1:"):
+            args.append(self.define("AMDSMI_SYSTEM_PYTHON_SITELIB", python_purelib))
         return args
 
     @classmethod
