@@ -14,7 +14,7 @@ class PyElecsolver(PythonPackage):
     pypi = "ElecSolver/elecsolver-2.0.1.tar.gz"
 
     maintainers("williampiat3")
- 
+
     version("2.2.2", sha256="ff98a0e72162c88b78b27b0aadef510cf7f9935e877acf66be59de7c97171e85")
     version("2.2.1", sha256="49c2bc6d30b2bc969012e155c101e43134a0a74652458e2aff658f25df627c7d")
     version("2.2.0", sha256="dbd5ba1ce2fff58e28a154a725a4a5574eb2bbb3cca07dda15fce0363eeedc1f")
