@@ -45,6 +45,12 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
     maintainers("adamjstewart", "aweits", "afzpatel")
     tags = ["e4s"]
 
+    version(
+        "2.22.0-rocm-enhanced",
+        git="https://github.com/ROCm/tensorflow-upstream.git",
+        branch="r2.22-rocm-enhanced",
+        commit="2f92135d10db4fcac0d372279ba2a96ee1dfd8f1",
+    )
     version("2.22.0", sha256="9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91")
     version(
         "2.21.0-rocm-enhanced",
@@ -369,6 +375,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         depends_on("hipblaslt", when="@2.20:")
         depends_on("rocsparse", when="@2.21:")
         depends_on("rocprofiler-sdk", when="@2.21:")
+        depends_on("amdsmi", when="@2.22:")
         for pkg_dep in rocm_dependencies:
             depends_on(f"{pkg_dep}@6.0:", when="@2.14:")
             depends_on(f"{pkg_dep}@:6.3", when="@:2.18")
@@ -418,6 +425,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "2.18.0-rocm-enhanced",
         "2.20.0-rocm-enhanced",
         "2.21.0-rocm-enhanced",
+        "2.22.0-rocm-enhanced",
     ]
     rocm_conflicts = [
         ":2.7.4-a",
@@ -427,7 +435,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "2.16.1-z:2.18.0-a",
         "2.18.0-z:2.20.0-a",
         "2.20.0-z:2.21.0-a",
-        "2.21.0-z:",
+        "2.21.0-z:2.22.0-a",
+        "2.22.0-z:",
     ]
 
     conflicts("~rocm", when=f"@{','.join(rocm_versions)}")
@@ -746,6 +755,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
                         "hsa-rocr-dev",
                         "rocminfo",
                         "rocsparse",
+                        "amdsmi",
                     ]
                     for pkg_dep in transitive_rocm_dependencies:
                         if self.spec.satisfies(f"^{pkg_dep}"):
@@ -753,6 +763,13 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
                     for pkg_dep in rocm_dependencies:
                         env.prepend_path("TF_ROCM_MULTIPLE_PATHS", spec[pkg_dep].prefix)
                     env.prune_duplicate_paths("TF_ROCM_MULTIPLE_PATHS")
+                    if spec.satisfies("@2.22.0:"):
+                        # XLA is not compatible with multiple ROCm paths if a singular
+                        # ROCM_PATH is set. The HIPCC flags also pass --rocm-path, so unset
+                        # them as well.
+                        env.unset("HIPCC_COMPILE_FLAGS_APPEND")
+                        env.unset("HIPCC_LINK_FLAGS_APPEND")
+                        env.unset("ROCM_PATH")
         else:
             env.set("TF_NEED_ROCM", "0")
 
@@ -1060,7 +1077,16 @@ toolchain(
                 args.append("--config=cuda_wheel")
 
         if "+rocm" in spec:
-            args.append("--config=rocm")
+            if spec.satisfies("@2.22.0:"):
+                args.append("--config=rocm_clang_local")
+                # Enable resolution so the ROCm crosstool wrapper (hipcc) is used.
+                args.append("--incompatible_enable_cc_toolchain_resolution")
+                # Links pass -fuse-ld=lld, which Bazel does not find on PATH.
+                lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")
+                args.append(f"--host_linkopt=-fuse-ld={lld}")
+                args.append(f"--linkopt=-fuse-ld={lld}")
+            else:
+                args.append("--config=rocm")
 
         if "~aws" in spec:
             args.append("--config=noaws")
