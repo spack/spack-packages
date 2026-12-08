@@ -19,6 +19,7 @@ class Nss(MakefilePackage):
 
     license("MPL-2.0")
 
+    version("3.134", sha256="bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50")
     version("3.87", sha256="68a1894496d3d158babc75f8a5dda3f55b7c1560573936e3b101a10fa4ac152d")
     version("3.75", sha256="fd571507827284644f4dd522a032acda2286835f6683ed22a1c2d3878cc58582")
     version("3.73", sha256="566d3a68da9b10d7da9ef84eb4fe182f8f04e20d85c55d1bf360bb2c0096d8e5")
@@ -27,6 +28,7 @@ class Nss(MakefilePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("nspr@4.24:")
+    depends_on("nspr@4.41:", when="@3.134:")
     depends_on("sqlite")
     depends_on("zlib-api")
 

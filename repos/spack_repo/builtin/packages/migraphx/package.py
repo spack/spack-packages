@@ -22,9 +22,15 @@ class Migraphx(ROCmLibrary, CMakePackage):
     maintainers("srekolam", "renjithravindrankannath", "afzpatel")
     libraries = ["libmigraphx"]
 
-    rocm_url_map = [(None, "https://github.com/ROCm/AMDMIGraphX/archive/rocm-{0}.tar.gz")]
+    rocm_url_map = [
+        ("7.14.0", "https://github.com/ROCm/AMDMIGraphX/archive/rocm-{1}.{2}.tar.gz"),
+        (None, "https://github.com/ROCm/AMDMIGraphX/archive/rocm-{1}.{2}.tar.gz"),
+    ]
 
     license("MIT")
+    version("10.1.0", sha256="4d2bae69bbd1748bbbdc2030ee49285b48438cd3820418e465a5fec06c364c4a")
+    version("10.0.0", sha256="f4e3e60230455f5c6edadf33b74b365640d958c70dde95ae6746814d3a5a1b56")
+    version("7.14.0", sha256="9798b091a9660d5e7a889087956684416c43dabc4f315fd8937590b00d35034d")
     version(
         "7.13.0", branch="release/rocm-rel-7.13", commit="f066712b04f87e927217edee3fc630e856787eb2"
     )
@@ -86,7 +92,13 @@ class Migraphx(ROCmLibrary, CMakePackage):
         when="@6.0",
     )
     patch("0003-add-half-include-directory-migraphx-6.0.patch", when="@6.0:7.2")
-    patch("0007-disable-mlir-for-7.13.patch", when="@7.13:")
+    patch("0007-disable-mlir-for-7.13.patch", when="@7.13")
+    patch(
+        "https://github.com/ROCm/AMDMIGraphX/commit/ea9f87af094d110f2d92ad181e629cc909ecdea1.patch?full_index=1",
+        sha256="0da7dcd198f114eb6f76646a8803524feb3c4bf4e928d2faddd2cdf2bb4cac8e",
+        when="@7.14",
+        reverse=True,
+    )
 
     depends_on("cmake@3.5:", type="build")
     depends_on("protobuf", type="link")
@@ -128,13 +140,18 @@ class Migraphx(ROCmLibrary, CMakePackage):
         "7.2.1",
         "7.2.3",
         "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"rocm-cmake@{ver}:", type="build", when=f"@{ver}")
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"llvm-amdgpu@{ver}", when=f"@{ver}")
-        for tgt in itertools.chain(["auto"], amdgpu_targets):
-            depends_on(f"rocblas@{ver} amdgpu_target={tgt}", when=f"@{ver} amdgpu_target={tgt}")
-            depends_on(f"miopen-hip@{ver} amdgpu_target={tgt}", when=f"@{ver} amdgpu_target={tgt}")
+        depends_on(f"rocblas@{ver}", when=f"@{ver}")
+        depends_on(f"miopen-hip@{ver}", when=f"@{ver}")
+    for tgt in itertools.chain(["auto"], amdgpu_targets):
+        depends_on(f"rocblas amdgpu_target={tgt}", when=f"amdgpu_target={tgt}")
+        depends_on(f"miopen-hip amdgpu_target={tgt}", when=f"amdgpu_target={tgt}")
 
     for ver in ["6.0.0", "6.0.2", "6.1.0", "6.1.1", "6.1.2", "6.2.0", "6.2.1", "6.2.4"]:
         depends_on(f"rocmlir@{ver}", when=f"@{ver}")
@@ -174,10 +191,30 @@ class Migraphx(ROCmLibrary, CMakePackage):
         "7.2.1",
         "7.2.3",
         "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
-        for tgt in itertools.chain(["auto"], amdgpu_targets):
-            depends_on(f"hipblas@{ver} amdgpu_target={tgt}", when=f"@{ver} amdgpu_target={tgt}")
-            depends_on(f"hipblaslt@{ver} amdgpu_target={tgt}", when=f"@{ver} amdgpu_target={tgt}")
+        depends_on(f"hipblas@{ver}", when=f"@{ver}")
+        depends_on(f"hipblaslt@{ver}", when=f"@{ver}")
+    for tgt in itertools.chain(["auto"], amdgpu_targets):
+        depends_on(f"hipblas amdgpu_target={tgt}", when=f"@6.3.0: amdgpu_target={tgt}")
+        depends_on(f"hipblaslt amdgpu_target={tgt}", when=f"@6.3.0: amdgpu_target={tgt}")
+
+    def patch(self):
+        # rocm_add_version_resource is not available in rocm-cmake 10.0.0+
+        # Comment out all calls to this function
+        if self.spec.satisfies("@10.0:"):
+            filter_file(
+                r"^(\s*)rocm_add_version_resource\(",
+                r"\1#rocm_add_version_resource(",
+                "src/CMakeLists.txt",
+                "src/api/CMakeLists.txt",
+                "src/driver/CMakeLists.txt",
+                "src/onnx/CMakeLists.txt",
+                "src/targets/gpu/CMakeLists.txt",
+                "src/targets/gpu/hiprtc/CMakeLists.txt",
+            )
 
     @property
     def cmake_python_hints(self):
