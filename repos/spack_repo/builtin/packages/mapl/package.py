@@ -394,7 +394,7 @@ class Mapl(CMakePackage):
     depends_on("cmake@3.23:", type="build", when="@2.50")
     depends_on("cmake@3.17:", type="build", when="@:2.49")
     depends_on("mpi")
-    depends_on("hdf5")
+    depends_on("hdf5 +fortran +hl +mpi")
     depends_on("netcdf-c")
     depends_on("netcdf-c +zstd", when="+zstd")
     depends_on("netcdf-fortran")
