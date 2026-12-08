@@ -15,7 +15,6 @@ from spack_repo.builtin.build_systems.rocm import ROCmPackage
 from spack.package import *
 
 rocm_dependencies = [
-    "hip",
     "rocrand",
     "rocblas",
     "rocfft",
@@ -23,16 +22,12 @@ rocm_dependencies = [
     "rccl",
     "hipsparse",
     "rocprim",
-    "hsa-rocr-dev",
-    "rocminfo",
     "hipsolver",
     "hiprand",
     "rocsolver",
     "hipsolver",
     "hipblas",
     "hipcub",
-    "rocm-core",
-    "roctracer-dev",
     "miopen-hip",
 ]
 
@@ -46,9 +41,16 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
     import_modules = ["tensorflow"]
 
     license("Apache-2.0")
-    maintainers("adamjstewart", "aweits")
+    maintainers("adamjstewart", "aweits", "afzpatel")
     tags = ["e4s"]
 
+    version("2.22.0", sha256="9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91")
+    version(
+        "2.21.0-rocm-enhanced",
+        git="https://github.com/ROCm/tensorflow-upstream.git",
+        branch="r2.21-rocm-enhanced",
+        commit="a0926cc4477566dc609ca341f5275ac9c4005f86",
+    )
     version("2.21.0", sha256="ef3568bb4865d6c1b2564fb5689c19b6b9a5311572cd1f2ff9198636a8520921")
     version(
         "2.20.0-rocm-enhanced",
@@ -221,7 +223,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
     with default_args(type=("build", "run")):
         # Python support based on wheel availability
-        depends_on("python@3.10:3.13", when="@2.21:")
+        depends_on("python@3.10:3.14", when="@2.22:")
+        depends_on("python@3.10:3.13", when="@2.21")
         depends_on("python@3.9:3.13", when="@2.20")
         depends_on("python@3.9:3.12", when="@2.16:2.19")
         depends_on("python@3.9:3.11", when="@2.14:2.15")
@@ -359,7 +362,10 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
     with when("+rocm"):
         depends_on("llvm-amdgpu")
+        depends_on("roctracer-dev", when="@:2.20")
         depends_on("hipblaslt", when="@2.20:")
+        depends_on("rocsparse", when="@2.21:")
+        depends_on("rocprofiler-sdk", when="@2.21:")
         for pkg_dep in rocm_dependencies:
             depends_on(f"{pkg_dep}@6.0:", when="@2.14:")
             depends_on(f"{pkg_dep}@:6.3", when="@:2.18")
@@ -408,6 +414,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "2.16.1-rocm-enhanced",
         "2.18.0-rocm-enhanced",
         "2.20.0-rocm-enhanced",
+        "2.21.0-rocm-enhanced",
     ]
     rocm_conflicts = [
         ":2.7.4-a",
@@ -416,7 +423,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "2.14-z:2.16.1-a",
         "2.16.1-z:2.18.0-a",
         "2.18.0-z:2.20.0-a",
-        "2.20.0-z:",
+        "2.20.0-z:2.21.0-a",
+        "2.21.0-z:",
     ]
 
     conflicts("~rocm", when=f"@{','.join(rocm_versions)}")
@@ -436,6 +444,17 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
     conflicts("%clang@:15", when="@2.18:")
     # https://github.com/tensorflow/tensorflow/issues/62416
     conflicts("%clang@17:", when="@:2.14")
+
+    # https://github.com/bazelbuild/bazel/issues/31381
+    # https://github.com/llvm/llvm-project/pull/223362
+    patch("llvm-mirror.patch", when="@2.21.0")
+
+    # https://github.com/tensorflow/tensorflow/issues/111876
+    patch(
+        "https://github.com/tensorflow/tensorflow/pull/128220.patch?full_index=1",
+        sha256="c8e7001fe05d14956f171b129fcc625f3ddfcf4552577535c09171ea20b9bd90",
+        when="@2.21",
+    )
 
     # https://github.com/tensorflow/tensorflow/issues/103590
     patch(
@@ -457,6 +476,13 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         "https://github.com/tensorflow/tensorflow/pull/99046.patch?full_index=1",
         sha256="2912121c181de1a695f1ee791cf94f8d71fca4955e8095e506e814d07eac5825",
         when="@2.20",
+    )
+
+    # https://github.com/tensorflow/tensorflow/pull/125229
+    patch(
+        "https://github.com/tensorflow/tensorflow/commit/4a8dbbe3ae35c2ad269642bf38c3eb3719e34b7b.patch?full_index=1",
+        sha256="93ba3cc8963694924078317e28b7a41d388abf51047b7d2e54c45d3f61a8ba4d",
+        when="@2.20 %cxx=gcc",
     )
 
     # https://github.com/spack/spack/issues/49958
@@ -701,6 +727,15 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
                         "comgr",
                         "aqlprofile",
                         "hsa-amd-aqlprofile",
+                        "hipblaslt",
+                        "rocprofiler-sdk",
+                        "roctracer-dev",
+                        "hip",
+                        "rocm-core",
+                        "roctracer-dev",
+                        "hsa-rocr-dev",
+                        "rocminfo",
+                        "rocsparse",
                     ]
                     for pkg_dep in transitive_rocm_dependencies:
                         if self.spec.satisfies(f"^{pkg_dep}"):
@@ -918,10 +953,22 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
             after = spec["llvm-amdgpu"].prefix.bin.clang
             filter_file(before, after, ".bazelrc")
 
-        # Support for host_copt customization on macOS arm64 seems to be broken?
-        # https://github.com/tensorflow/tensorflow/issues/111876
-        if spec.satisfies("@2.21: platform=darwin target=aarch64:"):
-            filter_file("build:opt --host_copt=.*", "", ".tf_configure.bazelrc")
+            # https://github.com/google/highway/issues/2705
+            # Highway 1.3.0 cannot compile newer CPU targets correctly with Clang 22+.
+            # Disable targets that require instructions newer than the selected CPU.
+            if spec.satisfies("@2.21 ^llvm-amdgpu@7.2:"):
+                if spec.satisfies("target=zen2"):
+                    disabled_targets = (
+                        "HWY_AVX3|HWY_AVX3_DL|HWY_AVX3_ZEN4|HWY_AVX3_SPR|HWY_AVX10_2"
+                    )
+                elif spec.satisfies("target=skylake_avx512"):
+                    disabled_targets = "HWY_AVX3_SPR|HWY_AVX10_2"
+                else:
+                    disabled_targets = None
+
+                if disabled_targets:
+                    with open(".tf_configure.bazelrc", mode="a") as f:
+                        f.write(f"build --copt=-DHWY_DISABLED_TARGETS=({disabled_targets})\n")
 
     def build(self, spec, prefix):
         # Bazel needs the directory to exist on install
@@ -1026,10 +1073,10 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
             )
             with working_dir(buildpath):
                 wheel = glob.glob("*.whl")[0]
-                pip(*PythonPipBuilder.std_args(self), f"--prefix={self.prefix}", wheel)
+                pip(*PythonPipBuilder.std_args(), f"--prefix={self.prefix}", wheel)
         else:
             buildpath = join_path(self.stage.source_path, "spack-build")
             with working_dir(buildpath):
-                pip(*PythonPipBuilder.std_args(self), f"--prefix={self.prefix}", ".")
+                pip(*PythonPipBuilder.std_args(), f"--prefix={self.prefix}", ".")
 
         remove_linked_tree(tmp_path)

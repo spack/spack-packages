@@ -6,6 +6,7 @@ import os
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+from spack_repo.builtin.packages.mdspan.package import Mdspan
 
 from spack.package import *
 
@@ -22,12 +23,15 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     test_requires_compiler = True
 
-    maintainers("cedricchevalier19", "nmm0", "lucbv", "tpadioleau")
+    maintainers("cedricchevalier19", "nmm0", "lucbv", "tpadioleau", "JBludau")
 
     license("Apache-2.0 WITH LLVM-exception")
 
     version("develop", branch="develop")
 
+    version("5.3.0", sha256="f1875cacec93d4d4cbd6f391a38994abb67ccffea5ecee2b4be7a8191941ef88")
+    version("5.2.2", sha256="d6557aaef39302282a15f9c770433d1fcdf4e961dfd6d9ed726b9d0d0f546b9f")
+    version("5.2.1", sha256="3f754c99aa6130b1dd6520d904db7b2fd44ed618cd91e0dfd921956f23f6812d")
     version("5.2.0", sha256="54993e0682d80b78939bbf260490f8cf31428bb883c0309961369997f15d94df")
     version("5.1.1", sha256="8bdbee0f0ac383436743ad8a9e3e928705b34b31a25a92dc5179c52a3aa98519")
     version("5.1.0", sha256="7bdbdfc88033ed7d940c7940ed8919e1f2b78a9656c69276beb76ad45c41ec4e")
@@ -110,13 +114,18 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("cmake@3.16:", type="build")
     depends_on("cmake@3.22:", type="build", when="@5:")
     depends_on("cmake@3.25.2:", type="build", when="@5: +cuda +cmake_lang")
+    depends_on("which", type="run", when="@4.5:")
     conflicts("^cmake@3.28", when="@:4.2.01 +cuda")
     conflicts("^cuda@13:", when="@:4.7.0")
+
+    depends_on("googletest@1.14:1", type="test", when="@5:")
+    depends_on("googletest +gmock", type="test", when="@5.4:")
 
     # device : (default value, when clause, description)
     devices_variants = {
         "cuda": [False, None, "Whether to build CUDA backend"],
         "openmp": [False, None, "Whether to build OpenMP backend"],
+        "openacc": [False, None, "Whether to build OpenACC backend"],
         "threads": [False, None, "Whether to build the C++ threads backend"],
         "serial": [False, None, "Whether to build serial backend"],
         "rocm": [False, None, "Whether to build HIP backend"],
@@ -126,6 +135,9 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     requires(
         "+serial", when="~hpx ~openmp ~threads", msg="Kokkos requires at least one host backend"
     )
+    requires("~cuda~rocm~sycl", when="+openacc", msg="Can not mix other GPU backends with OpenACC")
+    # only NVHPC compilers are currently supported
+    requires("%cxx=nvhpc", when="+openacc")
 
     tpls_variants = {
         "hpx": [False, None, "Whether to enable the HPX library"],
@@ -157,7 +169,6 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "deprecated_code": [False, "@:4", "Whether to enable deprecated code"],
         "hpx_async_dispatch": [False, "@:4", "Whether HPX supports asynchronous dispath"],
         "tuning": [False, None, "Create bindings for tuning tools"],
-        "tests": [False, None, "Build for tests"],
     }
 
     conflicts("~debug_dualview_modify_check", when="@4.7:")  # always enable from 4.7.00
@@ -167,6 +178,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "armv8.1a": ("ARMV81", None),
         "armv8.4a": ("ARMV84", "@4.7.00:"),
         "neoverse_v2": ("ARMV9_GRACE", "@4.7.04:4,5.1:"),
+        "olympus": ("ARMV9_VERA", "@5.3:"),
         "u74mc": ("RISCV_U74MC", "@4.7.00:"),
         "a64fx": ("A64FX", None),
         "thunderx2": ("ARMV8_THUNDERX2", None),
@@ -226,6 +238,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "90": ("hopper90", None),
         "100": ("blackwell100", "@4.7.00:"),
         "103": ("blackwell103", "@5.1.0:"),
+        "107": ("rubin107", "@5.3:"),
         "120": ("blackwell120", "@4.7.00:"),
         "121": ("blackwell121", "@5.1.0:"),
     }
@@ -233,15 +246,16 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("+cuda", when="cuda_arch=none")
 
     # Kokkos support only one cuda_arch at a time
-    variant(
-        "cuda_arch",
-        description="CUDA architecture",
-        values=("none",) + CudaPackage.cuda_arch_values,
-        default="none",
-        multi=False,
-        sticky=True,
-        when="+cuda",
-    )
+    for cond in ("+cuda", "+openacc"):
+        variant(
+            "cuda_arch",
+            description="CUDA architecture",
+            values=("none",) + CudaPackage.cuda_arch_values,
+            default="none",
+            multi=False,
+            sticky=True,
+            when=cond,
+        )
 
     # Since Kokkos supports only one amdgpu_target at a time, the multi-value property is disabled.
     variant(
@@ -255,40 +269,48 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     )
 
     # amdgpu_target : (cmake_arch_option, condition)
-    amdgpu_arch_map = {
-        "gfx900": ("vega900", None),
-        "gfx906": ("vega906", None),
-        "gfx908": ("vega908", None),
-        "gfx90a": ("vega90A", None),
+    _amdgpu_arch_map = {
+        "gfx900": ("vega900", "@3.7.02"),
+        "gfx906": (lambda spec: "amd_gfx906" if spec.satisfies("@4.2:") else "vega906", None),
+        "gfx908": (lambda spec: "amd_gfx908" if spec.satisfies("@4.2:") else "vega908", None),
+        "gfx90a": (lambda spec: "amd_gfx90a" if spec.satisfies("@4.2:") else "vega90A", None),
         "gfx940": ("amd_gfx940", "@4.3.00:"),
-        "gfx942": ("amd_gfx942", "@4.2.00:"),
+        "gfx942": (
+            lambda spec: "amd_gfx942_apu" if spec.satisfies("+apu") else "amd_gfx942",
+            "@4.2.00:",
+        ),
         "gfx950": ("amd_gfx950", "@5.1.0:"),
-        "gfx1030": ("navi1030", None),
-        "gfx1100": ("navi1100", "@4.1.00:"),
+        "gfx1030": (lambda spec: "amd_gfx1030" if spec.satisfies("@4.2:") else "navi1030", None),
+        "gfx1100": (
+            lambda spec: "amd_gfx1100" if spec.satisfies("@4.2:") else "navi1100",
+            "@4.1.00:",
+        ),
         "gfx1101": ("amd_gfx1101", "@5.2.0:"),
         "gfx1103": ("amd_gfx1103", "@4.5.00:"),
         "gfx1151": ("amd_gfx1151", "@5.2.0:"),
         "gfx1152": ("amd_gfx1152", "@5.2.0:"),
         "gfx1201": ("amd_gfx1201", "@5.0.0:"),
     }
-    amdgpu_apu_arch_map = {"gfx942": ("amd_gfx942_apu", "@4.5.00:")}
+    # Unmapped amdgpu_targets:
+    # ("hygon_gfx936", "@5.3.0:")
+    _supported_amdgpu_apu_archs = ["gfx942"]
     amd_support_conflict_msg = (
         "{0} is not supported; "
-        "Kokkos supports the following AMD GPU targets: " + ", ".join(amdgpu_arch_map.keys())
+        "Kokkos supports the following AMD GPU targets: " + ", ".join(_amdgpu_arch_map.keys())
     )
     # FIXME we should revisit this. More archs have unified memory via HMM,
     # only the APU has unified physical memory
     amd_apu_support_conflict_msg = (
-        "{0} is not supported; "
+        "{0} is not supported as an APU; "
         "Kokkos supports the following AMD GPU targets with unified memory: "
-        + ", ".join(amdgpu_apu_arch_map.keys())
+        + ", ".join(_supported_amdgpu_apu_archs)
     )
     for arch in ROCmPackage.amdgpu_targets:
-        if arch not in amdgpu_arch_map:
+        if arch not in _amdgpu_arch_map:
             conflicts(
                 "+rocm", when=f"amdgpu_target={arch}", msg=amd_support_conflict_msg.format(arch)
             )
-        if arch not in amdgpu_apu_arch_map:
+        if arch not in _supported_amdgpu_apu_archs:
             conflicts(
                 "+rocm+apu",
                 when=f"amdgpu_target={arch}",
@@ -305,6 +327,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "intel_dg2": "@4.7.00:",
         "intel_xehp": None,
         "intel_pvc": None,
+        "intel_bmg": "@5.3:",
     }
     variant(
         "intel_gpu_arch",
@@ -322,6 +345,10 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("rocthrust", when="@4.3: +rocm")
     depends_on("llvm-openmp", when="+openmp %apple-clang")
 
+    # Lockstep for each minor version (ignore patch version as they may not exist in mdspan)
+    for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
+        depends_on(f"mdspan@{v}", when=f"@{v}")
+
     for opt, (dflt, when, desc) in options_variants.items():
         variant(opt, default=dflt, description=desc, when=when)
 
@@ -336,7 +363,6 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("kokkos-nvcc-wrapper@develop", when="@develop+wrapper")
     conflicts("+wrapper", when="~cuda")
     conflicts("+wrapper", when="+cmake_lang")
-    requires("%clang", "%cce", "+cmake_lang", policy="any_of", when="~wrapper+cuda")
 
     # TODO new major: update c++ std
     with default_args(multi=False, description="C++ standard"):
@@ -399,13 +425,13 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     # Filter spack-generated files that may include links to the
     # spack compiler wrappers
     filter_compiler_wrappers("kokkos_launch_compiler", relative_root="bin")
-    filter_compiler_wrappers(
-        "KokkosConfigCommon.cmake", relative_root=os.path.join("lib64", "cmake", "Kokkos")
-    )
+    for libdir in ("lib", "lib64"):
+        filter_compiler_wrappers(
+            "KokkosConfigCommon.cmake", relative_root=os.path.join(libdir, "cmake", "Kokkos")
+        )
 
     # sanity check
     sanity_check_is_file = [
-        join_path("include", "KokkosCore_config.h"),
         join_path("include", "Kokkos_Core.hpp"),
     ]
     sanity_check_is_dir = ["bin", "include"]
@@ -429,6 +455,26 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
             return None
         return microarch
 
+    @classmethod
+    def get_amd_arch_name(cls, amdgpu_target, kokkos_spec):
+        """Get the Kokkos arch name for a Spack amdgpu_target"""
+        if amdgpu_target != "none":
+            if amdgpu_target in cls._amdgpu_arch_map:
+                arch_name_or_fun, cond = cls._amdgpu_arch_map[amdgpu_target]
+
+                if cond and not kokkos_spec.satisfies(cond):
+                    raise SpackError(f"Unsupported AMD GPU target: {amdgpu_target}")
+
+                return (
+                    arch_name_or_fun(kokkos_spec)
+                    if callable(arch_name_or_fun)
+                    else arch_name_or_fun
+                )
+            else:
+                # Note that conflict declarations should prevent
+                # choosing an unsupported AMD GPU target
+                raise SpackError(f"Unsupported AMD GPU target: {amdgpu_target}")
+
     def append_args(self, cmake_prefix, cmake_options, spack_options):
         variant_to_cmake_option = {"rocm": "hip"}
         for variant_name in cmake_options:
@@ -443,8 +489,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     def kokkos_cxx(self) -> str:
         if self.spec.satisfies("+wrapper"):
             return self["kokkos-nvcc-wrapper"].kokkos_cxx
-        # Assumes build-time globals have been set already
-        return spack_cxx
+        return self["cxx"].cxx
 
     def cmake_args(self):
         spec = self.spec
@@ -469,7 +514,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
             )
 
         spack_microarches = []
-        if spec.satisfies("+cuda"):
+        if spec.satisfies("+cuda") or spec.satisfies("+openacc"):
             cuda_arch = spec.variants["cuda_arch"].value
             if cuda_arch != "none":
                 kokkos_arch_name, cond = self.spack_cuda_arch_map[cuda_arch]
@@ -485,21 +530,9 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
         if spec.satisfies("+rocm"):
             amdgpu_target = spec.variants["amdgpu_target"].value
-            if amdgpu_target != "none":
-                if amdgpu_target in self.amdgpu_arch_map:
-                    if spec.satisfies("+apu") and amdgpu_target in self.amdgpu_apu_arch_map:
-                        kokkos_arch_name, cond = self.amdgpu_apu_arch_map[amdgpu_target]
-                    else:
-                        kokkos_arch_name, cond = self.amdgpu_arch_map[amdgpu_target]
-
-                    if cond and not self.spec.satisfies(cond):
-                        raise SpackError(f"Unsupported AMD GPU target: {amdgpu_target}")
-
-                    spack_microarches.append(kokkos_arch_name)
-                else:
-                    # Note that conflict declarations should prevent
-                    # choosing an unsupported AMD GPU target
-                    raise SpackError(f"Unsupported AMD GPU target: {amdgpu_target}")
+            amd_arch_name = self.get_amd_arch_name(amdgpu_target, spec)
+            if amd_arch_name:
+                spack_microarches.append(amd_arch_name)
 
         if self.spec.variants["intel_gpu_arch"].value != "none":
             intel_gpu_arch = self.spec.variants["intel_gpu_arch"].value
@@ -512,6 +545,8 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
         for arch in spack_microarches:
             options.append(self.define("Kokkos_ARCH_" + arch.upper(), True))
+
+        options.append(self.define("Kokkos_ENABLE_TESTS", self.run_tests))
 
         self.append_args("ENABLE", self.devices_variants.keys(), options)
         self.append_args("ENABLE", self.options_variants.keys(), options)
@@ -575,6 +610,9 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         # TODO deprecation v4: remove
         if self.version == Version("4.7.00"):
             options.append(self.define("Kokkos_ENABLE_IMPL_VIEW_LEGACY", True))
+
+        if self.spec.satisfies("@5.3:"):
+            options.append(self.define("Kokkos_ENABLE_MDSPAN_EXTERNAL", True))
 
         # Remove duplicate options
         return dedupe(options)

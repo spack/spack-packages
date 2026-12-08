@@ -24,15 +24,37 @@ class PyKeras(PythonPackage):
     license("Apache-2.0")
     maintainers("adamjstewart")
 
-    version("3.15.1", sha256="92ae7c1dd7f61041953dc2d42253181ee099086f0b58ae36fcf98147a6f08a29")
-    version("3.15.0", sha256="0123749ac2a704d63f691994b18e432e006cb8ae910cc0ea7035d777aed9c00d")
-    version("3.14.1", sha256="ef479173102ad29db89b53c232efdc3fb5ad57c28bc27ead59f3e78a1eecd05b")
-    version("3.14.0", sha256="86fcf8249a25264a566ac393c287c7ad657000e5e62615dcaad4b3472a17aeda")
-    version("3.13.2", sha256="62f0123488ac87c929c988617e14f293f7bc993811837d08bb37eff77adc85a9")
-    version("3.12.4", sha256="4b192bc123854d5b70ccd07c79a77119fe20deb79ddd02c4c73f821bd838b1b3")
-    version("3.12.3", sha256="02a3c57d1019f67f1c006fe3333cd5f0c2d38c3f82321b8ebe5929f23b1734cf")
-    version("3.12.2", sha256="e19c7c7f8f2a81e44d4f203e567731a15a270d8ef351060982b45a1fafdf3fce")
+    version("3.16.0", sha256="508d8d8ac8a98f5929b7dcca6612337605e04a81e51ded3418ae19e463ab02c0")
     with default_args(deprecated=True):
+        # https://github.com/keras-team/keras/security/advisories/GHSA-h9wx-xjg7-vr2f
+        version(
+            "3.15.1", sha256="92ae7c1dd7f61041953dc2d42253181ee099086f0b58ae36fcf98147a6f08a29"
+        )
+        # CVE-2026-12484: https://huntr.com/bounties/ab14df49-13b5-4442-b754-3189430bfa28
+        version(
+            "3.15.0", sha256="0123749ac2a704d63f691994b18e432e006cb8ae910cc0ea7035d777aed9c00d"
+        )
+        version(
+            "3.14.1", sha256="ef479173102ad29db89b53c232efdc3fb5ad57c28bc27ead59f3e78a1eecd05b"
+        )
+        version(
+            "3.12.4", sha256="4b192bc123854d5b70ccd07c79a77119fe20deb79ddd02c4c73f821bd838b1b3"
+        )
+        version(
+            "3.12.3", sha256="02a3c57d1019f67f1c006fe3333cd5f0c2d38c3f82321b8ebe5929f23b1734cf"
+        )
+        # https://advisories.gitlab.com/pypi/keras/CVE-2026-12480/
+        # https://advisories.gitlab.com/pypi/keras/CVE-2026-9335/
+        version(
+            "3.14.0", sha256="86fcf8249a25264a566ac393c287c7ad657000e5e62615dcaad4b3472a17aeda"
+        )
+        version(
+            "3.13.2", sha256="62f0123488ac87c929c988617e14f293f7bc993811837d08bb37eff77adc85a9"
+        )
+        version(
+            "3.12.2", sha256="e19c7c7f8f2a81e44d4f203e567731a15a270d8ef351060982b45a1fafdf3fce"
+        )
+        # CVE-2026-1462: https://huntr.com/bounties/7e78d6f1-6977-4300-b595-e81bdbda331c
         # https://www.cvedetails.com/cve/CVE-2026-1669/
         version(
             "3.13.1", sha256="670c726dfc9c357fe7ae5ef1c15d8f61ee7fbb40ae9a091a458ec6444a772480"
@@ -130,12 +152,15 @@ class PyKeras(PythonPackage):
         version("2.2.1", sha256="0d3cb14260a3fa2f4a5c4c9efa72226ffac3b4c50135ba6edaf2b3d1d23b11ee")
         version("2.2.0", sha256="5b8499d157af217f1a5ee33589e774127ebc3e266c833c22cb5afbb0ed1734bf")
 
+    # keras/src/backend/config.py
+    # TODO: add mlx backend (keras 3.16+)
     # TODO: add openvino backend (keras 3.8+)
+    # TODO: add paddle backend (keras 3.16+)
     variant(
         "backend",
         default="tensorflow",
         description="Backend library. Set KERAS_BACKEND with first value.",
-        values=["tensorflow", "jax", "torch"],
+        values=["jax", "numpy", "tensorflow", "torch"],
         multi=True,
         when="@3:",
     )
@@ -146,6 +171,8 @@ class PyKeras(PythonPackage):
         depends_on("py-setuptools")
 
     with default_args(type=("build", "run")):
+        # https://github.com/keras-team/keras/releases/tag/v3.15.1
+        depends_on("python@:3.13", when="@:3.15.0")
         depends_on("python@3.11:", when="@3.13:")
         depends_on("python@3.10:", when="@3.11:")
         depends_on("python@3.9:", when="@3:")
@@ -161,17 +188,25 @@ class PyKeras(PythonPackage):
 
     # https://github.com/keras-team/keras#backend-compatibility-table
     with default_args(type="run"):
+        with when("backend=jax"):
+            depends_on("py-jax@0.4.20:", when="@3.0:")
+
         with when("backend=tensorflow"):
             depends_on("py-tensorflow@2.16.1:", when="@3.0:")
 
         with when("backend=torch"):
+            depends_on("py-torch@2.6:", when="@3.16:")
             depends_on("py-torch@2.1:", when="@3.0:")
 
-        with when("backend=jax"):
-            depends_on("py-jax@0.4.20:", when="@3.0:")
-
+        # with when("backend=mlx"):
+        #     depends_on("keras-mlx@3.16:3", when="@3.16:")
+        #
         # with when("backend=openvino"):
-        #     depends_on("openvino@2025.3:", when="@3.8:")
+        #     depends_on("keras-openvino@3.16:3", when="@3.16:")
+        #     depends_on("openvino@2025.3:", when="@3.8:3.15")
+        #
+        # with when("backend=paddle"):
+        #     depends_on("keras-paddle", when="@3.16:")
 
     # Historical dependencies
     with default_args(type="build"):
@@ -264,5 +299,5 @@ class PyKeras(PythonPackage):
         build_pip_package("--src", buildpath)
 
         with working_dir(buildpath):
-            pip(*PythonPipBuilder.std_args(self), f"--prefix={self.prefix}", ".")
+            pip(*PythonPipBuilder.std_args(), f"--prefix={self.prefix}", ".")
         remove_linked_tree(self.tmp_path)
