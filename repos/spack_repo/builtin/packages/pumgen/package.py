@@ -16,6 +16,9 @@ class Pumgen(CMakePackage):
     version("master", branch="master", submodules=True)
 
     version(
+        "1.2.1", tag="v1.2.1", commit="4ef859ee7f513b358bbf34f8879f3f6e9b1038f5", submodules=True
+    )
+    version(
         "1.1.3", tag="v1.1.3", commit="6518bc6269a847b1d947f095eb04ec73af43ede0", submodules=True
     )
     version(
@@ -24,7 +27,7 @@ class Pumgen(CMakePackage):
     version(
         "1.0.1", tag="v1.0.1", commit="13d1e1f41e3cdcb1d3c94f1870f003778e5f0ce0", submodules=True
     )
-    maintainers("Thomas-Ulrich", "davschneller", "vikaskurapati")
+    maintainers("Thomas-Ulrich", "davschneller")
     variant(
         "with_simmetrix",
         default=False,
