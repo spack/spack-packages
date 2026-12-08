@@ -81,6 +81,7 @@ class PyPandas(PythonPackage):
     variant("output_formatting", when="@2:", default=False, description="Build with output formatting")
     variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
     variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
+    variant("aws", when="@2:", default=False, description="Build with support for S3FS")
 
     requires("+pyarrow", when="+parquet")
 
@@ -220,5 +221,12 @@ class PyPandas(PythonPackage):
             depends_on("py-fsspec@2022.11.0:", when="@2.2:")
             depends_on("py-fsspec@2022.5.0:", when="@2.1:")
             depends_on("py-fsspec@2021.7.0:")
+
+        with when("+aws"):
+            depends_on("py-s3fs@2025.7.0:", when="@3.1:")
+            depends_on("py-s3fs@2024.10.0:", when="@3.0:")
+            depends_on("py-s3fs@2022.11.0:", when="@2.2:")
+            depends_on("py-s3fs@2022.5.0:", when="@2.1:")
+            depends_on("py-s3fs@2021.8.0:")
 
     conflicts("py-numexpr@2.14.1")
