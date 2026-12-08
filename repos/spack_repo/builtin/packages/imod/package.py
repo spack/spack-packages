@@ -24,7 +24,7 @@ class Imod(MakefilePackage, CudaPackage):
 
     version("5.2.3", revision="b520a584fca2")
 
-    # hg is needed by the version("5.2.3", revision=...) fetcher above.
+    # Needed to fetch the Mercurial repository
     depends_on("mercurial", type="build")
 
     parallel = False
@@ -36,11 +36,7 @@ class Imod(MakefilePackage, CudaPackage):
     depends_on("fortran", type="build")
     depends_on("java@17:")
 
-    # +gui: imod's own build needs Qt's gui/widgets modules for its viewer
-    # programs, or configure fails with "Unknown module(s) in QT: gui widgets".
-    # +sql: imod's help file (IMOD.qch) is a SQLite database, built via Qt's
-    # qcollectiongenerator/qhelpgenerator - without it Qt configures with
-    # -no-sql-sqlite and both tools fail to open it.
+    # +gui for the viewer programs, +sql to build the help file (an SQLite database)
     depends_on("qt+opengl+gui+sql@5.12:")  # Can do with 4.6:, but they themselves recommend 5.12+
     depends_on("cuda", when="+cuda")
     depends_on("libtiff@4:")
