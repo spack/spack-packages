@@ -82,6 +82,7 @@ class PyPandas(PythonPackage):
     variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
     variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
     variant("aws", when="@2:", default=False, description="Build with support for S3FS")
+    variant("hdf5", when="@2:", default=False, description="Build with support for HDF5")
 
     requires("+pyarrow", when="+parquet")
 
@@ -228,5 +229,12 @@ class PyPandas(PythonPackage):
             depends_on("py-s3fs@2022.11.0:", when="@2.2:")
             depends_on("py-s3fs@2022.5.0:", when="@2.1:")
             depends_on("py-s3fs@2021.8.0:")
+
+        with when("+hdf5"):
+            depends_on("py-tables@3.10.2:", when="@3.1:")
+            depends_on("py-tables@3.10.1:", when="@3.0:")
+            depends_on("py-tables@3.8.0:", when="@2.2:")
+            depends_on("py-tables@3.7.0:", when="@2.1:")
+            depends_on("py-tables@3.6.1:")
 
     conflicts("py-numexpr@2.14.1")
