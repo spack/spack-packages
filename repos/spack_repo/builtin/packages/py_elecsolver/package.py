@@ -15,7 +15,7 @@ class PyElecsolver(PythonPackage):
 
     maintainers("williampiat3")
  
-    version("2.2.2", sha256="76ececcbc00f336e664bf9933f7acfe7d95da38efe36f2b8e12381eb950f3e7b")
+    version("2.2.2", sha256="ff98a0e72162c88b78b27b0aadef510cf7f9935e877acf66be59de7c97171e85")
     version("2.2.1", sha256="49c2bc6d30b2bc969012e155c101e43134a0a74652458e2aff658f25df627c7d")
     version("2.2.0", sha256="dbd5ba1ce2fff58e28a154a725a4a5574eb2bbb3cca07dda15fce0363eeedc1f")
     version("2.1.0", sha256="17a33dd4d6f8551904baa55c840d561cff00dc046b4bf7e11bad7e69722c4faa")
