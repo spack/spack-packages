@@ -92,6 +92,8 @@ class Caliper(CachedCMakePackage, CudaPackage, ROCmPackage):
 
     depends_on("cmake", type="build")
     depends_on("python", type="build")
+    # ValueError: Cannot use capturing groups in re.Scanner
+    depends_on("python@:3.14", when="@:2.15", type="build")
 
     depends_on("python@3", when="+python", type=("build", "link", "run"))
     depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
@@ -137,7 +139,7 @@ class Caliper(CachedCMakePackage, CudaPackage, ROCmPackage):
         spec = self.spec
         entries = super().initconfig_compiler_entries()
 
-        if spec.satisfies("+rocm"):
+        if spec.satisfies("@:2.13 +rocm"):
             entries.insert(0, cmake_cache_path("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
 
         entries.append(cmake_cache_option("WITH_FORTRAN", spec.satisfies("+fortran")))

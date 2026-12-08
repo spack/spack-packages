@@ -37,6 +37,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     version("master", branch="master")
 
     # Latest stable
+    version("16.2.0", sha256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e")
     version("16.1.0", sha256="50efb4d94c3397aff3b0d61a5abd748b4dd31d9d3f2ab7be05b171d36a510f79")
 
     # Previous stable series releases
@@ -44,14 +45,14 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     version("15.2.0", sha256="438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e")
     version("15.1.0", sha256="e2b09ec21660f01fecffb715e0120265216943f038d0e48a9868713e54f06cea")
 
-    # Final releases of previous versions
+    # Latest releases of previous series
     version("14.4.0", sha256="752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9")
     version(
         "14.2.0",
         sha256="a7b39bc69cbf9e25826c5a60ab26477001f7c08d85cec04bc0e29cabed6f3cc9",
         preferred=sys.platform == "darwin",
     )
-    version("13.4.0", sha256="9c4ce6dbb040568fdc545588ac03c5cbc95a8dbf0c7aa490170843afb59ca8f5")
+    version("13.5.0", sha256="ec3df0015ed01411f91f9a9cd5b4da3070eb1222b02fadf4133c30c090399855")
     version("12.5.0", sha256="71cd373d0f04615e66c5b5b14d49c1a4c1a08efa7b30625cd240b11bab4062b3")
     version("11.5.0", sha256="a6e21868ead545cf87f0c01f84276e4b5281d672098591c1c896241f09363478")
     version("10.5.0", sha256="25109543fdf46f397c347b5d8b7a2c7e5694a5a51cce4b9c6e1ea8a71ca307c1")
@@ -75,6 +76,9 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             "14.1.0", sha256="e283c654987afe3de9d8080bc0bd79534b5ca0d681a73a11ff2b5d3767426840"
         )
 
+        version(
+            "13.4.0", sha256="9c4ce6dbb040568fdc545588ac03c5cbc95a8dbf0c7aa490170843afb59ca8f5"
+        )
         version(
             "13.3.0", sha256="0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083"
         )
@@ -171,7 +175,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         default="c,c++,fortran",
         values=(
             "ada",
-            "brig",
             "c",
             "c++",
             "d",
@@ -199,7 +202,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     )
     variant(
         "build_type",
-        default="RelWithDebInfo",
+        default="Release",
         values=("Debug", "Release", "RelWithDebInfo", "MinSizeRel"),
         description="CMake-like build type. "
         "Debug: -O0 -g; Release: -O3; "
@@ -229,8 +232,10 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         depends_on("flex", type="build")
         # dependencies required for git versions
         depends_on("m4@1.4.6:", type="build")
-        depends_on("automake@1.15.1:", type="build")
-        depends_on("autoconf@2.69:", type="build")
+        # Regenerating configure / Makefile.in requires exactly these versions (the case since
+        # GCC 9), see _GCC_AUTOCONF_VERSION in config/override.m4. Update when master moves on.
+        depends_on("automake@1.15.1", type="build")
+        depends_on("autoconf@2.69", type="build")
 
     depends_on("gmp@4.3.2:")
 
@@ -238,7 +243,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #   https://github.com/spack/spack/issues/6902#issuecomment-433030376
     depends_on("mpfr@2.4.2:3.1.6", when="@:9.9")
     depends_on("mpfr@3.1.0:", when="@10:")
-    depends_on("mpc@1.0.1:", when="@4.5:")
+    depends_on("mpc@1.0.1:")
 
     # Already released GCC versions do not support any newer version of ISL
     #   GCC 5.4 https://github.com/spack/spack/issues/6902#issuecomment-433072097
@@ -270,33 +275,49 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # https://gcc.gnu.org/install/test.html
     with default_args(type="test"):
-        depends_on("dejagnu@1.4.4")
+        depends_on("dejagnu@1.4.4:")
+        depends_on("dejagnu@1.5.3:", when="@12:")
         depends_on("expect")
         depends_on("tcl")
         depends_on("autogen@5.5.4:")
         depends_on("guile@1.4.1:")
 
-    # See https://go.dev/doc/install/gccgo#Releases
+    # See https://go.dev/doc/install/gccgo#Releases, and libgo/VERSION in the GCC sources.
+    # The "when" ranges must not overlap, since the constraints on the virtual are intersected.
     with when("languages=go"):
-        provides("go-or-gccgo-bootstrap@:1.0", when="@4.7.1:")
-        provides("go-or-gccgo-bootstrap@:1.2", when="@4.9:")
-        provides("go-or-gccgo-bootstrap@:1.4", when="@5:")
-        provides("go-or-gccgo-bootstrap@:1.6.1", when="@6:")
-        provides("go-or-gccgo-bootstrap@:1.8.1", when="@7:")
-        provides("go-or-gccgo-bootstrap@:1.10.1", when="@8:")
-        provides("go-or-gccgo-bootstrap@:1.12.2", when="@9:")
-        provides("go-or-gccgo-bootstrap@:1.14.6", when="@10:")
-        provides("go-or-gccgo-bootstrap@1.16.3:1.16.5", when="@11:")
+        provides("go-or-gccgo-bootstrap@:1.0.1", when="@4.7.1:4.8.1")
+        provides("go-or-gccgo-bootstrap@:1.1.2", when="@4.8.2:4.8")
+        provides("go-or-gccgo-bootstrap@:1.2.1", when="@4.9")
+        provides("go-or-gccgo-bootstrap@:1.4.2", when="@5")
+        provides("go-or-gccgo-bootstrap@:1.6.1", when="@6")
+        provides("go-or-gccgo-bootstrap@:1.8.1", when="@7.1:7.2")
+        provides("go-or-gccgo-bootstrap@:1.8.3", when="@7.3:7")
+        provides("go-or-gccgo-bootstrap@:1.10", when="@8.1")
+        provides("go-or-gccgo-bootstrap@:1.10.3", when="@8.2:8")
+        provides("go-or-gccgo-bootstrap@:1.12.2", when="@9")
+        provides("go-or-gccgo-bootstrap@:1.14.2", when="@10.1")
+        provides("go-or-gccgo-bootstrap@:1.14.4", when="@10.2")
+        provides("go-or-gccgo-bootstrap@:1.14.6", when="@10.3:10")
+        provides("go-or-gccgo-bootstrap@:1.16.3", when="@11.1")
+        provides("go-or-gccgo-bootstrap@:1.16.5", when="@11.2:11")
+        provides("go-or-gccgo-bootstrap@:1.18", when="@12:")
 
-        provides("golang@:1.0", when="@4.7.1:")
-        provides("golang@:1.2", when="@4.9:")
-        provides("golang@:1.4", when="@5:")
-        provides("golang@:1.6.1", when="@6:")
-        provides("golang@:1.8.1", when="@7:")
-        provides("golang@:1.10.1", when="@8:")
-        provides("golang@:1.12.2", when="@9:")
-        provides("golang@:1.14.6", when="@10:")
-        provides("golang@1.16.3:1.16.5", when="@11:")
+        provides("golang@:1.0.1", when="@4.7.1:4.8.1")
+        provides("golang@:1.1.2", when="@4.8.2:4.8")
+        provides("golang@:1.2.1", when="@4.9")
+        provides("golang@:1.4.2", when="@5")
+        provides("golang@:1.6.1", when="@6")
+        provides("golang@:1.8.1", when="@7.1:7.2")
+        provides("golang@:1.8.3", when="@7.3:7")
+        provides("golang@:1.10", when="@8.1")
+        provides("golang@:1.10.3", when="@8.2:8")
+        provides("golang@:1.12.2", when="@9")
+        provides("golang@:1.14.2", when="@10.1")
+        provides("golang@:1.14.4", when="@10.2")
+        provides("golang@:1.14.6", when="@10.3:10")
+        provides("golang@:1.16.3", when="@11.1")
+        provides("golang@:1.16.5", when="@11.2:11")
+        provides("golang@:1.18", when="@12:")
 
         # GCC 4.7.1 added full support for the Go 1.x programming language.
         conflicts("@:4.7.0")
@@ -308,15 +329,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # run the following command in the GCC source directory:
     #    $ grep ^language= gcc/*/config-lang.in
     # See https://gcc.gnu.org/install/configure.html
-
-    # Support for processing BRIG 1.0 files was added in GCC 7
-    # BRIG is a binary format for HSAIL:
-    # (Heterogeneous System Architecture Intermediate Language).
-    # See https://gcc.gnu.org/gcc-7/changes.html
-    conflicts("languages=brig", when="@:6")
-
-    # BRIG does not seem to be supported on macOS
-    conflicts("languages=brig", when="platform=darwin")
 
     # GCC 4.8 added a 'c' language. I'm sure C was always built,
     # but this is the first version that accepts 'c' as a valid language.
@@ -366,7 +378,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # GPU offload backend supported by limited languages
     with when("+nvptx"):
         conflicts("languages=ada")
-        conflicts("languages=brig")
         conflicts("languages=go")
         conflicts("languages=java")
         conflicts("languages=jit")
@@ -390,7 +401,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         nvptx_newlib_ver = "4.5.0.20241231"
         resource(
             name="newlib",
-            url="ftp://sourceware.org/pub/newlib/newlib-{0}.tar.gz".format(nvptx_newlib_ver),
+            url=f"https://sourceware.org/pub/newlib/newlib-{nvptx_newlib_ver}.tar.gz",
             sha256=newlib_shasum[nvptx_newlib_ver],
             destination="newlibsource",
             fetch_options=timeout,
@@ -406,7 +417,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         conflicts("+bootstrap")
 
     # Graphite loop optimizations cause bootstrap comparison failures
-    conflicts("+graphite +bootstrap")
+    conflicts("+graphite +bootstrap", when="@:15")
 
     # Binutils can't build ld on macOS
     conflicts("+binutils", when="platform=darwin")
@@ -693,12 +704,13 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "17": [("@5", "-std=c++1z"), ("@6:", "-std=c++17")],
                 "20": [("@8:10", "-std=c++2a"), ("@11:", "-std=c++20")],
                 "23": [("@11:13", "-std=c++2b"), ("@14:", "-std=c++23")],
+                "26": [("@14:", "-std=c++26")],
             },
             "c": {
                 "99": [("@4.5:", "-std=c99")],
                 "11": [("@4.7:", "-std=c11")],
                 "17": [("@8:", "-std=c17")],
-                "23": [("@14:", "-std=c23")],
+                "23": [("@9:13", "-std=c2x"), ("@14:", "-std=c23")],
             },
         }
         for condition, flag in flags[language][standard]:
@@ -784,21 +796,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     def patch(self):
         spec = self.spec
-        prefix = self.spec.prefix
-
-        # Fix a standard header file for OS X Yosemite that
-        # is GCC incompatible by replacing non-GCC compliant macros
-        if "yosemite" in spec.architecture:
-            if os.path.isfile("/usr/include/dispatch/object.h"):
-                new_dispatch_dir = join_path(prefix, "include", "dispatch")
-                mkdirp(new_dispatch_dir)
-                new_header = join_path(new_dispatch_dir, "object.h")
-                install("/usr/include/dispatch/object.h", new_header)
-                filter_file(
-                    r"typedef void \(\^dispatch_block_t\)\(void\)",
-                    "typedef void* dispatch_block_t",
-                    new_header,
-                )
 
         # Use installed libz
         if self.version >= Version("6"):
@@ -876,6 +873,11 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             # Improve the build time for stage 2 a bit by enabling -O1 in stage 1.
             # Note: this is ignored under ~bootstrap.
             f.write("STAGE1_CFLAGS += -O1\n")
+            if self.spec.satisfies("+bootstrap @16:16.2"):
+                # GCC 16 fails in compairing debug infos. See:
+                # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=125598
+                with open("config/bootstrap-debug.mk") as bd:
+                    f.write(bd.read())
 
     # https://gcc.gnu.org/install/configure.html
     def configure_args(self):
@@ -885,7 +887,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         options = [
             # Distributor options
             "--with-pkgversion=Spack GCC",
-            "--with-bugurl=https://github.com/spack/spack/issues",
+            "--with-bugurl=https://github.com/spack/spack-packages/issues",
             # Xcode 10 dropped 32-bit support
             "--disable-multilib",
             "--enable-languages={0}".format(",".join(spec.variants["languages"].value)),
@@ -910,6 +912,11 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         if spec.satisfies("languages=jit"):
             options.append("--enable-host-shared")
 
+        # https://github.com/spack/spack-packages/issues/5677
+        if spec.satisfies("+binutils"):
+            binutils = spec["binutils"].prefix.bin
+            options.append(f"--with-build-time-tools={binutils}")
+
         # enable_bootstrap
         if spec.satisfies("+bootstrap"):
             options.extend(["--enable-bootstrap"])
@@ -922,12 +929,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         else:
             options.extend(["--disable-libsanitizer"])
 
-        # enable_libsanitizera
-        with when("platform=linux"):
-            if spec.satisfies("+futex"):
-                options.extend(["--enable-linux-futex"])
-            else:
-                options.extend(["--disable-linux-futex"])
+        options.extend(self.enable_or_disable("linux-futex", variant="futex"))
 
         # Configure include and lib directories explicitly for these
         # dependencies since the short GCC option assumes that libraries
