@@ -685,7 +685,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         "2.6:2.7": "14:20",
         "2.8": "14:21",
         "2.9": "14:22",
-        "2.10:": "15:22",
+        "2.10": "15:22",
         "2.11:": "15:23",
     }
     with when("llvm=spack"):
