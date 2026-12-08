@@ -31,6 +31,7 @@ class Yafyaml(CMakePackage):
 
     version("main", branch="main")
 
+    version("1.8.0", sha256="0a8725b4b25460966ef9d83bac29c75443437f02d1eed6083d950f40fd0b88cb")
     version("1.7.3", sha256="3ba435441f816d090ba222100122b8c98d144adb62478299da6ef35ab83308d5")
     version("1.7.2", sha256="788404c262077a7e49a0d9fd343c8063aff2a72dc884b8c4d81b168c2b6cd982")
     version("1.6.0", sha256="4eb4834c40e70eb1d81669e4397fe09e9f08dde292feb3a889362debdbf9d339")
