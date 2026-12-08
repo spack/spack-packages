@@ -14,13 +14,11 @@ class Dynamight(PythonPackage, CudaPackage):
     homepage = "https://github.com/3dem/DynaMight"
     git = "https://github.com/3dem/DynaMight.git"
 
-    maintainers("Markus92")
+    maintainers("FlyinTeller")
 
     license("BSD-3-Clause")
 
-    # Upstream has no release tags; pinned to the commit environment_blackwell.yml installs via
-    # git+https. The version uses dashless digits (topaz-3dem/model-angelo's date convention):
-    # hatch-vcs rejects "2025-09-18" as an invalid PEP 440 version.
+    # Upstream has no release tags, so the version is the commit date
     version("20250918", commit="358db04d5c2ec2997f3f17060a456293f0b02185")
 
     depends_on("py-hatchling", type="build")
@@ -31,6 +29,7 @@ class Dynamight(PythonPackage, CudaPackage):
         env.set("SETUPTOOLS_SCM_PRETEND_VERSION", str(self.spec.version))
 
     variant("cuda", default=True, description="Build with CUDA (recommended)")
+    conflicts("~cuda", msg="DynaMight imports tsnecuda, which requires CUDA")
     # The tsne-cuda and py-torch dependencies below are selected per cuda_arch, not for +cuda
     # alone - cuda_arch=none (the CudaPackage default) would match neither `when` clause,
     # silently installing without them.
@@ -42,10 +41,7 @@ class Dynamight(PythonPackage, CudaPackage):
     )
 
     with default_args(type=("build", "run")):
-        # Floors below come from a cross-repo API-compatibility audit of the six repos in
-        # environment_blackwell.yml (DynaMight among them) - lowest verified-working version for
-        # each. No ceilings unless a specific break is known: "verified compatible up to X"
-        # during that audit isn't evidence that X+1 breaks anything.
+        # Minimum versions are the lowest verified to work
         depends_on("py-numpy@1.26.1:")
         depends_on("py-mrcfile@1.4.3:")
         depends_on("py-starfile@0.5.6:")
@@ -67,9 +63,7 @@ class Dynamight(PythonPackage, CudaPackage):
                 f"tsne-cuda@3.0.1 +cuda cuda_arch={arch} +python",
                 when=f"+cuda cuda_arch={arch}",
             )
-            # No ceiling: only verified up to 2.13.0, no specific break known beyond it.
             depends_on(
                 f"py-torch@2.7.1: +cuda cuda_arch={arch}",
                 when=f"+cuda cuda_arch={arch}",
             )
-        depends_on("py-torch@2.7.1: ~cuda", when="~cuda")
