@@ -14,7 +14,6 @@ spack:
 
   packages:
     all:
-      require: '%gcc'
       providers:
         blas: [cray-libsci]
         lapack: [cray-libsci]
@@ -23,6 +22,12 @@ spack:
         scalapack: [netlib-scalapack]
       target: [zen4]
       variants: +mpi
+    c:
+      require: gcc
+    cxx:
+      require: gcc
+    fortran:
+      require: gcc
 
     tbb:
       require: "intel-tbb"
@@ -91,6 +96,7 @@ spack:
   - kokkos +openmp
   - kokkos-kernels +openmp
   - kokkos-fft host_backend=fftw-openmp
+  - kokkos-tools
   - lammps
   - legion
   - libnrm
