@@ -13,7 +13,7 @@ class PyYetAnotherImodWrapper(PythonPackage):
     homepage = "https://github.com/teamtomo/yet-another-imod-wrapper"
     pypi = "yet-another-imod-wrapper/yet_another_imod_wrapper-0.1.2.tar.gz"
 
-    maintainers("Markus92")
+    maintainers("FlyinTeller")
 
     license("BSD-3-Clause")
 
