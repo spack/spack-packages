@@ -80,6 +80,8 @@ class PyPandas(PythonPackage):
     variant("parquet", when="@2:", default=False, description="Build with support for Parquet")
     variant("output_formatting", when="@2:", default=False, description="Build with output formatting")
     variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
+    variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
+
     requires("+pyarrow", when="+parquet")
 
     depends_on("c", type="build")
@@ -211,5 +213,12 @@ class PyPandas(PythonPackage):
             depends_on("py-pyarrow@13.0.0:", when="@3.0:")
             depends_on("py-pyarrow@10.0.1:", when="@2.2:")
             depends_on("py-pyarrow@7.0.0:")
+
+        with when("+fss"):
+            depends_on("py-fsspec@2025.7.0:", when="@3.1:")
+            depends_on("py-fsspec@2024.10.0:", when="@3.0:")
+            depends_on("py-fsspec@2022.11.0:", when="@2.2:")
+            depends_on("py-fsspec@2022.5.0:", when="@2.1:")
+            depends_on("py-fsspec@2021.7.0:")
 
     conflicts("py-numexpr@2.14.1")
