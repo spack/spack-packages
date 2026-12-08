@@ -27,5 +27,5 @@ class PyFairEsm(PythonPackage):
     depends_on("py-pytorch-lightning", when="+esmfold", type=("build", "run"))
     depends_on("py-omegaconf", when="+esmfold", type=("build", "run"))
     depends_on("py-ml-collections", when="+esmfold", type=("build", "run"))
-    depends_on("py-einops", type=("build", "run"))
+    depends_on("py-einops", when="+esmfold", type=("build", "run"))
     depends_on("py-scipy", type=("build", "run"))
