@@ -88,7 +88,7 @@ class MSBuildBuilder(msbuild.MSBuildBuilder):
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # os.path.join interprets C: as an indicator of a relative path
         # so we need to use the traditional string join here
-        env.set("FC", self.pkg.compiler.fc)
+        env.set("FC", self.spec["fortran"].package.fortran)
         env.prepend_path("IncludePath", self.spec["networkdirect"].prefix.include)
         env.set("ND_DIR", self.spec["networkdirect"].prefix.ndutil)
 
