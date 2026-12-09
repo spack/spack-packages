@@ -717,6 +717,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "11": [("@4.7:", "-std=c11")],
                 "17": [("@8:", "-std=c17")],
                 "23": [("@9:13", "-std=c2x"), ("@14:", "-std=c23")],
+                "2y": [("@15:", "-std=c2y")],
             },
         }
         for condition, flag in flags[language][standard]:
