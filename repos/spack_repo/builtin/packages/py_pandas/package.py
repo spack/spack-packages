@@ -91,6 +91,7 @@ class PyPandas(PythonPackage):
     variant("plot", when="@2:", default=False, description="Build with support for plotting")
     variant("clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard")
     variant("compression", when="@2.1:", default=False, description="Build with support for compression")
+    variant("timezone", when="@3.0:", default=False, description="Build with support for timezones")
 
     requires("+pyarrow", when="+parquet")
 
@@ -291,5 +292,9 @@ class PyPandas(PythonPackage):
             depends_on("py-zstandard@0.23.0:", when="@3.0:")
             depends_on("py-zstandard@0.19.0:", when="@2.2:")
             depends_on("py-zstandard@0.17.0:")
+
+        with when("+timezone"):
+            depends_on("py-pytz@2020.1:", when="@3.1:")
+            depends_on("py-pytz@2024.2:")
 
     conflicts("py-numexpr@2.14.1")
