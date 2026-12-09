@@ -23,8 +23,13 @@ class SmokeTest(BundlePackage):
 
     version("0.1.0")
 
+    variant("pass", default=False, description="The smoke test package should pass the build.")
+
     def install(self, *args):
         """This install method always fails. This ensures there is never a binary cache
         created so this package is guarenteed to rebuild in CI
         """
-        raise InstallError("smoke-test")
+        if self.spec.satisfies("+pass"):
+            return
+        else:
+            raise InstallError("smoke-test")
