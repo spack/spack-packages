@@ -16,7 +16,9 @@ class PyPandas(PythonPackage):
     homepage = "https://pandas.pydata.org/"
     pypi = "pandas/pandas-1.2.0.tar.gz"
 
-    skip_modules = ["pandas.tests", "pandas.plotting._matplotlib", "pandas.core._numba.kernels"]
+    skip_modules = ["pandas.tests", "pandas.core._numba.kernels"]
+    with when("~plot"):
+        skip_modules.append("pandas.plotting._matplotlib")
 
     license("Apache-2.0")
     maintainers("adamjstewart", "rgommers")
@@ -86,6 +88,7 @@ class PyPandas(PythonPackage):
     variant("mysql", when="@2:", default=False, description="Build with support for MySQL")
     variant("html", when="@2:", default=False, description="Build with support for HTML")
     variant("xml", when="@2:", default=False, description="Build with support for XML")
+    variant("plot", when="@2:", default=False, description="Build with support for plotting")
 
     requires("+pyarrow", when="+parquet")
 
@@ -264,5 +267,11 @@ class PyPandas(PythonPackage):
                 depends_on("py-lxml@4.9.2:", when="@2.2:")
                 depends_on("py-lxml@4.8.0:", when="@2.1:")
                 depends_on("py-lxml@4.6.3:")
+
+        with when("+plot"):
+            depends_on("py-matplotlib@3.10.5:", when="@3.1:")
+            depends_on("py-matplotlib@3.9.3:", when="@3.0:")
+            depends_on("py-matplotlib@3.6.3:", when="@2.2:")
+            depends_on("py-matplotlib@3.6.1:")
 
     conflicts("py-numexpr@2.14.1")
