@@ -28,10 +28,12 @@ class Libvpx(AutotoolsPackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    depends_on("yasm")
+    depends_on("diffutils", type="build")
+    depends_on("perl", type="build")
+    depends_on("yasm", type="build")
 
     def configure_args(self):
-        extra_args = []
+        extra_args = ["--as=yasm"]
         if self.spec.satisfies("+pic"):
             extra_args.append("--enable-pic")
         return extra_args
