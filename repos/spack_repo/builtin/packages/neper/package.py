@@ -29,6 +29,8 @@ class Neper(CMakePackage):
         description="Deprecated: Compilation fails when GSL is disabled",
         when="@:5",
     )
+    conflicts("~gsl", msg="Compilation fails when GSL is disabled")
+
     variant("openmp", default=True, description="Enable OpenMP")
     variant(
         "nlopt",
