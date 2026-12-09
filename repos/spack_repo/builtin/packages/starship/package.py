@@ -17,6 +17,7 @@ class Starship(CargoPackage):
 
     license("ISC", checked_by="mcmehrtens", when="@0.2.0:")
 
+    version("1.28.0", sha256="e9446b85b4cccba158637bbd2b1106d80a85b129f5f3b86605993963174271be")
     version("1.27.0", sha256="f1887ffa88a7ba437d2932501794047e28d03387996f7d1c364631c053cffc44")
 
     with default_args(deprecated=True):
