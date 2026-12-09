@@ -2,17 +2,22 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
+
+from spack_repo.builtin.build_systems import cargo
+from spack_repo.builtin.build_systems.cargo import CargoPackage
 from spack_repo.builtin.build_systems.python import PythonPackage
 
 from spack.package import *
 
 
-class PyRuff(PythonPackage):
+class PyRuff(PythonPackage, CargoPackage):
     """An extremely fast Python linter and code formatter, written in Rust."""
 
     homepage = "https://docs.astral.sh/ruff"
     pypi = "ruff/ruff-0.0.276.tar.gz"
     git = "https://github.com/astral-sh/ruff.git"
+    supplier = "Organization: Astral"
 
     license("MIT")
     maintainers("adamjstewart")
@@ -37,13 +42,13 @@ class PyRuff(PythonPackage):
     version("0.3.0", sha256="0886184ba2618d815067cf43e005388967b67ab9c80df52b32ec1152ab49f53a")
     version("0.1.6", sha256="1b09f29b16c6ead5ea6b097ef2764b42372aebe363722f1605ecbcd2b9207184")
 
+    # PythonPackage builds via maturin and preserves the `python -m ruff` entry
+    # point; CargoPackage builds the bare Rust binary as an alternative.
+    build_system("python_pip", "cargo", default="python_pip")
+
     with default_args(type="build"):
         depends_on("c")
         depends_on("gmake")
-
-        depends_on("py-maturin@1.9.3:1", when="@0.15.7:")
-        depends_on("py-maturin@1.9:1", when="@0.12.7:")
-        depends_on("py-maturin@1")
 
         # Found in Cargo.toml
         depends_on("rust@1.97:", when="@0.16.10:")
@@ -63,3 +68,26 @@ class PyRuff(PythonPackage):
         depends_on("rust@1.80:", when="@0.7.1:")
         depends_on("rust@1.76:", when="@0.5.6:")
         depends_on("rust@1.71:")
+
+    with when("build_system=python_pip"):
+        with default_args(type="build"):
+            depends_on("py-maturin@1.9.3:1", when="@0.15.7:")
+            depends_on("py-maturin@1.9:1", when="@0.12.7:")
+            depends_on("py-maturin@1")
+
+    def test_imports(self):
+        """import the ruff module"""
+        if self.spec.satisfies("build_system=python_pip"):
+            super().test_imports()
+
+
+class CargoBuilder(cargo.CargoBuilder):
+    @property
+    def build_directory(self):
+        # the binary crate was named ruff_cli before 0.2.0
+        crate = "ruff_cli" if self.spec.satisfies("@:0.1") else "ruff"
+        return os.path.join(self.pkg.stage.source_path, "crates", crate)
+
+    @property
+    def build_args(self):
+        return ["--locked"]
