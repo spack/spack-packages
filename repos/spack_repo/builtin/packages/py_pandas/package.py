@@ -83,6 +83,7 @@ class PyPandas(PythonPackage):
     variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
     variant("aws", when="@2:", default=False, description="Build with support for S3FS")
     variant("hdf5", when="@2:", default=False, description="Build with support for HDF5")
+    variant("mysql", when="@2:", default=False, description="Build with support for MySQL")
 
     requires("+pyarrow", when="+parquet")
 
@@ -236,5 +237,14 @@ class PyPandas(PythonPackage):
             depends_on("py-tables@3.8.0:", when="@2.2:")
             depends_on("py-tables@3.7.0:", when="@2.1:")
             depends_on("py-tables@3.6.1:")
+
+        with when("+mysql"):
+            depends_on("py-sqlalchemy@2.0.42:", when="@3.0:")
+            depends_on("py-sqlalchemy@2.0.36:", when="@3.0:")
+            depends_on("py-sqlalchemy@2.0.0:", when="@2.2:")
+            depends_on("py-sqlalchemy@1.4.36:", when="@2.1:")
+            depends_on("py-sqlalchemy@1.4.16:")
+            depends_on("py-pymysql@1.1.1:", when="@3.0:")
+            depends_on("py-pymysql@1.0.2:")
 
     conflicts("py-numexpr@2.14.1")
