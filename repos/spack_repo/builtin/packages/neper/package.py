@@ -49,7 +49,7 @@ class Neper(CMakePackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
-    depends_on("gmsh@4.9:", when="@7")
+    depends_on("gmsh@4.9:", when="@7:")
     depends_on("gsl")
     depends_on(
         "gsl+external-cblas", when="@7"
