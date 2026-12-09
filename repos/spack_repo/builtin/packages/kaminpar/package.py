@@ -45,8 +45,9 @@ class Kaminpar(CMakePackage):
     depends_on("numactl", when="platform=linux")
     depends_on("googletest", type="test")
 
-    # KaMinParConfig.cmake requires KaGen, misspelled, in every +distributed build, but only
-    # the IO library links it
+    # The installed KaMinParConfig.cmake requires KaGen in every +distributed build, though
+    # only the IO library links it, and looks it up as "kagen", while KaGen installs
+    # KaGenConfig.cmake
     patch("kagen-dependency.patch", when="+distributed")
 
     def cmake_args(self):
