@@ -45,8 +45,8 @@ class Kaminpar(CMakePackage):
     depends_on("numactl", when="platform=linux")
     depends_on("googletest", type="test")
 
-    # The installed KaMinParConfig.cmake looks up KaGen, under the wrong case, whenever it was
-    # built with +distributed, although only the IO library links KaGen
+    # KaMinParConfig.cmake requires KaGen, misspelled, in every +distributed build, but only
+    # the IO library links it
     patch("kagen-dependency.patch", when="+distributed")
 
     def cmake_args(self):
@@ -58,11 +58,10 @@ class Kaminpar(CMakePackage):
             self.define_from_variant("KAMINPAR_BUILD_APPS", "apps"),
             self.define_from_variant("CMAKE_POSITION_INDEPENDENT_CODE", "pic"),
             self.define("BUILD_TESTING", self.run_tests),
-            # kassert, the optional assertion library, is not packaged
+            # kassert is not packaged
             self.define("KAMINPAR_BUILD_WITH_KASSERT", False),
             self.define("KAMINPAR_BUILD_WITH_CCACHE", False),
             self.define("KAMINPAR_BUILD_WITH_MTUNE_NATIVE", False),
-            # Every dependency comes from Spack: never fall back to downloading one
             self.define("FETCHCONTENT_FULLY_DISCONNECTED", True),
         ]
         if self.spec.satisfies("@:3.7.3"):

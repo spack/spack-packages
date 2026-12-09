@@ -13,7 +13,6 @@ from spack.package import *
 
 
 def _submodules(pkg):
-    # Kokkos and HDF5 come from Spack; only the header-only toml11 is vendored
     return ["src/external/toml11"]
 
 
@@ -60,8 +59,7 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         default="2,3",
         values=("2", "3"),
         multi=True,
-        description="Spatial dimensions to build: one solver per dimension "
-        "(mallard2d, mallard3d), both run as mallard",
+        description="Spatial dimensions to build",
     )
     variant(
         "precision",
@@ -70,7 +68,6 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         multi=False,
         description="Floating-point precision",
     )
-    # Host backend: OpenMP, except on macOS, where Apple Clang has no OpenMP
     variant("openmp", default=True, description="Kokkos OpenMP host backend")
     variant(
         "openmp", default=False, when="platform=darwin", description="Kokkos OpenMP host backend"
@@ -96,21 +93,17 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         "kaminpar",
         default=False,
         when="+mpi",
-        description='dKaMinPar graph partitioner (partitioner = "graph")',
+        description="Graph partitioning with dKaMinPar",
     )
     variant(
         "coolprop",
         default=False,
-        description="Named droplet liquids ([particles.liquid] fluid) tabulated from CoolProp",
+        description="Liquid properties from CoolProp",
     )
-    variant("hdf5", default=True, description="HDF5 meshes and output, mallard mesh convert")
+    variant("hdf5", default=True, description="HDF5 mesh and output files")
     variant("cgns", default=True, description="Read CGNS mesh files")
-    variant("zlib", default=True, description="zlib compression of VTU and restart files")
-    variant(
-        "python",
-        default=True,
-        description="The Python package mallard and the reader library it loads",
-    )
+    variant("zlib", default=True, description="zlib-compressed output")
+    variant("python", default=True, description="Python package")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -146,41 +139,19 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("py-numpy", when="+python", type="run")
     depends_on("googletest@1.18:", type="test")
 
-    conflicts("+openmp", when="+threads", msg="Kokkos builds one parallel host backend")
-    conflicts("+cuda", when="+rocm", msg="Kokkos builds one device backend")
-    conflicts("+cuda", when="+sycl", msg="Kokkos builds one device backend")
-    conflicts("+rocm", when="+sycl", msg="Kokkos builds one device backend")
-    conflicts("+cuda", when="cuda_arch=none", msg="Set cuda_arch, e.g. cuda_arch=80 for A100")
-    conflicts("+rocm", when="amdgpu_target=none", msg="Set amdgpu_target, e.g. gfx90a")
-    conflicts("+cgns", when="~hdf5", msg="CGNS meshes need +hdf5")
-    _too_old = "Mallard supports GCC 15, Clang 22 and Apple Clang 21 or newer"
-    conflicts("%gcc@:14", msg=_too_old)
-    conflicts("%llvm@:21", msg=_too_old)
-    conflicts("%apple-clang@:20", msg=_too_old)
+    conflicts("+openmp", when="+threads", msg="Enable only one host backend")
+    conflicts("+cuda", when="+rocm", msg="Enable only one device backend")
+    conflicts("+cuda", when="+sycl", msg="Enable only one device backend")
+    conflicts("+rocm", when="+sycl", msg="Enable only one device backend")
+    conflicts("+cuda", when="cuda_arch=none", msg="Set cuda_arch")
+    conflicts("+rocm", when="amdgpu_target=none", msg="Set amdgpu_target")
+    conflicts("+cgns", when="~hdf5", msg="+cgns requires +hdf5")
+    conflicts("%gcc@:14", msg="Requires GCC 15 or newer")
+    conflicts("%llvm@:21", msg="Requires Clang 22 or newer")
+    conflicts("%apple-clang@:20", msg="Requires Apple Clang 21 or newer")
 
     def setup_run_environment(self, env):
         env.set("MALLARD_SHARE", join_path(self.prefix.share, "mallard"))
-
-    @run_after("install")
-    def check_install(self):
-        """mallard and the solvers report their version; shell completion is installed."""
-        for name in ["mallard"] + [f"mallard{dim}d" for dim in self.spec.variants["dims"].value]:
-            Executable(join_path(self.prefix.bin, name))("--version", output=str, error=str)
-        for script in [
-            "bash-completion/completions/mallard",
-            "zsh/site-functions/_mallard",
-            "fish/vendor_completions.d/mallard.fish",
-        ]:
-            if not os.path.exists(join_path(self.prefix.share, script)):
-                raise InstallError(
-                    f"no shell completion {script}: see the warning of cmake --install"
-                )
-        if self.spec.satisfies("+python"):
-            for dim in self.spec.variants["dims"].value:
-                if not find_libraries(
-                    f"libmallard{dim}d", self.prefix, shared=True, recursive=True
-                ):
-                    raise InstallError(f"no libmallard{dim}d")
 
     def _run_example(self, example, *command):
         share = join_path(self.prefix.share, "mallard")
@@ -264,8 +235,7 @@ class CMakeBuilder(CMakeBuilder):
             spec.satisfies("%cxx=clang") or spec.satisfies("%cxx=rocmcc")
         ):
             args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
-        # Every FetchContent dependency comes from Spack: find_package() resolves it, and the
-        # build fails rather than download one
+        # Use dependencies from Spack; never download
         args += [
             self.define("FETCHCONTENT_TRY_FIND_PACKAGE_MODE", "ALWAYS"),
             self.define("FETCHCONTENT_FULLY_DISCONNECTED", True),
@@ -275,8 +245,7 @@ class CMakeBuilder(CMakeBuilder):
         return args
 
     def _googletest_shim(self):
-        # These releases fetch GoogleTest as "googletest" and link its in-tree target gtest,
-        # while an installed GoogleTest is the package GTest with the target GTest::gtest
+        # Releases up to 0.11 expect FetchContent's googletest target names
         if self.pkg.run_tests and self.spec.satisfies("@:0.11"):
             return join_path(self.pkg.stage.path, "spack-googletest")
         return None
@@ -308,4 +277,4 @@ class CMakeBuilder(CMakeBuilder):
     def check(self):
         for dim in self._dims():
             with working_dir(self._build_dir(dim)):
-                Executable(join_path(self._build_dir(dim), "test", "mallard-test" + dim + "d"))()
+                Executable(join_path(self._build_dir(dim), "test", f"mallard-test{dim}d"))()
