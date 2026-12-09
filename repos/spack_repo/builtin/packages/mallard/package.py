@@ -4,16 +4,12 @@
 
 import os
 import shutil
-import sys
 
-from spack_repo.builtin.build_systems import cmake
-from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cmake import CMakeBuilder, CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
-
-IS_DARWIN = sys.platform == "darwin"
 
 
 def _submodules(pkg):
@@ -75,8 +71,17 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         description="Floating-point precision",
     )
     # Host backend: OpenMP, except on macOS, where Apple Clang has no OpenMP
-    variant("openmp", default=not IS_DARWIN, description="Kokkos OpenMP host backend")
-    variant("threads", default=IS_DARWIN, description="Kokkos C++ threads host backend")
+    variant("openmp", default=True, description="Kokkos OpenMP host backend")
+    variant(
+        "openmp", default=False, when="platform=darwin", description="Kokkos OpenMP host backend"
+    )
+    variant("threads", default=False, description="Kokkos C++ threads host backend")
+    variant(
+        "threads",
+        default=True,
+        when="platform=darwin",
+        description="Kokkos C++ threads host backend",
+    )
     variant("serial", default=False, description="Kokkos serial backend on the host")
     variant("sycl", default=False, description="Kokkos SYCL backend (Intel GPUs)")
     variant("mpi", default=True, description="Distributed memory parallelism with MPI")
@@ -135,7 +140,6 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("cgns+hdf5", when="+cgns")
     depends_on("cgns~mpi", when="+cgns~mpi")
     depends_on("zlib-api", when="+zlib")
-    # Built by the host compiler as Spack builds any library: nvcc and hipcc never compile it
     depends_on("coolprop@8:+shared", when="+coolprop")
     extends("python", when="+python")
     depends_on("python@3.10:", when="+python", type=("build", "run"))
@@ -218,7 +222,7 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         self._run_example("h2_ignition", "reactor")
 
 
-class CMakeBuilder(cmake.CMakeBuilder):
+class CMakeBuilder(CMakeBuilder):
     """One build per spatial dimension, installed side by side."""
 
     def _build_dir(self, dim):
@@ -291,15 +295,15 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 os.path.abspath(self.root_cmakelists_dir),
             ]
             with working_dir(self._build_dir(dim), create=True):
-                pkg.module.cmake(*args)
+                cmake(*args)
 
     def build(self, pkg, spec, prefix):
         for dim in self._dims():
-            pkg.module.cmake("--build", self._build_dir(dim), "--parallel", str(make_jobs))
+            cmake("--build", self._build_dir(dim), "--parallel", str(make_jobs))
 
     def install(self, pkg, spec, prefix):
         for dim in self._dims():
-            pkg.module.cmake("--install", self._build_dir(dim))
+            cmake("--install", self._build_dir(dim))
 
     def check(self):
         for dim in self._dims():
