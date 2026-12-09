@@ -25,14 +25,16 @@ class NvptxTools(AutotoolsPackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("binutils")
+    # Since 2026-02-24, nvptx-none-as dlopens libnvJitLink.so or libnvrtc.so to verify its
+    # output, and the RPATH to cuda's lib64 lets it find them without LD_LIBRARY_PATH.
     depends_on("cuda")
 
     def configure_args(self):
-        cuda_dir = self.spec["cuda"].prefix
-
-        config_args = [
-            "--with-cuda-driver-include={0}".format(cuda_dir.include),
-            "--with-cuda-driver-lib={0}".format(cuda_dir.lib64),
-        ]
-
-        return config_args
+        # Since 2022 nvptx-tools ship their own cuda.h, and configure has no CUDA options
+        if self.spec.satisfies("@:2021-05-21"):
+            cuda_dir = self.spec["cuda"].prefix
+            return [
+                f"--with-cuda-driver-include={cuda_dir.include}",
+                f"--with-cuda-driver-lib={cuda_dir.lib64}",
+            ]
+        return []

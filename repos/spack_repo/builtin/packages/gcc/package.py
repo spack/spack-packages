@@ -413,6 +413,10 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         # nvptx-tools 96f8fc59a7 (2024-05-29) and its fix 87ce9dc599 (2024-06-03).
         # See https://gcc.gnu.org/gcc-15/changes.html#nvptx
         depends_on("nvptx-tools@2024-06-03:", type="build", when="@15:")
+        # nvptx-none-as verifies its output with ptxas from the CUDA toolkit. CUDA 13 dropped
+        # support for sm_52 and older, which GCC targets by default. Since 2026-02-24 nvptx-tools
+        # raise the target to the lowest one supported by CUDA (from libnvJitLink or libnvrtc).
+        depends_on("nvptx-tools@2026-10-17:", type="build", when="^cuda@13:")
 
         # NVPTX offloading supported in 7 and later by limited languages
         conflicts("@:6", msg="NVPTX only supported in gcc 7 and above")
@@ -659,8 +663,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # see https://gcc.gnu.org/gcc-11/changes.html 11.5 Caveats
     patch("patch-5522dec054cb940fe83661b96249aa12c54c1d77.patch", when="@11.5.0 target=aarch64:")
-    patch("cuda11-drops-sm_30-support.patch", when="@13:14 +nvptx ^cuda@13:")
-    patch("cuda13-drops-sm_52-support.patch", when="@15: +nvptx ^cuda@13:")
 
     build_directory = "spack-build"
 
