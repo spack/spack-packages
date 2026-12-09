@@ -32,7 +32,6 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
     list_url = homepage
     git = "https://github.com/LLNL/SAMRAI.git"
 
-    # using build_system 'cached_cmake' -- assets SAMRAI-v4.5.0.tar.gz
     version("4.6.1", sha256="0ad6f49672f09d01c1d6c500af09613b25519185f01ac4fa406c13b530c5b106")
     version("4.6.0", sha256="4dd69d648d9fd1d948fa33d9be1ea29d40e3df04ac3ff6f485501a9d19ec32f2")
     version("4.5.1", sha256="235a280aec8cef03a1fa71ffe3318a8db6544d923c915e339784f3a8edaa4e33")
