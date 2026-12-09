@@ -23,6 +23,7 @@ class GolangciLint(GoPackage):
     # Note: We use a git-versioned package instead of an archive because the
     # golangci-lint build process relies on repo-derived metadata to define variable
     # values used when tracking its version.
+    version("2.16.0", tag="v2.16.0", commit="4142a21e995c290ebc506d2009f7d12be660f01d")
     version("2.15.0", tag="v2.15.0", commit="25c5369a93aacb8cccea0d46e1569ca4a194564d")
 
     depends_on("go@1.26:", type="build")
