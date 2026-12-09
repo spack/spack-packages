@@ -15,7 +15,8 @@ from spack.package import *
 
 class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     """The GNU Compiler Collection includes front ends for C, C++, Objective-C,
-    Fortran, Ada, and Go, as well as libraries for these languages.
+    Objective-C++, Fortran, Ada, Go, D, Modula-2 and COBOL, as well as libraries for
+    these languages.
     """
 
     homepage = "https://gcc.gnu.org"
@@ -159,7 +160,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         version("4.8.4", sha256="4a80aa23798b8e9b5793494b8c976b39b8d9aa2e53cd5ed5534aff662a7f8695")
 
     # We specifically do not add 'all' variant here because:
-    # (i) Ada, D, Go, Jit, and Objective-C++ are not default languages.
+    # (i) Ada, COBOL, D, Go, Jit, Modula-2 and Objective-C++ are not default languages.
     # In that respect, the name 'all' is rather misleading.
     # (ii) Languages other than c,c++,fortran are prone to configure bug in GCC
     # For example, 'java' appears to ignore custom location of zlib
@@ -185,6 +186,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             "lto",
             "objc",
             "obj-c++",
+            conditional("m2", when="@13:"),
+            conditional("cobol", when="@15:"),
         ),
         multi=True,
         description="Compilers and runtime libraries to build",
@@ -343,6 +346,17 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # See https://gcc.gnu.org/gcc-5/changes.html
     conflicts("languages=jit", when="@:4")
 
+    # COBOL needs 128-bit integers on host and target. GCC builds the runtime library only on the
+    # targets listed in libgcobol/configure.tgt (64-bit x86_64, aarch64, ppc64le and riscv64
+    # Linux, and x86_64 macOS), and without it gcobol is unusable.
+    with when("languages=cobol"):
+        requires("platform=linux", msg="COBOL is supported only on Linux")
+        # XML PARSE support in libgcobol
+        depends_on("libxml2@2.9:", when="@16:")
+        # Generated parser and lexer are included in release tarballs
+        depends_on("bison@3.8.2:", type="build", when="@master")
+        depends_on("flex@2.6.4:", type="build", when="@master")
+
     with when("languages=d"):
         # Support for the D programming language has been added to GCC 9.
         # See https://gcc.gnu.org/gcc-9/changes.html#d
@@ -384,6 +398,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         conflicts("languages=objc")
         conflicts("languages=obj-c++")
         conflicts("languages=d")
+        conflicts("languages=m2")
+        conflicts("languages=cobol")
 
     # Newlib version table
     newlib_shasum = {
@@ -666,7 +682,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     build_directory = "spack-build"
 
-    compiler_languages = ["c", "cxx", "fortran", "d", "go"]
+    compiler_languages = ["c", "cxx", "fortran", "d", "go", "m2", "cobol"]
 
     @property
     def supported_languages(self):
@@ -685,6 +701,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     fortran_names = ["gfortran"]
     d_names = ["gdc"]
     go_names = ["gccgo"]
+    m2_names = ["gm2"]
+    cobol_names = ["gcobol"]
     compiler_suffixes = [r"-mp-\d+(?:\.\d+)?", r"-\d+(?:\.\d+)?", r"\d\d"]
     compiler_version_regex = r"([0-9.]+)"
     compiler_version_argument = ("-dumpfullversion", "-dumpversion")
@@ -892,13 +910,16 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         spec = self.spec
 
         # Generic options to compile GCC
+        languages = list(spec.variants["languages"].value)
+        if "c++" not in languages and ("m2" in languages or "cobol" in languages):
+            languages.append("c++")
         options = [
             # Distributor options
             "--with-pkgversion=Spack GCC",
             "--with-bugurl=https://github.com/spack/spack-packages/issues",
             # Xcode 10 dropped 32-bit support
             "--disable-multilib",
-            "--enable-languages={0}".format(",".join(spec.variants["languages"].value)),
+            f"--enable-languages={','.join(languages)}",
             # Drop gettext dependency
             "--disable-nls",
         ]
@@ -919,6 +940,19 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         # Enabling language "jit" requires --enable-host-shared.
         if spec.satisfies("languages=jit"):
             options.append("--enable-host-shared")
+
+        # Without these options, libgcobol looks for libxml2 in /usr. It is linked by the
+        # GCC being built, not by Spack's compiler wrapper, so it also needs an RPATH to libxml2.
+        if spec.satisfies("@16: languages=cobol"):
+            libxml2 = spec["libxml2"]
+            libxml2_lib = libxml2.libs.directories[0]
+            options.extend(
+                [
+                    f"--with-target-libxml2-include={libxml2.headers.directories[0]}",
+                    f"--with-target-libxml2-lib={libxml2_lib}",
+                    f"LDFLAGS_FOR_TARGET=-Wl,-rpath,{libxml2_lib}",
+                ]
+            )
 
         # https://github.com/spack/spack-packages/issues/5677
         if spec.satisfies("+binutils"):
