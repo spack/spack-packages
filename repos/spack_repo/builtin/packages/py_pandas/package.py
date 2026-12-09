@@ -84,6 +84,8 @@ class PyPandas(PythonPackage):
     variant("aws", when="@2:", default=False, description="Build with support for S3FS")
     variant("hdf5", when="@2:", default=False, description="Build with support for HDF5")
     variant("mysql", when="@2:", default=False, description="Build with support for MySQL")
+    variant("html", when="@2:", default=False, description="Build with support for HTML")
+    variant("xml", when="@2:", default=False, description="Build with support for XML")
 
     requires("+pyarrow", when="+parquet")
 
@@ -246,5 +248,21 @@ class PyPandas(PythonPackage):
             depends_on("py-sqlalchemy@1.4.16:")
             depends_on("py-pymysql@1.1.1:", when="@3.0:")
             depends_on("py-pymysql@1.0.2:")
+
+        with when("+html"):
+            depends_on("py-beautifulsoup4@4.13.4:", when="@3.1:")
+            depends_on("py-beautifulsoup4@4.12.3:", when="@3.0:")
+            depends_on("py-beautifulsoup4@4.11.2:", when="@2.2:")
+            depends_on("py-beautifulsoup4@4.11.1:", when="@2.1:")
+            depends_on("py-beautifulsoup4@4.9.3:")
+            depends_on("py-html5lib@1.1:")
+
+        for dep in ("+html", "+xml"):
+            with when(dep):
+                depends_on("py-lxml@6.0.0:", when="@3.1:")
+                depends_on("py-lxml@5.3.0:", when="@3.0:")
+                depends_on("py-lxml@4.9.2:", when="@2.2:")
+                depends_on("py-lxml@4.8.0:", when="@2.1:")
+                depends_on("py-lxml@4.6.3:")
 
     conflicts("py-numexpr@2.14.1")
