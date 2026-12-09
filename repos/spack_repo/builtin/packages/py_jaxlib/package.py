@@ -50,6 +50,9 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     license("Apache-2.0")
     maintainers("adamjstewart", "jonas-eschle", "afzpatel")
 
+    # The GPU plugins import jax, which depends on jaxlib
+    skip_modules = ["jax_plugins"]
+
     version("0.12.1", sha256="be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a")
     version("0.12.0", sha256="341203199c5f331beefb73ecb3a8eec239b44e58aca63c5fdf85b0c97a638b1d")
     version("0.11.2", sha256="12dd77d86ec5a316be6038c9a597a1479bce13c828722a249b022e774b2eff75")
