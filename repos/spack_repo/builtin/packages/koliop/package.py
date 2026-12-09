@@ -20,6 +20,7 @@ class Koliop(CMakePackage):
     license("MIT", checked_by="tpadioleau")
 
     version("master", branch="master", no_cache=True)
+    version("1.1.2", sha256="6ee67b1f13fac9b6942dba2c3935148a04ba49280f9458ea381213bb2bcc6545")
     version("1.1.1", sha256="46cb5c7d2a30cf3100e46eb0d75c2d66a1189066371643bdbe5ee7c832cb6875")
     version("1.1.0", sha256="5f42c7d949c4582de64cca459f529e3e07f89b9b26931aa6bdda510ef754edfe")
     version("1.0.0", sha256="e9d2a18b69c9c023fa6d0bbfd6bab3d2600a3d5ef5349ade947a483ae3dfd764")
