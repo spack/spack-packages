@@ -58,6 +58,7 @@ class Gperftools(AutotoolsPackage, CMakePackage):
 
     depends_on("unwind", when="+libunwind")
     depends_on("cmake@3.12:", type="build", when="build_system=cmake")
+    depends_on("findutils", type="build", when="build_system=autotools")
     # https://github.com/gperftools/gperftools/commit/9dfab2cdce5ec1ebb36e2a20e5031ef49cbe8087
     conflicts("build_system=cmake", when="@2.16:")
 
