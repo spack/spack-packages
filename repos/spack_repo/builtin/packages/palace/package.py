@@ -18,7 +18,7 @@ class Palace(CMakePackage, CudaPackage, ROCmPackage):
     git = "https://github.com/awslabs/palace.git"
     license("Apache-2.0")
 
-    maintainers("hughcars", "sbozzolo", "simlap")
+    maintainers("sbozzolo", "simlapointe")
 
     version("develop", branch="main")
     version("0.20.0", tag="v0.20.0", commit="517fb78665f824d9603a1efd0a5f2f494685f924")
