@@ -22,6 +22,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     url = "https://github.com/arcaneframework/framework/releases/download/arcane-v4.1.16.0/framework-4.1.16.0.src.tar.gz"
     git = "https://github.com/arcaneframework/framework.git"
 
+    version("4.2.5.0", sha256="ad8bd48c6178460a0dfdf8a3bc9acdd7001411ecd42e8ba31368932bd5fc35e9")
     version("4.1.16.0", sha256="094fbddacbda9d44a2344b472ec28574918f824d14d68fd573608b99650359db")
 
     def url_for_version(self, version):
@@ -148,8 +149,10 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("petsc +mpi", when="+petsc")
 
     depends_on("cuda@12:", when="+cuda")
+    depends_on("cuda@12.4:", when="@4.2: +cuda")
     depends_on("hip@6.3:", when="+rocm")
     depends_on("rocprim", when="+rocm")
+    depends_on("hipcub", when="@4.2.5: +rocm")
     conflicts("+cuda", when="+rocm")
 
     depends_on("llvm@19: +clang", when="+cuda_clang")
@@ -185,18 +188,26 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
             "petsc": "PETSc",
             "dotnet_wrapper": ["SWIG", "CoreClrEmbed"],
         }
-        return ";".join(
-            map(
-                lambda v: v[1] if not isinstance(v[1], list) else ";".join(v[1]),
-                filter(lambda v: "+{}".format(v[0]) in self.spec, to_cmake.items()),
-            )
-        )
+        required = [
+            v if isinstance(v, str) else ";".join(v)
+            for k, v in to_cmake.items()
+            if self.spec.satisfies("+" + k)
+        ]
+        # The tests of Arcane 4.2 need Neo
+        if self.spec.satisfies("@4.2: +build_tests"):
+            required.append("Neo")
+        return ";".join(required)
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("+rocm"):
-            # Arcane includes rocPRIM without looking for it. CMake reads
-            # HIPFLAGS, where the hip package also puts its own flags.
-            env.append_flags("HIPFLAGS", f"-I{self.spec['rocprim'].prefix.include}")
+            # Arcane includes these header-only libraries without looking for
+            # them. CMake reads HIPFLAGS, where the hip package also puts its
+            # own flags.
+            hip_deps = ["rocprim"]
+            if self.spec.satisfies("@4.2.5:"):
+                hip_deps.append("hipcub")
+            for dep in hip_deps:
+                env.append_flags("HIPFLAGS", f"-I{self.spec[dep].prefix.include}")
 
     def cmake_args(self):
         args = [
