@@ -149,6 +149,24 @@ class Arrow(CMakePackage, CudaPackage):
 
     root_cmakelists_dir = "cpp"
 
+    with when("+mimalloc"):
+        resource(
+            name="mimalloc",
+            url="https://github.com/microsoft/mimalloc/archive/v3.2.7.tar.gz",
+            sha256="33621bea902711639b8f83128e64685ffc8224a65443625530747603a2d8726d",
+            expand=False,
+            placement={"v3.2.7.tar.gz": "mimalloc.tar.gz"},
+            when="@24",
+        )
+        resource(
+            name="mimalloc",
+            url="https://github.com/microsoft/mimalloc/archive/v3.1.5.tar.gz",
+            sha256="1c6949032069d5ebea438ec5cedd602d06f40a92ddf0f0d9dcff0993e5f6635c",
+            expand=False,
+            placement={"v3.1.5.tar.gz": "mimalloc.tar.gz"},
+            when="@23",
+        )
+
     patch(
         "https://github.com/apache/arrow/pull/49370.patch?full_index=1",
         sha256="ca55e18c4eaaf59bcb145ada2aa5b556b8b87a93415ace059166716864145ceb",
@@ -176,6 +194,10 @@ class Arrow(CMakePackage, CudaPackage):
                 "cpp/src/gandiva/engine.cc",
             )
 
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("@23:24 +mimalloc"):
+            env.set("ARROW_MIMALLOC_URL", join_path(self.stage.source_path, "mimalloc.tar.gz"))
+
     def cmake_args(self):
         args = ["-DARROW_DEPENDENCY_SOURCE=SYSTEM", "-DARROW_NO_DEPRECATED_API=ON"]
 
@@ -191,10 +213,7 @@ class Arrow(CMakePackage, CudaPackage):
             args.append(self.define("ARROW_USE_SSE", "ON"))
 
         # https://github.com/apache/arrow/issues/47790
-        # mimalloc is always vendored (no system lookup); Arrow downloads its source
-        # via FetchContent at build time, which fails on air-gapped compute nodes.
-        # The ~mimalloc variant allows disabling it for such environments.
-        # Note: oneapi@2025: also has a compiler bug requiring MIMALLOC=OFF regardless.
+        # oneapi@2025: has a compiler bug requiring MIMALLOC=OFF
         if self.spec.satisfies("%oneapi@2025:") or self.spec.satisfies("~mimalloc"):
             args.append(self.define("ARROW_MIMALLOC", "OFF"))
         else:
