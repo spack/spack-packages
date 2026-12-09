@@ -52,6 +52,8 @@ class LlamaCpp(GGMLPackageBase):
     depends_on("numactl", type="run", when="+numactl")
     depends_on("openssl")
     depends_on("pkgconfig", type="build")
+    # 7158 and 7086 are build numbers, so the range must exclude them
+    depends_on("hip@6.3:", when="@1.1:1,master +rocm")
 
     for v in ("cpu", "blas", "openmp", "cuda", "rocm", "metal", "rpc"):
         depends_on(f"ggml+{v}", when=f"+system_ggml +{v}")

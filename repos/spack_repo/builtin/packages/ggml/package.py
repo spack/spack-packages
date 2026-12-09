@@ -27,8 +27,11 @@ class GGMLPackageBase(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("git", type="build")
 
     depends_on("blas", when="+blas")
+    # ggml-blas uses pkg-config to find the BLAS headers (except for Apple Accelerate)
+    depends_on("pkgconfig", type="build", when="+blas")
     depends_on("llvm-openmp", when="+openmp platform=darwin %apple-clang")
 
+    depends_on("hip@6.1:", when="+rocm")
     depends_on("hipblas", when="+rocm")
     depends_on("rocblas", when="+rocm")
     depends_on("rccl", when="+rocm")
@@ -42,7 +45,7 @@ class GGMLPackageBase(CMakePackage, CudaPackage, ROCmPackage):
             self.define_from_variant("GGML_BLAS", "blas"),
             self.define_from_variant("GGML_OPENMP", "openmp"),
             self.define_from_variant("GGML_CUDA", "cuda"),
-            self.define_from_variant("GGML_ROCM", "rocm"),
+            self.define_from_variant("GGML_HIP", "rocm"),
             self.define_from_variant("GGML_METAL", "metal"),
             self.define_from_variant("GGML_RPC", "rpc"),
         ]
@@ -96,3 +99,5 @@ class Ggml(GGMLPackageBase):
     version("1.2.0", sha256="ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42")
     version("0.22.0", tag="v0.22.0", commit="34dc0e5589504286cb40e13cbdae4bf2b5b4071b")
     version("0.9.4", tag="v0.9.4", commit="72632094336524a9c809e129e8b1c52154543a5a")
+
+    depends_on("hip@6.3:", when="@1.2:,master +rocm")
