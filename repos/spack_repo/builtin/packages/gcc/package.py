@@ -4,6 +4,7 @@
 import glob
 import os
 import sys
+from typing import Optional
 
 from spack_repo.builtin.build_systems import compiler
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
@@ -361,6 +362,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         # Support for the D programming language has been added to GCC 9.
         # See https://gcc.gnu.org/gcc-9/changes.html#d
         conflicts("@:8", msg="support for D has been added in GCC 9.1")
+        # libphobos/configure.tgt lists Darwin only from GCC 12
+        conflicts("platform=darwin", when="@:11", msg="GCC supports D on macOS from GCC 12")
 
         # Versions of GDC prior to 12 can be built with an ISO C++11 compiler. Starting version 12,
         # the D frontend requires GDC 9.4 or later, and preferably not newer than the version
@@ -1196,6 +1199,19 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             env.set("FC", self.fortran)
             env.set("F77", self.fortran)
 
+        # Read by e.g. Meson and dub
+        if self.gdc:
+            env.set("DC", self.gdc)
+
+    @property
+    def gdc(self) -> Optional[str]:
+        """Path to the D compiler, or None if this GCC does not have the D language"""
+        if not self.spec.satisfies("languages=d"):
+            return None
+        if self.spec.external:
+            return self.spec.extra_attributes.get("compilers", {}).get("d")
+        return join_path(self.spec.prefix.bin, "gdc")
+
     def _gdc_from_build_compiler(self) -> str:
         """Returns the GDC of the GCC that builds this spec, after checking that its version
         can build the D front end of this spec."""
@@ -1206,12 +1222,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             f"(no GDC needed before GCC 12), then add '%gcc@11' to the {self.name} spec."
         )
 
-        gdc = None
-        if build_compiler.name == "gcc":
-            if build_compiler.spec.external:
-                gdc = build_compiler.spec.extra_attributes.get("compilers", {}).get("d")
-            elif build_compiler.spec.satisfies("languages=d"):
-                gdc = join_path(build_compiler.spec.prefix.bin, "gdc")
+        gdc = build_compiler.gdc if build_compiler.name == "gcc" else None
         if not gdc or not os.path.exists(gdc):
             raise InstallError(
                 f"{self.spec.format('{name}{@version}')} languages=d needs a GDC, and "
