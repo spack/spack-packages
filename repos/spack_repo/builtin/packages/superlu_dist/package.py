@@ -109,6 +109,8 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("rocsolver", when="+rocm")
 
     conflicts("+rocm", when="+cuda")
+    # The HIP sources of 9.3.1 call cudaFree and cudaStreamDestroy (9.3.2 no longer does)
+    conflicts("+rocm", when="@9.3.1", msg="SuperLU_DIST 9.3.1 does not compile with HIP")
     conflicts("+cuda", when="@:6.3")
     conflicts("+magma", when="~cuda~rocm", msg="magma support requires +cuda or +rocm")
     # See https://github.com/xiaoyeli/superlu_dist/issues/87
@@ -190,10 +192,6 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
         if "+rocm" in spec and (spec.satisfies("@amd") or spec.satisfies("@8:")):
             append_define("TPL_ENABLE_HIPLIB", True)
             append_define("HIP_ROOT_DIR", spec["hip"].prefix)
-            # From 9.3, the FindHIP module that the options here are for is no longer
-            # the default
-            if spec.satisfies("@9.3:"):
-                append_define("TPL_HIP_USE_LEGACY_FINDHIP", True)
             rocm_archs = spec.variants["amdgpu_target"].value
             mpiinc = spec["mpi"].prefix.include
             if "none" not in rocm_archs:
