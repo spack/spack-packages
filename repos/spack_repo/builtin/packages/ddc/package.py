@@ -148,21 +148,6 @@ class Ddc(CMakePackage):
             if self.spec.satisfies("+splines"):
                 args.append(self.define("DDC_KokkosKernels_DEPENDENCY_POLICY", "INSTALLED"))
 
-        if self.spec.satisfies("+splines"):
-            lapack_provider = self.spec["lapack"]
-            if lapack_provider.name == "cray-libsci":
-                lapack_include_directories = ""
-                for directory in lapack_provider.headers.directories:
-                    lapack_include_directories += f" -isystem {directory}"
-                args.extend(
-                    [
-                        self.define("BLA_PREFER_PKGCONFIG", True),
-                        self.define("BLA_PKGCONFIG_BLAS", "libsci"),
-                        self.define("BLA_PKGCONFIG_LAPACK", "libsci"),
-                        self.define("CMAKE_CXX_FLAGS", lapack_include_directories.strip()),
-                    ]
-                )
-
         if self.spec.satisfies("^kokkos+rocm"):
             args.append(self.define("CMAKE_CXX_COMPILER", self.spec["hip"].hipcc))
         else:
