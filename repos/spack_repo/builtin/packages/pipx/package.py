@@ -16,8 +16,7 @@ class Pipx(PythonPackage):
     license("MIT")
 
     maintainers("ebagrenrut")
-
-    version("1.19.3", sha256="7cbc441470ae08e8b57c119539fd37f850be38969daab7d71553bddda2eb7fc1")
+    version("1.19.4", sha256="37beafe0c0b91e413ab3c1669c149b23f85341938210e69ce840a1a4d8cf15ba")
     version("1.18.19", sha256="2ee63572a0ba01ebb977781db3ece8df61c66b750b9ee9ced3effdbca34da861")
     version("1.17.14", sha256="ab8982c2e8e7f885eeba1cc76ab499ba93056b9eb71520af050679b53c3a6c67")
 
