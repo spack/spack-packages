@@ -16,6 +16,9 @@ class PyGcovr(PythonPackage):
     homepage = "https://gcovr.com/"
     pypi = "gcovr/gcovr-4.2.tar.gz"
 
+    version("8.9", sha256="1f9edab3a07ba73ba31dde0c27f816cadb32fa5e7b7bde86ae72f7afdb8eaf00")
+    version("8.8", sha256="0320230a432c033c1a41f34ba943082f450008c789bee05d414e532f380fd788")
+    version("8.7", sha256="cfb9b2c373cc5be4b1cbe53250a5e4446fe6d4723c6900d3f41aa83540c8ddc8")
     version("8.6", sha256="b2e7042abca9321cadbab8a06eb34d19f801b831557b28cdc30a029313de8b9e")
     version("8.5", sha256="9f0e21aab72b70fc26a4a0b6e35f25b97eefb5ce6e9c57388bf4a065726f7965")
     version("8.4", sha256="8ea0cf23176b1029f28db679d712ca6477b3807097c3755c135bdc53b51cfa72")
@@ -42,3 +45,4 @@ class PyGcovr(PythonPackage):
     depends_on("py-pygments@2.13.0:", when="@7.2:", type=("build", "run"))
     depends_on("py-colorlog", when="@7.2:", type=("build", "run"))
     depends_on("py-tomli@1.1:", when="@7.2: ^python@:3.10", type=("build", "run"))
+    depends_on("py-typing-extensions", when="@8.7: ^python@:3.10", type=("build", "run"))
