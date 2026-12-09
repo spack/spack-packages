@@ -18,7 +18,6 @@ class AoclOpenrng(CMakePackage):
     always installs both the shared and static libraries.
     """
 
-    _name = "aocl-openrng"
     homepage = "https://github.com/amd/openrng"
     url = "https://github.com/amd/openrng/archive/6.0.0.tar.gz"
     git = "https://github.com/amd/openrng.git"

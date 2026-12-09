@@ -15,8 +15,8 @@ class AmdAocl(BundlePackage):
     fast development of scientific and high performance computing projects.
 
     Preferred FFT for this bundle is aocl-fftw (fftw-api). aocl-fftz is not
-    included: aocl-fftz+wrappers also provides fftw-api and conflicts with
-    aocl-fftw; install aocl-fftz separately. aocl-fftz~wrappers (native API
+    included: aocl-fftz+wrappers also provides fftw-api, which would clash
+    with aocl-fftw; install aocl-fftz separately. aocl-fftz~wrappers (native API
     only) may be installed alongside the bundle.
 
     LICENSING INFORMATION: By downloading, installing and using this software,

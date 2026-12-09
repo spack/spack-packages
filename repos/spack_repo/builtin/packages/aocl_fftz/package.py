@@ -12,7 +12,8 @@ class AoclFftz(CMakePackage):
     developed by AMD supporting advanced optimizations for AMD Zen-based CPUs.
 
     +wrappers builds FFTW 3.x ABI libraries (libfftw3*) and provides fftw-api;
-    that mode conflicts with aocl-fftw / fftw / amdfftw. Prefer aocl-fftw for
+    a DAG can have only one fftw-api provider, so it cannot be combined with
+    aocl-fftw / fftw / amdfftw as the fftw-api provider. Prefer aocl-fftw for
     the amd-aocl bundle and most HPC apps. ~wrappers builds the native FFTZ
     API only and may be installed beside aocl-fftw.
     """
@@ -54,22 +55,6 @@ class AoclFftz(CMakePackage):
 
     provides("fftw-api@3", when="+wrappers")
 
-    conflicts(
-        "fftw",
-        when="+wrappers",
-        msg="Use AOCL-FFTZ or FFTW, not both as separate roots/providers",
-    )
-    conflicts(
-        "aocl-fftw",
-        when="+wrappers",
-        msg="Use AOCL-FFTZ or aocl-fftw, not both as separate roots/providers",
-    )
-    conflicts(
-        "amdfftw",
-        when="+wrappers",
-        msg="Use AOCL-FFTZ or amdfftw, not both as separate roots/providers",
-    )
-
     def cmake_args(self):
         spec = self.spec
         args = []
@@ -84,10 +69,7 @@ class AoclFftz(CMakePackage):
 
         args.append(self.define_from_variant("ENABLE_MULTI_THREADING", "openmp"))
 
-        if spec.satisfies("+wrappers"):
-            args.append(self.define("BUILD_THIRD_PARTY_WRAPPERS", "ON"))
-        else:
-            args.append(self.define("BUILD_THIRD_PARTY_WRAPPERS", "OFF"))
+        args.append(self.define_from_variant("BUILD_THIRD_PARTY_WRAPPERS", "wrappers"))
 
         if spec.satisfies("+shared"):
             args.append(self.define("BUILD_STATIC_LIBS", "OFF"))
