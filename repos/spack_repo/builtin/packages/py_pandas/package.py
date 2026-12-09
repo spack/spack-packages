@@ -80,7 +80,9 @@ class PyPandas(PythonPackage):
     variant("performance", default=True, description="Build recommended performance dependencies")
     variant("excel", when="@1.4:", default=False, description="Build with support for Excel")
     variant("parquet", when="@2:", default=False, description="Build with support for Parquet")
-    variant("output_formatting", when="@2:", default=False, description="Build with output formatting")
+    variant(
+        "output_formatting", when="@2:", default=False, description="Build with output formatting"
+    )
     variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
     variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
     variant("aws", when="@2:", default=False, description="Build with support for S3FS")
@@ -89,9 +91,18 @@ class PyPandas(PythonPackage):
     variant("html", when="@2:", default=False, description="Build with support for HTML")
     variant("xml", when="@2:", default=False, description="Build with support for XML")
     variant("plot", when="@2:", default=False, description="Build with support for plotting")
-    variant("clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard")
-    variant("compression", when="@2.1:", default=False, description="Build with support for compression")
-    variant("timezone", when="@3.0:", default=False, description="Build with support for timezones")
+    variant(
+        "clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard"
+    )
+    variant(
+        "compression",
+        when="@2.1:",
+        default=False,
+        description="Build with support for compression",
+    )
+    variant(
+        "timezone", when="@3.0:", default=False, description="Build with support for timezones"
+    )
 
     requires("+pyarrow", when="+parquet")
 
