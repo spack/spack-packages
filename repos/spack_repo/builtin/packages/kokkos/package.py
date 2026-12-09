@@ -347,11 +347,9 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("llvm-openmp", when="+openmp %apple-clang")
 
     # Lockstep for each minor version (ignore patch version as they may not exist in mdspan)
-    if v.isdevelop():
-        depends_on("mdspan@develop")
-    else:
-        for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
-            depends_on(f"mdspan@{v}", when=f"@{v}")
+    depends_on("mdspan@develop", when="@develop")
+    for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
+        depends_on(f"mdspan@{v}", when=f"@{v}")
 
     for opt, (dflt, when, desc) in options_variants.items():
         variant(opt, default=dflt, description=desc, when=when)
