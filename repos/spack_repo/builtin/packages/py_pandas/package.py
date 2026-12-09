@@ -89,6 +89,7 @@ class PyPandas(PythonPackage):
     variant("html", when="@2:", default=False, description="Build with support for HTML")
     variant("xml", when="@2:", default=False, description="Build with support for XML")
     variant("plot", when="@2:", default=False, description="Build with support for plotting")
+    variant("clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard")
 
     requires("+pyarrow", when="+parquet")
 
@@ -273,5 +274,16 @@ class PyPandas(PythonPackage):
             depends_on("py-matplotlib@3.9.3:", when="@3.0:")
             depends_on("py-matplotlib@3.6.3:", when="@2.2:")
             depends_on("py-matplotlib@3.6.1:")
+
+        with when("+clipboard"):
+            depends_on("py-pyqt5@5.15.11:", when="@3.1:")
+            depends_on("py-pyqt5@5.15.9:", when="@2.2:")
+            depends_on("py-pyqt5@5.15.9:", when="@2.2:")
+            depends_on("py-pyqt5@5.15.6:", when="@2.1:")
+            depends_on("py-pyqt5@5.15.1:")
+            depends_on("py-qtpy@2.4.3:", when="@3.1:")
+            depends_on("py-qtpy@2.4.2:", when="@3.0:")
+            depends_on("py-qtpy@2.3.0:", when="@2.2:")
+            depends_on("py-qtpy@2.2.0:")
 
     conflicts("py-numexpr@2.14.1")
