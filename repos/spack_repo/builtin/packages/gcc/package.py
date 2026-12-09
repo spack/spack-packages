@@ -363,31 +363,10 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         conflicts("@:8", msg="support for D has been added in GCC 9.1")
 
         # Versions of GDC prior to 12 can be built with an ISO C++11 compiler. Starting version 12,
-        # the D frontend requires a working GDC. Moreover, it is strongly recommended to use an
-        # older version of GDC to build GDC.
-        # See https://gcc.gnu.org/install/prerequisites.html#GDC-prerequisite
-        with when("@12:"):
-            # All versions starting 12 have to be built GCC:
-            requires("%gcc")
-
-            # And it has to be GCC older than the version we build:
-            vv = ["11", "12.1.0", "12.2.0"]
-            for prev_v, curr_v in zip(vv, vv[1:]):
-                conflicts(
-                    "%gcc@{0}:".format(curr_v),
-                    when="@{0}".format(curr_v),
-                    msg="'gcc@{0} languages=d' requires '%gcc@:{1}' "
-                    "with the D language support".format(curr_v, prev_v),
-                )
-
-            # In principle, it is possible to have GDC even with GCC 5.
-            # See https://github.com/D-Programming-GDC/gdc
-            # We, however, require at least the oldest version that officially supports GDC. It is
-            # also a good opportunity to tell the users that they need a working GDC:
-            conflicts(
-                "%gcc@:8",
-                msg="'gcc@12: languages=d' requires '%gcc@9:' with the D language support",
-            )
+        # the D frontend requires GDC 9.4 or later, and preferably not newer than the version
+        # being built. See https://gcc.gnu.org/install/prerequisites.html#GDC-prerequisite
+        # This cannot be expressed as a constraint on the build compiler, since a recipe cannot
+        # constrain a build dependency with its own name, so _gdc_from_build_compiler checks it.
 
     # GPU offload backend supported by limited languages
     with when("+nvptx"):
@@ -1043,7 +1022,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             # explicitly:
             options.append("--enable-libphobos")
             if spec.satisfies("@12:"):
-                options.append("GDC={0}".format(self.detect_gdc()))
+                options.append(f"GDC={self._gdc_from_build_compiler()}")
 
         return options
 
@@ -1217,92 +1196,40 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             env.set("FC", self.fortran)
             env.set("F77", self.fortran)
 
-    def detect_gdc(self):
-        """Detect and return the path to GDC that belongs to the same instance of GCC that is used
-        by self.compiler.
-
-        If the path cannot be detected, raise InstallError with recommendations for the users on
-        how to circumvent the problem.
-
-        Should be use only if self.spec.satisfies("@12: languages=d")
-        """
-        # Detect GCC package in the directory of the GCC compiler
-        # or in the $PATH if self["c"].cc is not an absolute path:
-        from spack.detection import by_path  # TODO: remove use of private Spack API
-
-        compiler_dir = os.path.dirname(self["c"].cc)
-        detected_packages = by_path(
-            [self.name], path_hints=([compiler_dir] if os.path.isdir(compiler_dir) else None)
+    def _gdc_from_build_compiler(self) -> str:
+        """Returns the GDC of the GCC that builds this spec, after checking that its version
+        can build the D front end of this spec."""
+        build_compiler = self["cxx"]
+        how_to = (
+            "Build it with a GCC that has the D language and GDC 9.4 or later, and not newer "
+            f"than {self.version}. For instance, run 'spack install gcc@11 languages=c,c++,d' "
+            f"(no GDC needed before GCC 12), then add '%gcc@11' to the {self.name} spec."
         )
 
-        # We consider only packages that satisfy the following constraint:
-        required_spec = Spec("languages=c,c++,d")
-        candidate_specs = [
-            p.spec
-            for p in filter(
-                lambda p: p.spec.satisfies(required_spec), detected_packages.get(self.name, ())
-            )
-        ]
-
-        if candidate_specs:
-            # We now need to filter specs that match the compiler version:
-            compiler_spec = self["c"].spec
-
-            # First, try to filter specs that satisfy the compiler spec:
-            new_candidate_specs = list(
-                filter(lambda s: s.satisfies(compiler_spec), candidate_specs)
-            )
-
-            # The compiler version might be more specific than what we can detect. For example, the
-            # user might have "gcc@10.2.1-sys" as the compiler spec in compilers.yaml. In that
-            # case, we end up with an empty list of candidates. To circumvent the problem, we try
-            # to filter specs that are satisfied by the compiler spec:
-            if not new_candidate_specs:
-                new_candidate_specs = list(
-                    filter(lambda s: compiler_spec.satisfies(s), candidate_specs)
-                )
-
-            candidate_specs = new_candidate_specs
-
-        error_nl = "\n    "  # see SpackError.__str__()
-
-        if not candidate_specs:
+        gdc = None
+        if build_compiler.name == "gcc":
+            if build_compiler.spec.external:
+                gdc = build_compiler.spec.extra_attributes.get("compilers", {}).get("d")
+            elif build_compiler.spec.satisfies("languages=d"):
+                gdc = join_path(build_compiler.spec.prefix.bin, "gdc")
+        if not gdc or not os.path.exists(gdc):
             raise InstallError(
-                "Cannot detect GDC",
-                long_msg="Starting version 12, the D frontend requires a working GDC."
-                "{0}You can install it with Spack by running:"
-                "{0}{0}spack install gcc@9:11 languages=c,c++,d"
-                "{0}{0}Once that has finished, you will need to add it to your compilers.yaml file"
-                "{0}and use it to install this spec (i.e. {1} ...).".format(
-                    error_nl, self.spec.format("{name}{@version} {variants.languages}")
-                ),
+                f"{self.spec.format('{name}{@version}')} languages=d needs a GDC, and "
+                f"{build_compiler.spec.format('{name}{@version}')} does not provide one",
+                long_msg=how_to,
             )
-        elif len(candidate_specs) == 1:
-            return candidate_specs[0].extra_attributes["compilers"]["d"]
-        else:
-            # It is rather unlikely to end up here but let us try to resolve the ambiguity:
-            candidate_gdc = candidate_specs[0].extra_attributes["compilers"]["d"]
-            if all(
-                candidate_gdc == s.extra_attributes["compilers"]["d"] for s in candidate_specs[1:]
-            ):
-                # It does not matter which one we take if they are all the same:
-                return candidate_gdc
-            else:
-                raise InstallError(
-                    "Cannot resolve ambiguity when detecting GDC that belongs to %{0}".format(
-                        self["c"].spec
-                    ),
-                    long_msg="The candidates are:{0}{0}{1}{0}".format(
-                        error_nl,
-                        error_nl.join(
-                            "{0} (cc: {1})".format(
-                                s.extra_attributes["compilers"]["d"],
-                                s.extra_attributes["compilers"]["c"],
-                            )
-                            for s in candidate_specs
-                        ),
-                    ),
-                )
+
+        try:
+            gdc_version = Version(Executable(gdc)("-dumpfullversion", output=str).strip())
+        except ProcessError as e:
+            raise InstallError(f"cannot get the version of {gdc}", long_msg=how_to) from e
+        if gdc_version < Version("9.4") or gdc_version > self.version:
+            raise InstallError(
+                f"{self.spec.format('{name}{@version}')} languages=d cannot be built "
+                f"with GDC {gdc_version} ({gdc})",
+                long_msg=how_to,
+            )
+        return gdc
 
     @classmethod
     def runtime_constraints(cls, *, spec, pkg):
