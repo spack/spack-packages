@@ -65,6 +65,7 @@ workflow:
         # For protected pipelines keep running builds regardless of a new commit.
         # This avoids issues with the sync where
         on_new_commit: none
+        on_job_failure: none
 
     - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
       # Pipelines on PR branches rebuild only what's missing, and do extra pruning
