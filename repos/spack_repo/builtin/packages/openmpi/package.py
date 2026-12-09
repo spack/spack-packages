@@ -77,6 +77,9 @@ class Openmpi(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     # Current
     version(
+        "5.0.11", sha256="e668a3c4acd50c41dc204c8a6dd98a611e0f26af89cf677577fa9be8a2698003"
+    )  # libmpi.so.40.40.8
+    version(
         "5.0.10", sha256="0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6"
     )  # libmpi.so.40.40.7
     version(
@@ -652,6 +655,13 @@ class Openmpi(AutotoolsPackage, CudaPackage, ROCmPackage):
     variant("internal-hwloc", default=False, description="Use internal hwloc")
     variant("internal-pmix", default=False, description="Use internal pmix and prrte", when="@3:")
     variant("internal-libevent", default=False, description="Use internal libevent")
+    variant(
+        "ob1",
+        default=True,
+        when="@5:",
+        description="Build the ob1 PML (BTL-based point-to-point). Disable for a "
+        "UCX/accelerator-only build; note this removes the CPU/BTL fallback PML.",
+    )
     variant("openshmem", default=False, description="Enable building OpenSHMEM")
     variant("debug", default=False, description="Make debug build", when="build_system=autotools")
 
@@ -766,7 +776,7 @@ with '-Wl,-commons,use_dylibs' and without
         with when("@5"):
             # When an external PMIx is used, also an external PRRTE should be used
             # https://github.com/open-mpi/ompi/issues/13275#issuecomment-2907903468
-            depends_on("prrte")
+            depends_on("prrte", type=("build", "link", "run"))
 
             # only prrte knows about schedulers
             # https://github.com/spack/spack-packages/pull/1145#issuecomment-3208378366
@@ -1185,13 +1195,19 @@ with '-Wl,-commons,use_dylibs' and without
 
         config_args.extend(self.enable_or_disable("static"))
 
+        mca_no_build_args = []
+
         if spec.satisfies("@4.0.0:4.0.2"):
             # uct btl doesn't work with some UCX versions so just disable
-            config_args.append("--enable-mca-no-build=btl-uct")
+            mca_no_build_args.append("btl-uct")
 
         # Remove ssh/rsh pml
         if spec.satisfies("~rsh"):
-            config_args.append("--enable-mca-no-build=plm-rsh")
+            mca_no_build_args.append("plm-rsh")
+
+        # Allow a UCX-only build with no ob1 (BTL-based) PML
+        if spec.satisfies("~ob1"):
+            mca_no_build_args.append("pml-ob1")
 
         # Useful for ssh-based environments
         # For v4 and lower
@@ -1310,9 +1326,14 @@ with '-Wl,-commons,use_dylibs' and without
                 )
             if spec.satisfies("@1.7.2"):
                 # There was a bug in 1.7.2 when --enable-static is used
-                config_args.append("--enable-mca-no-build=pml-bfo")
+                mca_no_build_args.append("pml-bfo")
         elif spec.satisfies("@1.7:"):
             config_args.append("--without-cuda")
+
+        # We're done appending to the --enable-mca-no-build option, collapse it into a
+        # comma-separated list and ship it
+        if mca_no_build_args:
+            config_args.append(f"--enable-mca-no-build={','.join(mca_no_build_args)}")
 
         # ROCm support
         # See https://docs.open-mpi.org/en/v5.0.x/tuning-apps/networking/rocm.html

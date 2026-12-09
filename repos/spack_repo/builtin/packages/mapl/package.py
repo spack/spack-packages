@@ -1,7 +1,6 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
-
 import subprocess
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
@@ -29,8 +28,6 @@ class Mapl(CMakePackage):
         "mathomp4",
         "tclune",
         "climbfuji",
-        "edwardhartnett",
-        "Hang-Lei-NOAA",
         "AlexanderRichert-NOAA",
     )
 
@@ -41,10 +38,15 @@ class Mapl(CMakePackage):
 
     # Remember if there is a new ESMA_cmake, to update the resources too
     version(
-        "2.70.0",
-        sha256="c31a390f39260ef25620c9d0367dc111e354d1f3e83157209ee2aca03249d804",
+        "2.74.1",
+        sha256="c7a221b1b049079804956292626e902d1d26a2affa577a523cb2d32d7636db10",
         preferred=True,
     )
+    version("2.74.0", sha256="d6d1e21c04735f830528f1c4a0a196399a2aacbc82ea3a616d48eab7f7ef67cd")
+    version("2.73.0", sha256="1f35304f1717ddb68f12be50c51332eca8aee408478ead314d1d143cb58fdef5")
+    version("2.72.0", sha256="2eae091ba86fc0e4cdc1af3e8d942d2e5f728bd7f24840d6119961031b481784")
+    version("2.71.0", sha256="0f763e1b74d227a06eff16daeb8d86425d75597f299d35cd3453a32f5c4864ef")
+    version("2.70.0", sha256="c31a390f39260ef25620c9d0367dc111e354d1f3e83157209ee2aca03249d804")
     version("2.69.1", sha256="d34ba656c06a1ab0f306e22a8615a694f87c24626fc4cc8da3fe6f19fcbf3a4d")
     version("2.69.0", sha256="ba5d08dbcfd6765955b19d944748d93506df649c59781e7307c14ca2ef613d92")
     version("2.68.0", sha256="ccba8339569d4a8f64fd2435bcde1b09a41c6a54aae798eb8d4cc44a30e2a495")
@@ -163,9 +165,41 @@ class Mapl(CMakePackage):
     resource(
         name="esma_cmake",
         git="https://github.com/GEOS-ESM/ESMA_cmake.git",
+        tag="v4.54.0",
+        commit="5f8be79be1dcd9275ca07199cae6b482e7652829",
+        when="@2.74.1:",
+        placement="ESMA_cmake",
+    )
+    resource(
+        name="esma_cmake",
+        git="https://github.com/GEOS-ESM/ESMA_cmake.git",
+        tag="v4.52.0",
+        commit="9833af50b572898eaf0e534ae6c212fbae20b863",
+        when="@2.73:2.74.0",
+        placement="ESMA_cmake",
+    )
+    resource(
+        name="esma_cmake",
+        git="https://github.com/GEOS-ESM/ESMA_cmake.git",
+        tag="v4.48.0",
+        commit="30e1c0c4193b26f5e7f0cea760c1980e986912b6",
+        when="@2.72",
+        placement="ESMA_cmake",
+    )
+    resource(
+        name="esma_cmake",
+        git="https://github.com/GEOS-ESM/ESMA_cmake.git",
+        tag="v4.44.0",
+        commit="3a024a54bb086a16d7ccbb5ff854d8be4b3c3a27",
+        when="@2.71",
+        placement="ESMA_cmake",
+    )
+    resource(
+        name="esma_cmake",
+        git="https://github.com/GEOS-ESM/ESMA_cmake.git",
         tag="v4.40.0",
         commit="bfea7ae9482f508f66f7964cf98908c7a6c63ce8",
-        when="@2.70:",
+        when="@2.70",
         placement="ESMA_cmake",
     )
     resource(
@@ -360,7 +394,7 @@ class Mapl(CMakePackage):
     depends_on("cmake@3.23:", type="build", when="@2.50")
     depends_on("cmake@3.17:", type="build", when="@:2.49")
     depends_on("mpi")
-    depends_on("hdf5")
+    depends_on("hdf5 +fortran +hl +mpi")
     depends_on("netcdf-c")
     depends_on("netcdf-c +zstd", when="+zstd")
     depends_on("netcdf-fortran")
@@ -528,7 +562,7 @@ class Mapl(CMakePackage):
             nc_pc_cmd = ["nc-config", "--static", "--libs"]
             nc_flags = subprocess.check_output(nc_pc_cmd, encoding="utf8").strip()
             filter_file(
-                "(target_link_libraries[^)]+PUBLIC )", r"\1 %s " % nc_flags, "pfio/CMakeLists.txt"
+                "(target_link_libraries[^)]+PUBLIC )", rf"\1 {nc_flags} ", "pfio/CMakeLists.txt"
             )
 
         # https://community.intel.com/t5/Intel-Fortran-Compiler/Regression-with-fpp-2025-2-0/td-p/1703735
@@ -558,10 +592,10 @@ cpp -P -traditional-cpp -undef \"$@\"
 
     # We can run some tests to make sure the build is working
     # but we can only do it if the pfunit variant is enabled
-    @when("+pfunit")
-    @run_after("build")
     @on_package_attributes(run_tests=True)
     def check(self):
+        if not self.spec.satisfies("+pfunit"):
+            return
         with working_dir(self.build_directory):
             # The test suite contains a lot of tests. We select only those
             # that are cheap. Note this requires MPI and 6 processes

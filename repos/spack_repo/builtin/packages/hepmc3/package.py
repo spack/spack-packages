@@ -50,6 +50,7 @@ class Hepmc3(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("cmake@2.8.9:", type="build")
+    depends_on("grep", type="run")
     with when("+rootio"):
         depends_on("root")
         depends_on("root cxxstd=11", when="@:3.2.3")
@@ -59,6 +60,13 @@ class Hepmc3(CMakePackage):
     conflicts("%gcc@9.3.0", when="@:3.1.1")
     # See https://gitlab.cern.ch/hepmc/HepMC3/-/merge_requests/58.diff
     patch("ba38f14d8f56c16cc4105d98f6d4540c928c6150.patch", when="@3.1.2:3.2.1 %gcc@9.3.0")
+
+    # Drop cdll.LoadLibrary("libCore.so") in ROOT IO python __init__.py
+    patch(
+        "https://gitlab.cern.ch/hepmc/HepMC3/-/commit/68901dfb4e4f19539ec31630f529095e96718935.diff",
+        sha256="a9210112d98566c47195c5a2ad1a6aa07b452e5bf9e9b6980c3031052ff41610",
+        when="@3.2.6:3.3.1",
+    )
 
     extends("python", when="+python")
 

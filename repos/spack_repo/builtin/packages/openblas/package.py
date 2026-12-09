@@ -28,6 +28,7 @@ class Openblas(CMakePackage, MakefilePackage):
     license("BSD-3-Clause")
 
     version("develop", branch="develop")
+    version("0.3.34", sha256="cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed")
     version("0.3.33", sha256="6761af1d9f5d353ab4f0b7497be2643313b36c8f31caec0144bfef198e71e6ab")
     version("0.3.32", sha256="f8a1138e01fddca9e4c29f9684fd570ba39dedc9ca76055e1425d5d4b1a4a766")
     version("0.3.30", sha256="27342cff518646afb4c2b976d809102e368957974c250a25ccc965e53063c95d")
@@ -162,6 +163,14 @@ class Openblas(CMakePackage, MakefilePackage):
     depends_on("fortran", when="+fortran", type="build")
     depends_on("fortran", when="@:0.3.20", type="build")
     depends_on("perl", when="@:0.3.20", type="build")
+
+    # https://github.com/OpenMathLib/OpenBLAS/issues/5947
+    # https://github.com/OpenMathLib/OpenBLAS/pull/5949
+    patch(
+        "https://github.com/OpenMathLib/OpenBLAS/commit/842189bf3f4fe62624bdb6d0186699dd4689f891.diff?full_index=1",
+        when="@0.3.34",
+        sha256="e1923356044ba7d0f41662735a841352cc655a993538b243ae0a03afd4210820",
+    )
 
     # https://github.com/OpenMathLib/OpenBLAS/pull/5796
     patch(
@@ -315,6 +324,24 @@ class Openblas(CMakePackage, MakefilePackage):
         "https://github.com/OpenMathLib/OpenBLAS/commit/cdebb4fd4b2bbbf856e5abdcedbe9a5cf348ef8e.patch?full_index=1",
         sha256="0df81a8f5c1460d3db461e2309e5ac0b70c7745a97a10e617f109b4a5811e043",
         when="@0.3.30 +dynamic_dispatch target=aarch64:",
+    )
+
+    # Fix a stack overflow in the Haswell and Zen fallback GEMM kernels of DYNAMIC_ARCH builds
+    # on AVX-512 Zen 4/5 hosts (https://github.com/OpenMathLib/OpenBLAS/issues/6013, 6021)
+    patch(
+        "https://github.com/OpenMathLib/OpenBLAS/commit/a59a5c7605ac7ed225e7a43acb9fa4c24e91a22a.patch?full_index=1",
+        sha256="cea51fd1a445259e05a52f0dbfb1cdc3969290879af161dd2b8242bd81840eee",
+        when="@0.3.34 target=x86_64:",
+    )
+    patch(
+        "https://github.com/OpenMathLib/OpenBLAS/commit/a78196c5d7e0778b9dab394161b0e0a282836f4f.patch?full_index=1",
+        sha256="b047da5b27e9cef83551774d734b1d040eaae41bd0e6135ce2064ea9d7f94926",
+        when="@0.3.34 target=x86_64:",
+    )
+    patch(
+        "https://github.com/OpenMathLib/OpenBLAS/commit/0302a537b86eb1fff00ade38a1b14f62c28d68c2.patch?full_index=1",
+        sha256="7cf59b4a32af2f7934a7c63dbb4f600e8c7f2bdb4a3c1500dc0f24a89bb41367",
+        when="@0.3.34 target=x86_64:",
     )
 
     # ilp64 and symbol suffixes are not supported with CMake build system
@@ -576,6 +603,8 @@ class MakefileBuilder(makefile.MakefileBuilder):
         # Fortran-free compilation
         if "~fortran" in self.spec:
             make_defs += ["NOFORTRAN=1"]
+            # f_check still auto-detects Fortran compilers on PATH
+            make_defs += ["F_COMPILER=none"]
 
         if "~shared" in self.spec:
             if "+pic" in self.spec:
@@ -640,11 +669,20 @@ class MakefileBuilder(makefile.MakefileBuilder):
         return make_defs
 
     def build(self, pkg: MakefilePackage, spec: Spec, prefix: Prefix) -> None:
-        """Override 'make all' with sequential builds due to race conditions."""
+        """Build the libraries without the test suite, which "make all" includes."""
+        if spec.satisfies("@0.3.24:"):
+            targets = ["shared"]
+        else:
+            targets = ["libs", "netlib", "shared"]
         with working_dir(self.build_directory):
             # Due to the verbosity of the command line and number of object
             # files created, we suppress makefile command echoing via `-s`.
-            make("-s", *self.make_defs)
+            for target in targets:
+                make("-s", target, *self.make_defs)
+
+    def edit(self, pkg, spec, prefix):
+        # https://github.com/spack/spack-packages/pull/5883#issuecomment-5189054355
+        filter_file("OBJS += test_fork.o", "", "utest/Makefile", string=True)
 
     @run_after("build")
     @on_package_attributes(run_tests=True)
