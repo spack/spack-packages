@@ -39,7 +39,7 @@ workflow:
   name: "${SPACK_WORKFLOW_NAME}"
   auto_cancel:
     on_new_commit: interruptible
-    on_job_failure: all
+    on_job_failure: none
   rules:
     - if: $CI_PROJECT_NAME == "spack" && $CI_COMMIT_REF_NAME =~ /^releases\/v.*/
       # Skip release pipelines for spack/spack. Release caches are only made for releases from
@@ -65,7 +65,6 @@ workflow:
         # For protected pipelines keep running builds regardless of a new commit.
         # This avoids issues with the sync where
         on_new_commit: none
-        on_job_failure: none
 
     - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
       # Pipelines on PR branches rebuild only what's missing, and do extra pruning
