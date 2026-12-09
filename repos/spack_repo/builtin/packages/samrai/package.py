@@ -122,7 +122,7 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
 
         # `umpire+fmt_header_only` exposes fmt headers directly to SAMRAI TUs, which
         # fails here with amdclang++/C++20 on the Cray ROCm mixed toolchain.
-        depends_on("umpire@2024.02.0: ~fmt_header_only", when="%cxx=llvm-amdgpu")
+        depends_on("umpire@2024.02.0: ~fmt_header_only", when="cxxstd=20 %cxx=llvm-amdgpu")
 
         # Miranda needs SAMRAI with conduit
         depends_on("conduit")
