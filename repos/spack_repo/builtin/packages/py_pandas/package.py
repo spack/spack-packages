@@ -90,6 +90,7 @@ class PyPandas(PythonPackage):
     variant("xml", when="@2:", default=False, description="Build with support for XML")
     variant("plot", when="@2:", default=False, description="Build with support for plotting")
     variant("clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard")
+    variant("compression", when="@2.1:", default=False, description="Build with support for compression")
 
     requires("+pyarrow", when="+parquet")
 
@@ -285,5 +286,10 @@ class PyPandas(PythonPackage):
             depends_on("py-qtpy@2.4.2:", when="@3.0:")
             depends_on("py-qtpy@2.3.0:", when="@2.2:")
             depends_on("py-qtpy@2.2.0:")
+
+        with when("+compression"):
+            depends_on("py-zstandard@0.23.0:", when="@3.0:")
+            depends_on("py-zstandard@0.19.0:", when="@2.2:")
+            depends_on("py-zstandard@0.17.0:")
 
     conflicts("py-numexpr@2.14.1")
