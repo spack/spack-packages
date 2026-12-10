@@ -280,6 +280,13 @@ class Tfel(CMakePackage):
 
     conflicts("%gcc@:7", when="@4:,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4")
 
+    def flag_handler(self, name, flags):
+        # the 3.0 series needs this definition, which TFEL only adds to its own
+        # flags, disabled by USE_EXTERNAL_COMPILER_FLAGS
+        if name == "cxxflags" and self.spec.satisfies("@3.0.6:3.0,rliv-3.0"):
+            flags.append("-DNO_RUNTIME_CHECK_BOUNDS")
+        return (flags, None, None)
+
     def cmake_args(self):
         args = []
 
