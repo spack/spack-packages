@@ -270,10 +270,9 @@ class Tfel(CMakePackage):
         with when("@5.1:,rliv-5.1,snapshot-for-mfemmgis-1.0.4"):
             depends_on("py-pybind11", type=("build", "link", "run"))
 
-        with when("@2.0.4:5.0.99,snapshot-for-mfemmgis-1.0.0,snapshot-for-mfemmgis-1.0.1"):
-            depends_on("boost+python+numpy+exception+container", type=("build", "link", "run"))
-
-        with when("@rliv1.2:rliv5.0"):
+        with when(
+            "@2.0.4:5.0,rliv-1.2:rliv-5.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+        ):
             depends_on("boost+python+numpy+exception+container", type=("build", "link", "run"))
 
         extends("python", when="+python_bindings")
