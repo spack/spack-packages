@@ -1,0 +1,38 @@
+From 7a38f88c6a31422f96e8b1561663ae7225d8c5b2 Mon Sep 17 00:00:00 2001
+From: Hartmut Kaiser <hartmut.kaiser@gmail.com>
+Date: Mon, 2 Nov 2026 07:41:04 -0600
+Subject: [PATCH] Remove the re-exports of stdexec's tag_invoke
+
+stdexec dropped tag_invoke in NVIDIA/stdexec@49edf9a6a0, so these
+using-declarations break the build against current stdexec. Nothing in
+HPX uses the stdexec_non_standard_tag_invoke namespace.
+
+Signed-off-by: Hartmut Kaiser <hartmut.kaiser@gmail.com>
+---
+ .../include/hpx/execution_base/stdexec_forward.hpp  | 13 -------------
+ 1 file changed, 13 deletions(-)
+
+diff --git a/libs/core/execution_base/include/hpx/execution_base/stdexec_forward.hpp b/libs/core/execution_base/include/hpx/execution_base/stdexec_forward.hpp
+index bc06217e2913..df4a0e304197 100644
+--- a/libs/core/execution_base/include/hpx/execution_base/stdexec_forward.hpp
++++ b/libs/core/execution_base/include/hpx/execution_base/stdexec_forward.hpp
+@@ -359,19 +359,6 @@ namespace hpx::execution::experimental {
+     inline constexpr bool sender_invokes_algorithm_v =
+         stdexec::__sender_for<Sender, AlgorithmTag>;
+ 
+-    namespace stdexec_non_standard_tag_invoke {
+-
+-        // Presently, the stdexec repository implements tag invoke,
+-        // however it includes a non-standard (in the sense of unexpected) extension.
+-        // tag invoke first checks for the existence of a .query member function or
+-        // a ::query static function.
+-        HPX_CXX_CORE_EXPORT using stdexec::tag_invoke;
+-        HPX_CXX_CORE_EXPORT using stdexec::tag_invoke_result;
+-
+-        HPX_CXX_CORE_EXPORT using stdexec::nothrow_tag_invocable;
+-        HPX_CXX_CORE_EXPORT using stdexec::tag_invocable;
+-    }    // namespace stdexec_non_standard_tag_invoke
+-
+     namespace stdexec_internal {
+ 
+         HPX_CXX_CORE_EXPORT using stdexec::__single_sender_value_t;

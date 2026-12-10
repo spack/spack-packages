@@ -53,7 +53,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
         "cxxstd",
         default="17",
         values=cxxstds,
-        when="@:1",
+        when="@:1,stable",
         description="Use the specified C++ standard when building.",
     )
     # HPX 2.0 requires at least C++20
@@ -61,7 +61,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
         "cxxstd",
         default="20",
         values=("20", "23", "26"),
-        when="@2:",
+        when="@2,master",
         description="Use the specified C++ standard when building.",
     )
 
@@ -105,7 +105,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
         "thrust",
         default=True,
         description="Enable support for NVIDIA Thrust integration",
-        when="@2: +cuda",
+        when="@2,master +cuda",
     )
 
     variant("tools", default=False, description="Build HPX tools")
@@ -143,7 +143,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
     # the LCI parcelport of HPX 2.0 requires LCI 2.0, that of HPX 1.x (and of
     # the old stable tag, which Spack orders after all numbered versions) LCI 1.x
     depends_on("lci@:1", when="@:1,stable networking=lci")
-    depends_on("lci@2:", when="@2:2,master: networking=lci")
+    depends_on("lci@2:", when="@2,master networking=lci")
 
     depends_on("cuda", when="+async_cuda")
 
@@ -155,7 +155,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("+rocm", when="+cuda")
 
     # Restrictions for 2.0.X
-    with when("@2:"):
+    with when("@2,master"):
         conflicts("%gcc@:11")
         conflicts("%clang@:15")
         # compilers that know -std=c++26 (or c++2c)
@@ -202,10 +202,31 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
 
     # Patches and one-off conflicts
 
+    # HPX 2.x uses Spack's stdexec instead of letting HPX fetch it
+    depends_on("stdexec@0.11.0", when="@2,master ~cuda")
+    # With +cuda, stdexec needs the nvcc workarounds HPX applies when it fetches
+    # stdexec (cmake/HPX_Stdexec*Nvcc*.patch), rebased onto 0.11.0
+    depends_on(
+        "stdexec@0.11.0",
+        when="@2,master +cuda",
+        patches=[
+            patch("stdexec-0.11-nvcc-workarounds.patch"),
+            patch("stdexec-0.11-nvcc-async-scope.patch"),
+            patch("stdexec-0.11-nvcc-gcc13.patch"),
+            patch("stdexec-0.11-nvcc-diagnostics.patch"),
+            patch("stdexec-0.11-nvcc-structured-binding-size.patch"),
+        ],
+    )
+    # stdexec 0.11.0 removed tag_invoke, which HPX 2.0.0 only re-exported without
+    # using it; this patch (HPX 7a38f88c6a) drops the re-exports.
+    patch("hpx-2.0.0-no-stdexec-tag-invoke.patch", when="@2.0.0")
+    # Fix for stdexec 0.11.0: a future continued on a scheduler must not
+    # advertise the sync-wait domain
+    patch("hpx-2.0.0-keep-future-without-domain.patch", when="@2.0.0")
+
     # Asio 1.34.0 removed io_context::work, used by HPX before 2.0:
     # https://github.com/chriskohlhoff/asio/commit/a70f2df321ff40c1809773c2c09986745abf8d20.
-    conflicts("^asio@1.34:", when="@:1")
-    conflicts("^asio@1.34:", when="@stable")
+    conflicts("^asio@1.34:", when="@:1,stable")
 
     # Certain Asio headers don't compile with nvcc from 1.17.0 onwards with
     # C++17. Starting with CUDA 11.3 they compile again.
@@ -266,7 +287,7 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
             "" if max_cpu_count == "auto" else max_cpu_count
         )
         # HPX 2.0 rejects HPX_WITH_CXX17 and deprecates the other HPX_WITH_CXXAB
-        if spec.satisfies("@2:"):
+        if spec.satisfies("@2,master"):
             args += [self.define_from_variant("HPX_WITH_CXX_STANDARD", "cxxstd")]
         else:
             args += [self.define("HPX_WITH_CXX{0}".format(spec.variants["cxxstd"].value), True)]
@@ -294,14 +315,19 @@ class Hpx(CMakePackage, CudaPackage, ROCmPackage):
             self.define("HWLOC_ROOT", spec["hwloc"].prefix),
             self.define("HPX_WITH_BOOST_ALL_DYNAMIC_LINK", True),
             self.define("BUILD_SHARED_LIBS", True),
-            self.define("HPX_DATASTRUCTURES_WITH_ADAPT_STD_TUPLE", False),
             self.define("HPX_WITH_PKGCONFIG", False),
         ]
 
-        if spec.satisfies("@2:"):
-            # HPX 2.0 fetches stdexec (a pinned commit, which it patches) while
-            # it is configured: Spack has no stdexec version that works with it
+        if spec.satisfies("@:1,stable"):
+            args += [self.define("HPX_DATASTRUCTURES_WITH_ADAPT_STD_TUPLE", False)]
+
+        if spec.satisfies("@2,master"):
             args += [self.define("HPX_WITH_CXX_MODULES", False)]
+            # Use Spack's stdexec instead of letting HPX fetch it at configure time
+            args += [
+                self.define("HPX_WITH_FETCH_STDEXEC", False),
+                self.define("Stdexec_ROOT", spec["stdexec"].prefix),
+            ]
             if spec.satisfies("+cuda"):
                 args += [self.define_from_variant("HPX_WITH_THRUST", "thrust")]
 
