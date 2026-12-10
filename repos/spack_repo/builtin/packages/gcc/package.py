@@ -215,6 +215,12 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     variant(
         "profiled", default=False, description="Use Profile Guided Optimization", when="+bootstrap"
     )
+    variant(
+        "lto",
+        default=False,
+        description="Build GCC itself with link-time optimization",
+        when="@9: +bootstrap",
+    )
     variant("libsanitizer", default=True, description="Use libsanitizer")
     with when("platform=linux"):
         variant("futex", default=True, description="Use linux futex")
@@ -427,6 +433,9 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # Binutils can't build ld on macOS
     conflicts("+binutils", when="platform=darwin")
+
+    # The LTO bootstrap requires a linker that supports the GCC LTO plugin, ld64 doesn't
+    conflicts("+lto", when="platform=darwin")
 
     # Bootstrap comparison failure:
     #   see https://github.com/spack/spack/issues/23296
@@ -1013,7 +1022,18 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         boot_ldflags = stage1_ldflags + " -static-libstdc++ -static-libgcc"
         options.append("--with-stage1-ldflags=" + stage1_ldflags)
         options.append("--with-boot-ldflags=" + boot_ldflags)
-        options.append("--with-build-config=spack")
+        if spec.satisfies("+lto"):
+            # "bootstrap-lto-lean" vs. "bootstrap-lto":
+            # - Pro: LTO only in the final stage, which produces the installed compilers.
+            #   "bootstrap-lto" also LTO-compiles the discarded intermediate stages.
+            # - Con: no stage2/stage3 comparison, since only stage3 is LTO bytecode.
+            options.append("--with-build-config=spack bootstrap-lto-lean")
+            if spec.satisfies("@11:"):
+                # One front-end link at a time, to cap peak memory regardless of -j. Each link
+                # still runs its LTRANS jobs in parallel (-flto=jobserver).
+                options.append("--enable-link-serialization")
+        else:
+            options.append("--with-build-config=spack")
 
         if spec.satisfies("languages=d"):
             # Phobos is the standard library for the D Programming Language. The documentation says
