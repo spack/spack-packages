@@ -279,6 +279,11 @@ class Tfel(CMakePackage):
         extends("python", when="+python_bindings")
 
     conflicts("%gcc@:7", when="@4:,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4")
+    conflicts(
+        "+castem",
+        when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
+        msg="the Cast3M interface of this version requires +fortran",
+    )
 
     def flag_handler(self, name, flags):
         # the 3.0 series needs this definition, which TFEL only adds to its own
@@ -297,6 +302,9 @@ class Tfel(CMakePackage):
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-Denable-reference-doc=OFF")
+        # these versions use dynamic exception specifications, removed in C++17
+        if self.spec.satisfies("@2.0.4,rliv-2.0"):
+            args.append(self.define("enable-cxx-11", True))
 
         for i in [
             "fortran",
