@@ -15,7 +15,7 @@ class Lowfive(CMakePackage):
 
     license("BSD-3-Clause-LBNL")
 
-    version('master', branch='master')
+    version("master", branch="master")
 
     variant("examples", default=False, description="Install the examples")
     variant("auto_load", default=True, description="Set LowFive environment variables")
@@ -24,30 +24,32 @@ class Lowfive(CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
-    depends_on('mpi')
+    depends_on("mpi")
     depends_on("hdf5+mpi+hl@1.14")
 
     extends("python", when="+python")
     depends_on("py-mpi4py", when="+python", type=("build", "run"))
 
-    depends_on('caliper~adiak', when="+caliper")
+    depends_on("caliper~adiak", when="+caliper")
 
     def cmake_args(self):
         args = [
-            self.define("CMAKE_C_COMPILER", self.spec['mpi'].mpicc),
-            self.define("CMAKE_CXX_COMPILER", self.spec['mpi'].mpicxx),
+            self.define("CMAKE_C_COMPILER", self.spec["mpi"].mpicc),
+            self.define("CMAKE_CXX_COMPILER", self.spec["mpi"].mpicxx),
             self.define("BUILD_SHARED_LIBS", False),
-            self.define_from_variant('lowfive_install_examples', 'examples'),
-            self.define_from_variant('lowfive_python', 'python'),
-            self.define_from_variant('lowfive_caliper', 'caliper'),
+            self.define_from_variant("lowfive_install_examples", "examples"),
+            self.define_from_variant("lowfive_python", "python"),
+            self.define_from_variant("lowfive_caliper", "caliper"),
         ]
 
         if self.spec.satisfies("+python"):
-            args.append(self.define("PYTHON_EXECUTABLE", self.spec["python"].command.path))
+            args.append(
+                self.define("PYTHON_EXECUTABLE", self.spec["python"].command.path)
+            )
 
         return args
 
     def setup_run_environment(self, env):
         if self.spec.satisfies("+auto_load"):
-            env.set('HDF5_VOL_CONNECTOR', "lowfive under_vol=0;under_info={};")
-            env.set('HDF5_PLUGIN_PATH', self.prefix.lib)
+            env.set("HDF5_VOL_CONNECTOR", "lowfive under_vol=0;under_info={};")
+            env.set("HDF5_PLUGIN_PATH", self.prefix.lib)
