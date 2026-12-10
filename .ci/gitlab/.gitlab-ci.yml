@@ -214,25 +214,25 @@ default:
     SPACK_CI_TARGET: "x86_64_v3"
     SCHEDULER_PARAMETERS: "-q all -n 1 -c ${SPACK_CONCRETIZE_JOBS} -t ${SPACK_CI_TIMEOUT_MINUTES}m"
   extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "x86_64_v3"]
+  tags: ["spack", "public", "medium", "x86_64_v3"]
 
 .generate-aarch64:
   variables:
     SPACK_CI_TARGET: "aarch64"
   extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "aarch64"]
+  tags: ["spack", "public", "medium", "aarch64"]
 
 .generate-neoverse_v1:
   variables:
     SPACK_CI_TARGET: "neoverse_v1"
   extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "aarch64", "neoverse_v1"]
+  tags: ["spack", "public", "medium", "aarch64", "neoverse_v1"]
 
 .generate-neoverse-v2:
   variables:
     SPACK_CI_TARGET: "neoverse_v2"
   extends: [ ".generate-base" ]
-  tags: ["litmus", "public", "medium", "neoverse_v2"]
+  tags: ["spack", "public", "medium", "neoverse_v2"]
 
 # Image for linux stacks. Its compilers are in /opt/ci/gcc.yaml and /opt/ci/llvm.yaml.
 .linux-gnu:
@@ -624,7 +624,7 @@ radiuss-build:
 .tags-x86_64_v4:
   variables:
     SPACK_CI_TARGET: "x86_64_v4"
-  tags: ["litmus", "public", "medium", "x86_64_v4"]
+  tags: ["spack", "public", "medium", "x86_64_v4"]
 
 # Parallel Pipeline for aarch64 (reuses override image, but generates and builds on aarch64)
 
