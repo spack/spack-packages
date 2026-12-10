@@ -205,6 +205,13 @@ class Mgis(CMakePackage):
         sha256="4f9185d15585fbc60747c743685e225123f7bc83719d0c42625a793adb0ba5b0",
         when="@3.1.0 +static",
     )
+    # wrapInitializeNumPy does not return a value, so importing
+    # mgis.behaviour prints a numpy error, fixed in 1.1.0 and rliv-1.0
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/f866c5cb2eb8e0ddcc0c47a3670c3a93a789a876.patch?full_index=1",
+        sha256="8c4b33657ac53584715c05aead69efc8344f74f2166ee275e9683d582c3f1f2e",
+        when="@1.0.1 +python",
+    )
 
     def cmake_args(self):
         args = []
