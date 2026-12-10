@@ -184,6 +184,14 @@ class Mgis(CMakePackage):
 
     conflicts("+fortran", when="~c", msg="the fortran bindings require the c bindings")
 
+    # the installed CMake package links OpenMP without looking for it,
+    # fixed on master and rliv-3.1
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/112a1703bedfcb0441c88205892cdcc23560905c.patch?full_index=1",
+        sha256="0c5e625337f1531e53c27380acbf9bab7fbf9ca740fcd270edc0886c77066f9d",
+        when="@3.1.0,snapshot-for-mfemmgis-1.0.4 +openmp",
+    )
+
     def cmake_args(self):
         args = []
 
