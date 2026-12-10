@@ -177,9 +177,7 @@ class Mgis(CMakePackage):
     with when(
         "@1.0:3.0,rliv-1.0:rliv-3.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
     ):
-        depends_on(
-            "boost+python+numpy+exception+container", when="+python", type=("build", "link", "run")
-        )
+        depends_on("boost+python+numpy", when="+python", type=("build", "link", "run"))
 
     extends("python", when="+python")
 
