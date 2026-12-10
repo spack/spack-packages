@@ -278,7 +278,17 @@ class Tfel(CMakePackage):
 
         extends("python", when="+python_bindings")
 
-    conflicts("%gcc@:7", when="@4:,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4")
+    conflicts(
+        "%gcc@:7",
+        when="@4:,rliv-4.0:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # C++20 concepts
+    conflicts(
+        "%gcc@:9",
+        when="@5:,rliv-5.0:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # std::bit_cast, and in rliv-5.0 its fallback for libstdc++ older than 11
+    conflicts("%gcc@:10", when="@5.0.2,5.1.0,rliv-5.0")
     conflicts(
         "+castem",
         when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
