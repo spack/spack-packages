@@ -68,4 +68,3 @@ class Specfem2d(AutotoolsPackage, CudaPackage):
 
     def install(self, spec, prefix):
         install_tree(".", prefix)
-
