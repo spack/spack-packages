@@ -22,6 +22,7 @@ class PyRuff(PythonPackage, CargoPackage):
     license("MIT")
     maintainers("adamjstewart")
 
+    version("0.17.6", sha256="2b04276561331300325040bdca21460770029ec574d4c479099e39e8ad1ed43c")
     version("0.17.4", sha256="f32d178b50e826e00f6c6c1be3f56333068acb9b67fe167143527fa9b81e890d")
     version("0.16.10", sha256="eff4728c4eaae93f0955cd264d24b2ab348e74bf59986ccf282ba6dc16b3b017")
     version("0.16.0", sha256="e460aafd5495ec89efaa6ced2e4a9a581116451e1c88b9d37ef497e0f8e93982")
@@ -51,6 +52,7 @@ class PyRuff(PythonPackage, CargoPackage):
         depends_on("gmake")
 
         # Found in Cargo.toml
+        depends_on("rust@1.98:", when="@0.17.6:")
         depends_on("rust@1.97:", when="@0.16.10:")
         depends_on("rust@1.95:", when="@0.15.22:")
         depends_on("rust@1.94:", when="@0.15.16:")

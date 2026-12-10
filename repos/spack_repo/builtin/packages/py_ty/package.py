@@ -21,6 +21,7 @@ class PyTy(PythonPackage, CargoPackage):
     license("MIT")
     maintainers("adamjstewart")
 
+    version("1.3.0", sha256="3d623e17951f882b279317e4b55b81b04f30b1e0a291edb1f253273e694c2179")
     version("1.0.0", sha256="f44c2c8febc10a3ef0a6afddf694ded0d7a6ce07f5a8f586ba6989cfba9cfc40")
     version("0.0.98", sha256="91778c8201da22ba553fb51c5b01c346b7ab37bbf0267536c86e5be4f09467ad")
     version("0.0.85", sha256="ef442cbc2fd6dad02eb00dee4213c1e0f18e09bcbeec2cdce6aa802603c5c6bb")
