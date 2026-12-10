@@ -60,6 +60,7 @@ class Mysql(CMakePackage):
     depends_on(Boost.with_default_variants)
 
     depends_on("openssl@3:")
+    depends_on("openssl@:3", when="@:8")
     requires("cxxstd=17")
 
     depends_on("zstd")
