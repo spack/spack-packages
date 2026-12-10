@@ -38,4 +38,11 @@ class PyPyqt5(SIPPackage):
 
     def configure_args(self):
         # https://www.riverbankcomputing.com/static/Docs/PyQt5/installation.html
-        return ["--confirm-license", "--no-make", "--qmake", self.spec["qt"].prefix.bin.qmake]
+        return [
+            "--confirm-license",
+            "--no-make",
+            "--qmake",
+            self.spec["qt"].prefix.bin.qmake,
+            "--no-designer-plugin",
+            "--no-qml-plugin",
+        ]
