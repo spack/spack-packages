@@ -123,6 +123,14 @@ class Cmake(Package):
     # https://gitlab.kitware.com/cmake/cmake/-/merge_requests/9623
     patch("mr-9623.patch", when="@3.22.0:3.30")
 
+    # IntelLLVM: find llvm-ar/llvm-ranlib via -print-prog-name
+    # https://gitlab.kitware.com/cmake/cmake/-/merge_requests/12924
+    patch(
+        f"{github}/commit/2fce70ff04fdc3db34ee9626233eac56e3ea048a.patch?full_index=1",
+        sha256="f145f938c145307698934a1b32b8df122f2b8dc54c22b2506668bbc9fc80bddd",
+        when="@3.25:4.5",
+    )
+
     patch(
         f"{github}/commit/1b0c92a3a1b782ff3e1c4499b6ab8db614d45bcd.patch?full_index=1",
         sha256="fdea723be9713f3ed4624055bf21ef5876647d63c151b91006608ec44a912ae1",

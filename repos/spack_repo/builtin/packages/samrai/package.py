@@ -32,9 +32,9 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
     list_url = homepage
     git = "https://github.com/LLNL/SAMRAI.git"
 
-    # using build_system 'cached_cmake' -- assets SAMRAI-v4.6.1.tar.gz
     version("4.6.1", sha256="0ad6f49672f09d01c1d6c500af09613b25519185f01ac4fa406c13b530c5b106")
     version("4.6.0", sha256="4dd69d648d9fd1d948fa33d9be1ea29d40e3df04ac3ff6f485501a9d19ec32f2")
+    version("4.5.1", sha256="235a280aec8cef03a1fa71ffe3318a8db6544d923c915e339784f3a8edaa4e33")
     version("4.5.0", sha256="1209a5be43d4aecfc2761f821f311cd54c9def45286edca3f4f0cc19dd8ba2ee")
     version("4.3.0", sha256="b124f5a44cbdf44e21341de47161357684a67aaca39b2ab2cf68b6edb794149b")
     version("4.2.1", sha256="dbd0b1f2c7f6c8eba2dc7e3535a73c97cbde929e8c08cecdbca8a98e2edf3bc1")
@@ -119,6 +119,10 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
 
         depends_on("raja")  # TODO: check if this is only for +cuda
         depends_on("umpire")  # Umpire is needed when building with Raja
+
+        # `umpire+fmt_header_only` exposes fmt headers directly to SAMRAI TUs, which
+        # fails here with amdclang++/C++20 on the Cray ROCm mixed toolchain.
+        depends_on("umpire@2024.02.0: ~fmt_header_only", when="cxxstd=20 %cxx=llvm-amdgpu")
 
         # Miranda needs SAMRAI with conduit
         depends_on("conduit")

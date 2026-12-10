@@ -210,6 +210,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         description="Build vendored Googletest (uses external Googletest for @17:)",
     )
     variant("kokkos", default=True, description="Compile with Kokkos")
+    variant("krino", default=False, when="@15.1:", description="Compile with Krino")
     variant("minitensor", default=False, description="Compile with MiniTensor")
     variant("muelu", default=True, description="Compile with Muelu")
     variant("nox", default=False, description="Compile with NOX")
@@ -404,6 +405,22 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     with when("+tempus"):
         conflicts("~nox")
         conflicts("~thyra")
+
+    # Required dependencies of Krino and of the STK subpackages it needs
+    # (STKEmend requires MPI, STKIO requires SEACAS Ioss/Exodus and STKBalance
+    # requires Zoltan, Tpetra and Zoltan2Core), see
+    # packages/krino/cmake/Dependencies.cmake
+    with when("+krino"):
+        conflicts("~mpi")
+        conflicts("~stk")
+        conflicts("~exodus")
+        conflicts("~zoltan")
+        conflicts("~tpetra")
+        conflicts("~intrepid2")
+        conflicts("~boost", when="@:17")
+        conflicts("~sacado", when="@16.2:")
+        conflicts("~rol", when="@17.1:")
+        conflicts("~minitensor", when="@17.2.1:")
 
     # Known requirements from tribits dependencies
     conflicts("~thyra", when="+stratimikos")
@@ -600,6 +617,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("suite-sparse@:7.3.1", when="+suite-sparse")
     depends_on("superlu-dist", when="+superlu-dist")
     depends_on("swig", when="@:14 +python")
+    # Needed by the krino executable to read its YAML input files
+    depends_on("yaml-cpp", when="+krino")
     depends_on("zlib-api", when="+zoltan")
 
     # Trilinos' Tribits config system is limited which makes it very tricky to
@@ -652,7 +671,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         "0001-use-the-gcnArchName-inplace-of-gcnArch-as-gcnArch-is.patch",
         when="@15.0.0 ^hip@6.0 +rocm",
     )
-    patch("cstdint_gcc13.patch", when="@13.4.0:13.4.1 %gcc@13.0.0:")
+    patch("cstdint_gcc13.patch", when="@13.0.0:13.4.1 %gcc@13.0.0:")
 
     # Allow building with +teko gotype=long
     patch(
@@ -868,12 +887,15 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         else:
             options.append(define_trilinos_enable("TESTS", False))
             if "+stk" in spec:
-                options.append(define_trilinos_enable("STKUnit_test_utils", False))
+                # Krino 17.1.0-17.1.1 requires STKUnit_test_utils (which requires
+                # STKNGP_TEST) as a library dependency
+                if not spec.satisfies("@17.1.0:17.1.1 +krino"):
+                    options.append(define_trilinos_enable("STKUnit_test_utils", False))
+                    options.append(define_trilinos_enable("STKNGP_TEST", False))
                 options.append(define_trilinos_enable("STKUnit_tests", False))
                 options.append(define_trilinos_enable("STKDoc_tests", False))
                 options.append(define_trilinos_enable("STKIntegration_tests", False))
                 options.append(define_trilinos_enable("STKPerformance_tests", False))
-                options.append(define_trilinos_enable("STKNGP_TEST", False))
 
         if spec.version >= Version("13"):
             options.append(define_from_variant("CMAKE_CXX_STANDARD", "cxxstd"))
@@ -910,6 +932,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
                 define_trilinos_enable("Intrepid2"),
                 define_trilinos_enable("Isorropia"),
                 define_trilinos_enable("Kokkos"),
+                define_trilinos_enable("Krino"),
                 define_trilinos_enable("MiniTensor"),
                 define_trilinos_enable("Mesquite"),
                 define_trilinos_enable("ML"),
@@ -1070,6 +1093,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
             ("Netcdf", "netcdf-c"),
             ("SCALAPACK", "scalapack"),
             ("Zlib", "zlib-api"),
+            # yaml-cpp is only a dependency with +krino (it also changes Teuchos' YAML parsing)
+            ("yamlcpp", "yaml-cpp"),
         ]
         if spec.satisfies("@12.12.1:"):
             tpl_dep_map.append(("Pnetcdf", "parallel-netcdf"))

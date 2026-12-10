@@ -27,6 +27,7 @@ class PyUproot(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("5.7.8", sha256="773572233b7bc58b62e90678d28fc4a42ddca4675146afec0c7a182e0107d168")
     version("5.7.1", sha256="52fc757de1278959b1ff48a9ec4640f57c937cd1870a2f4fe047eacd9e8d5535")
     version("5.6.9", sha256="0f019088f0f6f0d6e9e6cbc7ec158515d26f0dfed029f32e8b8faf041a507d3d")
     version("5.6.3", sha256="47f2aefcdcae503c9a21900381ac42a7bc3274cd0c52cd0686700d282ad0f46b")
@@ -90,9 +91,11 @@ class PyUproot(PythonPackage):
     depends_on("py-numpy", type=("build", "run"))
     depends_on("py-numpy@:1", type=("build", "run"), when="@:5.3.2")
     depends_on("py-fsspec", type=("build", "run"))
+    conflicts("^py-fsspec@=2025.7.0", when="@5.6.4:5.7.1")
+    conflicts("^py-fsspec@=2026.2.0", when="@5.7.2:")
 
     depends_on("py-packaging", when="@5:", type=("build", "run"))
-    depends_on("py-typing-extensions@4.1:", when="@5.1: ^python@:3.10", type=("build", "run"))
+    depends_on("py-typing-extensions@4.1:", when="@5.1:5.7.5 ^python@:3.10", type=("build", "run"))
 
     depends_on("xrootd", when="+xrootd")
 

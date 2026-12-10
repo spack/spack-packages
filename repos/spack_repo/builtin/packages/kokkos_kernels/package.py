@@ -26,6 +26,7 @@ class KokkosKernels(CMakePackage, CudaPackage):
 
     version("develop", branch="develop")
 
+    version("5.3.1", sha256="1ded8ec8b51b66e594db35daa8ea7ddb6619a9ba5abe7c224c81958350232ee1")
     version("5.3.0", sha256="0d320eace1fc314291c74b3d4d87f9be9ca81584b187f5c50cbb24cdef81787e")
     version("5.2.2", sha256="4b95ac27319714a393b9a9ddf3a77fb7ffe751fe215a02084dd781856814d55f")
     version("5.2.1", sha256="346068d9c3bf25293f0460a8edc16cb02edf327d2c4197840ecd26ac37844df7")
@@ -160,6 +161,13 @@ class KokkosKernels(CMakePackage, CudaPackage):
     depends_on("kokkos+threads", when="+threads")
     depends_on("kokkos+cuda_lambda", when="@4+cuda")
     depends_on("cmake@3.16:", type="build")
+    # With kokkos+cuda, all sources are compiled as CUDA code. +cuda adds the cuda dependency,
+    # which makes clang (kokkos~wrapper) find the CUDA installation.
+    requires(
+        "+cuda",
+        when="%kokkos+cuda",
+        msg="kokkos-kernels compiles CUDA code when kokkos has CUDA enabled",
+    )
 
     # The compatibility range could be larger but we choose
     # to lock them up to minor versions for stability
