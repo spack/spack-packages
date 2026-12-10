@@ -98,4 +98,3 @@ class Specfem3d(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     def install(self, spec, prefix):
         install_tree(".", prefix)
-
