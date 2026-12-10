@@ -24,6 +24,8 @@ class Turbovnc(CMakePackage):
     variant("server", default=True, description="Build the TurboVNC server")
     variant("x11deps", default=True, description="Build with X11 dependencies")
 
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
     depends_on("libjpeg-turbo@1.5.1: libs=shared", when="@2.1:")
     depends_on("openssl")
     depends_on("java@17")
