@@ -594,9 +594,16 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
             # some unresolved issues in testing ROCm 7 with LLVM 22, so still
             # require LLVM 21 here. Since in 2.9 the bundled LLVM is 22,
             # require system LLVM 21 in this case as well.
-
+            # In release 2.10 onward, these issues are resolved. Since we
+            # already thoroughly tested the Spack package at 2.10 with LLVM 22
+            # disallowed, take the conservative approach of leaving it that
+            # way, only allowing LLVM 22 for 2.11 onward. In 2.11 the bundled
+            # LLVM is 23, so again we must restrict to llvm=spack.
             requires("llvm=spack", msg="Chapel ROCm 7 support requires llvm=spack")
-            depends_on("llvm@21")
+            with when("@2.8:2.10"):
+                depends_on("llvm@21")
+            with when("@2.11:"):
+                depends_on("llvm@21:22")
         with when("^hsa-rocr-dev@10"):
             # Bundled or system LLVM 23 allowed
             depends_on("llvm@23", when="llvm=spack")
