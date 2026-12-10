@@ -11,7 +11,7 @@ ci:
         SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 60m"
   - noop-job:
       variables:
-        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 60m"
+        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 2m"
   - reindex-job:
       variables:
         SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 60m"
