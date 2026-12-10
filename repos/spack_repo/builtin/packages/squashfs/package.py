@@ -59,6 +59,7 @@ class Squashfs(MakefilePackage):
     )
 
     depends_on("c", type="build")  # generated
+    depends_on("which", type="build", when="@4.5.1:")
 
     depends_on("zlib-api", when="+gzip")
     depends_on("lz4", when="+lz4")
@@ -80,6 +81,7 @@ class Squashfs(MakefilePackage):
             "ZSTD_SUPPORT={0}".format(1 if "+zstd" in spec else 0),
             "COMP_DEFAULT={0}".format(default),
             "EXTRA_LDFLAGS={0}".format("-static" if "+static" in spec else ""),
+            "USE_PREBUILT_MANPAGES=y",
         ]
 
     def build(self, spec, prefix):
