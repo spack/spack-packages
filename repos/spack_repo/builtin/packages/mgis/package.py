@@ -192,6 +192,8 @@ class Mgis(CMakePackage):
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-DTFEL_DIR={0}/share/tfel/cmake".format(self.spec["tfel"].prefix))
         args.append("-Denable-parallel-stl-algorithms=OFF")
+        # otherwise, master and snapshot-for-mfemmgis-1.0.4 use any HDF5 found on the system
+        args.append(self.define("enable-hdf5-automatic-support", False))
         args.append(self.define_from_variant("enable-openmp", "openmp"))
         args.append(self.define_from_variant("enable-exceptions", "exception"))
         args.append(self.define_from_variant("enable-mgis-function", "mgis-function"))
