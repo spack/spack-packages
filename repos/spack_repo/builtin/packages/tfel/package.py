@@ -300,6 +300,12 @@ class Tfel(CMakePackage):
         when="@4.0.0:4.0.3,4.1.0:4.1.2,4.2.0:4.2.1,"
         "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
     )
+    # std::ostringstream used without <sstream>, fixed on master
+    patch(
+        "https://github.com/thelfer/tfel/commit/b54d1fdfbccc62c8b73fa5b2dd202a8ca240efcf.patch?full_index=1",
+        sha256="d719fc71042493e6c191f20f69ca843d32bfa2106853bde10d3d1956bd48fcba",
+        when="@snapshot-for-mfemmgis-1.0.4",
+    )
 
     def flag_handler(self, name, flags):
         if name == "cxxflags":
