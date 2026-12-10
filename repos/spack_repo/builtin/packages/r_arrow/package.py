@@ -39,9 +39,7 @@ class RArrow(RPackage):
 
     depends_on("pkgconfig", type="build")
 
-    arrow_versions = (
-        "@24.0.0",
-    )
+    arrow_versions = ("@24.0.0",)
 
     for v in arrow_versions:
         depends_on("arrow+csv+filesystem+compute+parquet+zlib" + v, when=v)
@@ -51,4 +49,3 @@ class RArrow(RPackage):
         env.set("ARROW_HOME", arrow_prefix)
         env.set("LIBARROW_BINARY", "FALSE")
         env.set("LIBARROW_BUILD", "FALSE")
-

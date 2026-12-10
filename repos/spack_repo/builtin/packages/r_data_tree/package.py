@@ -25,4 +25,3 @@ class RDataTree(RPackage):
     depends_on("r@3.5:", type=("build", "run"))
     depends_on("r-r6", type=("build", "run"))
     depends_on("r-stringi", type=("build", "run"))
-
