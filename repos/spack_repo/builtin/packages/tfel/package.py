@@ -248,6 +248,15 @@ class Tfel(CMakePackage):
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build", when="+fortran")
 
+    # these versions set CMake policies to OLD, which CMake 4 refuses
+    depends_on(
+        "cmake@:3",
+        type="build",
+        when="@2.0.4,3.0.0:3.0.14,3.1.0:3.1.14,3.2.0:3.2.11,3.3.0:3.3.6,3.4.0:3.4.7,"
+        "4.0.0:4.0.4,4.1.0:4.1.3,4.2.0:4.2.2,5.0.0,rliv-1.2,rliv-2.0,"
+        "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+    )
+
     depends_on("java", when="+java")
     # header-only, but tfel-config hard-codes its include path, which mfront
     # uses to compile the generated behaviours
