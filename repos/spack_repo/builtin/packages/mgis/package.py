@@ -23,7 +23,7 @@ class Mgis(CMakePackage):
     git = "https://github.com/thelfer/MFrontGenericInterfaceSupport.git"
     maintainers("thelfer")
 
-    license("LGPL-3.0-only")
+    license("LGPL-3.0-only OR CECILL-C")
 
     # development branches
     version("master", branch="master")
