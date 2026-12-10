@@ -89,6 +89,7 @@ class Mgis(CMakePackage):
             sha256="ed82ab91cbe17c00ef36578dbfcb4d1817d4c956619b7cccbea3e3f1a3b31940",
             url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-1.2.tar.gz",
         )
+        version("1.1.1", sha256="ffd56841dfaefaf55ae4115252adba5030776935a775141d2511c4787d91950d")
         version(
             "1.1.0",
             sha256="06593d7a052678deaee87ef60b2213db7545c5be9823f261d3388b3978a0b7a5",
@@ -149,6 +150,7 @@ class Mgis(CMakePackage):
     depends_on("tfel@3.4.1:3.4", when="@1.2.1")
     depends_on("tfel@3.4.0", when="@1.2.0")
     depends_on("tfel@3.3.8:3.3", when="@1.1.2")
+    depends_on("tfel@3.3.0:3.3", when="@1.1.1")
     depends_on("tfel@3.3.0:3.3", when="@1.1.0")
     depends_on("tfel@3.2.1:3.2", when="@1.0.1")
     depends_on("tfel@3.2.0", when="@1.0.0")
