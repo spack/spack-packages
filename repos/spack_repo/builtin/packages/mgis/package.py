@@ -129,7 +129,7 @@ class Mgis(CMakePackage):
     # dependencies
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="+fortran")
 
     # a release works with the TFEL release it was made for and with the
     # later patch releases of the same series, except 1.2.0 and 1.0.0
