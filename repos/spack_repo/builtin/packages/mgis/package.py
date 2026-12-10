@@ -182,6 +182,14 @@ class Mgis(CMakePackage):
     extends("python", when="+python")
 
     conflicts("+fortran", when="~c", msg="the fortran bindings require the c bindings")
+    # the -static targets lack the include directories and are built as
+    # shared libraries, and from 1.1.1 the configuration installs an
+    # undefined export set; all three are fixed in 2.0.1 and 2.1.1
+    conflicts(
+        "+static",
+        when="@1.0.0:2.0.0,2.1.0,rliv-1.0:rliv-1.2",
+        msg="the static libraries of this version do not build",
+    )
 
     # the installed CMake package links OpenMP without looking for it,
     # fixed on master and rliv-3.1
