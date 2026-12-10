@@ -246,7 +246,7 @@ class Tfel(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="+fortran")
 
     depends_on("java", when="+java")
     # header-only, but tfel-config hard-codes its include path, which mfront
