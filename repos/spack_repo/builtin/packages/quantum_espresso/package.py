@@ -78,16 +78,22 @@ class QuantumEspresso(CMakePackage, Package):
         depends_on("cmake@3.14.0:", type="build")
 
     # QE 7.1+ clones these submodules at configure time (CMake) or in install/extlibs_makefile
-    # (make), which fails offline. Stage them as git checkouts, as QE's
+    # (make), which fails offline. ~submodule stages them as git checkouts, as QE's
     # external/initialize_external_repos.sh does; both skip a directory that has a .git.
     # patch() fails the build if a release records different commits.
+    variant(
+        "submodule",
+        default=True,
+        when="@7.1:7",
+        description="Let QE's build clone its git submodules; ~submodule stages them with spack",
+    )
     resource(
         name="wannier90",
         git="https://github.com/wannier-developers/wannier90.git",
         commit="1d6b187374a2d50b509e5e79e2cab01a79ff7ce1",  # v3.1.0
         destination="spack-submodules",
         placement="wannier90",
-        when="@7.1:7",
+        when="@7.1:7 ~submodule",
     )
     resource(
         name="devxlib",
@@ -95,7 +101,7 @@ class QuantumEspresso(CMakePackage, Package):
         commit="a6b89ef77b1ceda48e967921f1f5488d2df9226d",  # 0.1.0
         destination="spack-submodules",
         placement="devxlib",
-        when="@7.1:7",
+        when="@7.1:7 ~submodule",
     )
     resource(
         name="mbd",
@@ -103,7 +109,7 @@ class QuantumEspresso(CMakePackage, Package):
         commit="82005cbb65bdf5d32ca021848eec8f19da956a77",  # 0.10.3
         destination="spack-submodules",
         placement="mbd",
-        when="@7.1:7.3",
+        when="@7.1:7.3 ~submodule",
     )
     resource(
         name="mbd",
@@ -111,7 +117,7 @@ class QuantumEspresso(CMakePackage, Package):
         commit="89a3cc199c0a200c9f0f688c3229ef6b9a8d63bd",
         destination="spack-submodules",
         placement="mbd",
-        when="@7.4:7",
+        when="@7.4:7 ~submodule",
     )
 
     variant("libxc", default=False, description="Uses libxc")
@@ -483,7 +489,7 @@ class QuantumEspresso(CMakePackage, Package):
     # gipaw.x will only be installed with cmake if the qe-gipaw version is >= 5c4a4ce.
     patch("gipaw-eccee44.patch", when="@7.2+gipaw build_system=cmake")
 
-    @when("@7.1:7")
+    @when("@7.1:7 ~submodule")
     def patch(self):
         # The tarball has an empty external/<name> for each submodule, which a resource
         # can't be placed over, so rename the staged checkouts onto them.
