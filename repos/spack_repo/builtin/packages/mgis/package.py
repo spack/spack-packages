@@ -200,9 +200,6 @@ class Mgis(CMakePackage):
         args.append("-DPYTHON_INCLUDE_DIR={0}".format(python.headers.directories[0]))
         args.append("-DPython_ADDITIONAL_VERSIONS={0}".format(python.version.up_to(2)))
 
-        if "py-pybind11" in self.spec:
-            args.append("-Dpybind11_DIR={0}".format(self.spec["py-pybind11"].prefix))
-
         if "boost" in self.spec:
             # adding path to boost
             args.append("-DBOOST_ROOT={0}".format(self.spec["boost"].prefix))
