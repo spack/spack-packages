@@ -15,7 +15,7 @@ class Spindle(AutotoolsPackage):
     """
 
     homepage = "https://computing.llnl.gov/projects/spindle"
-    url = "https://github.com/hpc/Spindle/archive/v1.0rc1.tar.gz"
+    url = "https://github.com/llnl/Spindle/archive/v1.0rc1.tar.gz"
     git = "https://github.com/llnl/spindle"
 
     maintainers("mplegendre", "nchaimov", "rountree")
