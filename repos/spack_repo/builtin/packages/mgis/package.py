@@ -102,8 +102,19 @@ class Mgis(CMakePackage):
 
     # variants
     variant("c", default=True, description="Enables c bindings")
-    variant("fortran", default=True, description="Enables fortran bindings")
-    variant("python", default=True, description="Enables python bindings")
+    # the fortran bindings are disabled before 1.1.0, and 1.0.0 has no python bindings
+    variant(
+        "fortran",
+        default=True,
+        when="@1.1:,rliv-1.1:rliv-3.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables fortran bindings",
+    )
+    variant(
+        "python",
+        default=True,
+        when="@1.0.1:,rliv-1.0:rliv-3.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables python bindings",
+    )
     variant("static", default=False, description="Enables static libraries")
 
     with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
