@@ -174,6 +174,8 @@ class Mgis(CMakePackage):
 
     extends("python", when="+python")
 
+    conflicts("+fortran", when="~c", msg="the fortran bindings require the c bindings")
+
     def cmake_args(self):
         args = []
 
