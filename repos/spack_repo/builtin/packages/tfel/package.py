@@ -296,10 +296,19 @@ class Tfel(CMakePackage):
     )
 
     def flag_handler(self, name, flags):
-        # the 3.0 series needs this definition, which TFEL only adds to its own
-        # flags, disabled by USE_EXTERNAL_COMPILER_FLAGS
-        if name == "cxxflags" and self.spec.satisfies("@3.0.6:3.0,rliv-3.0"):
-            flags.append("-DNO_RUNTIME_CHECK_BOUNDS")
+        if name == "cxxflags":
+            # the 3.0 series needs this definition, which TFEL only adds to its
+            # own flags, disabled by USE_EXTERNAL_COMPILER_FLAGS
+            if self.spec.satisfies("@3.0.6:3.0,rliv-3.0"):
+                flags.append("-DNO_RUNTIME_CHECK_BOUNDS")
+            # these versions use <ostream>, <cstdint> or <algorithm> without
+            # including them, which recent libstdc++ no longer does through
+            # other headers (fixed in later patch releases)
+            if self.spec.satisfies(
+                "@3.0.0:3.0.5,3.1.0:3.1.11,3.2.0:3.2.8,3.3.0:3.3.4,3.4.0:3.4.4,"
+                "4.0.0:4.0.2,4.1.0:4.1.1,4.2.0"
+            ):
+                flags.extend(["-include ostream", "-include cstdint", "-include algorithm"])
         return (flags, None, None)
 
     def cmake_args(self):
