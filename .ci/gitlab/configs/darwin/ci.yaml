@@ -19,11 +19,10 @@ ci:
       tags: [spack]
   - build-job:
       timeout: 240 minutes
-      tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
+      tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
       variables:
         SPACK_GNUPGHOME: ${CI_PROJECT_DIR}/.gpg
       before_script:
       - mkdir ${SPACK_GNUPGHOME}
-      image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
   - build-job-remove:
       image:: macos-run-on-metal
