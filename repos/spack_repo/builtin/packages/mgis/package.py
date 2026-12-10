@@ -168,6 +168,8 @@ class Mgis(CMakePackage):
     depends_on("tfel@snapshot-for-mfemmgis-1.0.0", when="@snapshot-for-mfemmgis-1.0.0")
 
     depends_on("py-numpy", when="+python", type=("build", "link", "run"))
+    # these versions use NPY_IN_ARRAY, removed in numpy 2
+    depends_on("py-numpy@:1", when="@1.0.1,1.1.0:1.1.1 +python", type=("build", "link", "run"))
 
     with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
         depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
@@ -224,6 +226,10 @@ class Mgis(CMakePackage):
         args.append("-DPYTHON_LIBRARY={0}".format(python.libs[0]))
         args.append("-DPYTHON_INCLUDE_DIR={0}".format(python.headers.directories[0]))
         args.append("-DPython_ADDITIONAL_VERSIONS={0}".format(python.version.up_to(2)))
+        if self.spec.satisfies("@1.0.1"):
+            # this version does not look for the numpy headers
+            numpy = python.command("-c", "import numpy; print(numpy.get_include())", output=str)
+            args.append(self.define("CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES", numpy.strip()))
 
         if "boost" in self.spec:
             # adding path to boost
