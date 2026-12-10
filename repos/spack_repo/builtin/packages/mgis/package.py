@@ -174,12 +174,9 @@ class Mgis(CMakePackage):
     with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
         depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
 
-    with when("@1.0:3.0.99,snapshot-for-mfemmgis-1.0.0,snapshot-for-mfemmgis-1.0.1"):
-        depends_on(
-            "boost+python+numpy+exception+container", when="+python", type=("build", "link", "run")
-        )
-
-    with when("@rliv-1.0:rliv-3.0"):
+    with when(
+        "@1.0:3.0,rliv-1.0:rliv-3.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+    ):
         depends_on(
             "boost+python+numpy+exception+container", when="+python", type=("build", "link", "run")
         )
