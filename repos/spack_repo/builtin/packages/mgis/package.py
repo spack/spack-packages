@@ -132,7 +132,7 @@ class Mgis(CMakePackage):
     depends_on("tfel@4.2.0", when="@2.2.0")
     depends_on("tfel@4.1.5", when="@2.1.1")
     depends_on("tfel@4.1.0", when="@2.1.0")
-    depends_on("tfel@4.0.5", when="@2.0.1")
+    depends_on("tfel@4.0.6", when="@2.0.1")
     depends_on("tfel@4.0.0", when="@2.0.0")
     depends_on("tfel@3.4.9", when="@1.2.3")
     depends_on("tfel@3.4.3", when="@1.2.2")
