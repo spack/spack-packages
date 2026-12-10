@@ -65,11 +65,6 @@ class Tfel(CMakePackage):
     version("4.2.5", sha256="126d3592994f9ba107ea6300d2adbe474f8208ade85ceda5264b223ebcf2f901")
     version("4.1.6", sha256="0ee5176fa3abb5307d2e1cfdfa1f3a57c4d6c95426e090acc13378c4ba27c7ce")
     version("4.0.7", sha256="44c1dbdb98e5540b16b8216d7c893b9b7f3df8dfdd7a7a0cee979d87c5843f52")
-    version("3.4.10", sha256="31774eceb34ec8ea488024913f14d20e8747e26dd019619398e96167890c351d")
-    version("3.3.9", sha256="8dc49c62bb09071170f326a860f0250ae015aef49184a093b9bcb4836c1c4664")
-    version("3.2.14", sha256="f44d063fb6ad7b86f67b55b3752c8508082e76131614149ef304d6aaa56c7d26")
-    version("3.1.17", sha256="0d7d7f1de1243d5a3e93b8ca4ff5f78c272a26e02e893da483c3de1ec35ae589")
-    version("3.0.17", sha256="4e13068c63e2e90518484c3f9f2acf1e2860142995f32a4dade78a5d0f227878")
 
     with default_args(deprecated=True):
         version("5.0.1", sha256="820b2f9d54e237b2c2d9d6f06aaf7d4a1d3f34fb373e6549bee4fd8b55ecfad1")
@@ -92,6 +87,9 @@ class Tfel(CMakePackage):
         version("4.0.2", sha256="f5c8a285e00f334fd3e1a95f9a393fed393990ee827dae3766da1decfaa1074e")
         version("4.0.1", sha256="f54741b7e654cb12511ca68c6494a4789ba41b5ada4cd345ad2bc7da631309d1")
         version("4.0.0", sha256="7a0c32c8a9cd2fd65cbcb54fff802f303665d7cba5d46f92ff3d55f057c92845")
+        version(
+            "3.4.10", sha256="31774eceb34ec8ea488024913f14d20e8747e26dd019619398e96167890c351d"
+        )
         version("3.4.9", sha256="cb9b337eb872f631d6bf37b20f62512f93819b39325b1ebb6840cc723a5fbbc3")
         version("3.4.8", sha256="cd6b1493accb251378e082b305a51601b7df48a428d03f1970fbb78a900f37fd")
         version("3.4.7", sha256="5b79b58b9f234169eb47358f9717e8ae7401533e4e645f442194fcefdb4bcb98")
@@ -102,6 +100,7 @@ class Tfel(CMakePackage):
         version("3.4.2", sha256="f39e65b2282fd3b108081388f161ba662407b192fed68fafe324c7528026a202")
         version("3.4.1", sha256="04cd4257e39e1b05e02b12ad941106fff4d439934bdfe6e950c08bab23e2a4ba")
         version("3.4.0", sha256="176feb4c1726d0f21f4c656b20620dce6f99ab7f5f09a66905aeb643a316bbc1")
+        version("3.3.9", sha256="8dc49c62bb09071170f326a860f0250ae015aef49184a093b9bcb4836c1c4664")
         version("3.3.8", sha256="8a23d8c00e26fa7d7086dd5b8d83273fc9cc0a41f1be0a484ac1a4d56c1d7aad")
         version("3.3.7", sha256="6bb99af2a218fd712693367d3dfe62f04f78ac5cc13b7f46d9176321230cf06d")
         version("3.3.6", sha256="e56e999675fe08b0efdcbdd8b4bde8ab45d249098ec8d9641104819eb930bedf")
@@ -111,6 +110,9 @@ class Tfel(CMakePackage):
         version("3.3.2", sha256="17127ffdf92367c10041258f70a88ac3dcb0a7d89c1766a6aa1ebaeb4d03d55d")
         version("3.3.1", sha256="ad07329c25874832fbacc999b5f88d9b9ab84415bc897a6f3cae5b4afcd7661f")
         version("3.3.0", sha256="884ad68b0fbbededc3a602d559433c24114ae4534dc9f0a759d31ca3589dace0")
+        version(
+            "3.2.14", sha256="f44d063fb6ad7b86f67b55b3752c8508082e76131614149ef304d6aaa56c7d26"
+        )
         version(
             "3.2.13", sha256="412071c243e9bcd1eeb7fb8edc209cd0fb689969af319b7553ecc7f60fa9de2e"
         )
@@ -133,6 +135,9 @@ class Tfel(CMakePackage):
         version("3.2.2", sha256="69b01ae0d1f9140b619aaa9135948284ff40d4654672c335e55ab4934c02eb43")
         version("3.2.1", sha256="12786480524a7fe86889120fb334fa00211dfd44ad5ec71e2279e7adf1ddc807")
         version("3.2.0", sha256="089d79745e9f267a2bd03dcd8841d484e668bd27f5cc2ff7453634cb39016848")
+        version(
+            "3.1.17", sha256="0d7d7f1de1243d5a3e93b8ca4ff5f78c272a26e02e893da483c3de1ec35ae589"
+        )
         version(
             "3.1.16", sha256="ec6d8d5280426dfcad9de174a2156b76ab9c99f52b4d1436b63ed4d042550efe"
         )
@@ -164,6 +169,9 @@ class Tfel(CMakePackage):
         version("3.1.2", sha256="2eaa191f0699031786d8845ac769320a42c7e035991d82b3738289886006bfba")
         version("3.1.1", sha256="a4c0c21c6c22752cc90c82295a6bafe637b3395736c66fcdfcfe4aeccb5be7af")
         version("3.1.0", sha256="dd67b400b5f157aef503aa3615b9bf6b52333876a29e75966f94ee3f79ab37ad")
+        version(
+            "3.0.17", sha256="4e13068c63e2e90518484c3f9f2acf1e2860142995f32a4dade78a5d0f227878"
+        )
         version(
             "3.0.16", sha256="3e03778ee3514304b008d40c0f7ec5c22a9ec56bc7d26d84d81ae3a32709e8e3"
         )
