@@ -197,27 +197,38 @@ class Tfel(CMakePackage):
         version("3.0.0", sha256="b2cfaa3d7900b4f32f327565448bf9cb8e4242763f651bff8f231f378a278f9e")
         version("2.0.4", sha256="cac078435aad73d9a795516f161b320d204d2099d6a286e786359f484355a43a")
 
-    # solvers interfaces
+    # solvers interfaces, from the first version that has each of them
     variant("castem", default=True, description="Enables Cast3M interface")
     variant("aster", default=True, description="Enables Code_Aster interface")
     variant(
-        "abaqus",
+        "cyrano",
         default=True,
-        description="Enables Abaqus/Standard and " + "Abaqus/Explicit interfaces",
+        when="@2.0.4:,rliv-2.0:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables Cyrano interface",
     )
-    variant("calculix", default=True, description="Enables CalculiX interfaces")
-    variant("ansys", default=True, description="Enables Ansys APDL interface")
-    variant("europlexus", default=True, description="Enables Europlexus interface")
-    variant("cyrano", default=True, description="Enables Cyrano interface")
-    variant("lsdyna", default=True, description="Enables LS-DYNA interface")
+    with when("@3.0:,rliv-3.0:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant(
+            "abaqus",
+            default=True,
+            description="Enables Abaqus/Standard and Abaqus/Explicit interfaces",
+        )
+        variant("java", default=False, description="Enables java interface")
+    with when(
+        "@3.0:5.0,rliv-3.0:rliv-5.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+    ):
+        variant("europlexus", default=True, description="Enables Europlexus interface")
+    with when("@3.1:,rliv-3.1:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("calculix", default=True, description="Enables CalculiX interfaces")
+        variant("ansys", default=True, description="Enables Ansys APDL interface")
+    with when("@3.2:,rliv-3.2:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("lsdyna", default=True, description="Enables LS-DYNA interface")
+    with when("@3.3:,rliv-3.3:rliv-5.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("comsol", default=True, description="Enables comsol interface")
+        variant("diana-fea", default=True, description="Enables DIANA-FEA interface")
+
     variant("fortran", default=True, description="Enables fortran interface")
     variant("python", default=True, description="Enables python interface")
     variant("python_bindings", default=True, description="Enables python bindings")
-    variant("java", default=False, description="Enables java interface")
-
-    # only since TFEL-3.3, no effect on version below
-    variant("comsol", default=True, description="Enables comsol interface")
-    variant("diana-fea", default=True, description="Enables DIANA-FEA interface")
 
     # TDLS support is not part of any release yet
     variant(
