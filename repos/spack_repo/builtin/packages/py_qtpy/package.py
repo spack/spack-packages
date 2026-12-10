@@ -62,7 +62,11 @@ class PyQtpy(PythonPackage):
         if version >= Version("2.4.2"):
             name = "qtpy"
 
-        return "https://files.pythonhosted.org/packages/source/Q/QtPy/{name}-{version}.tar.gz".format(name=name, version=version)
+        return (
+            "https://files.pythonhosted.org/packages/source/Q/QtPy/{name}-{version}.tar.gz".format(
+                name=name, version=version
+            )
+        )
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("QT_API", self.spec.variants["api"].value)

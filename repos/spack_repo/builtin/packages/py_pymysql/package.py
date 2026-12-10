@@ -41,4 +41,6 @@ class PyPymysql(PythonPackage):
         if version >= Version("1.1.1"):
             name = "pymysql"
 
-        return "https://files.pythonhosted.org/packages/source/p/pymysql/{name}-{version}.tar.gz".format(name=name, version=version)
+        return "https://files.pythonhosted.org/packages/source/p/pymysql/{name}-{version}.tar.gz".format(
+            name=name, version=version
+        )
