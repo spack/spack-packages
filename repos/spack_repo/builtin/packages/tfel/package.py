@@ -320,6 +320,12 @@ class Tfel(CMakePackage):
 
         return args
 
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # with local-castem-header=OFF, TFEL builds the Cast3M interface
+        # against the installation given by CASTEMHOME, if any
+        if self.spec.satisfies("~castem"):
+            env.unset("CASTEMHOME")
+
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("TFELHOME", self.prefix)
         env.append_path("LD_LIBRARY_PATH", self.prefix.lib)
