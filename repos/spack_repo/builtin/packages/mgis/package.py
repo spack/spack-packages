@@ -190,6 +190,13 @@ class Mgis(CMakePackage):
         sha256="0c5e625337f1531e53c27380acbf9bab7fbf9ca740fcd270edc0886c77066f9d",
         when="@3.1.0,snapshot-for-mfemmgis-1.0.4 +openmp",
     )
+    # the static library lacks the TFEL definition and libraries,
+    # fixed in rliv-3.1 (thelfer/MFrontGenericInterfaceSupport#205)
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/18fc681b972175477e23fa2a236ee0b03eb244c5.patch?full_index=1",
+        sha256="4f9185d15585fbc60747c743685e225123f7bc83719d0c42625a793adb0ba5b0",
+        when="@3.1.0 +static",
+    )
 
     def cmake_args(self):
         args = []
