@@ -319,9 +319,6 @@ class Tfel(CMakePackage):
             args.append("-DPython_ADDITIONAL_VERSIONS={0}".format(python.version.up_to(2)))
 
         if "+python_bindings" in self.spec:
-            if "py-pybind11" in self.spec:
-                args.append("-Dpybind11_DIR={0}".format(self.spec["py-pybind11"].prefix))
-
             if "boost" in self.spec:
                 python = self.spec["python"].command
                 numpy_include = python(
