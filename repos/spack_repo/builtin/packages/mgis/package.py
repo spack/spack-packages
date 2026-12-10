@@ -183,7 +183,7 @@ class Mgis(CMakePackage):
         args.append("-DTFEL_DIR={0}/share/tfel/cmake".format(self.spec["tfel"].prefix))
         args.append("-Denable-parallel-stl-algorithms=OFF")
         args.append(self.define_from_variant("enable-openmp", "openmp"))
-        args.append(self.define_from_variant("enable-exception", "exception"))
+        args.append(self.define_from_variant("enable-exceptions", "exception"))
         args.append(self.define_from_variant("enable-mgis-function", "mgis-function"))
 
         for i in ["c", "fortran", "python"]:
