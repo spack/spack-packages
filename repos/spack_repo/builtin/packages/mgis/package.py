@@ -188,6 +188,8 @@ class Mgis(CMakePackage):
         args = []
 
         args.append("-DUSE_EXTERNAL_COMPILER_FLAGS=ON")
+        # 1.0.0 to 1.1.0 ignore the previous option and add -march=native otherwise
+        args.append(self.define("enable-portable-build", True))
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-DTFEL_DIR={0}/share/tfel/cmake".format(self.spec["tfel"].prefix))
