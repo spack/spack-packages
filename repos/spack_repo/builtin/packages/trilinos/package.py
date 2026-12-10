@@ -645,8 +645,6 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("superlu-dist@5.4:6.2.0", when="@12.12.2:13.0.0+superlu-dist")
     depends_on("superlu-dist@6.3.0:7", when="@13.0.1:13.4.0 +superlu-dist")
     depends_on("superlu-dist@6.3.0:", when="@13.4.1:13 +superlu-dist")
-    # SuperLU_DIST 9.3 added arguments to dSolveInit and zSolveInit, which Amesos2 calls
-    depends_on("superlu-dist@:9.2", when="@13.4.1:17 +superlu-dist")
     depends_on("superlu-dist@develop", when="@master: +superlu-dist")
 
     # ###################### Patches ##########################
