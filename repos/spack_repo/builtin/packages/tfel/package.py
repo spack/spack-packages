@@ -293,6 +293,13 @@ class Tfel(CMakePackage):
         when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
         msg="the Cast3M interface of this version requires +fortran",
     )
+    # code that GCC 15 and clang 19 reject, fixed in later patch releases
+    patch(
+        "https://github.com/thelfer/tfel/commit/8a29e3182e84cfd87eb1b3ad68e33ab7e3694b68.patch?full_index=1",
+        sha256="43ac653b28afdc0ccf56c105f5ab55d5cbfb164638e55afbef2aca155597f311",
+        when="@4.0.0:4.0.3,4.1.0:4.1.2,4.2.0:4.2.1,"
+        "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+    )
 
     def flag_handler(self, name, flags):
         if name == "cxxflags":
