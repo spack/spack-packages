@@ -208,6 +208,15 @@ class IntelTbb(CMakePackage, MakefilePackage):
         shared = True if self.spec.satisfies("+shared") else False
         return find_libraries("libtbb*", root=self.prefix, shared=shared, recursive=True)
 
+    def flag_handler(self, name, flags):
+        # lld 16+ (rocmcc's default linker) errors on version-script entries for
+        # ITT and libirc symbols that libtbbmalloc does not define. GNU ld accepts
+        # them. --undefined-version is an lld flag, so limit it to %rocmcc.
+        # https://github.com/uxlfoundation/oneTBB/issues/1274
+        if name == "ldflags" and self.spec.satisfies("%rocmcc"):
+            flags.append("-Wl,--undefined-version")
+        return (flags, None, None)
+
 
 class SetupEnvironment:
     # We set OS here in case the user has it set to something else
