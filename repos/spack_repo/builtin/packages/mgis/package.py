@@ -115,9 +115,6 @@ class Mgis(CMakePackage):
             description="use exceptions to report contract violation and error reporting",
         )
 
-    with when("@3.1:,snapshot-for-mfemmgis-1.0.4"):
-        depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
-
     # dependencies
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
@@ -159,7 +156,7 @@ class Mgis(CMakePackage):
 
     depends_on("py-numpy", when="+python", type=("build", "link", "run"))
 
-    with when("@3.1:,snapshot-for-mfemmgis-1.0.4"):
+    with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
         depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
 
     with when("@1.0:3.0.99,snapshot-for-mfemmgis-1.0.0,snapshot-for-mfemmgis-1.0.1"):
