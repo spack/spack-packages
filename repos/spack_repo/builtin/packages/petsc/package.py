@@ -319,7 +319,8 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         depends_on("python@2.6:2.8,3.4:")
         depends_on("python@3.4:", when="@3.18:")
         depends_on("python@:3.12", when="@:3.21")  # import xdrlib
-        depends_on("findutils", when="@3.24: +fortran-bindings")
+        # The generator of the Fortran bindings runs find and xargs, which macOS always has
+        depends_on("findutils", when="@3.24: +fortran-bindings platform=linux")
 
     # Other dependencies
     # petsc-3.8+ uses default (float) metis with any (petsc) precision
