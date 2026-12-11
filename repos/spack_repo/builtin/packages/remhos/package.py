@@ -74,7 +74,7 @@ class Remhos(MakefilePackage, CudaPackage, ROCmPackage):
             )
 
     depends_on("hypre+gpu-aware-mpi", when="+gpu-aware-mpi")
-    depends_on("caliper",  when="+caliper")
+    depends_on("caliper", when="+caliper")
 
     def setup_run_environment(self, env):
         if self.spec.satisfies("+gpu-aware-mpi"):
