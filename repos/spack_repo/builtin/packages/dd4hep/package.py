@@ -194,8 +194,6 @@ class Dd4hep(CMakePackage):
         msg="cmake version with buggy FindPython breaks dd4hep cmake config",
     )
     conflicts("~ddrec+dddetectors", msg="Need to enable +ddrec to build +dddetectors.")
-    # See https://github.com/AIDASoft/DD4hep/pull/1687
-    conflicts("%gcc@:8", when="@1.39:", msg="dd4hep@1.39: requires GCC 9.1 or later")
 
     # See https://github.com/AIDASoft/DD4hep/issues/1210
     conflicts("^root@6.31.1:", when="@:1.27")
