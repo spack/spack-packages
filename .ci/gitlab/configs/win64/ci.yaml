@@ -1,5 +1,8 @@
 ci:
   pipeline-gen:
+  - any-job:
+      variables:
+        GIT_STRATEGY: "fetch"
   - build-job:
       after_script::
       - Write-Output "Done"
