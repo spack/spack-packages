@@ -42,6 +42,8 @@ class BaliPhy(MesonPackage):
     depends_on("xxhash")
     depends_on("zstd")
     depends_on("utf8proc")
+    for platform in ("linux", "darwin"):
+        depends_on("jemalloc libs=shared jemalloc_prefix=none", when=f"@4.4: platform={platform}")
     depends_on("cairo +pdf +png +svg +ft +fc", when="+cairo")
     depends_on("python@3:", type=("build", "run"))
     depends_on("r", type="run", when="+r")
@@ -62,8 +64,12 @@ class BaliPhy(MesonPackage):
     def setup_build_environment(self, env):
         env.set("BOOST_ROOT", self.spec["boost"].prefix)
 
+    # Request jemalloc explicitly on the release/platform combinations that depend on it.
     def meson_args(self):
-        return ["-Dwith-mpi=false", "-Dextra-tools=true"]
+        args = ["-Dwith-mpi=false", "-Dextra-tools=true"]
+        if self.spec.satisfies("@4.4:") and self.spec.platform in ("linux", "darwin"):
+            args.append("-Dallocator=jemalloc")
+        return args
 
     # Exercise installed model files and MCMC; --version alone misses incomplete installations.
     def test_analysis(self):
