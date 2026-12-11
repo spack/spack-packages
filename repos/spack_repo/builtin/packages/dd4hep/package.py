@@ -36,6 +36,7 @@ class Dd4hep(CMakePackage):
     license("LGPL-3.0-or-later")
 
     version("master", branch="master")
+    version("1.39", sha256="e562136fa95302c88939ee779151ac9f67e85031d7564b8cf16995b0812790ab")
     version("1.38", sha256="8a11c42cfd2026faae421260bc3dea9f61c78ebacd1f9ba1b0ca3ff054425ffd")
     version("1.37", sha256="ade63b28c13d8e265ef95185326bc311fdf76cd3afe1a2bc44c7ff3f6a19409c")
     version("1.36", sha256="89c60c035fba04c94ee6ea68d4caecfe4c3c7edbb46aec9e613e6af9826fba2f")
@@ -133,6 +134,7 @@ class Dd4hep(CMakePackage):
             depends_on(f"{_pkg} cxxstd={_std}", when=f"{_when} cxxstd={_std}")
 
     depends_on("boost @1.49:")
+    depends_on("boost @1.70:", when="@1.39:")
     depends_on("boost +system +filesystem", when="%gcc@:7")
     depends_on("root @6.08: +gdml +math +python")
     depends_on("root @6.12.2: +root7", when="@1.26:")  # DDCoreGraphics needs ROOT::ROOTHistDraw
@@ -192,6 +194,8 @@ class Dd4hep(CMakePackage):
         msg="cmake version with buggy FindPython breaks dd4hep cmake config",
     )
     conflicts("~ddrec+dddetectors", msg="Need to enable +ddrec to build +dddetectors.")
+    # See https://github.com/AIDASoft/DD4hep/pull/1687
+    conflicts("%gcc@:8", when="@1.39:", msg="dd4hep@1.39: requires GCC 9.1 or later")
 
     # See https://github.com/AIDASoft/DD4hep/issues/1210
     conflicts("^root@6.31.1:", when="@:1.27")
