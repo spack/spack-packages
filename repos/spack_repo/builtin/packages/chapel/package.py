@@ -63,11 +63,12 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     version("main", branch="main")
 
+    version("2.11.0", sha256="f2d1da4c61eeb3d94e5b24710689fd40c167f2c81a123a90bde7b5d063562884")
     version("2.10.0", sha256="55234b391e32757fbdcf78a4c9517a1f0f8075e4d73a68005fc4ac251ef6b5d4")
     version("2.9.0", sha256="d91ececfc070f0e94c979dd08cdd3f6da84db4ee48fe06f3187ad259ea9553e7")
-    version("2.8.0", sha256="80e8c3018e33e49674c7a2542e062547ea41d64d6595edb3b799e90c88f963f8")
 
     with default_args(deprecated=True):
+        version("2.8.0", sha256="80e8c3018e33e49674c7a2542e062547ea41d64d6595edb3b799e90c88f963f8")
         version("2.7.0", sha256="5e3269babdae334c80fc3f25114698fdfe53e84ea06626af22d2b54eeb75bee6")
         version("2.6.0", sha256="e469c35be601cf1f59af542ab885e8a14aa2b087b79af0d5372a4421976c74b6")
         version("2.5.0", sha256="020220ca9bf52b9f416e9a029bdc465bb1f635c1e274c6ca3c18d1f83e41fce1")
@@ -522,6 +523,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         # combinations that Chapel docs state are supported.
         depends_on("cuda +allow-unsupported-compilers")
 
+        depends_on("llvm@16:22", when="llvm=spack ^cuda@11")
         depends_on("llvm@16:", when="llvm=spack ^cuda@12:")
         depends_on("llvm@22:", when="llvm=spack ^cuda@13:")
         requires(
@@ -539,9 +541,11 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         with when("@:2.8"):
             depends_on("cuda@11:12")
             conflicts("cuda@12.9:", when="@:2.7")  # deprecation warnings otherwise
-        with when("@2.9:"):
+        with when("@2.9:2.10"):
             # cuda@13.1: explicitly disallowed due to https://github.com/NVIDIA/cccl/issues/7896
             depends_on("cuda@11:13.0")
+        with when("@2.11:"):
+            depends_on("cuda@11:12,13.0,13.1,13.4")
 
     # ROCm conflicts and dependencies
     with when("+rocm"):
@@ -560,9 +564,12 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         with when("@2.8"):
             depends_on("hsa-rocr-dev@6.0:6.3,7")
             depends_on("hip@6.0:6.3,7")
-        with when("@2.9:"):
+        with when("@2.9:2.10"):
             depends_on("hsa-rocr-dev@6.3,7")
             depends_on("hip@6.3,7")
+        with when("@2.11:"):
+            depends_on("hsa-rocr-dev@6.3,7,10")
+            depends_on("hip@6.3,7,10")
 
         # Chapel requires using the (patched) bundled LLVM for some versions
         # of ROCm.
@@ -579,7 +586,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
                 # Bundled or system LLVM >= 21 allowed
                 depends_on("llvm@21:", when="llvm=spack")
         with when("^hsa-rocr-dev@7"):
-            # For 7.x, we require LLVM >= 21.
+            # For 7.x, we require LLVM 21 or 22.
             # In release 2.8, the bundled LLVM is 19, and the greatest LLVM
             # version supported is 21, so effectively we require _system_ LLVM
             # == 21.
@@ -587,11 +594,19 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
             # some unresolved issues in testing ROCm 7 with LLVM 22, so still
             # require LLVM 21 here. Since in 2.9 the bundled LLVM is 22,
             # require system LLVM 21 in this case as well.
-
-            # TODO: Modify this constraint and message when Chapel releases with
-            # good ROCm 7 support with LLVM >= 22.
-            requires("llvm=spack", msg="Chapel ROCm 7 support currently requires llvm=spack")
-            depends_on("llvm@21")
+            # In release 2.10 onward, these issues are resolved. Since we
+            # already thoroughly tested the Spack package at 2.10 with LLVM 22
+            # disallowed, take the conservative approach of leaving it that
+            # way, only allowing LLVM 22 for 2.11 onward. In 2.11 the bundled
+            # LLVM is 23, so again we must restrict to llvm=spack.
+            requires("llvm=spack", msg="Chapel ROCm 7 support requires llvm=spack")
+            with when("@2.8:2.10"):
+                depends_on("llvm@21")
+            with when("@2.11:"):
+                depends_on("llvm@21:22")
+        with when("^hsa-rocr-dev@10"):
+            # Bundled or system LLVM 23 allowed
+            depends_on("llvm@23", when="llvm=spack")
 
         # Workaround for ROCmPackage forcing a dependency on llvm-amdgpu, which
         # provides %rocmcc, which we don't want to use.
@@ -673,7 +688,8 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         "2.6:2.7": "14:20",
         "2.8": "14:21",
         "2.9": "14:22",
-        "2.10:": "15:22",
+        "2.10": "15:22",
+        "2.11:": "15:23",
     }
     with when("llvm=spack"):
         depends_on("llvm")
