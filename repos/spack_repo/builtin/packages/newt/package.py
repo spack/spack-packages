@@ -26,7 +26,8 @@ class Newt(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
 
-    depends_on("gettext")
+    depends_on("gettext", type="build")
+    depends_on("intl")
     depends_on("popt")
     depends_on("slang")
 
@@ -51,11 +52,10 @@ class Newt(AutotoolsPackage):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         super().setup_build_environment(env)
-        # Without these flags, newt does not link properly against libintl from
-        # spack-provided gettext
-        env.set("CPPFLAGS", f"-I{self.spec['gettext'].prefix.include}")
-        env.set("LDFLAGS", f"-L{self.spec['gettext'].prefix.lib}")
-        env.set("LIBS", "-lintl")
+        intl = self.spec["intl"]
+        env.set("CPPFLAGS", intl.headers.include_flags)
+        env.set("LDFLAGS", intl.libs.search_flags)
+        env.set("LIBS", intl.libs.link_flags)
 
     @when("+python")
     def setup_dependent_run_environment(
