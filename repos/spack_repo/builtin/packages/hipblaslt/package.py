@@ -70,6 +70,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
+    depends_on("hip-lang", type="build")
 
     depends_on("cmake@3.25.2:", type="build", when="@6.2.0:")
     depends_on("python@3.7:")
