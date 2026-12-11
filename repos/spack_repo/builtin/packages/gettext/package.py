@@ -82,6 +82,8 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
     patch("nvhpc-long-width.patch", when="%nvhpc")
 
     def patch(self):
+        filter_file(r"^(SUBDIRS = .*) examples\b", r"\1", "gettext-tools/Makefile.in")
+
         # Apply this only where we know that the system libc is glibc, be very careful:
         if self.spec.satisfies("@:0.21.0 target=ppc64le"):
             for fn in ("gettext-tools/gnulib-lib/cdefs.h", "gettext-tools/libgrep/cdefs.h"):
