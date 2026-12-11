@@ -281,12 +281,12 @@
 #
 # Output:
 #     SPACK_CI_TARGET:
-#         The system target to bulid for.
+#         The system target to build for.
 #     SPACK_CI_DEFAULT_IMAGE:
 #         Default image to use for these platforms. Used by `stack-job`
 #         component as the default image.
 #
-#         Shell runners (darwin and cray) do set set this variable since the
+#         Shell runners (darwin and cray) do not set this variable since the
 #         image is ignored by those runners.
 #
 #     tags:

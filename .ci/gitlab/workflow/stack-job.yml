@@ -50,7 +50,7 @@ spec:
       type: number
 
     request_memory:
-      description: "Gigbytes of memory to request for the job (k8s only)"
+      description: "Gigabytes of memory to request for the job (k8s only)"
       default: 16
       type: number
 ---
