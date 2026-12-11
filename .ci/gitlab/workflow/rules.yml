@@ -63,7 +63,8 @@ workflow:
 
       auto_cancel:
         # For protected pipelines keep running builds regardless of a new commit.
-        # This avoids issues with the sync where
+        # This avoids issues when sync cannot detect a running pipeline and pushes a new protected
+        # branch.
         on_new_commit: none
 
     - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
@@ -122,9 +123,9 @@ workflow:
 #     SPACK_CI_STACK_NAME:
 #         Name of the stack being configured.
 #     SPACK_CI_ENABLE_STACKS:
-#         Enable stacks my name matched by regex.
+#         Enable stacks by name matched by regex.
 #     SPACK_CI_DISABLE_STACKS:
-#         Disable stacks my name matched by regex.
+#         Disable stacks by name matched by regex.
 #
 # Output Variables:
 #     PIPELINE_MIRROR_TEMPLATE:
@@ -140,7 +141,7 @@ workflow:
       when: on_success
       variables:
         PIPELINE_MIRROR_TEMPLATE: "stack-single-src-protected-mirrors.yaml.in"
-    - if: $SPACK_PIPELINE_TYPE == "spack_protected_branch"
+    - if: $CI_PROJECT_NAME == "spack-packages" && $SPACK_PIPELINE_TYPE == "spack_pull_request"
+      changes: *package_on_change
       when: on_success
-    - changes: *package_on_change
-      when: on_success
+    - when: on_success
