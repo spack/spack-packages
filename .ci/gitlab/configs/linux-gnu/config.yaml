@@ -1,0 +1,16 @@
+config:
+  # Builds only see the linux-gnu image's glibc and kernel headers (/usr), the tools on its
+  # PATH (/opt/ci/bin), and the store with those tools and its gcc and llvm (/opt/spack).
+  sandbox:
+    enable: auto
+    allow_read:
+    - /dev
+    - /etc
+    - /opt/ci
+    - /opt/spack
+    - /proc
+    - /sys
+    - /usr
+    # CPython's configure needs sem_open, otherwise _multiprocessing lacks SemLock
+    allow_write:
+    - /dev/shm

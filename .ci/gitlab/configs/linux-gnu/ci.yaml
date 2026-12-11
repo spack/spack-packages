@@ -1,0 +1,6 @@
+ci:
+  pipeline-gen:
+  - build-job:
+      before_script-:
+      # Spack loads packages from the repository in the build process, and its own modules
+      - - spack config add "config:sandbox:allow_read:[${CI_PROJECT_DIR}]"
