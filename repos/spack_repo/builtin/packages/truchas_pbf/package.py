@@ -17,6 +17,10 @@ class TruchasPbf(CMakePackage):
 
     version("develop", branch="master")
     version("keyholing", branch="keyholing")
+    version("26.07", tag="26.07", commit="da3afe217aae33ac4a09dbc63f6ddfcc91ba1450")
+    version("26.10", tag="26.10", commit="303957bbb8609cb1b312b499ce9ef32e1582205f")
+    version("26.11", tag="26.11", commit="e3a77123fba826ca699fbc9e05df731df104e3e5")
+    version("26.12", tag="26.12", commit="2e2f053348f79d7662f03439e49771dcda942390")
 
     ### Variants #################################
     # variant("unit", default=False, description="Enable Unit Tests")
