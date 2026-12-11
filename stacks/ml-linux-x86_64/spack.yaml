@@ -13,11 +13,15 @@ spack:
     mpi:
       require: openmpi
     python:
-      require: "@3.13: target=x86_64_v3"
+      require: "@3.13 target=x86_64_v3"
     py-jaxlib:
-      require: "target=x86_64_v3 %c,cxx=clang"
+      require:
+      - target=x86_64_v3
+      - one_of: ["%c,cxx=gcc", "%c,cxx=clang"]
     py-tensorflow:
-      require: "target=x86_64_v3 %c,cxx=clang"
+      require:
+      - target=x86_64_v3
+      - one_of: ["%c,cxx=gcc", "%c,cxx=clang"]
 
   definitions:
   - hugging_face_specs:
