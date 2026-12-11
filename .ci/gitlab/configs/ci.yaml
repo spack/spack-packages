@@ -149,6 +149,8 @@ ci:
       tags: ["spack"]
       image: "ghcr.io/spack/linux-gnu:v2026-12-07"
       variables:
+        # CI_PROJECT_DIR must start empty. See setup_local_workspace.sh.
+        GIT_STRATEGY: "empty"
         # Disable local configs to avoid issues on shell runners
         SPACK_DISABLE_LOCAL_CONFIG: "1"
         # The runners' pre_build_script looks for PY3, python3 or python on PATH.
