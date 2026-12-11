@@ -29,6 +29,14 @@ spec:
       description: "Generate job image. Defaults to the image set by the os/target generate template."
       default: "$SPACK_CI_DEFAULT_IMAGE"
 
+    entrypoint:
+      description: "Generate job image:entrypoint. Defaults to the image default except on windows."
+      type: array
+      rules:
+        - if: $[[ inputs.os ]] == "win64"
+          default: [""]
+        - default: []
+
     # These settings should generally not require override but are made available
     # for stacks that need to adjust allocations.
     concretizer_jobs:
@@ -64,6 +72,7 @@ include:
   # Shell runners should ignore the image here.
   image:
     name: "$[[ inputs.image ]]"
+    entrypoint: "$[[ inputs.entrypoint ]]"
 
 #############################
 # Build Job
