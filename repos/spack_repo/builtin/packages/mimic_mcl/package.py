@@ -56,6 +56,9 @@ class MimicMcl(CMakePackage):
         ]
         # libmcl links MPI only as INTERFACE, i.e. the shared library itself has unresolved
         # MPI symbols, which the macOS linker rejects unless they are resolved at load time
+        # The libraries are installed in the subfolder lib/MiMiC which is not covered by the run
+        # paths of dependents, thus they get absolute install names on macOS
         if self.spec.satisfies("platform=darwin"):
             args.append(self.define("CMAKE_SHARED_LINKER_FLAGS", "-undefined dynamic_lookup"))
+            args.append(self.define("CMAKE_INSTALL_NAME_DIR", self.prefix.lib.MiMiC))
         return args
