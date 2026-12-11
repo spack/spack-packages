@@ -235,6 +235,8 @@ class Dd4hep(CMakePackage):
             self.define("Boost_NO_BOOST_CMAKE", True),
         ]
 
+        args.extend(self._python_cmake_args(spec))
+
         packages = [
             "DDG4",
             "DDCond",
@@ -249,6 +251,23 @@ class Dd4hep(CMakePackage):
         enabled_packages = [p for p in packages if self.spec.variants[p.lower()].value]
         args.append(self.define("DD4HEP_BUILD_PACKAGES", " ".join(enabled_packages)))
         return args
+
+    def _python_cmake_args(self, spec):
+        # DD4HEP_SETUP_ROOT_TARGETS looks for the Python Development component
+        # (exact version of ROOT's Python) without the Interpreter, so FindPython
+        # doesn't use Python_EXECUTABLE. With CMake 4 it can pick up the system's
+        # Python headers instead, so point it at spack's Python directly.
+        # spec["python"].headers/.libs are those of python, not of python-venv.
+        python = spec["python"]
+        return [
+            self.define("Python_INCLUDE_DIR", python.headers.directories[0]),
+            self.define("Python_LIBRARY", python.libs[0]),
+        ]
+
+    def dependent_cmake_args(self, dependent_spec):
+        # DD4hepConfig.cmake calls DD4HEP_SETUP_ROOT_TARGETS, so find_package(DD4hep)
+        # runs the same Python lookup in every dependent
+        return self._python_cmake_args(dependent_spec)
 
     @property
     def plugin_path_var(self):
