@@ -33,7 +33,7 @@ class Meshioplusplus(CMakePackage):
     """
 
     homepage = "https://github.com/loumalouomega/meshioplusplus"
-    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v18.0.0.tar.gz"
+    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v21.1.0.tar.gz"
     git = "https://github.com/loumalouomega/meshioplusplus.git"
 
     maintainers("loumalouomega")
@@ -58,7 +58,19 @@ class Meshioplusplus(CMakePackage):
     # *tagged* release of each ABI -- which is why ABI 6 opens at v9.22.0
     # rather than the v9.20.0 that introduced mPatchTypes.
     #
-    # v18.0.0 is the latest release and the first tagged ABI 37 (read from
+    # v21.1.0 is ABI 49.
+    version("21.1.0", sha256="4791008984010cc551b0fc445a715b8573ef253b4f1b2eb761bf5084a0ef9136")
+    # First tagged ABI 48 (ABI 46 and 47 have no tagged release).
+    version("21.0.0", sha256="567e846aad25b60c30daacb4166c617136e4028c0cfe5b8699b50396911c9d7c")
+    # First tagged ABI 45.
+    version("20.1.0", sha256="6d374aef2e80bdcbb31504b43baba4abe042dc0c215f8547c7aff3911e80a815")
+    # First tagged ABI 44 (ABI 41 to 43 have no tagged release).
+    version("20.0.0", sha256="5964cbf01c8abd93b9fb3ba613c35b554be92faf74c768ac2129043bcd7b61f1")
+    # First tagged ABI 40 (ABI 39 has no tagged release).
+    version("19.0.0", sha256="aef52dbad3d0945f8ba55c856602787a9594a520fd84cc067de36726eca2e808")
+    # First tagged ABI 38.
+    version("18.3.0", sha256="dfb9a052418f009244d7bbe2d0ff6590f42453ccd90a39f5e0b4d1020f6b3a06")
+    # v18.0.0 is the first tagged ABI 37 (read from
     # abi_version.hpp at the tag; the changelog entry still says 36).
     version("18.0.0", sha256="36a33b3498e9d62b1606a803429fcc6936678c3385f4f3855fdb3048552f49f9")
     # v17.13.0 is the first tagged ABI 33; it keeps 33

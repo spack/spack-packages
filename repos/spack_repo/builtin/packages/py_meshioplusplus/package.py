@@ -15,7 +15,7 @@ class PyMeshioplusplus(PythonPackage):
     homepage = "https://github.com/loumalouomega/meshioplusplus"
     # 6.0.0 has no PyPI sdist, so build every version from the GitHub archive
     # (scikit-build-core builds fine from the source tree) for a uniform source.
-    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v18.0.0.tar.gz"
+    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v21.1.0.tar.gz"
     git = "https://github.com/loumalouomega/meshioplusplus.git"
 
     maintainers("loumalouomega")
@@ -34,7 +34,10 @@ class PyMeshioplusplus(PythonPackage):
     # floor, numpy/rich requirements and pybind11 build requirement are
     # unchanged across this whole range; only scikit-build-core's floor moved
     # to 0.11 at v17.11.0, which the dependency block below follows.
-    # v18.0.0 is the latest release and the first tagged ABI 37 (the Python
+    # First tagged release of each later ABI: v18.3.0 (38), v19.0.0 (40),
+    # v20.0.0 (44), v20.1.0 (45), v21.0.0 (48) and v21.1.0 (49).
+    # The pybind11 floor moved to 2.13 at v21.0.0.
+    # v18.0.0 is the first tagged ABI 37 (the Python
     # floor moved to 3.10; the OpenCASCADE code now lives behind the provider
     # registry but the source build with +occt is unchanged).
     # v17.13.0 is the first tagged ABI 33; it keeps 33
@@ -47,6 +50,12 @@ class PyMeshioplusplus(PythonPackage):
     # first tagged ABI 31 (SegmentOptions grew; the C structs kept their
     # sizes). v17.4.0 through v17.8.0 share ABI 30 with v17.3.0 and so need no
     # separate line.
+    version("21.1.0", sha256="4791008984010cc551b0fc445a715b8573ef253b4f1b2eb761bf5084a0ef9136")
+    version("21.0.0", sha256="567e846aad25b60c30daacb4166c617136e4028c0cfe5b8699b50396911c9d7c")
+    version("20.1.0", sha256="6d374aef2e80bdcbb31504b43baba4abe042dc0c215f8547c7aff3911e80a815")
+    version("20.0.0", sha256="5964cbf01c8abd93b9fb3ba613c35b554be92faf74c768ac2129043bcd7b61f1")
+    version("19.0.0", sha256="aef52dbad3d0945f8ba55c856602787a9594a520fd84cc067de36726eca2e808")
+    version("18.3.0", sha256="dfb9a052418f009244d7bbe2d0ff6590f42453ccd90a39f5e0b4d1020f6b3a06")
     version("18.0.0", sha256="36a33b3498e9d62b1606a803429fcc6936678c3385f4f3855fdb3048552f49f9")
     version("17.13.0", sha256="4fa094ba3a2a0cf2d5579f5635377efe6f6b5f4437f884dc4e9a1a25d6f43a5a")
     version("17.11.0", sha256="24ec1cf7b31be1602dc56b4deffbba4e3856d80c55f08e2423c6fef3580daf83")
@@ -154,6 +163,7 @@ class PyMeshioplusplus(PythonPackage):
     # PEP 639 licence metadata landed; older backends refuse to build it.
     depends_on("py-scikit-build-core@0.11:", type="build", when="@17.11:")
     depends_on("py-pybind11@2.11:", type="build")
+    depends_on("py-pybind11@2.13:", type="build", when="@21:")
 
     depends_on("python@3.8:", type=("build", "link", "run"), when="@:17")
     # v18.0.0 dropped Python 3.8 and 3.9.
