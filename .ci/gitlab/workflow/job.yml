@@ -59,22 +59,6 @@
   - cd ${CI_PROJECT_DIR}
 
 ###############################################################################
-# Generate Job Variables
-###############################################################################
-.base-job:
-  variables:
-    SPACK_DISABLE_LOCAL_CONFIG: "1"
-    SPACK_USER_CACHE_PATH: "${CI_PROJECT_DIR}/tmp/_user_cache/"
-    SPACK_CI_CONFIG_ROOT: "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/configs"
-    SPACK_CI_SCRIPTS_ROOT: "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts"
-    # PR_MIRROR_FETCH_DOMAIN: "https://binaries-prs.spack.io"
-    PR_MIRROR_FETCH_DOMAIN: "s3://spack-binaries-prs"
-    PR_MIRROR_PUSH_DOMAIN: "s3://spack-binaries-prs"
-    # PROTECTED_MIRROR_FETCH_DOMAIN: "https://binaries.spack.io"
-    PROTECTED_MIRROR_FETCH_DOMAIN: "s3://spack-binaries"
-    PROTECTED_MIRROR_PUSH_DOMAIN: "s3://spack-binaries"
-
-###############################################################################
 # Generate Job Templates
 #
 # Only uses spack and common commands between powershell and unix posix shell
@@ -201,7 +185,7 @@
   variables:
     SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/linux-gnu@sha256:f1e68a5fc41ddd9084578ddb5cb63cd693622284b549584391521f607283a994"  # v2026-12-07
     PY3: /opt/view/bin/python3
-  extends: [ ".base-job", ".generate-common" ]
+  extends: [ ".generate-common" ]
   before_script:
     # Check if bypass for noop is set
     - |
@@ -224,7 +208,7 @@
 
 
 .generate-ps1:
-  extends: [ ".base-job", ".generate-common" ]
+  extends: [ ".generate-common" ]
   before_script:
     - $ErrorActionOld=$ErrorActionPreference
     - $ErrorActionPreference="SilentlyContinue"
@@ -249,7 +233,7 @@
     - $ErrorActionPreference=$ErrorActionOld
 
 .generate-uo-cray:
-  extends: [ ".generate-common", ".base-job" ]
+  extends: [ ".generate-common" ]
   before_script:
     # Check if bypass for noop is set
     - |

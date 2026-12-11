@@ -193,7 +193,9 @@ sign-pkgs:
   stage: sign
   interruptible: false
   # Only needs dotenv so long as we are pushing public keys.
-  dependencies: [dotenv]
+  needs:
+    - job: dotenv
+      artifacts: true
   retry:
     max: 2
     when:
@@ -212,16 +214,22 @@ sign-pkgs:
       - data_integrity_failure
   rules:
     # Only run signing on protected refs
-    - if: $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME =~ /^releases\/v.*/
+    - if: $SPACK_PIPELINE_TYPE == "spack_protected_branch"
       when: always
     - when: never
   image:
     name: ghcr.io/spack/notary@sha256:600180c9d2edf53d77f5cadaa1395c7ebe924228d947e579594995cf5cc52155
     entrypoint: [""]
   tags: ["spack", "aws", "notary", "protected"]
+  # Sign all mirrors pushed to on protected branches.
+  parallel:
+    matrix:
+      - SIGN_MIRROR: ["shared", "tutorial"]
   script:
   # Do signing step
-  - - export BUILD_CACHE="${PROTECTED_MIRROR_PUSH_DOMAIN}/${CI_COMMIT_REF_NAME}/v3/manifests/spec"
+  - - export MIRROR="${PROTECTED_MIRROR_PUSH_DOMAIN}/${CI_COMMIT_REF_NAME}"
+    - if [ "${SIGN_MIRROR}" != "shared" ]; then MIRROR="${MIRROR}/${SIGN_MIRROR}"; fi
+    - export BUILD_CACHE="${MIRROR}/v3/manifests/spec"
     - mkdir -p /tmp/input /tmp/output
     - aws s3 sync --only-show-errors --exclude "*" --include "*spec.manifest.json" ${BUILD_CACHE} /tmp/input
     # sign.sh signs every good manifest even when it rejects some, so upload
@@ -230,14 +238,14 @@ sign-pkgs:
     - aws s3 sync --no-progress --exclude "*" --include "*spec.manifest.json" /tmp/output ${BUILD_CACHE}
   # Update public keys in build cache
   # TODO: Do we still need to do this?
-  - - *clone_spack
+  - - !reference [.clone_spack]
     - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
     - |+
       for keyfile in $( find /tmp/public_keys -type f );
       do
         spack gpg trust -y $keyfile
       done
-    - spack gpg publish --update-index --mirror-url ${PROTECTED_MIRROR_PUSH_DOMAIN}/${CI_COMMIT_REF_NAME}
+    - spack gpg publish --update-index --mirror-url ${MIRROR}
     - exit ${sign_status:-0}
   id_tokens:
     GITLAB_OIDC_TOKEN:
