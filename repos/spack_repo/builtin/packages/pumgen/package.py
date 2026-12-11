@@ -16,6 +16,9 @@ class Pumgen(CMakePackage):
     version("master", branch="master", submodules=True)
 
     version(
+        "1.2.1", tag="v1.2.1", commit="4ef859ee7f513b358bbf34f8879f3f6e9b1038f5", submodules=True
+    )
+    version(
         "1.1.3", tag="v1.1.3", commit="6518bc6269a847b1d947f095eb04ec73af43ede0", submodules=True
     )
     version(
@@ -24,11 +27,18 @@ class Pumgen(CMakePackage):
     version(
         "1.0.1", tag="v1.0.1", commit="13d1e1f41e3cdcb1d3c94f1870f003778e5f0ce0", submodules=True
     )
-    maintainers("Thomas-Ulrich", "davschneller", "vikaskurapati")
+    maintainers("Thomas-Ulrich", "davschneller")
     variant(
         "with_simmetrix",
         default=False,
         description="Use Simmetrix libraries, embedding mesh generation with Simmetrix in PUMGen",
+    )
+
+    variant(
+        "easi",
+        default=False,
+        when="@1.2.1:",
+        description="Build velocity-aware sizing and mesh checks with EASI",
     )
 
     depends_on("mpi")
@@ -47,10 +57,14 @@ class Pumgen(CMakePackage):
         )
         depends_on("zoltan@3.83 +parmetis+int64 ~fortran +shared")
 
-    depends_on("easi@1.2: +asagi jit=impalajit,lua", when="+with_simmetrix")
+    for feature in ("easi", "with_simmetrix"):
+        depends_on("easi@1.7.1: +asagi jit=lua", when=f"@1.2.1: +{feature}")
 
     def cmake_args(self):
         args = [self.define_from_variant("SIMMETRIX", "with_simmetrix")]
+        if self.spec.satisfies("@1.2.1:"):
+            args.append(self.define("EASI", self.spec.satisfies("+easi")))
+            args.append(self.define("BUILD_TESTING", self.run_tests))
         if "simmetrix-simmodsuite" in self.spec:
             mpi_id = self.spec["mpi"].name + self.spec["mpi"].version.up_to(1).string
             args.append("-DSIM_MPI=" + mpi_id)
