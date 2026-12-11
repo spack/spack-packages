@@ -60,10 +60,6 @@ ci:
           - scheduler_failure
           - data_integrity_failure
 
-      id_tokens:
-        GITLAB_OIDC_TOKEN:
-          aud: "${OIDC_TOKEN_AUDIENCE}"
-
   - reindex-job:
       tags: ["service", "x86_64"]
       image: "ghcr.io/spack/linux-gnu@sha256:354df6496060cddb75b94b59f1a84e3a4b04dfe688586cdeab81999aef538010"  # v2026-12-11
