@@ -11,6 +11,9 @@ spack:
       target: ["aarch64"]
       require:
       - target=aarch64
+    boost:
+      prefer:
+      - +filesystem
     mpi:
       require: openmpi
     python:

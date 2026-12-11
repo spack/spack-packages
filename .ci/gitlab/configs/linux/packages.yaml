@@ -1,0 +1,14 @@
+# Shared variant preferences, so dependencies are built once across stacks
+packages:
+  libunwind:
+    prefer:
+    - +pic +xz
+  py-fsspec:
+    prefer:
+    - +http
+  rust:
+    prefer:
+    - +dev
+  vtk-m:
+    prefer:
+    - +fpic
