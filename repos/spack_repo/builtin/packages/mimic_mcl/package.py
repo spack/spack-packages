@@ -54,4 +54,8 @@ class MimicMcl(CMakePackage):
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
             self.define_from_variant("BUILD_TESTS", "tests"),
         ]
+        # libmcl links MPI only as INTERFACE, i.e. the shared library itself has unresolved
+        # MPI symbols, which the macOS linker rejects unless they are resolved at load time
+        if self.spec.satisfies("platform=darwin"):
+            args.append(self.define("CMAKE_SHARED_LINKER_FLAGS", "-undefined dynamic_lookup"))
         return args
