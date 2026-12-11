@@ -33,7 +33,10 @@ class Hpctoolkit(AutotoolsPackage, MesonPackage):
     license("BSD-3-Clause", when="@:2024")
 
     version("develop", branch="develop")
+    version("2026.3.stable", branch="release/2026.1")
+    version("2026.3.0", tag="2026.3.0", commit="eaedfa9a928c855fc875a886725d5aa0930f761c")
     version("2026.0.stable", branch="release/2026.0")
+    version("2026.0.2", tag="2026.0.2", commit="b841f6b811d6ce98e8b85317591bcdbf021dd4ed")
     version("2026.0.1", tag="2026.0.1", commit="fc620c4751e6e233725620b2f22b1bcaa07c967f")
     version("2026.0.0", tag="2026.0.0", commit="7134ddc4bc68b0c7a92f31d1268bdd01e177efc0")
     version("2025.1.stable", branch="release/2025.1")
@@ -281,6 +284,11 @@ class Hpctoolkit(AutotoolsPackage, MesonPackage):
 
     conflicts("^hip@6:", when="@:2023", msg="rocm 6.0 requires hpctoolkit 2024.01.1 or later")
 
+    # https://gitlab.com/hpctoolkit/hpctoolkit/-/work_items/1021
+    conflicts(
+        "%cuda@13.5:", when="+cuda", msg="CUDA 13.5+ fails to compile on all known HPCToolkits"
+    )
+
     # Fix the build for old revs with gcc 10.x and 11.x.
     patch("gcc10-enum.patch", when="@2020.01.01:2020.08 %gcc@10.0:")
     patch("511afd95b01d743edc5940c84e0079f462b2c23e.patch", when="@2019.08.01:2021.03 %gcc@11.0:")
@@ -300,11 +308,16 @@ class Hpctoolkit(AutotoolsPackage, MesonPackage):
         sha256="ac486278726620ef932c48aef41d5aab6ba0359b5b1eced651724237877f445b",
     )
 
-    # Fix +docs build for 2025.0.x versions before the fix was merged
+    # Fix +docs build for versions before the fixes were merged
     patch(
         "https://gitlab.com/hpctoolkit/hpctoolkit/-/merge_requests/1395.diff",
         when="@2025.0:2025.0.1 +docs",
         sha256="7954f9286e707832595bb31b19137ea9d5c7e3ef801cb9a69d2e1d78d383fdab",
+    )
+    patch(
+        "https://gitlab.com/hpctoolkit/hpctoolkit/-/merge_requests/1628.diff",
+        when="@2026.3.0 +docs",
+        sha256="8811a4edb5f02b03bf68c23c7ec2e2558e9d6103dc539db8312c0156c876ab48",
     )
 
     # Fix a bug where make would mistakenly overwrite hpcrun-fmt.h.
@@ -478,6 +491,12 @@ class MesonBuilder(meson.MesonBuilder):
 
         if spec.satisfies("@2025:"):
             args.append("-Dtests=" + ("enabled" if self.pkg.run_tests else "disabled"))
+
+        if spec.satisfies("@2026:"):
+            args.append("-Dzydis=disabled")
+
+        if spec.satisfies("@2026.3:"):
+            args.append("-Dpti=disabled")
 
         if spec.satisfies("@:2024.01"):
             args.append(f"--native-file={self.gen_prefix_file()}")
