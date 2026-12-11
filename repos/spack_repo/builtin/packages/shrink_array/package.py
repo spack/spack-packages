@@ -22,9 +22,9 @@ class ShrinkArray(CMakePackage):
     Installs one library per variant and chunk size, found with
     find_package(shrink_array): shrink_array::zero_<S>, shrink_array::zero_or_value_<S>,
     shrink_array::zero_any_<S> (static S), shrink_array::<variant>_dyn (runtime S),
-    shrink_array::<variant> (the first static size). Up to 0.2.1 the package is
-    find_package(chunk) and the targets chunk::chunk_<variant>_<S>; the later
-    versions still provide these names, deprecated."""
+    shrink_array::<variant> (the first static size). The names of the versions
+    before 0.3.0, find_package(chunk) and chunk::chunk_<variant>_<S>, are still
+    provided, deprecated."""
 
     homepage = "https://github.com/cea-hpc/shrink-array"
     url = "https://github.com/cea-hpc/shrink-array/archive/refs/tags/v0.4.1.tar.gz"
@@ -35,15 +35,9 @@ class ShrinkArray(CMakePackage):
     license("Apache-2.0")
 
     version("develop", branch="develop")
-    version("0.4.1", sha256="b28736564ba46c7b31f2d483e94d0b389da7ca83f51bd6da99eb40788a57947d")
-    version("0.4.0", sha256="0ce2504792d1a3bbd618ec3223a90036adf1d50548930482281f835b08b115cd")
-    version("0.3.0", sha256="d223c1d83fc4ac339980f6883bb6ed170f9e84c14b048e655c657647cc33d16c")
-    version("0.2.1", sha256="323fdc97caed6b1c59b589e73a7f92d0b68e20ac8657c36c4aad9109c9d60b6c")
-    version("0.2.0", sha256="179938b68b55c8b74a6d01b1a2e8443902e798c5867b651a7576d86c2ab1fb5f")
-    version("0.1.3", sha256="a06f94ae4b2580cbd8506e254563678514fa1627c51abd4a319f11fc988a4bfa")
-    version("0.1.2", sha256="6c411397ed62cc23813aaef91c491f053ec29b0ea66b43c073b31e10ca1e2bf3")
-    version("0.1.1", sha256="fdbc4b4d1a2104e022d96454b047d64475d6ae5d381da92fada41a905cf78e43")
-    version("0.1.0", sha256="81d9b5c50ac4d1d437b5b3df80d6fb1b51ce3f8106ff9c662820ba6eee533ad9")
+    version("0.4.1", sha256="c2131ce3a1748abef14fc27f8a5ff97932963e1d654be2f1f0b428e39ba1359d")
+    version("0.4.0", sha256="3706af7f59e0f9886abacd1896cd1afe0e2a4d3ab1509cc1d5c1111e6a9c306a")
+    version("0.3.0", sha256="88e69660515b27a9627c4facea67cddfa4534baa27c396f8ee74602648d69e85")
 
     variant(
         "threads",
@@ -122,12 +116,6 @@ class ShrinkArray(CMakePackage):
     # C++20 (GCC 13 and Clang 18 are the oldest tested).
     conflicts("%gcc@:12", msg="shrink-array needs GCC 13 or later")
     conflicts("%clang@:17", msg="shrink-array needs Clang 18 or later")
-    # CHUNK_THREADS and CHUNK_WITH_TBB come with 0.2.0, CHUNK_STATS with 0.1.2:
-    # an earlier version ignores the option and would install something else
-    # than the spec says (serial libraries for threads=std, no statistics).
-    conflicts("threads=std", when="@:0.1.3", msg="the std backend comes with 0.2.0")
-    conflicts("+tbb", when="@:0.1.3", msg="the TBB examples come with 0.2.0")
-    conflicts("+stats", when="@:0.1.1", msg="the statistics option comes with 0.1.2")
     conflicts("+tbb", when="~examples", msg="+tbb builds TBB examples only: add +examples")
     conflicts("+tbb", when="threads=openmp", msg="the TBB examples need threads=std")
     conflicts("+tbb", when="threads=serial", msg="the TBB examples need threads=std")
@@ -137,9 +125,8 @@ class ShrinkArray(CMakePackage):
         sizes = sorted(spec.variants["sizes"].value, key=int)
         threads = spec.variants["threads"].value
         args = [
-            # CHUNK_OPENMP for every version (see below for the versions up to
-            # 0.2.1); CHUNK_THREADS (which sets it to match) only where the std
-            # backend exists.
+            # CHUNK_OPENMP for every backend; CHUNK_THREADS (which sets it to
+            # match) for the std one, below.
             self.define("CHUNK_OPENMP", threads == "openmp"),
             self.define("CHUNK_STATIC_SIZES", ";".join(sizes)),
             self.define("CHUNK_DEFAULT_SIZE", sizes[0]),
@@ -153,27 +140,14 @@ class ShrinkArray(CMakePackage):
             # The target is the spec's: Spack's compiler wrapper passes its
             # -march=. Without this the project adds -march=native (-mcpu=native,
             # -tp=host) after it, and the package only runs on the build host's
-            # CPU. Read by the versions after 0.2.1; the earlier ones ignore it
-            # and stay tied to the build host.
+            # CPU.
             self.define("CHUNK_NATIVE_TUNING", False),
-            # The compiler and standard library Spack chose: no libc++ switch
-            # (the project's default with Clang up to 0.2.1), no mold, no Intel
-            # libm.
+            # The compiler and standard library Spack chose: no libc++ switch,
+            # no mold, no Intel libm.
             self.define("CHUNK_USE_LIBCXX", False),
             self.define("CHUNK_USE_MOLD", "OFF"),
             self.define("SHRINK_INTEL_LIBM", False),
         ]
-        # Up to 0.2.1 these four options had no CHUNK_ prefix: those versions
-        # ignore the names above and would take their defaults -- serial
-        # libraries (OMP was OFF), libc++ with Clang (USE_LIBCXX was ON), mold
-        # on AUTO, no checks.
-        if spec.satisfies("@:0.2.1"):
-            args += [
-                self.define("OMP", threads == "openmp"),
-                self.define("USE_LIBCXX", False),
-                self.define("USE_MOLD", "OFF"),
-                self.define_from_variant("CHECK_OPTIM", "checks"),
-            ]
         if threads == "std":
             args.append(self.define("CHUNK_THREADS", "std"))
         if spec.satisfies("+tbb"):
