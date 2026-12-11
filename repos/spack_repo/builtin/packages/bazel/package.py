@@ -229,7 +229,7 @@ class Bazel(Package):
         # fix the broken linking (on power9)
         # https://github.com/bazelbuild/bazel/issues/10327
         env.set("BAZEL_LINKOPTS", "")
-        env.set("BAZEL_LINKLIBS", "-lstdc++")
+        env.set("BAZEL_LINKLIBS", "-lstdc++:-lm")
 
         env.set("EMBED_LABEL", str(self.version))
 

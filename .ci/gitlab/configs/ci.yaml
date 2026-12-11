@@ -119,11 +119,15 @@ ci:
 
   - reindex-job:
       tags: ["service", "x86_64"]
-      image: "ghcr.io/spack/ubuntu-24.04:v2026-11-09"
+      image: "ghcr.io/spack/linux-gnu:v2026-12-07"
       variables:
         CI_JOB_SIZE: "medium"
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
+      # update-index lists s3 mirrors faster with the aws cli of the image's view. Not a PATH
+      # variable: the runner would use that in its own helper container too.
+      before_script:
+        - - export PATH="/opt/view/bin:$PATH"
       id_tokens:
         GITLAB_OIDC_TOKEN:
           aud: "${OIDC_TOKEN_AUDIENCE}"
@@ -143,10 +147,12 @@ ci:
 
   - any-job:
       tags: ["spack"]
-      image: "ghcr.io/spack/e4s-ubuntu-18.04:v2021-10-18"
+      image: "ghcr.io/spack/linux-gnu:v2026-12-07"
       variables:
         # Disable local configs to avoid issues on shell runners
         SPACK_DISABLE_LOCAL_CONFIG: "1"
+        # The runners' pre_build_script looks for PY3, python3 or python on PATH.
+        PY3: /opt/view/bin/python3
         REMOTE_SCRIPT_CLONE_SPACK_SHA256: da9ce276f9c0fbcaaa78a90c6047588fc468a7d945e9b199309bfb8edf2c5190
         REMOTE_SCRIPT_REF: e1c30b77cd582a0aed5ff432a31fc1202427c80c
       before_script:
@@ -155,7 +161,8 @@ ci:
         - grep -E "vendor|model name" /proc/cpuinfo 2>/dev/null | sort -u || head -n10 /proc/cpuinfo 2>/dev/null || true
         - nproc || true
       # Clone the other repo
-      - - curl -LSsO https://raw.githubusercontent.com/spack/spack-packages/$REMOTE_SCRIPT_REF/.ci/gitlab/scripts/common/clone_spack.sh
+      # Not curl: the linux-gnu image only has Spack's dependencies on PATH.
+      - - ${SPACK_PYTHON:-python3} -c "import sys, urllib.request as u; u.urlretrieve(sys.argv[1], 'clone_spack.sh')" https://raw.githubusercontent.com/spack/spack-packages/$REMOTE_SCRIPT_REF/.ci/gitlab/scripts/common/clone_spack.sh
         - echo "$REMOTE_SCRIPT_CLONE_SPACK_SHA256  clone_spack.sh" > digest.txt
         - sha256sum -c digest.txt
         - sh clone_spack.sh
