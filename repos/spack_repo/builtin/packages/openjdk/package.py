@@ -19,6 +19,20 @@ from spack.package import *
 #    format returned by platform.system() and 'arch' by platform.machine()
 
 _versions = {
+    "25.0.5.1_2": {
+        "Linux-x86_64": (
+            "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+        ),
+        "Linux-aarch64": (
+            "c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+        ),
+        "Darwin-arm64": (
+            "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+        ),
+    },
     "25.0.2_10": {
         "Linux-x86_64": (
             "987387933b64b9833846dee373b640440d3e1fd48a04804ec01a6dbf718e8ab8",
