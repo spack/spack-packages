@@ -29,7 +29,7 @@ jobs:
         - { os: macos-latest, shell: bash }
         # An empty ref means the commit pinned in .ci/env, the others are the
         # released versions we keep the packages repository compatible with
-        spack_ref: ['', 'v1.2.2', 'v1.1.1']
+        spack_ref: ['', 'v1.2.2']
     defaults:
       run:
         shell: ${{ matrix.system.shell }}
@@ -51,6 +51,8 @@ jobs:
       if: ${{ runner.os != 'Windows' }}
       run: |
           . ./spack-core/share/spack/setup-env.sh
+          # TODO: remove when spack core has a default provider for intl
+          spack config --scope defaults:base add "packages:all:providers:intl:[glibc,musl,gettext]"
           spack -d audit packages
           spack -d audit configs
           spack -d audit externals
@@ -58,6 +60,9 @@ jobs:
       if: ${{ runner.os == 'Windows' }}
       run: |
           ./spack-core/share/spack/setup-env.ps1
+          # TODO: remove when spack core has a default provider for intl
+          spack config --scope defaults:base add "packages:all:providers:intl:[glibc,musl,gettext]"
+          ./.ci/validate_last_exit.ps1
           spack -d audit packages
           ./.ci/validate_last_exit.ps1
           spack -d audit configs
