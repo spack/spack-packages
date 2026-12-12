@@ -200,6 +200,12 @@ class KokkosKernels(CMakePackage, CudaPackage):
 
     patch("pr_2296_430.patch", when="@4.3.00:4.4.00")
     patch("pr_2296_400.patch", when="@4.0.00:4.2.01")
+    # Fix SYCL kernel parameter error in BatchedDblBufGemm::Functor (kokkos/kokkos-kernels#3433)
+    patch(
+        "https://github.com/kokkos/kokkos-kernels/commit/23a68916f5aae692dd0d8628fb312cbd0ce40e36.patch?full_index=1",
+        sha256="8d764007c96c2121be7caf01ad42409e69fad0f4fbe4bdc8419ea1af0d7fcd00",
+        when="@4.7:5.3.1 ^kokkos+sycl",
+    )
 
     # sanity check
     sanity_check_is_file = [join_path("include", "KokkosKernels_config.h")]
