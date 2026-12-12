@@ -38,6 +38,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         "c": "rocmcc/amdclang",
         "cxx": "rocmcc/amdclang++",
         "fortran": "rocmcc/amdflang",
+        "hip-lang": "rocmcc/spackhip",
     }
 
     stdcxx_libs = ("-lstdc++",)
@@ -84,6 +85,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     version("5.7.0", sha256="4abdf00b297a77c5886cedb37e63acda2ba11cb9f4c0a64e133b05800aadfcf0")
 
     provides("c", "cxx")
+    provides("hip-lang")
     provides("fortran", when="@7.0:")
 
     variant(
@@ -541,10 +543,11 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         args.append(self.define("RUNTIMES_CMAKE_ARGS", runtime_cmake_args))
         return args
 
-    compiler_languages = ["c", "cxx", "fortran"]
+    compiler_languages = ["c", "cxx", "fortran", "hip"]
     c_names = ["amdclang"]
     cxx_names = ["amdclang++"]
     fortran_names = ["amdflang"]
+    hip_names = ["amdclang++"]
     compiler_version_argument = "--version"
     compiler_version_regex = r"roc-(\d+[._]\d+[._]\d+)"
     installed_dir_regex = r"InstalledDir:\s*(.+)"
@@ -553,8 +556,32 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     path_version_regex = r"/opt/rocm(?:/core)?-(\d+\.\d+(?:\.\d+)?)"
 
     @classmethod
+    def determine_variants(cls, exes, version_str):
+        variant_str, attrs = super().determine_variants(exes, version_str)
+        compilers = attrs.get("compilers", {})
+        if "cxx" in compilers and "hip" not in compilers:
+            compilers["hip"] = compilers["cxx"]
+        elif "hip" in compilers and "cxx" not in compilers:
+            compilers["cxx"] = compilers["hip"]
+        return variant_str, attrs
+
+    @classmethod
     def runtime_constraints(cls, *, spec, pkg):
+        """Callback function to inject runtime-related rules into the solver.
+
+        Rule-injection is obtained through method calls of the ``pkg`` argument.
+
+        Args:
+            spec: spec that will inject runtime dependencies
+            pkg: object used to forward information to the solver
+        """
         inject_gcc_runtime(spec=spec, pkg=pkg)
+        pkg("*").depends_on(
+            "hip +rocm",
+            when="%[virtuals=hip-lang] llvm-amdgpu",
+            type="link",
+            description="If any package uses %llvm-amdgpu for hip-lang, it depends on hip",
+        )
 
     @classmethod
     def determine_version(cls, exe):
@@ -664,6 +691,23 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
 
     def _fortran_path(self):
         return os.path.join(self.spec.prefix.bin, "amdflang")
+
+    def gpu_architecture_flags(self, spec):
+        """Return --offload-arch flags for the GPU architectures specified in amdgpu_target.
+
+        Args:
+            spec: The spec that may have amdgpu_target values
+
+        Returns:
+            String containing --offload-arch flags for each GPU target, or None
+        """
+        if spec.satisfies("+rocm") and "amdgpu_target" in spec.variants:
+            targets = spec.variants["amdgpu_target"].value
+            if targets and targets != "none":
+                if isinstance(targets, str):
+                    targets = (targets,)
+                flags = " ".join([f"--offload-arch={target}" for target in targets])
+                return flags
 
 
 def get_gcc_install_dir_flag(spec: Spec, compiler) -> Optional[str]:
