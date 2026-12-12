@@ -1,0 +1,95 @@
+#############################
+# Spack Stack Job Template
+#############################
+---
+spec:
+  inputs:
+    name:
+      description: "The name of the stack"
+      regex: ^[\w\-]+$
+    os:
+      description: "The system OS"
+      options:
+        - cray-rhel
+        - cray-sles
+        - darwin
+        - linux-gnu
+        - win64
+    target:
+      description: "The system target"
+      options:
+        - aarch64
+        - neoverse_v1
+        - neoverse_v2
+        - x86_64
+        - x86_64_v3
+        - x86_64_v4
+        - zen4
+    image:
+      description: "Generate job image. Defaults to the image set by the os/target generate template."
+      default: "$SPACK_CI_DEFAULT_IMAGE"
+
+    entrypoint:
+      description: "Generate job image:entrypoint. Defaults to the image default except on windows."
+      type: array
+      rules:
+        - if: $[[ inputs.os ]] == "win64"
+          default: [""]
+        - default: []
+
+    # These settings should generally not require override but are made available
+    # for stacks that need to adjust allocations.
+    concretizer_jobs:
+      description: "Number of concurrent process to allocate for concretization."
+      default: 8
+      type: number
+
+    request_cpu:
+      description: "Number of CPU cores to request for the job (k8s only)"
+      default: 8
+      type: number
+
+    request_memory:
+      description: "Gigbytes of memory to request for the job (k8s only)"
+      default: 16
+      type: number
+---
+
+include:
+  - local: /.ci/gitlab/workflow/rules.yml
+  - local: /.ci/gitlab/workflow/job.yml
+
+#############################
+# Generate Job
+#############################
+"$[[ inputs.name ]]-generate":
+  extends: [ .stack_rules, ".generate-$[[ inputs.os ]]-$[[ inputs.target ]]" ]
+  variables:
+    SPACK_CI_STACK_NAME: "$[[ inputs.name ]]"
+    SPACK_CONCRETIZE_JOBS: "$[[ inputs.concretizer_jobs ]]"
+    KUBERNETES_CPU_REQUEST: "$[[ inputs.request_cpu ]]000m"
+    KUBERNETES_MEMORY_REQUEST: "$[[ inputs.request_memory ]]G"
+  # Shell runners should ignore the image here.
+  image:
+    name: "$[[ inputs.image ]]"
+    entrypoint: "$[[ inputs.entrypoint ]]"
+
+#############################
+# Build Job
+#############################
+"$[[ inputs.name ]]-build":
+  extends: [ .stack_rules ]
+  stage: build
+  variables:
+    # Need this variable for .stack_rules evaluation
+    SPACK_CI_STACK_NAME: "$[[ inputs.name ]]"
+  trigger:
+    include:
+      - artifact: "jobs_scratch_dir/$[[ inputs.name ]]/cloud-ci-pipeline.yml"
+        job: "$[[ inputs.name ]]-generate"
+    strategy: depend
+    forward:
+      pipeline_variables: true
+  needs:
+    - artifacts: True
+      job: "$[[ inputs.name ]]-generate"
