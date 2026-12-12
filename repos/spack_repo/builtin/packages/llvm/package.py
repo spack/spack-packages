@@ -1258,6 +1258,9 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
                     # rpath the GCC runtime libraries, like gcc's own specs file does
                     if gcc_rpath_flag:
                         print(gcc_rpath_flag, file=f)
+                    # TODO: replace with an injected llvm-runtime package dependency
+                    if spec.satisfies("@20:"):
+                        print("-frtlib-add-rpath", file=f)
                     # make sure LLVM prefers binutils prefix over system default
                     if self.spec.satisfies("^binutils"):
                         print(f"-B{self.spec['binutils'].prefix.bin}", file=f)
