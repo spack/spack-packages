@@ -17,20 +17,20 @@ include:
     when: platform == "linux" and not env.get("CRAYPE_VERSION")
     optional: true
   # ARM
-  - path: configs/linux/neoverse_v2
+  - path: configs/linux-gnu/neoverse_v2
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "neoverse_v2"
-  - path: configs/linux/neoverse_v1
+  - path: configs/linux-gnu/neoverse_v1
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "neoverse_v1"
-  - path: configs/linux/aarch64
+  - path: configs/linux-gnu/aarch64
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "aarch64"
   # x86
-  - path: configs/linux/x86_64_v4
+  - path: configs/linux-gnu/x86_64_v4
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "x86_64_v4"
-  - path: configs/linux/x86_64_v3
+  - path: configs/linux-gnu/x86_64_v3
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "x86_64_v3"
 
   # === Cray ===
-  - path: configs/cray-slex/zen4
+  - path: configs/cray-sles/zen4
     when: '"sles" in os and env.get("CRAYPE_VERSION")'
   - path: configs/cray-sles
     when: '"sles" in os and env.get("CRAYPE_VERSION")'
@@ -50,7 +50,7 @@ include:
 
   # === Linux/Cray ===
   # Configs basis for linux and cray
-  - path: configs/linux
+  - path: configs/linux-gnu
     when: platform == "linux"
 
   # === Generic ===

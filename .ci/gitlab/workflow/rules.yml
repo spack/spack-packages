@@ -1,0 +1,147 @@
+.common_pr_vars: &common_pr_vars
+    SPACK_PIPELINE_TYPE: "spack_pull_request"
+    SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH: "1"
+    # TODO: Update this ref for release backports
+    # ie. releases/v2021.1.2
+    PR_TARGET_REF_NAME: "develop"
+    PIPELINE_MIRROR_TEMPLATE: "multi-src-mirrors.yaml.in"
+    OIDC_TOKEN_AUDIENCE: "pr_binary_mirror"
+
+###############################################################################
+# Workflow Rules determine whether or not to run the pipeline at all and set
+# properties for all pipeline jobs.
+#
+# Input Variables:
+#     CI_PROJECT_NAME:
+#         Determine if running pipeline for spack/spack or spack/spack-packages
+#     CI_COMMIT_TAG:
+#         Tags are still sync'd by the sync script. These are now ignored and not CI is run
+#     CI_COMMIT_REF_NAME:
+#         Detect protected branch names (develop or releases/v*) or PR (prXXXX_<branch>)
+#
+# Output Variables:
+#     SPACK_PIPELINE_TYPE:
+#         spack_protected_branch or spack_pull_request
+#     SPACK_PRUNE_UNTOUCHED:
+#         Configure untouched pruning (enabled for PRs)
+#     SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH:
+#         Set the number of levels of dependents to traverse from touched to keep
+#     SPACK_REQUIRE_SIGNING:
+#         Configure `spack ci rebuild` to fail without a signing key.
+#     SPACK_WORKFLOW_NAME:
+#         Workflow name to display in Gitlab
+#     PR_TARGET_REF_NAME:
+#         Target ref (PRs only)
+#     PIPELINE_MIRROR_TEMPLATE:
+#         Mirror configuration template for pipeline type.
+###############################################################################
+workflow:
+  name: "${SPACK_WORKFLOW_NAME}"
+  auto_cancel:
+    on_new_commit: interruptible
+    on_job_failure: none
+  rules:
+    - if: $CI_PROJECT_NAME == "spack" && $CI_COMMIT_REF_NAME =~ /^releases\/v.*/
+      # Skip release pipelines for spack/spack. Release caches are only made for releases from
+      # spack/spack-packages
+      when: never
+
+    - if: $CI_COMMIT_TAG =~ /^v.*/ || $CI_COMMIT_TAG =~ /^develop-[\d]{4}-[\d]{2}-[\d]{2}$/
+      # Don't run a pipeline for snapshot tags
+      when: never
+
+    - if: $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME =~ /^releases\/v.*/
+      # Pipelines on develop/release branches only rebuild what is missing from the mirror
+      when: always
+      variables:
+        SPACK_PIPELINE_TYPE: "spack_protected_branch"
+        SPACK_PRUNE_UNTOUCHED: "False"
+        SPACK_REQUIRE_SIGNING: "True"
+        OIDC_TOKEN_AUDIENCE: "protected_binary_mirror"
+        SPACK_WORKFLOW_NAME: "Protected ${CI_COMMIT_REF_NAME} Pipeline"
+        PIPELINE_MIRROR_TEMPLATE: "single-src-protected-mirrors.yaml.in"
+
+      auto_cancel:
+        # For protected pipelines keep running builds regardless of a new commit.
+        # This avoids issues when sync cannot detect a running pipeline and pushes a new protected
+        # branch.
+        on_new_commit: none
+
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
+      # Pipelines on PR branches rebuild only what's missing, and do extra pruning
+      when: always
+      variables:
+        <<: *common_pr_vars
+        SPACK_WORKFLOW_NAME: "Packages PR Pipeline [[ ${CI_COMMIT_REF_NAME} ]]"
+        SPACK_PRUNE_UNTOUCHED: "True"
+
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack"
+      # Pipelines on PR branches rebuild only what's missing, and do extra pruning
+      when: always
+      variables:
+        <<: *common_pr_vars
+        SPACK_WORKFLOW_NAME: "Core PR Pipeline [[ ${CI_COMMIT_REF_NAME} ]]"
+        SPACK_PRUNE_UNTOUCHED: "False"
+
+
+# Detect if there is a change that might require running a rebuild.
+# If none of these paths are changed, then  skip the stack/CI entirely.
+.package_on_change: &package_on_change
+    paths:
+      - .ci/env
+      - .ci/gitlab/**/*
+      - repos/spack_repo/**/*
+      - stacks/$SPACK_CI_STACK_NAME/**/*
+    compare_to: HEAD~1
+
+
+###############################################################################
+# Rules to determine when to run the force_pipeline_status job.
+#
+# This only runs the status job if no build jobs are run.
+###############################################################################
+.status_job_rules:
+  rules:
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
+      changes: *package_on_change
+      when: never
+    - if: $CI_PROJECT_NAME == "spack"
+      when: never
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/
+      when: always
+    - when: never
+
+
+###############################################################################
+# Rules to determine when to run a generate and build for a stack.
+#
+# Applies special rules for the `tutorial` stack on protected branches to push
+# to a isolated mirror. This allows for the tutorial image to be built using
+# rclone.
+#
+# Input Variables:
+#     SPACK_CI_STACK_NAME:
+#         Name of the stack being configured.
+#     SPACK_CI_ENABLE_STACKS:
+#         Enable stacks by name matched by regex.
+#     SPACK_CI_DISABLE_STACKS:
+#         Disable stacks by name matched by regex.
+#
+# Output Variables:
+#     PIPELINE_MIRROR_TEMPLATE:
+#         Override the mirror template based on stack. (only used for tutorial)
+###############################################################################
+.stack_rules:
+  rules:
+    - if: $SPACK_CI_DISABLE_STACKS =~ /.+/ && $SPACK_CI_STACK_NAME =~ $SPACK_CI_DISABLE_STACKS
+      when: never
+    - if: $SPACK_CI_ENABLE_STACKS =~ /.+/ && $SPACK_CI_STACK_NAME !~ $SPACK_CI_ENABLE_STACKS
+      when: never
+    - if: $SPACK_CI_STACK_NAME == "tutorial" && $SPACK_PIPELINE_TYPE == "spack_protected_branch"
+      when: on_success
+      variables:
+        PIPELINE_MIRROR_TEMPLATE: "stack-single-src-protected-mirrors.yaml.in"
+    - if: $CI_PROJECT_NAME == "spack-packages" && $SPACK_PIPELINE_TYPE == "spack_pull_request"
+      changes: *package_on_change
+      when: on_success
+    - when: on_success
