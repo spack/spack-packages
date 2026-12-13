@@ -14,9 +14,9 @@ variables:
   #   expand: false
   # SPACK_CI_ENABLE_STACKS:
   #   value: /^.*(cray).*$/
-  #   expand: falses
+  #   expand: false
   SPACK_CI_DISABLE_STACKS:
-    value: /^.*(cray|darwin|pcluster-neoverse).*$/
+    value: /^.*(cray|pcluster-neoverse).*$/
     expand: false
 
 default:
@@ -57,7 +57,7 @@ default:
       - stacks/$SPACK_CI_STACK_NAME/**/*
     compare_to: HEAD~1
 
-  ########################################
+########################################
 # Job templates
 ########################################
 .base-job:
@@ -486,24 +486,26 @@ developer-tools-aarch64-linux-gnu-build:
 # Build tests for different developer tools
 # darwin
 ###########################################
-.developer-tools-darwin:
-  variables:
-    SPACK_CI_STACK_NAME: developer-tools-darwin
+# .developer-tools-darwin:
+#   variables:
+#     SPACK_CI_STACK_NAME: developer-tools-darwin
 
-developer-tools-darwin-generate:
-  tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
-  extends: [ ".developer-tools-darwin", ".generate-base"]
+# developer-tools-darwin-generate:
+#   tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
+#   extends: [ ".developer-tools-darwin", ".generate-base"]
+#   image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
 
-developer-tools-darwin-build:
-  extends: [ ".developer-tools-darwin", ".build" ]
-  trigger:
-    << : *trigger_build
-    include:
-      - artifact: jobs_scratch_dir/developer-tools-darwin/cloud-ci-pipeline.yml
-        job: developer-tools-darwin-generate
-  needs:
-    - artifacts: True
-      job: developer-tools-darwin-generate
+
+# developer-tools-darwin-build:
+#   extends: [ ".developer-tools-darwin", ".build" ]
+#   trigger:
+#     << : *trigger_build
+#     include:
+#       - artifact: jobs_scratch_dir/developer-tools-darwin/cloud-ci-pipeline.yml
+#         job: developer-tools-darwin-generate
+#   needs:
+#     - artifacts: True
+#       job: developer-tools-darwin-generate
 
 ##########################################
 # Developer Tools needed to develop Spack
@@ -558,8 +560,9 @@ developer-bootstrap-x86_64_v3-linux-gnu-build:
     SPACK_CI_STACK_NAME: developer-bootstrap-darwin
 
 developer-bootstrap-darwin-generate:
-  tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
+  tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
   extends: [ ".developer-bootstrap-darwin", ".generate-base"]
+  image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
 
 developer-bootstrap-darwin-build:
   extends: [ ".developer-bootstrap-darwin", ".build" ]
@@ -733,24 +736,25 @@ ml-linux-aarch64-build:
 #########################################
 # Machine Learning - Darwin aarch64 (MPS)
 #########################################
-.ml-darwin-aarch64-mps:
-  variables:
-    SPACK_CI_STACK_NAME: ml-darwin-aarch64-mps
+# .ml-darwin-aarch64-mps:
+#   variables:
+#     SPACK_CI_STACK_NAME: ml-darwin-aarch64-mps
 
-ml-darwin-aarch64-mps-generate:
-  tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
-  extends: [ ".ml-darwin-aarch64-mps", ".generate-base"]
+# ml-darwin-aarch64-mps-generate:
+#   tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
+#   extends: [ ".ml-darwin-aarch64-mps", ".generate-base"]
+#   image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
 
-ml-darwin-aarch64-mps-build:
-  extends: [ ".ml-darwin-aarch64-mps", ".build" ]
-  trigger:
-    << : *trigger_build
-    include:
-      - artifact: jobs_scratch_dir/ml-darwin-aarch64-mps/cloud-ci-pipeline.yml
-        job: ml-darwin-aarch64-mps-generate
-  needs:
-    - artifacts: True
-      job: ml-darwin-aarch64-mps-generate
+# ml-darwin-aarch64-mps-build:
+#   extends: [ ".ml-darwin-aarch64-mps", ".build" ]
+#   trigger:
+#     << : *trigger_build
+#     include:
+#       - artifact: jobs_scratch_dir/ml-darwin-aarch64-mps/cloud-ci-pipeline.yml
+#         job: ml-darwin-aarch64-mps-generate
+#   needs:
+#     - artifacts: True
+#       job: ml-darwin-aarch64-mps-generate
 
 ########################################
 # High Energy Physics (HEP) - Linux x86_64 (CPU)
@@ -901,8 +905,9 @@ bootstrap-x86_64-linux-gnu-build:
     SPACK_CI_STACK_NAME: bootstrap-aarch64-darwin
 
 bootstrap-aarch64-darwin-generate:
-  tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
+  tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
   extends: [.bootstrap-aarch64-darwin, .generate-base]
+  image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
 
 bootstrap-aarch64-darwin-build:
   extends: [.bootstrap-aarch64-darwin, .build]
