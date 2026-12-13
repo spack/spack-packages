@@ -12,15 +12,15 @@ class PyCsvCleanerLite(PythonPackage):
     and remove exact duplicate rows."""
 
     homepage = "https://bailey3039.github.io/csv-cleaner-toolkit/"
-    pypi = "csv-cleaner-lite/csv_cleaner_lite-0.1.1.tar.gz"
+    pypi = "csv-cleaner-lite/csv_cleaner_lite-0.1.2.tar.gz"
 
     maintainers("bailey3039")
 
     license("MIT")
 
     version(
-        "0.1.1",
-        sha256="90761d5749f3975e6b1c11f9100d331eb5eba3adffef7b4b77e270f712320672",
+        "0.1.2",
+        sha256="9bd984735d082b14b584a22cb4742d455689a72213ea6d4c4f345d25ad1d3644",
     )
 
     depends_on("python@3.8:", type=("build", "run"))
