@@ -1,0 +1,240 @@
+--- a/check/cmrg/check_gen.cpp
++++ b/check/cmrg/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -29,7 +29,7 @@
+ 
+ int gtype = 3;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/cmrg/check_gen_simple.cpp
++++ b/check/cmrg/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 3; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lcg64/check_gen.cpp
++++ b/check/lcg64/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -29,7 +29,7 @@
+ 
+ int gtype = 2;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lcg64/check_gen_simple.cpp
++++ b/check/lcg64/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 2; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lcg/check_gen.cpp
++++ b/check/lcg/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -31,7 +31,7 @@
+ 
+ int gtype = 1;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lcg/check_gen_simple.cpp
++++ b/check/lcg/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 1; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lfg/check_gen.cpp
++++ b/check/lfg/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -29,7 +29,7 @@
+ 
+ int gtype = 0;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/lfg/check_gen_simple.cpp
++++ b/check/lfg/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 0; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/mlfg/check_gen.cpp
++++ b/check/mlfg/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -29,7 +29,7 @@
+ 
+ int gtype = 4;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/mlfg/check_gen_simple.cpp
++++ b/check/mlfg/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 4; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/pmlcg/check_gen.cpp
++++ b/check/pmlcg/check_gen.cpp
+@@ -17,7 +17,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -29,7 +29,7 @@
+ 
+ int gtype = 5;
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
+--- a/check/pmlcg/check_gen_simple.cpp
++++ b/check/pmlcg/check_gen_simple.cpp
+@@ -25,7 +25,7 @@
+ #ifdef VERBOSE
+ #define report printf
+ #else
+-#define report ignore
++#define report sprng_ignore
+ #endif
+ 
+ #define PARAM SPRNG_DEFAULT
+@@ -35,7 +35,7 @@
+ 
+ int gtype = 5; 
+ 
+-void ignore(const char *s, ...)
++void sprng_ignore(const char *s, ...)
+ {
+ }
+ 
