@@ -23,9 +23,7 @@ class PyFilelock(PythonPackage):
     version("4.3.3", sha256="91d2427a74e2a5e78a1c94fc348dc8803b5f3f64dc5d6e6bab10bad29278650f")
     with default_args(deprecated=True):
         # https://github.com/tox-dev/filelock/security
-        version(
-            "4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d"
-        )
+        version("4.2.4", sha256="c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d")
         version(
             "3.29.1", sha256="d97e6b1b9757569626c58caa07dc4beb1613f4a2938b1e8cc81afca398906c9e"
         )
