@@ -27,6 +27,7 @@ class Libxc(AutotoolsPackage, CudaPackage, ROCmPackage, CMakePackage):
         conditional("cmake", when="@7:"), conditional("autotools", when="@:7"), default="cmake"
     )
 
+    version("7.2.1", sha256="f863ac11bdaa71146266129cd6e133b92b4a675ccba57661dd7f66073997b402")
     version("7.2.0", sha256="d7e6b3919e382d8ad723204dff9154f9e469515e1dd8c5214918c4a8c7c7fce7")
     version("7.1.2", sha256="c517ce61820ea8114664a4280b6a6bc74a4f22f1fd1ea4ddecd6df0caeeae4f4")
     version("7.1.1", sha256="73a9d5b7a0e0928a0108daba7cb88886ff2e8f17b1225b188562462b7c5da1ef")
