@@ -18,6 +18,7 @@ class PyIminuit(PythonPackage):
 
     license("MIT AND LGPL-2.0-only", checked_by="wdconinc")
 
+    version("2.33.0", sha256="275f3daa1d4f8c33579b96276d7c5fb680a7cfb6fb8bea9a4245a1500d5d328b")
     version("2.32.0", sha256="a32b34d18665959be75ad6bdb1dd80459bb94466c62b455631c00568accdf7d2")
     version("2.31.3", sha256="ffb3aeb2de26c400d0aff7e2b7457f64cd609a494c45ee579effee81b1bc5d78")
     version("2.31.1", sha256="d5e004f1ffd83d2a076409fbf4a79691e7a17c9d73950bb63465af32e104de18")
@@ -59,8 +60,10 @@ class PyIminuit(PythonPackage):
     # See https://github.com/pybind/pybind11/pull/3368
     depends_on("python@:3.10", type=("build", "run"), when="@:2.21")
     depends_on("py-scikit-build-core@0.10:", type="build", when="@2.31:")
+    depends_on("py-scikit-build-core@0.11:", type="build", when="@2.31.2:")
     depends_on("py-pybind11", type="build", when="@2.22:")
     depends_on("py-pybind11@2.12:", type="build", when="@2.26:")
+    depends_on("py-pybind11@3:", type="build", when="@2.31.2:")
     depends_on("py-numpy", type=("build", "run"), when="@1.3:1.3.6")
     depends_on("py-numpy@1.11.3:", type=("build", "run"), when="@1.3.7:")
     # https://github.com/numpy/numpy/issues/26191#issuecomment-2179127999
