@@ -600,6 +600,7 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         when="@2.16.1-rocm-enhanced +rocm",
     )
     patch("set_jit_true.patch", when="@2.18.0-rocm-enhanced: +rocm")
+    patch("rocm_amdgpu_targets.patch", when="@2.22.0-rocm-enhanced +rocm")
     phases = ["configure", "build", "install"]
 
     def flag_handler(self, name, flags):
