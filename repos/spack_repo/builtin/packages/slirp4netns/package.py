@@ -16,6 +16,7 @@ class Slirp4netns(AutotoolsPackage):
 
     license("GPL-2.0-or-later")
 
+    version("1.3.8", sha256="f08d0ba25c93778b851fa846f9a452216dae094f5137b64dd5ab36c809f703d5")
     version("1.3.1", sha256="a3b7c7b593b279c46d25a48b583371ab762968e98b6a46457d8d52a755852eb9")
     version("1.2.3", sha256="acce648fab8fe5f113c41a8fd6d20177708519b4ddaa60f845e1998a17b22ca5")
     version("1.2.0", sha256="b584edde686d3cfbac210cbdb93c4b0ba5d8cc0a6a4d92b9dfc3c5baec99c727")
