@@ -16,6 +16,7 @@ class RRsqlite(RPackage):
 
     cran = "RSQLite"
 
+    version("3.54.1", sha256="f5a57e93d45f7e741ca1d64334235d0f783ffb94bce3678649ac50e88eeec28d")
     version("3.53.3", sha256="82946aac5e2869da5fdaf57d0e4afeee3d4deac21d9eaeffb5f743273a93736c")
     version("2.4.6", sha256="6f51e487afc2eb1972518c3fb31a3fd232946f1ef126a033592ebfa2dec1df3e")
     version("2.3.11", sha256="3f6a219b762b10083cd262b1c1327d97a48030cbe9a3c920607c621e42b80759")
@@ -33,6 +34,10 @@ class RRsqlite(RPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
+    # The bundled HTTP VFS links against libcurl.
+    depends_on("pkgconfig", type="build", when="@3.53.2:")
+    depends_on("curl", when="@3.53.2:")
+
     depends_on("r@3.1:", type=("build", "run"))
 
     depends_on("r-bit64", type=("build", "run"))
@@ -47,7 +52,7 @@ class RRsqlite(RPackage):
 
     depends_on("r-memoise", type=("build", "run"))
 
-    depends_on("r-pkgconfig", type=("build", "run"))
+    depends_on("r-pkgconfig", type=("build", "run"), when="@:3.54.0")
 
     depends_on("r-rlang", type=("build", "run"), when="@2.3.4:")
 
