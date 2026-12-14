@@ -21,6 +21,7 @@ class PyPyomo(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("6.11.0", sha256="5eba11b6ec1325954a5a6751329a314c54e1260baffd5112814ff699be0d29e0")
     version("6.10.0", sha256="672fac375e57e121ca935adcc16a1cd118be8afa1a3e5608161fb86220c3a577")
     version("6.9.5", sha256="0734020fcd5cc03ee200fd3f79d143fbfc14e6be116e0d16bab79f3f89609879")
     version("6.9.4", sha256="34ad22cd6bf9956de9c0d3842d01c1f92dee0515b25aa3e8f113b326549b1231")
@@ -71,6 +72,7 @@ class PyPyomo(PythonPackage):
     ############################
 
     # python_requires
+    depends_on("python@3.10:3.15", when="@6.11:", type=("build", "run"))
     depends_on("python@3.10:3.14", when="@6.10", type=("build", "run"))
     depends_on("python@3.9:3.14", when="@6.9.5", type=("build", "run"))
     depends_on("python@3.9:3.13", when="@6.9", type=("build", "run"))
@@ -105,6 +107,7 @@ class PyPyomo(PythonPackage):
     # when docs is requested
     depends_on("py-sphinx@3:", when="@:6.6+docs", type=("run"))
     depends_on("py-sphinx@5:8.1,8.2.1:", when="@6.7:+docs", type=("run"))
+    depends_on("py-sphinx@5:8.1,8.2.1:8,9.2.1:", when="@6.11:+docs", type=("run"))
     depends_on("py-sphinx-copybutton", when="@6.1:+docs", type=("run"))
     depends_on("py-sphinx-rtd-theme@0.6:", when="@6.1:+docs", type=("run"))
     depends_on("py-sphinxcontrib-jsmath", when="@6.1:+docs", type=("run"))
@@ -117,9 +120,10 @@ class PyPyomo(PythonPackage):
     depends_on("py-scipy", when="@6.4.2:+docs", type=("run"))
 
     # when optional is requested
-    depends_on("py-dill", when="@6.1:+optional", type=("run"))
+    depends_on("py-dill", when="@6.1:6.10+optional", type=("run"))
+    depends_on("py-dill", when="@6.11:+optional %python@:3.14", type=("run"))
     depends_on("py-ipython", when="@6.1:+optional", type=("run"))
-    depends_on("py-linear-tree", when="@6.8:+optional ^python@:3.13", type=("run"))
+    depends_on("py-linear-tree", when="@6.8:+optional %python@:3.13", type=("run"))
     depends_on("py-matplotlib@:3.6.0,3.6.2:", when="@6.1:+optional", type=("run"))
     depends_on("py-networkx", when="@6.1:+optional", type=("run"))
     depends_on("py-numpy@1", when="@6.1:6.7+optional", type=("run"))
