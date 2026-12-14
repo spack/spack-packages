@@ -15,6 +15,7 @@ class Atop(Package):
 
     license("GPL-2.0-or-later")
 
+    version("2.13.0", sha256="ea182f84c9f52ca922e5af4f17dff97ff424400a4f2f92393317a6af66e6a874")
     version("2.5.0", sha256="4b911057ce50463b6e8b3016c5963d48535c0cddeebc6eda817e292b22f93f33")
     version("2.4.0", sha256="be1c010a77086b7d98376fce96514afcd73c3f20a8d1fe01520899ff69a73d69")
     version("2.3.0", sha256="73e4725de0bafac8c63b032e8479e2305e3962afbe977ec1abd45f9e104eb264")
@@ -25,10 +26,12 @@ class Atop(Package):
 
     depends_on("zlib-api")
     depends_on("ncurses")
+    depends_on("glib")
+    depends_on("pkgconfig", type="build")
     depends_on("gmake", type="build")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        env.append_flags("LDFLAGS", "-ltinfo")
+        env.append_flags("LDFLAGS", "-ltinfow")
 
     def install(self, spec, prefix):
         make()
