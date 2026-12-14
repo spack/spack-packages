@@ -44,6 +44,9 @@ class Cublasmp(Package, CudaPackage):
 
     maintainers("albestro")
 
+    # NVIDIA supplies these archives only for Linux.
+    skip_version_audit = ["platform=darwin", "platform=windows"]
+
     license("UNKNOWN")
 
     for ver, packages in _versions.items():
@@ -61,6 +64,8 @@ class Cublasmp(Package, CudaPackage):
     depends_on("nccl@2.29.2:", when="@0.9.1:")
     depends_on("patchelf", type="build", when="@0.9.1:")
 
+    # Spack writes compute capability 6.0 as "60", for example.
+    # The new CUDA 12 binaries require compute capability 7.0 or newer.
     for cuda_arch in (
         "10",
         "11",

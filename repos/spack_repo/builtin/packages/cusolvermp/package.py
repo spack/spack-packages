@@ -54,6 +54,9 @@ class Cusolvermp(Package, CudaPackage):
 
     maintainers("albestro")
 
+    # NVIDIA supplies these archives only for Linux.
+    skip_version_audit = ["platform=darwin", "platform=windows"]
+
     # https://docs.nvidia.com/cuda/cusolvermp/license.html
     license("NVIDIA Software License Agreement")
 
@@ -71,6 +74,8 @@ class Cusolvermp(Package, CudaPackage):
     depends_on("cublasmp@0.9.1: +cuda", when="@0.9:")
     depends_on("patchelf", type="build", when="@0.9:")
 
+    # Spack writes compute capability 6.0 as "60", for example.
+    # The new CUDA 12 binaries require compute capability 7.0 or newer.
     for cuda_arch in (
         "10",
         "11",
