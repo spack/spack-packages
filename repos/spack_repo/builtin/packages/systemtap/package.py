@@ -21,6 +21,7 @@ class Systemtap(AutotoolsPackage):
 
     license("GPL-2.0-only")
 
+    version("5.6", sha256="29c4a53481591faf2f30086a16a58cadd8a963d540c0b0f10ec464a99003d93c")
     version("4.3", sha256="f8e206ed654c13a8b42245a342c1b5a4aafdf817c97bf3becbe3c8a43a4489ce")
     version("4.2", sha256="0984ebe3162274988252ec35074021dc1e8420d87a8b35f437578562fce08781")
     version("4.1", sha256="8efa1ee2b34f1c6b2f33a25313287d59c8ed1b00265e900aea874da8baca1e1d")
@@ -32,6 +33,12 @@ class Systemtap(AutotoolsPackage):
     depends_on("elfutils@0.151:")
     depends_on("sqlite")
     depends_on("py-setuptools", type="build")
+    depends_on("boost@1.69:", type=("build", "link"), when="@5.6:")
+    depends_on("cpio", type="build", when="@5.6:")
+    depends_on("diffutils", type="build", when="@5.6:")
+    depends_on("pkgconfig", type="build", when="@5.6:")
+    depends_on("py-pip", type="build", when="@5.6:")
+    depends_on("py-wheel", type="build", when="@5.6:")
     depends_on("python", type=("build", "run"))
 
     def flag_handler(self, name, flags):
