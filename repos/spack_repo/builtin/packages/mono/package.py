@@ -33,9 +33,15 @@ class Mono(AutotoolsPackage):
     depends_on("iconv")
     depends_on("perl", type=("build"))
     depends_on("python", type=("build"))
+    depends_on("gettext", type="build", when="platform=linux")
 
     license("MIT")
 
+    version(
+        "6.14.1",
+        sha256="3024c97c0bc8cbcd611c401d5f994528704108ceb31f31b28dea4783004d0820",
+        url="https://dl.winehq.org/mono/sources/mono/mono-6.14.1.tar.xz",
+    )
     version(
         "6.12.0.122",
         sha256="29c277660fc5e7513107aee1cbf8c5057c9370a4cdfeda2fc781be6986d89d23",
