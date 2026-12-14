@@ -16,6 +16,7 @@ class PyPycodestyle(PythonPackage):
 
     license("MIT")
 
+    version("2.15.0", sha256="318f5db083869b4c4dad922d0b11124fb27ab181b6730b93371da671e31bd50e")
     version("2.14.0", sha256="c4b5b517d278089ff9d0abdec919cd97262a3367449ea1c8b49b91529167b783")
     version("2.11.0", sha256="259bcc17857d8a8b3b4a2327324b79e5f020a13c16074670f9c8c8f872ea76d0")
     version("2.10.0", sha256="347187bdb476329d98f695c213d7295a846d1152ff4fe9bacb8a9590b8ee7053")
@@ -33,4 +34,5 @@ class PyPycodestyle(PythonPackage):
 
     # Most Python packages only require py-setuptools as a build dependency.
     # However, py-pycodestyle requires py-setuptools during runtime as well.
+    depends_on("python@3.10:", when="@2.15:", type=("build", "run"))
     depends_on("py-setuptools", type=("build", "run"))
