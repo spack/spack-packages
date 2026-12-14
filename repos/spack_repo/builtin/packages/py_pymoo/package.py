@@ -15,6 +15,7 @@ class PyPymoo(PythonPackage):
 
     license("Apache-2.0")
 
+    version("0.6.2", sha256="6f497c00d7cf7598d176a5cd244b4cc66661811a6e81a715a83e2cd545fefe7d")
     version("0.6.1.5", sha256="9ce71eaceb2f5cccf8c5af53102cf6d96fa911452addaf48fb971a60621f8364")
     version("0.6.1.3", sha256="ab440986cbaede547125ca9d1545781fdee94b719488de44119a86b8e9af526e")
     with default_args(deprecated=True):
@@ -26,16 +27,17 @@ class PyPymoo(PythonPackage):
 
     with default_args(type="build"):
         depends_on("py-setuptools")
-        depends_on("py-setuptools@77:", when="@0.6.1.5")
+        depends_on("py-setuptools@77:", when="@0.6.1.5:")
         depends_on("py-cython@0.29:", when="@0.6.1.3:")
 
     with default_args(type=("build", "run")):
         depends_on("python@3.4:")
         depends_on("py-autograd")
 
-        # https://github.com/anyoptimization/pymoo/blob/6de0bda374aab26c6380c30387593faafc99cde3/pyproject.toml
-        with when("@0.6.1.5"):
-            depends_on("py-numpy@1.19.3:")
+        depends_on("py-numpy@1.19.3:", when="@0.6.1.5:")
+        depends_on("python@3.10:", when="@0.6.1.6:")
+        depends_on("py-moocore@0.1.7:", when="@0.6.1.6:")
+        depends_on("py-cma@3.4:", when="@0.6.2:")
 
         with when("@0.6.1.3:"):
             depends_on("python@3.9:")
@@ -45,5 +47,5 @@ class PyPymoo(PythonPackage):
             depends_on("py-autograd@1.4:")
             depends_on("py-cma@3.2.2:")
             depends_on("py-alive-progress")
-            depends_on("py-dill")
+            depends_on("py-dill", when="@:0.6.1.5")
             depends_on("py-deprecated")
