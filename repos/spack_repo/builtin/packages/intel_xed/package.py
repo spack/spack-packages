@@ -24,6 +24,7 @@ class IntelXed(Package):
 
     # Current versions now have actual releases and tags.
     version("main", branch="main")
+    version("2026.11.29", tag="v2026.11.29", commit="65b44abb914477fa25fbe78f0dcc6abd4d6586f1")
     version("2025.06.08", tag="v2025.06.08", commit="dc6bdbe036515c7ef55d3b2d50bafc5232bfe534")
     version("2025.03.02", tag="v2025.03.02", commit="1bdc793f5f64cf207f6776f4c0e442e39fa47903")
     version("2024.11.04", tag="v2024.11.04", commit="d4d502003bfff51c55c2808804301a62878d7cc8")
@@ -52,9 +53,18 @@ class IntelXed(Package):
         name="mbuild",
         placement=mdir,
         git=mbuild_git,
+        tag="v2026.08.23",
+        commit="1b437e409221a2b5703b4d8896baa20d43e4ba1a",
+        when="@2026.11.29:",
+    )
+
+    resource(
+        name="mbuild",
+        placement=mdir,
+        git=mbuild_git,
         tag="v2024.11.04",
         commit="7c4497f41f576b43a80bb0f8d8452bbcfd58b6e2",
-        when="@2022.07:",
+        when="@2022.07:2025.06.08",
     )
 
     resource(
