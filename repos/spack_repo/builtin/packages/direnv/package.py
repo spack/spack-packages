@@ -22,6 +22,7 @@ class Direnv(GoPackage):
 
     # Versions (newest to oldest)
     version("master", branch="master")
+    version("2.38.2", sha256="02c5e873e9ebcf2798513f7dd3775e5b8aace99bfa1e0c1b93091b6d4cbcaffb")
     version("2.37.1", sha256="4142fbb661f3218913fac08d327c415e87b3e66bd0953185294ff8f3228ead24")
     version("2.36.0", sha256="edb89ca67ef46a792d4e20177dae9dbd229e26dcbcfb17baa9645c1ff7cc47b0")
     version("2.35.0", sha256="a7aaec49d1b305f0745dad364af967fb3dc9bb5befc9f29d268d528b5a474e57")
@@ -36,6 +37,7 @@ class Direnv(GoPackage):
     version("2.11.3", sha256="2d34103a7f9645059270763a0cfe82085f6d9fe61b2a85aca558689df0e7b006")
 
     # Build dependencies
+    depends_on("go@1.26:", type="build", when="@2.38:")
     depends_on("go@1.24:", type="build", when="@2.36:")
     depends_on("go@1.20:", type="build", when="@2.33:")
     depends_on("go@1.16:", type="build", when="@2.28:")
