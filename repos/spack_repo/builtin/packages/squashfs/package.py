@@ -11,16 +11,20 @@ class Squashfs(MakefilePackage):
     """Squashfs - read only compressed filesystem"""
 
     homepage = "https://squashfs.sourceforge.net"
-    url = "https://downloads.sourceforge.net/project/squashfs/squashfs/squashfs4.3/squashfs4.3.tar.gz"
+    url = "https://github.com/plougher/squashfs-tools/releases/download/4.7.5/squashfs-tools-4.7.5.tar.gz"
+
+    maintainers("robertexternbrink")
 
     license("GPL-2.0-or-later")
 
+    version("4.7.5", sha256="547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6")
     # version      sha1
     version("4.6.1", sha256="94201754b36121a9f022a190c75f718441df15402df32c2b520ca331a107511c")
+    # GitHub has a tag archive for 4.5.1, with no uploaded release asset.
     version(
         "4.5.1",
-        sha256="277b6e7f75a4a57f72191295ae62766a10d627a4f5e5f19eadfbc861378deea7",
-        url="https://downloads.sourceforge.net/project/squashfs/squashfs/squashfs4.5.1/squashfs-tools-4.5.1.tar.gz",
+        sha256="84c86aefb7530724b1979bf5a10a2277da14618769831e7e93c80a3332cc37d2",
+        url="https://github.com/plougher/squashfs-tools/archive/refs/tags/4.5.1.tar.gz",
     )
 
     variant("gzip", default=True, description="Enable gzip compression support")
