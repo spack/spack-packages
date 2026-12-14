@@ -18,6 +18,7 @@ class RCluster(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("2.1.8.3", sha256="e240bebe2aa85f9d9f674cd7addc3dc9023f9e4c3f462eca94e582e22a5ce2e9")
     version("2.1.6", sha256="d1c50efafd35a55387cc5b36086b97d5591e0b33c48dc718005d2f5907113164")
     version("2.1.4", sha256="c6f10ceca29a176ba833f24ebf71fd451629052c2338398ba286df5689d6f5b6")
     version("2.1.3", sha256="a3ad7a9455d634c4e0c6ccf8ea7a3a392a0ecf9c2bdb368d127ffa68a93164a9")
@@ -28,7 +29,7 @@ class RCluster(RPackage):
     version("2.0.4", sha256="d4d925c4fc1fc4f2e2e3c9208e518507aad6c28bb143b4358a05a8a8944ac6e4")
 
     depends_on("c", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="@:2.1.6")
 
     depends_on("r@3.0.1:", type=("build", "run"))
     depends_on("r@3.2.0:", type=("build", "run"), when="@2.0.7:")
