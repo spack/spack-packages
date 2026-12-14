@@ -418,7 +418,7 @@ class Openfoam(Package):
     depends_on("flex@:2.6.1,2.6.4:")
     depends_on("cmake", type="build")
     # wmake calls make directly. The dependency lets Spack select a compatible jobserver.
-    depends_on("gmake", type=("build", "run"))
+    depends_on("gmake", type="build")
     depends_on("m4", type="build")
     depends_on("json-c")
     depends_on("libyaml")
