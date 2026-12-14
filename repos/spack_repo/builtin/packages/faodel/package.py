@@ -21,6 +21,7 @@ class Faodel(CMakePackage):
     license("MIT")
 
     version("master", branch="master")
+    version("1.2306.1", sha256="8fa3ca830a6e65b45df84e35f25bbc0b108b27b4996f20a21cfbe28e9775cb96")
     version("1.2108.1", sha256="66c53daa510b28f906faac7c67d944a034900da2e296159a2879c3c0b0080ffd")
     version("1.1906.2", sha256="fd61c0a9c4303cd6b8c33bf04414acfc80ceaf08272be99bf3ebc854b37656a0")
     version("1.1906.1", sha256="4b3caf469ae7db50e9bb8d652e4cb532d33d474279def0f8a483f69385648058")
@@ -61,12 +62,12 @@ class Faodel(CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("mpi", when="+mpi")
+    # Whookie uses boost::asio::io_service, removed in Boost 1.87.
     depends_on(
-        "boost@1.60.0:"
+        "boost@1.60.0:1.86"
         "+program_options+exception+locale+system+chrono+log+serialization"
         "+atomic+container+regex+thread+date_time"
     )
-    depends_on("boost@:1.86", when="@:1.2108.1")
     depends_on("cmake@3.8.0:", type="build")
     depends_on("hdf5+mpi", when="+hdf5+mpi")
     depends_on("hdf5~mpi", when="+hdf5~mpi")
