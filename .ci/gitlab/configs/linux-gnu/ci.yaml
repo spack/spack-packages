@@ -1,0 +1,5 @@
+ci:
+  pipeline-gen:
+  - build-job:
+      before_script-:
+      - - spack config add "config:sandbox:allow_read:[${CI_PROJECT_DIR}]"
