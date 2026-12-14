@@ -18,6 +18,7 @@ class Sysstat(AutotoolsPackage):
 
     license("GPL-2.0-or-later")
 
+    version("12.8.1", sha256="d118a925f53633dbb7cbbefa1ea6a0cdcb1d961ee45617fa2179aa4119c33a40")
     version("12.7.6", sha256="dc77a08871f8e8813448ea31048833d4acbab7276dd9a456cd2526c008bd5301")
 
     depends_on("c", type="build")  # generated
@@ -33,5 +34,6 @@ class Sysstat(AutotoolsPackage):
 
     def configure_args(self):
         args = ["--disable-pcp", "--disable-file-attr"]
-
+        if self.spec.satisfies("@12.8.0:"):
+            args.append("--disable-automated-sar-reporting")
         return args
