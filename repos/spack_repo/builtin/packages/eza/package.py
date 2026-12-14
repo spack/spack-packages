@@ -18,11 +18,17 @@ class Eza(CargoPackage):
     license("EUPL-1.2", when="@0.20:", checked_by="pranav-sivaraman")
     license("MIT", when="@:0.19", checked_by="pranav-sivaraman")
 
+    version("0.23.5", sha256="bbf179f2611c904014431740b559e8055276c12fcf978a7e31c271663548337f")
     version("0.20.4", sha256="5f25e866521c310d9530b9bbabeb288ad8d9cd208adee79582dde79bdd51c470")
     version("0.15.3", sha256="09093e565913104acb7a8eba974f8067c95566b6fbedf31138c9923a8cfde42f")
 
+    depends_on("rust@1.90:", type="build", when="@0.23.5:")
     depends_on("rust@1.70:", when="@0.15.3:")
     depends_on("c", type="build")
+
+    @property
+    def build_args(self):
+        return ["--locked"] if self.spec.satisfies("@0.23.5:") else []
 
     @run_after("install")
     def install_completions(self):
