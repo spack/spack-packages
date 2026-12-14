@@ -23,6 +23,7 @@ class Fd(CargoPackage):
     license("Apache-2.0 OR MIT")
 
     version("master", branch="master")
+    version("10.5.2", sha256="8991b6504cac33c00528050622dfe3f2a0db1be1a6faf99f69b46d1a8f737dc5")
     version("10.4.2", sha256="3a7e027af8c8e91c196ac259c703d78cd55c364706ddafbc66d02c326e57a456")
     version("10.3.0", sha256="2edbc917a533053855d5b635dff368d65756ce6f82ddefd57b6c202622d791e9")
     version("10.2.0", sha256="73329fe24c53f0ca47cd0939256ca5c4644742cb7c14cf4114c8c9871336d342")
@@ -40,6 +41,10 @@ class Fd(CargoPackage):
     depends_on("rust@1.64.0:", type="build", when="@8.7.0:")
 
     depends_on("gmake", type="build")
+
+    @property
+    def build_args(self):
+        return ["--locked"] if self.spec.satisfies("@10.5:") else []
 
     @run_after("install")
     def install_completions(self):
