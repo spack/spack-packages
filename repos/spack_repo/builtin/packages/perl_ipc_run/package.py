@@ -19,6 +19,9 @@ class PerlIpcRun(PerlPackage):
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
     version(
+        "20260402.0", sha256="d6a326a8b1ffb19495dea4ff5a09ef138bf3562ab1b069d3fb7efbc77b9f6aca"
+    )
+    version(
         "20231003.0", sha256="eb25bbdf5913d291797ef1bfe998f15130b455d3ed02aacde6856f0b25e4fe57"
     )
     version(
@@ -29,4 +32,5 @@ class PerlIpcRun(PerlPackage):
     )
 
     depends_on("perl-io-tty", type=("build", "run"))
+    depends_on("perl-io-tty@1.25:", when="@20260401.0:", type=("build", "run"))
     depends_on("perl-readonly", type="build")
