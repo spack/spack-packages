@@ -23,6 +23,11 @@ class Octopus(cmake.CMakePackage, autotools.AutotoolsPackage, CudaPackage):
     license("GPL-3.0-or-later")
 
     version(
+        "16.4",
+        sha256="a22a038393529e5d4c5c9a6e5969627a46c67ee1f891f732e355529b2f193c2c",
+        url="https://gitlab.com/octopus-code/octopus/-/archive/16.4/octopus-16.4.tar.gz",
+    )
+    version(
         "16.2",
         sha256="be3a361736b8367c24aaf80fa1b31066a3f3eddd7afef3fb6d84145c0413ee0c",
         url="https://gitlab.com/octopus-code/octopus/-/archive/16.2/octopus-16.2.tar.gz",
@@ -135,7 +140,8 @@ class Octopus(cmake.CMakePackage, autotools.AutotoolsPackage, CudaPackage):
     depends_on("libxc@5.1.0:6", when="@10:")
     depends_on("libxc@5.1.0:", when="@16:")
 
-    depends_on("spglib@2.1", when="@16")
+    depends_on("spglib@2.1", when="@16:16.1")
+    depends_on("spglib@=2.3.0+fortran", when="@16.2:16")
 
     depends_on("netcdf-fortran", when="+netcdf")  # NetCDF fortran lib without mpi variant
     with when("+mpi"):  # list all the parallel dependencies
