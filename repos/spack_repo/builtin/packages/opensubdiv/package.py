@@ -23,6 +23,7 @@ class Opensubdiv(CMakePackage, CudaPackage):
     license("Apache-2.0")
 
     version("develop", branch="dev")
+    version("3.8.0", sha256="e5eab30a97c7cce6b5a9905ae488981759c3d86cbce01d58a6c75e1fd9857a2b")
     version("3.5.1", sha256="42c7c89ffa552f37e9742d1ecfa4bd1d6a2892e01b68fc156775d104154d3d43")
     version("3.5.0", sha256="8f5044f453b94162755131f77c08069004f25306fd6dc2192b6d49889efb8095")
     version("3.4.3", sha256="7b22eb27d636ab0c1e03722c7a5a5bd4f11664ee65c9b48f341a6d0ce7f36745")
@@ -39,10 +40,12 @@ class Opensubdiv(CMakePackage, CudaPackage):
     depends_on("cxx", type="build")
 
     depends_on("cmake@2.8.6:", type="build")
+    depends_on("cmake@3.17:", when="@3.8:", type="build")
     depends_on("gl")
     depends_on("glew@1.9.0:")
     depends_on("glfw@3.0.0:")
     depends_on("intel-tbb@4.0:", when="+tbb")
+    depends_on("intel-tbb@2018:", when="@3.8: +tbb")
     depends_on("libxrandr")
     depends_on("libxxf86vm")
     depends_on("libxcursor")
