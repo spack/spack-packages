@@ -17,6 +17,7 @@ class PyDask(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("2026.11.0", sha256="75448e361e733aff98a57e2075a2a2398329c60eb6c567a3aa35de91970f1c7e")
     version("2026.7.1", sha256="5727484427665f051e86bf87d021a64d6411141cdc8a20bfe3c1ad2968cc06b7")
     version("2026.3.0", sha256="f7d96c8274e8a900d217c1ff6ea8d1bbf0b4c2c21e74a409644498d925eb8f85")
     version("2025.7.0", sha256="c3a0d4e78882e85ea81dbc71e6459713e45676e2d17e776c2f3f19848039e4cf")
@@ -154,8 +155,9 @@ class PyDask(PythonPackage):
 
         # Requirements for dask.distributed
         with when("+distributed"):
+            depends_on("py-distributed@=2026.11.0", when="@2026.11.0")
             depends_on("py-distributed@2026.7.1", when="@2026.7.1")
-            depends_on("py-distributed@2026.3.0:", when="@2026.3.0")
+            depends_on("py-distributed@=2026.3.0", when="@2026.3.0")
             depends_on("py-distributed@2025.7.0", when="@2025.7.0")
             depends_on("py-distributed@2025.5.0", when="@2025.5.0")
             depends_on("py-distributed@2025.3.0", when="@2025.3.0")
