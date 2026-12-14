@@ -74,31 +74,14 @@ class Cusolvermp(Package, CudaPackage):
     depends_on("cublasmp@0.9.1: +cuda", when="@0.9:")
     depends_on("patchelf", type="build", when="@0.9:")
 
-    # Spack writes compute capability 6.0 as "60", for example.
-    # The new CUDA 12 binaries require compute capability 7.0 or newer.
-    for cuda_arch in (
-        "10",
-        "11",
-        "12",
-        "13",
-        "20",
-        "21",
-        "30",
-        "32",
-        "35",
-        "37",
-        "50",
-        "52",
-        "53",
-        "60",
-        "61",
-        "62",
-    ):
-        conflicts(
-            f"cuda_arch={cuda_arch}", when="@0.9:", msg="cuSOLVERMp 0.9 requires SM 70 or newer"
-        )
-
     for cuda_arch in CudaPackage.cuda_arch_values:
+        # Suffixed architectures such as 90a are newer than SM 70.
+        if cuda_arch.isdigit() and int(cuda_arch) < 70:
+            conflicts(
+                f"cuda_arch={cuda_arch}",
+                when="@0.9:",
+                msg="cuSOLVERMp 0.9 requires SM 70 or newer",
+            )
         depends_on(f"nccl cuda_arch={cuda_arch}", when=f"cuda_arch={cuda_arch}")
         depends_on(f"cublasmp cuda_arch={cuda_arch}", when=f"@0.9: cuda_arch={cuda_arch}")
 
