@@ -17,4 +17,11 @@ class PerlCpanelJsonXs(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("4.37", sha256="c241615a0e17ff745aaa86bbf466a6e29cd240515e65f06a7a05017b619e6d4b")
+    version("4.85", sha256="a537fe0c6480ce3c59739100b7aad3bfd14b7f0da596f1ba237193745503da54")
+    version(
+        "4.37",
+        sha256="c241615a0e17ff745aaa86bbf466a6e29cd240515e65f06a7a05017b619e6d4b",
+        deprecated=True,
+    )
+
+    depends_on("c", type="build")
