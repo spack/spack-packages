@@ -15,5 +15,6 @@ class PerlCaptureTiny(PerlPackage):
 
     license("Apache-2.0")
 
+    version("0.50", sha256="ca6e8d7ce7471c2be54e1009f64c367d7ee233a2894cacf52ebe6f53b04e81e5")
     version("0.48", sha256="6c23113e87bad393308c90a207013e505f659274736638d8c79bac9c67cc3e19")
     version("0.46", sha256="5d7a6a830cf7f2b2960bf8b8afaac16a537ede64f3023827acea5bd24ca77015")
