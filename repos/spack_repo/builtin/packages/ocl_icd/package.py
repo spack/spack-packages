@@ -17,6 +17,7 @@ class OclIcd(AutotoolsPackage):
 
     license("BSD-2-Clause")
 
+    version("2.3.5", sha256="cdd7984425fa92d37273eee4180b5f57b047eda6dd8fd623e58498f844b09b75")
     version("2.3.2", sha256="ec47d7dcd961ea06695b067e8b7edb82e420ddce03e0081a908c62fd0b8535c5")
     version("2.3.1", sha256="a32b67c2d52ffbaf490be9fc18b46428ab807ab11eff7664d7ff75e06cfafd6d")
     version("2.3.0", sha256="469f592ccd9b0547fb7212b17e1553b203d178634c20d3416640c0209e3ddd50")
@@ -48,9 +49,11 @@ class OclIcd(AutotoolsPackage):
     depends_on("ruby", type="build")
     depends_on("asciidoc-py3", type="build")
     depends_on("xmlto", type="build")
-    depends_on("opencl-headers@3.0:", when="+headers")
+    depends_on("opencl-headers@3.1:", when="@2.3.5:+headers")
+    depends_on("opencl-headers@3.0:", when="@:2.3.4+headers")
 
-    provides("opencl@:3.0", when="@2.2.13:+headers")
+    provides("opencl@:3.1", when="@2.3.5:+headers")
+    provides("opencl@:3.0", when="@2.2.13:2.3.4+headers")
     provides("opencl@:2.2", when="@2.2.12+headers")
     provides("opencl@:2.1", when="@2.2.8:2.2.11+headers")
     provides("opencl@:2.0", when="@2.2.3:2.2.7+headers")
