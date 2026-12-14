@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
 
-class Xkblas(CMakePackage):
+class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     """
     XKBlas is a BLAS library for multi-GPUs servers similar to CUBLASXt but with
     higher performances especially when matrix dimensions becomes smaller.
@@ -36,7 +38,6 @@ class Xkblas(CMakePackage):
     depends_on("openblas", when="+openblas")
 
     depends_on("cuda@12.9.1:", when="+cuda")
-    depends_on("rocm", when="+rocm")
 
     conflicts(
         "+mkl",
