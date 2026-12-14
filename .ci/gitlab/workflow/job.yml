@@ -286,8 +286,8 @@
 #         Default image to use for these platforms. Used by `stack-job`
 #         component as the default image.
 #
-#         Shell runners (darwin and cray) do not set this variable since the
-#         image is ignored by those runners.
+#         Shell runners do not set this variable since the image is ignored by
+#         those runners.
 #
 #     tags:
 #         Runner tags for selecting nodes to run generate.
@@ -332,8 +332,6 @@
 
 .generate-darwin-aarch64:
   variables:
-    # Unset the default image.
-    # This isn't required since the image is ignored on shell runners.
     SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33"
     PY3: python3
   extends: [ ".generate-sh" ]

@@ -144,4 +144,6 @@ workflow:
     - if: $CI_PROJECT_NAME == "spack-packages" && $SPACK_PIPELINE_TYPE == "spack_pull_request"
       changes: *package_on_change
       when: on_success
-    - when: on_success
+    - if: $SPACK_PIPELINE_TYPE == "spack_protected_branch"
+      when: on_success
+    - when: never
