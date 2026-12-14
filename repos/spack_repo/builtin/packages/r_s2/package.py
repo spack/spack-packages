@@ -21,6 +21,7 @@ class RS2(RPackage):
 
     license("Apache-2.0")
 
+    version("1.1.13", sha256="b919fb4cc495311d3c2c083c528dbf60da7d1501a10b000c1aca0cfa150f4475")
     version("1.1.7", sha256="30762c7150dd72e2f4a3d50e64b8b73b2d59b73275687ba3eea7a6e07f786878")
     version("1.1.2", sha256="8fb237531c6f4aa5b78fbe36d4fd15bfe852c1308fed58b04b3dae2bb73c0b57")
     version("1.1.0", sha256="e3aae968538fe80db5b3325474dd9d8ff7f0452b6c606d049a3cac72732ac416")
@@ -36,3 +37,9 @@ class RS2(RPackage):
     depends_on("r-wk@0.5.0:", type=("build", "run"), when="@1.0.7:")
     depends_on("r-wk@0.6.0:", type=("build", "run"), when="@1.1.0:")
     depends_on("openssl@1.0.1:", when="@1.0.7:")
+    depends_on("abseil-cpp@20230802.0:", when="@1.1.13:")
+    depends_on("pkgconfig", type="build", when="@1.1.13:")
+
+    def setup_build_environment(self, env):
+        if self.spec.satisfies("@1.1.13:"):
+            env.set("S2_FORCE_BUNDLED_ABSEIL", "false")
