@@ -19,6 +19,7 @@ class RabbitmqC(CMakePackage):
 
     license("MIT", checked_by="wdconinc")
 
+    version("0.18.1", sha256="0779bd4f00175ff2f722f9dc43b542bea3bc606ed079e7099fa8a18627c2ddc9")
     version("0.14.0", sha256="839b28eae20075ac58f45925fe991d16a3138cbde015db0ee11df1acb1c493df")
     version("0.13.0", sha256="8b224e41bba504fc52b02f918d8df7e4bf5359d493cbbff36c06078655c676e6")
     version("0.11.0", sha256="437d45e0e35c18cf3e59bcfe5dfe37566547eb121e69fca64b98f5d2c1c2d424")
