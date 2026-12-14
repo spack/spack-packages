@@ -332,7 +332,7 @@
 
 .generate-darwin-aarch64:
   variables:
-    SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33"
+    SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/macos-tahoe-xcode@sha256:a586137cb49a19dd09bce3aa9a30aa9d089beb651a27dc400fe2df303af9aafa"
     PY3: python3
   extends: [ ".generate-sh" ]
   tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]

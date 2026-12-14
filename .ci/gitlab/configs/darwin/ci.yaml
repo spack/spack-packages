@@ -25,6 +25,4 @@ ci:
         CI_GPG_KEY_ROOT: "/Volumes/My Shared Files/spack-gpg-key"
       before_script:
       - mkdir ${SPACK_GNUPGHOME}
-      image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
-  - build-job-remove:
-      image:: macos-run-on-metal
+      image: "ghcr.io/spack/macos-tahoe-xcode@sha256:a586137cb49a19dd09bce3aa9a30aa9d089beb651a27dc400fe2df303af9aafa"
