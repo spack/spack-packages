@@ -8,7 +8,7 @@ from spack.package import *
 
 
 class Redis(MakefilePackage):
-    """Redis is an open source (BSD licensed), in-memory data structure store,
+    """Redis is an in-memory data structure store,
     used as a database, cache and message broker.
     It supports data structures such as strings, hashes, lists, sets, sorted
     sets with range queries, bitmaps, hyperloglogs, geospatial indexes with
@@ -27,8 +27,11 @@ class Redis(MakefilePackage):
 
     maintainers("lpottier")
 
-    license("BSD-3-Clause")
+    license("BSD-3-Clause", when="@:7.2")
+    license("LicenseRef-Redis-Source-Available-2.0 OR SSPL-1.0", when="@7.4:7")
+    license("LicenseRef-Redis-Source-Available-2.0 OR SSPL-1.0 OR AGPL-3.0-only", when="@8:")
 
+    version("8.12.2", sha256="4e8d8d5d9922eff2357a1c091bf1dc88438c3cded5dd1a826b38d0a8dd667c00")
     version("7.4.0", sha256="57b47c2c6682636d697dbf5d66d8d495b4e653afc9cd32b7adf9da3e433b8aaf")
 
     depends_on("c", type="build")  # generated
@@ -43,15 +46,24 @@ class Redis(MakefilePackage):
         description="Builds with systemd support (systemd development libraries required)",
     )
 
+    depends_on("pkgconfig", type="build", when="@8.12: +systemd")
+    depends_on("systemd", type=("build", "link"), when="@8.12: +systemd")
+
     @property
     def build_targets(self):
         use_tls = "yes" if "+tls" in self.spec else "no"
         use_systemd = "yes" if "+systemd" in self.spec else "no"
-        return ["BUILD_TLS={0}".format(use_tls), "USE_SYSTEMD={0}".format(use_systemd)]
+        flags = ["BUILD_TLS={0}".format(use_tls), "USE_SYSTEMD={0}".format(use_systemd)]
+        if self.spec.satisfies("@8.12:"):
+            return ["-C", "src"] + flags
+        return flags
 
     @property
     def install_targets(self):
-        return ["PREFIX={0}".format(self.spec.prefix), "install"]
+        targets = ["PREFIX={0}".format(self.spec.prefix), "install"]
+        if self.spec.satisfies("@8.12:"):
+            return self.build_targets + targets
+        return targets
 
     @run_after("install")
     def install_conf(self):
