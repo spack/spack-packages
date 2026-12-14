@@ -19,6 +19,7 @@ class Chafa(AutotoolsPackage):
     license("LGPL-3.0-or-later", checked_by="Buldram")
 
     version("master", branch="master")
+    version("1.18.3", sha256="fb995ef21dce6c73dd0dd454ba3e0f7fac08e053ea16060a2e5ce69a3746ee27")
     version("1.16.2", sha256="657898dd9a89b45130a44c1efe1fc03e2c7bd00c2f543ed7111613cb9e7861df")
     version("1.16.1", sha256="4a25debb71530baf0a748b15cfee6b8da6b513f696d9484987eaf410ecce1129")
     version("1.16.0", sha256="bf863e57b6200b696bde1742aa95d7feb8cd23b9df1e91e91859b2b1e54fd290")
@@ -49,6 +50,7 @@ class Chafa(AutotoolsPackage):
     depends_on("pkgconfig", type="build")
     depends_on("libxml2", type="build")
     depends_on("glib", type="link")
+    depends_on("glib@2.58:", when="@1.18:", type="link")
     depends_on("freetype", type="link", when="+tools")
     depends_on("jpeg", type="link", when="+jpeg")
     depends_on("libtiff", type="link", when="+tiff")
@@ -62,7 +64,7 @@ class Chafa(AutotoolsPackage):
         Executable("./autogen.sh")(extra_env={"NOCONFIGURE": "1"})
 
     def configure_args(self):
-        return [
+        args = [
             "--disable-silent-rules",
             "--disable-dependency-tracking",
             "--disable-man",
@@ -76,6 +78,9 @@ class Chafa(AutotoolsPackage):
             *self.with_or_without("avif"),
             *self.with_or_without("jxl"),
         ]
+        if self.spec.satisfies("@1.18: +tools"):
+            args.append("--without-heif")
+        return args
 
     @run_after("install")
     def install_completions(self):
