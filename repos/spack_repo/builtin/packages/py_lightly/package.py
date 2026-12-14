@@ -18,6 +18,7 @@ class PyLightly(PythonPackage):
 
     license("MIT")
 
+    version("1.6.1", sha256="04a23e84d2a0f8cbde24cd3b88d7b6d281b2e02b0aa271cded19e4931f35f006")
     version("1.6.0", sha256="57d036d02ddf737f6b0bfb2f43f289f6e34efc99b137c275295b29f631254377")
     version("1.5.11", sha256="2c19c0e5841b7477323ef3ffca234a60a57c0aaf6753a55c2a75d72cde9c0719")
     version("1.5.0", sha256="db49e2bafe3bc70df7f3248ad08bef4948e957c1bc5cde3769ec2b190b51eedb")
@@ -43,6 +44,7 @@ class PyLightly(PythonPackage):
         depends_on("py-setuptools-scm", when="@1.5.11:")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.8:", when="@1.6:")
         depends_on("py-hydra-core@1:")
         depends_on("py-numpy@1.18.1:")
         depends_on("py-tqdm@4.44:")
