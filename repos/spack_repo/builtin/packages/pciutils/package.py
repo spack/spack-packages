@@ -18,6 +18,7 @@ class Pciutils(MakefilePackage):
 
     license("GPL-2.0-only")
 
+    version("3.15.0", sha256="06f467642057599acf396bc17340452fac3308f1e08be19e0c32587e42d7017b")
     version("3.7.0", sha256="ea768aa0187ba349391c6c157445ecc2b42e7d671fc1ce8c53ff5ef513f1e2ab")
     version("3.6.4", sha256="551d0ac33f030868b7e95c29e58dc2b1882455dbc9c15c15adf7086e664131f1")
     version("3.6.3", sha256="7ab0fbb35cffa326eb852539260562bac14f3d27cda8c70bc2cf3211ed97c014")
@@ -33,6 +34,9 @@ class Pciutils(MakefilePackage):
         make(*args)
 
     def install(self, spec, prefix):
+        if spec.satisfies("@3.15: +shared"):
+            make("install-lib", "install", "SHARED=yes", f"PREFIX={prefix}")
+            return
         if "+shared" in spec:
             make("install-lib", "install", "PREFIX={0}".format(prefix))
             # Find the actual shared library file (libpci.so.*) and create the symlink
