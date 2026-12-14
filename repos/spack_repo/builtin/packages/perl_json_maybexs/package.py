@@ -15,8 +15,12 @@ class PerlJsonMaybexs(PerlPackage):
 
     maintainers("EbiArnie")
 
+    version("1.004008", sha256="cd3937afa78831f80a2ad5abab6c51b9e82fca4c31e5856ea208d598db5dc867")
     version("1.004005", sha256="f5b6bc19f579e66b7299f8748b8ac3e171936dc4e7fcb72a8a257a9bd482a331")
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))
     depends_on("perl-cpanel-json-xs@2.3310:", type=("build", "run", "test"))
+    depends_on(
+        "perl-cpanel-json-xs@4.38:", when="@1.004006: ^perl@5.36:", type=("build", "run", "test")
+    )
     depends_on("perl-test-needs@0.002006:", type=("build", "test"))
