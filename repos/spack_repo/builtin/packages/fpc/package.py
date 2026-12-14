@@ -15,9 +15,18 @@ class Fpc(Package):
 
     license("GPL-2.0-or-later AND LGPL-2.1-or-later")
 
+    version("3.2.4", sha256="7f46704ed33f53e087a3ed8dcbfeb62281059b6c17fdee385cbd39b0dc8fae3e")
     version("3.0.2", sha256="b5b27fdbc31b1d05b6a898f3c192d8a5083050562b29c19eb9eb018ba4482bd8")
 
     def install(self, spec, prefix):
+        if spec.satisfies("@3.2.2:"):
+            filter_file(
+                '"$LIBDIR/samplecfg" "$LIBDIR" | tee',
+                '"$LIBDIR/samplecfg" "$LIBDIR" "$LIBDIR/../etc" | tee',
+                "install.sh",
+                string=True,
+            )
+
         install = Executable("./install.sh")
 
         # Questions:
