@@ -15,6 +15,7 @@ class Libical(CMakePackage):
 
     license("LGPL-2.1-only OR MPL-2.0")
 
+    version("4.0.9", sha256="7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58")
     version("3.0.18", sha256="72b7dc1a5937533aee5a2baefc990983b66b141dd80d43b51f80aced4aae219c")
     version("3.0.17", sha256="bcda9a6db6870240328752854d1ea475af9bbc6356e6771018200e475e5f781b")
     version("3.0.11", sha256="1e6c5e10c5a48f7a40c68958055f0e2759d9ab3563aca17273fe35a5df7dbbf1")
@@ -24,11 +25,19 @@ class Libical(CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.1.0:", type="build")
+    depends_on("cmake@3.20:", when="@4:", type="build")
     depends_on("perl", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("glib@2.32:")
+    depends_on("glib@2.44:", when="@4:")
     depends_on("icu4c")
     depends_on("libxml2@2.7.3:")
 
     def cmake_args(self):
+        if self.spec.satisfies("@4:"):
+            return [
+                self.define("LIBICAL_GLIB_BUILD_DOCS", False),
+                self.define("LIBICAL_GOBJECT_INTROSPECTION", False),
+                self.define("LIBICAL_JAVA_BINDINGS", False),
+            ]
         return [self.define("ENABLE_GTK_DOC", "OFF")]
