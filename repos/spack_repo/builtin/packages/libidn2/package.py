@@ -32,8 +32,14 @@ class Libidn2(AutotoolsPackage, GNUMirrorPackage):
     version("2.0.5", sha256="53f69170886f1fa6fa5b332439c7a77a7d22626a82ef17e2c1224858bb4ca2b8")
 
     depends_on("c", type="build")  # generated
+    depends_on("findutils", type="build")
 
     depends_on("libunistring")
 
     # in-source build fails
     build_directory = "spack-build"
+
+    def flag_handler(self, name, flags):
+        if name == "cflags" and self.spec.satisfies("%intel"):
+            flags.append("-std=c11")
+        return (flags, None, None)

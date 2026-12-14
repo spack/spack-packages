@@ -48,6 +48,7 @@ class Globalarrays(AutotoolsPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("mpi")
     depends_on("blas")
@@ -74,6 +75,8 @@ class Globalarrays(AutotoolsPackage):
             "--with-mpi",
             "--with-blas={0}".format(blas_flags),
             "--with-lapack={0}".format(lapack_libs),
+            # armci's configure requires a remote shell for TCGMSG, but never uses it
+            "ga_cv_path_rsh=/usr/bin/ssh",
         ]
 
         if self.spec.satisfies("+cxx"):

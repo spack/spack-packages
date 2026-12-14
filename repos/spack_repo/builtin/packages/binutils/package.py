@@ -28,6 +28,7 @@ class Binutils(AutotoolsPackage, GNUMirrorPackage):
         "GPL-2.0-or-later AND LGPL-2.1-or-later AND GPL-3.0-or-later AND LGPL-3.0-or-later",
         checked_by="tgamblin",
     )
+    version("2.47", sha256="3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8")
     version("2.46.1", sha256="324ed40ada2633a28eaa5d104ca5db165fd3cc3162cc1d48a7b7fa9c932da439")
     version("2.46.0", sha256="0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12")
     version("2.45.1", sha256="860daddec9085cb4011279136fc8ad29eb533e9446d7524af7f517dd18f00224")
@@ -94,6 +95,8 @@ class Binutils(AutotoolsPackage, GNUMirrorPackage):
     # https://sourceware.org/bugzilla/show_bug.cgi?id=27482
     patch("parallel-build-2.36.patch", when="@2.36")
     patch("gold-gcc4.patch", when="@2.42 %gcc@:4.8.5")
+    # https://sourceware.org/git/?p=binutils-gdb.git;a=commit;h=d9ab6e42e739fe826b02a5f868586132ea2d893a
+    patch("bfd-armap-use-after-free-2.47.patch", when="@=2.47")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")

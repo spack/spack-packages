@@ -18,6 +18,7 @@ class Cairo(AutotoolsPackage, MesonPackage):
 
     license("LGPL-2.1-or-later OR MPL-1.1", checked_by="tgamblin")
 
+    version("1.18.6", sha256="1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4")
     version("1.18.4", sha256="445ed8208a6e4823de1226a74ca319d3600e83f6369f99b14265006599c32ccb")
     version("1.18.2", sha256="a62b9bb42425e844cc3d6ddde043ff39dbabedd1542eba57a2eb79f85889d45a")
     version("1.18.0", sha256="243a0736b978a33dee29f9cca7521733b78a65b5418206fef7bd1c3d4cf10b64")
@@ -109,7 +110,8 @@ class Cairo(AutotoolsPackage, MesonPackage):
 
     depends_on("freetype", when="+ft")
     depends_on("libpng", when="+png")
-    depends_on("glib")
+    depends_on("glib", when="+gobject")
+    depends_on("pixman@0.30.0:")
     depends_on("pixman@0.36.0:", when="@1.17.2:")
     depends_on("fontconfig@2.10.91:", when="+fc")
 
@@ -122,9 +124,7 @@ class Cairo(AutotoolsPackage, MesonPackage):
         depends_on("pixman@0.40.0:")
         depends_on("fontconfig@2.13.0:", when="+fc")
 
-        # lzo is not strictly required, but cannot be disabled and may be pulled in accidentally
-        # https://github.com/mesonbuild/meson/issues/8224
-        # https://github.com/microsoft/vcpkg/pull/38313
+        # lzo is optional, but cannot be disabled before 1.18.4
         depends_on("lzo")
 
     # needed for both meson and autotools builds when including X
@@ -145,6 +145,12 @@ class Cairo(AutotoolsPackage, MesonPackage):
     # Don't regenerate docs to avoid a dependency on gtk-doc
     patch("disable-gtk-docs.patch", when="build_system=autotools")
 
+    def flag_handler(self, name, flags):
+        # gcc@15: defaults to -std=gnu23, causing errors with "typedef int bool;"
+        if name == "cflags" and self.spec.satisfies("build_system=autotools %gcc@15:"):
+            flags.append("-std=gnu17")
+        return (flags, None, None)
+
 
 class MesonBuilder(meson.MesonBuilder):
     def enable_or_disable(self, feature_name, variant=None):
@@ -159,8 +165,8 @@ class MesonBuilder(meson.MesonBuilder):
     def meson_args(self):
         args = [
             self.enable_or_disable("dwrite"),
-            self.enable_or_disable("fontconfig", variant="ft"),
-            self.enable_or_disable("freetype", variant="fc"),
+            self.enable_or_disable("fontconfig", variant="fc"),
+            self.enable_or_disable("freetype", variant="ft"),
             self.enable_or_disable("png"),
             self.enable_or_disable("quartz"),
             self.enable_or_disable("tee"),
@@ -171,7 +177,12 @@ class MesonBuilder(meson.MesonBuilder):
             self.enable_or_disable("glib", variant="gobject"),
             "-Dspectre=disabled",
             "-Dsymbol-lookup=disabled",
+            # test/ and perf/ are never installed, and perf/meson.build probes for a
+            # system gtk+-2.0 regardless of -Dgtk2-utils, which fails to link when ~X
+            "-Dtests=disabled",
         ]
+        if self.spec.satisfies("@1.18.4:"):
+            args.append("-Dlzo=enabled")
         return args
 
 

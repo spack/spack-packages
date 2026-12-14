@@ -57,6 +57,8 @@ class Cusolvermp(Package, CudaPackage):
     # NVIDIA supplies these archives only for Linux.
     skip_version_audit = ["platform=darwin", "platform=windows"]
 
+    redistribute(source=False, binary=False)
+
     # https://docs.nvidia.com/cuda/cusolvermp/license.html
     license("NVIDIA Software License Agreement")
 

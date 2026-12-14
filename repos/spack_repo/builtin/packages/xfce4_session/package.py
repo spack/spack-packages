@@ -31,6 +31,7 @@ class Xfce4Session(AutotoolsPackage):
         multi=True,
     )
 
+    depends_on("c", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("libxfce4ui")
         depends_on("libwnck@3.10:")

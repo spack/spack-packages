@@ -38,15 +38,15 @@ class PyCwlUtils(PythonPackage):
     # intermediate versions 0.32:0.36 may not require 8.8, but should work with this stricter
     # requirement
     depends_on("py-schema-salad@8.8.20250205075315:8", when="@0.32:", type=("build", "run"))
-    depends_on("py-ruamel-yaml@0.17.6:0.18", when="@0.30:", type=("build", "run"))
+    depends_on("py-ruamel-yaml@0.17.6:0.18", when="@0.30:0.41", type=("build", "run"))
     depends_on("py-ruamel-yaml@0.17.6:0.19", when="@0.42:", type=("build", "run"))
     depends_on("py-typing-extensions", when="@0.37 ^python@:3.9", type=("build", "run"))
     depends_on("py-typing-extensions@4.10.0:", when="@0.42:", type=("build", "run"))
 
     def url_for_version(self, version):
-        url = "https://files.pythonhosted.org/packages/source/c/cwl-utils/cwl{}utils-{}.tar.gz"
+        url = "https://files.pythonhosted.org/packages/source/c/{0}/{0}-{1}.tar.gz"
         if version >= Version("0.34"):
-            sep = "_"
+            name = "cwl_utils"
         else:
-            sep = "-"
-        return url.format(sep, version)
+            name = "cwl-utils"
+        return url.format(name, version)

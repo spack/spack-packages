@@ -14,16 +14,21 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
     """AMReX Python Bindings with pybind11"""
 
     homepage = "https://amrex-codes.github.io/amrex/"
-    url = "https://github.com/AMReX-Codes/pyamrex/archive/refs/tags/26.06.tar.gz"
+    url = "https://github.com/AMReX-Codes/pyamrex/archive/refs/tags/26.11.tar.gz"
     git = "https://github.com/AMReX-Codes/pyamrex.git"
 
-    maintainers("ax3l", "EZoni", "atmyers", "sayerhs", "WeiqunZhang")
+    maintainers("ax3l", "EZoni", "atmyers", "WeiqunZhang")
 
     tags = ["e4s", "hpsf"]
 
     license("BSD-3-Clause-LBNL")
 
     version("develop", branch="development")
+    version("26.11", sha256="e018ce8ac9750f6c0aa0140b82c9cba21b88868c392e84660d786864cf66a273")
+    version("26.10", sha256="47a2aed5522d0925d2ec4c7576945a35e974d1b8d3c84575a9548da747d23cf5")
+    version("26.09", sha256="4d4e7fad1f7df16c45e2fdaeda368b60df0c289a6aa023793892c529a6478641")
+    version("26.08", sha256="b99acb15ff90faa46337d544b10226c3055ef06e538f82a0d8ae247740923d1d")
+    version("26.07", sha256="fd3fefff3c06f23fbad4426ba6b4222e89deaa648aff996fbaddbd15a73dd9a1")
     version("26.06", sha256="990526a64378066bf9a53a6268731c03cc4e12cf59804a1695447d9336e251d5")
     version("26.05", sha256="f61a4384b46feeffd095d56b1e636f49410aa74a5fbdbfec10a3f568aa1b0e24")
     version("26.04", sha256="0d17f27ca7463b9983a987629ea2c18e06a8e4d98b2b8c6affb7aacfe340690d")
@@ -36,6 +41,11 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
 
     for v in [
         "develop",
+        "26.11",
+        "26.10",
+        "26.09",
+        "26.08",
+        "26.07",
         "26.06",
         "26.05",
         "26.04",
@@ -139,7 +149,7 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
     tests_src_dir = "tests/"
 
     def cmake_args(self):
-        pip_args = PythonPipBuilder.std_args(self) + [f"--prefix={self.prefix}"]
+        pip_args = PythonPipBuilder.std_args() + [f"--prefix={self.prefix}"]
         idx = pip_args.index("install")
         # Docs: https://pyamrex.readthedocs.io/en/24.10/install/cmake.html#build-options
 
