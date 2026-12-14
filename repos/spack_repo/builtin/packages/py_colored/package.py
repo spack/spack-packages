@@ -18,9 +18,12 @@ class PyColored(PythonPackage):
     homepage = "https://gitlab.com/dslackw/colored"
     pypi = "colored/colored-1.4.2.tar.gz"
 
+    version("2.3.2", sha256="d6b7f0737a732c54c92b271f2932c91e386238c8b6ded49d4180eed44eb50684")
     version("2.3.1", sha256="fe6e888e12dc16643daa0b108f785df6d0b48420084b5d0a567de27bb09a14d8")
     version("2.2.4", sha256="595e1dd7f3b472ea5f12af21d2fec8a2ea2cf8f9d93e67180197330b26df9b61")
     version("1.4.2", sha256="056fac09d9e39b34296e7618897ed1b8c274f98423770c2980d829fd670955ed")
 
+    depends_on("python@3.9:", type=("build", "run"), when="@2:")
     depends_on("py-setuptools", type="build", when="@1.4.2")
-    depends_on("py-flit-core@3.2.0:3", type="build", when="@2.2.4:")
+    depends_on("py-flit-core@3.2.0:3", type="build", when="@2.2.4")
+    depends_on("py-flit-core@3.10.1:3", type="build", when="@2.2.5:")
