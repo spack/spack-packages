@@ -441,7 +441,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
             elif spec.satisfies("@0.11.1"):
                 args.append(f"--local_xla_path={self.stage.source_path}/xla")
             amdgpu_targets = ",".join(self.spec.variants["amdgpu_target"].value)
-            args.append(f"--rocm_amdgpu_target={amdgpu_targets}")
+            args.append(f"--bazel_options=--repo_env=TF_ROCM_AMDGPU_TARGETS={amdgpu_targets}")
 
         args.extend(
             [
