@@ -17,6 +17,7 @@ class PyPytestMock(PythonPackage):
 
     license("MIT")
 
+    version("3.17.0", sha256="e36576e0985e01027e999891e7a966c67822d40c89ef1b4c8b6e22737e3590b4")
     version("3.10.0", sha256="fbbdb085ef7c252a326fd8cdcac0aa3b1333d8811f131bdcc701002e1be7ed4f")
     version("1.11.1", sha256="f1ab8aefe795204efe7a015900296d1719e7bf0f4a0558d71e8599da1d1309d0")
     version(
@@ -27,8 +28,17 @@ class PyPytestMock(PythonPackage):
 
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"), when="@:1.11.1")
     depends_on("python@3.7:", type=("build", "run"), when="@3.10.0:")
+    depends_on("python@3.10:", type=("build", "run"), when="@3.16:")
 
     depends_on("py-setuptools", type="build")
-    depends_on("py-setuptools-scm", type="build")
+    depends_on("py-setuptools-scm", type="build", when="@:3.12")
+    depends_on("py-setuptools-scm+toml", type="build", when="@3.13:")
     depends_on("py-pytest@2.7:", type=("build", "run"))
     depends_on("py-pytest@5:", type=("build", "run"), when="@3.10.0:")
+    depends_on("py-pytest@6.2.5:", type=("build", "run"), when="@3.13:")
+
+    def url_for_version(self, version):
+        if version < Version("3.14.1"):
+            return super().url_for_version(version)
+        name = "pytest_mock"
+        return f"https://files.pythonhosted.org/packages/source/p/{name}/{name}-{version}.tar.gz"
