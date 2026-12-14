@@ -15,4 +15,12 @@ class PerlModuleScandeps(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("1.31", sha256="fc4d98d2b0015745f3b55b51ddf4445a73b069ad0cb7ec36d8ea781d61074d9d")
+    version("1.37", sha256="1f5e119cade1466c39c71e5bc35a8d4f4e672635db03d79a5a0dcf08c4e2b5a3")
+    version(
+        "1.31",
+        sha256="fc4d98d2b0015745f3b55b51ddf4445a73b069ad0cb7ec36d8ea781d61074d9d",
+        deprecated=True,
+    )
+
+    depends_on("perl-test-requires", type="test")
+    depends_on("perl-ipc-run3@0.048:", when="@1.34:", type="test")
