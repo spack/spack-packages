@@ -18,6 +18,7 @@ class AlsaLib(AutotoolsPackage):
 
     license("LGPL-2.1-or-later")
 
+    version("1.2.16.1", sha256="f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e")
     version("1.2.15.3", sha256="7b079d614d582cade7ab8db2364e65271d0877a37df8757ac4ac0c8970be861e")
     version("1.2.15.2", sha256="637eefd4966ce738da44464494df2b2894e19778fac2f9e7c47277e2af9297f4")
     version("1.2.9", sha256="dc9c643fdc4ccfd0572cc685858dd41e08afb583f30460b317e4188275f615b2")
@@ -33,9 +34,10 @@ class AlsaLib(AutotoolsPackage):
 
     depends_on("c", type="build")  # generated
     depends_on("bzip2", type="build")
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
+    with when("@:1.2.15"):
+        depends_on("autoconf", type="build")
+        depends_on("automake", type="build")
+        depends_on("libtool", type="build")
 
     depends_on("python", type=("link", "run"), when="+python")
 
