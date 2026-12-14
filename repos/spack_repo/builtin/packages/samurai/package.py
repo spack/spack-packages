@@ -15,7 +15,7 @@ class Samurai(CMakePackage):
     url = "https://github.com/hpc-maths/samurai/archive/refs/tags/v0.27.1.tar.gz"
     git = "https://github.com/hpc-maths/samurai.git"
 
-    maintainers("gouarin", "sbstndb")
+    maintainers("gouarin")
 
     license("BSD-3-Clause")
 
