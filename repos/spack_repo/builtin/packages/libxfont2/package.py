@@ -23,9 +23,11 @@ class Libxfont2(AutotoolsPackage, XorgPackage):
 
     maintainers("wdconinc")
 
-    version("2.0.7", sha256="90b331c2fd2d0420767c4652e007d054c97a3f03a88c55e3b986bd3acfd7e338")
-    version("2.0.6", sha256="a944df7b6837c8fa2067f6a5fc25d89b0acc4011cd0bc085106a03557fb502fc")
-    version("2.0.1", sha256="381b6b385a69343df48a082523c856aed9042fbbc8ee0a6342fb502e4321230a")
+    version("2.0.10", sha256="f43ccbc4c65f24ee1d5130cf96e0f2146f34c41461d461625804df995809f5e5")
+    with default_args(deprecated=True):
+        version("2.0.7", sha256="90b331c2fd2d0420767c4652e007d054c97a3f03a88c55e3b986bd3acfd7e338")
+        version("2.0.6", sha256="a944df7b6837c8fa2067f6a5fc25d89b0acc4011cd0bc085106a03557fb502fc")
+        version("2.0.1", sha256="381b6b385a69343df48a082523c856aed9042fbbc8ee0a6342fb502e4321230a")
 
     depends_on("c", type="build")
 
