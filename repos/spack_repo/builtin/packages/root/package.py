@@ -62,6 +62,9 @@ class Root(CMakePackage):
     version("6.32.00", sha256="12f203681a59041c474ce9523761e6f0e8861b3bee78df5f799a8db55189e5d2")
 
     # Supported STS release series
+    # 6.42 (through 2027-06-30)
+    version("6.42.00", sha256="9649ad16d5773bd05199eb5e3cca1580847a30c959e3e68c3717b471c154c4b2")
+
     # 6.38 (through 2026-06-30)
     version("6.38.06", sha256="104efe8668215fc5ceb818afbf050410f0994694baba2d40f6ac640e15ef8738")
     version("6.38.04", sha256="1ca561d03b3addae00cb76af57f8c75d3c229e8bd6939bdd408ec33fda9d3487")
@@ -125,7 +128,29 @@ class Root(CMakePackage):
             "6.28.00", sha256="afa1c5c06d0915411cb9492e474ea9ab12b09961a358e7e559013ed63b5d8084"
         )
 
+    # Stage the REve web assets in Spack's fetch phase for offline builds.
+    with when("@=6.42.00 +root7 +webgui"):
+        resource(
+            name="rendercore",
+            url="https://github.com/UL-FRI-LGM/RenderCore/releases/download/2.3.2/RenderCore-2.3.2.tar.gz",
+            sha256="a9f786baa49b923f45d09c589ca2e31d927790196968d7ebd1d4fda86e63c4d8",
+            destination="spack-downloads",
+            placement={"RenderCore-2.3.2.tar.gz": "RenderCore-2.3.2.tar.gz"},
+            expand=False,
+        )
+        resource(
+            name="rendercore-assets",
+            url="https://github.com/UL-FRI-LGM/RenderCore/releases/download/assets-1.0/RenderCore-assets-1.0.tar.gz",
+            sha256="18a98fea0673ed55552c356c48c70a5fcaf6f792e334b59568427478ee151260",
+            destination="spack-downloads",
+            placement={"RenderCore-assets-1.0.tar.gz": "RenderCore-assets-1.0.tar.gz"},
+            expand=False,
+        )
+
     # ###################### Patches ##########################
+
+    # The CDT package installs its headers directly in the include directory.
+    patch("external-cdt.patch", when="@6.42:")
 
     # Widely used patch (CMS, FNAL) to increase the size of static
     # buffers used to improve the operation of TString.
@@ -265,9 +290,11 @@ class Root(CMakePackage):
     variant("sqlite", default=False, description="Enable SQLite support")
     variant("ssl", default=False, description="Enable SSL encryption support")
     variant("tbb", default=True, description="TBB multi-threading support")
+    # ROOT removed asimage_tiff during 6.41 development, so the tiff variant
+    # applies only through 6.40. ROOT 6.42 is the first stable series without it.
     variant(
         "tiff",
-        when="@6.36:",
+        when="@6.36:6.40",
         default=True,
         description="Support TIFF in image processing (requires libtiff)",
     )
@@ -293,8 +320,10 @@ class Root(CMakePackage):
         default=False,
         description="Enable support for Python in TMVA (requires numpy)",
     )
+    # ROOT removed the tmva-sofie option during 6.41 development.
     variant(
         "tmva-sofie",
+        when="@:6.40",
         default=False,
         description="Build TMVA with support for sofie - "
         "fast inference code generation (requires protobuf 3)",
@@ -359,12 +388,17 @@ class Root(CMakePackage):
 
     depends_on("freetype")
     depends_on("giflib")
+    # Older GIFLIB builds use a bare libgif.dylib install name on macOS.
+    depends_on("giflib@6.1.3:", when="@6.42: platform=darwin")
     depends_on("jpeg")
     depends_on("libice")
     depends_on("libpng")
     depends_on("lz4")  # See cmake_args, below.
     depends_on("ncurses")
     depends_on("nlohmann-json")
+    depends_on("nlohmann-json@3.9:", when="@6.42:")
+    depends_on("cdt@2.0:2 ~64_bit_index", when="@6.42:")
+    depends_on("curl@7.76:", when="@6.42: ~gminimal")
     depends_on("pcre", when="@:6.33")
     depends_on("pcre2", when="@6.34:")
     depends_on("xxhash")  # See cmake_args, below.
@@ -391,6 +425,9 @@ class Root(CMakePackage):
     depends_on("glu", when="+opengl")
     depends_on("glx", when="+opengl platform=linux")
     depends_on("libglx", when="+opengl+x")
+    with when("@6.42: +root7 +webgui +geom"):
+        depends_on("gl")
+        depends_on("glu")
 
     # Qt
     with when("+qt5"):
@@ -403,12 +440,15 @@ class Root(CMakePackage):
     # Python
     depends_on("python@2.7:", when="+python", type=("build", "run"))
     depends_on("python@3.8:", when="@6.34.00: +python", type=("build", "run"))
+    # ROOT runs Python generators even with PyROOT disabled.
+    depends_on("python@3.11:", when="@6.42:", type="build")
     conflicts("^python +freethreading", when="@6.40.00", msg="v6.40.00 requires GIL")
     depends_on("py-numpy", type=("build", "run"), when="+tmva-pymva")
     depends_on("py-numpy", type=("build", "run"), when="+tmva-sofie @6.40:")
 
     # TMVA
     depends_on("blas", when="+tmva-cpu")
+    depends_on("blas", when="@6.42: +tmva", type="test")
     requires("^openblas ~ilp64 symbol_suffix=none", when="^[virtuals=blas] openblas")
     depends_on("cuda", when="+tmva-gpu")
     depends_on("protobuf@3:", when="+tmva-sofie")
@@ -416,6 +456,7 @@ class Root(CMakePackage):
     # Optional dependencies
     depends_on("arrow", when="+arrow")
     depends_on("civetweb +shared", when="+http")
+    depends_on("civetweb@1.15: +shared", when="@6.42: +http")
     depends_on("cuda", when="+cuda")
     depends_on("cuda", when="+cudnn")
     depends_on("cudnn", when="+cudnn")
@@ -429,6 +470,7 @@ class Root(CMakePackage):
     depends_on("gsl", when="+gsl")
     depends_on("jemalloc", when="+jemalloc")
     depends_on("libtiff", when="+tiff")
+    depends_on("libtiff", when="@6.41:")
     depends_on("mysql-client", when="+mysql")
     depends_on("openssl", when="+ssl")
     depends_on("openssl", when="+davix")  # Also with davix
@@ -455,9 +497,12 @@ class Root(CMakePackage):
     # (interpreter/llvm-project/clang) and builds it against the external LLVM, so
     # vanilla LLVM is sufficient here.  ROOT's patches to llvm-project only touch
     # clang/, not the LLVM core.
-    depends_on("llvm@20.1.0:20.1+polly+clang", when="@6.36: ~builtin_llvm")
+    depends_on("llvm@20.1.0:20.1+polly+clang", when="@6.36:6.40 ~builtin_llvm")
+    depends_on("llvm@22.1+polly+clang+utils", when="@6.41: ~builtin_llvm")
 
     depends_on("googletest", when="@6.28.00:", type="test")
+    depends_on("googletest@1.10:", when="@6.42:", type="test")
+    depends_on("py-pytest", when="@6.42: +python", type="test")
 
     # ###################### Conflicts ######################
 
@@ -465,7 +510,7 @@ class Root(CMakePackage):
     # See https://sft.its.cern.ch/jira/browse/ROOT-7517
     conflicts("%intel")
 
-    # External LLVM is only supported for ROOT 6.36+ (requires LLVM 20.1.x).
+    # External LLVM is only supported for ROOT 6.36 and later.
     # Older ROOT versions have different LLVM major requirements that have not
     # been mapped to spack dependencies yet.
     conflicts(
@@ -638,6 +683,29 @@ class Root(CMakePackage):
             # Faster downloads
             dashed = version.dashed
             return f"https://github.com/root-project/root/releases/download/v{dashed}/root_v{dotted}.source.tar.gz"
+
+    @when("@6.42:")
+    def flags_to_build_system_args(self, flags):
+        # Keep these options out of the shared cmake_args method so the package
+        # hashes for earlier ROOT versions stay the same.
+        super().flags_to_build_system_args(flags)
+        self.cmake_flag_args.extend(
+            [
+                self.define("builtin_cdt", False),
+                self.define("clad", False),
+                # GNU installation places the ROOT libraries under lib/root.
+                self.define("CMAKE_INSTALL_RPATH", self.prefix.lib.root),
+            ]
+        )
+        if self.spec.satisfies("@=6.42.00 +root7 +webgui"):
+            self.cmake_flag_args.extend(
+                [
+                    self.define("builtin_rendercore", True),
+                    self.define(
+                        "ROOT_DOWNLOAD_DIR", join_path(self.stage.source_path, "spack-downloads")
+                    ),
+                ]
+            )
 
     def cmake_args(self):
         define = self.define
@@ -901,6 +969,14 @@ class Root(CMakePackage):
         # https://github.com/root-project/root/issues/18949
         if "+cxxmodules" in self.spec and "+vc" in self.spec:
             env.prepend_path("ROOT_INCLUDE_PATH", self.spec["vc"].prefix.include)
+
+    @when("@6.42:")
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        env.set("ROOTSYS", self.prefix)
+        env.set("ROOT_VERSION", "v{0}".format(self.version.up_to(1)))
+        if "+python" in self.spec:
+            env.prepend_path("PYTHONPATH", self.prefix.lib.root)
+        env.prepend_path(self.root_library_path, self.prefix.lib.root)
 
     def setup_dependent_build_environment(self, env: EnvironmentModifications, dependent_spec):
         env.set("ROOTSYS", self.prefix)

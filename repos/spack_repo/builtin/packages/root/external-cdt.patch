@@ -1,0 +1,11 @@
+--- a/math/mathcore/src/Delaunay2D.cxx
++++ b/math/mathcore/src/Delaunay2D.cxx
+@@ -20,7 +20,7 @@
+ #pragma GCC diagnostic push
+ #pragma GCC diagnostic ignored "-Wshadow"
+ #endif
+-#include "CDT/CDT.h"
++#include <CDT.h>
+ #if defined(__GNUC__)
+ #pragma GCC diagnostic pop
+ #endif
