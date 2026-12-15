@@ -71,8 +71,11 @@ class Alps(CMakePackage):
     # --- Boost, three schemes ---
     # @3.1: (and @master, by Spack's infinity-version ordering) only uses
     # Boost headers and finds Boost through its CMake config package; no
-    # compiled Boost library is linked.
-    depends_on("boost@1.76:", type=("build", "link"), when="@3.1:")
+    # compiled Boost library is linked. Not build-only: the installed ALPS
+    # headers include Boost, the exported targets carry Boost::headers and
+    # ALPSConfig.cmake calls find_dependency(Boost), so projects built
+    # against ALPS need it too.
+    depends_on("boost@1.76:", when="@3.1:")
 
     # @3.0 consumes an externally built (Spack) Boost via ALPS_USE_SYSTEM_BOOST.
     # Compiled Boost with all required library components.
@@ -99,7 +102,8 @@ class Alps(CMakePackage):
     # in that table.
     depends_on("boost@1.80:1.90", type="build", when="@:2.3.4")
 
-    # @3.1: only uses FFTW through NFFT
+    # @3.1: only needs FFTW with NFFT, but then links it directly: ALPS's
+    # FindNFFT3.cmake adds libfftw3 to the CT-HYB-SEGMENT link line itself
     depends_on("fftw", when="@:3.0")
     depends_on("fftw", when="+nfft")
     depends_on("nfft", when="+nfft")
