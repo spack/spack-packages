@@ -736,25 +736,25 @@ ml-linux-aarch64-build:
 #########################################
 # Machine Learning - Darwin aarch64 (MPS)
 #########################################
-# .ml-darwin-aarch64-mps:
-#   variables:
-#     SPACK_CI_STACK_NAME: ml-darwin-aarch64-mps
+.ml-darwin-aarch64-mps:
+  variables:
+    SPACK_CI_STACK_NAME: ml-darwin-aarch64-mps
 
-# ml-darwin-aarch64-mps-generate:
-#   tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
-#   extends: [ ".ml-darwin-aarch64-mps", ".generate-base"]
-#   image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
+ml-darwin-aarch64-mps-generate:
+  tags: [ "macos-tahoe", "apple-clang-21", "aarch64-macos" ]
+  extends: [ ".ml-darwin-aarch64-mps", ".generate-base"]
+  image: ghcr.io/spack/macos-tahoe-xcode:20261204-77868e33
 
-# ml-darwin-aarch64-mps-build:
-#   extends: [ ".ml-darwin-aarch64-mps", ".build" ]
-#   trigger:
-#     << : *trigger_build
-#     include:
-#       - artifact: jobs_scratch_dir/ml-darwin-aarch64-mps/cloud-ci-pipeline.yml
-#         job: ml-darwin-aarch64-mps-generate
-#   needs:
-#     - artifacts: True
-#       job: ml-darwin-aarch64-mps-generate
+ml-darwin-aarch64-mps-build:
+  extends: [ ".ml-darwin-aarch64-mps", ".build" ]
+  trigger:
+    << : *trigger_build
+    include:
+      - artifact: jobs_scratch_dir/ml-darwin-aarch64-mps/cloud-ci-pipeline.yml
+        job: ml-darwin-aarch64-mps-generate
+  needs:
+    - artifacts: True
+      job: ml-darwin-aarch64-mps-generate
 
 ########################################
 # High Energy Physics (HEP) - Linux x86_64 (CPU)
