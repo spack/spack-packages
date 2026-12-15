@@ -25,6 +25,9 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
 
     version("0.6.1", sha256="4258f4ce1e1088ae1b83a810109f7f8b2f1672672ccea7a2e39476d22dbf37e3")
 
+    # Patch for CUDA 11+ compatibility: deviceOverlap was removed in CUDA 11.0
+    patch("cuda-deviceoverlap.patch", when="+cuda")
+
     variant("mkl", default=False, description="Build with MKL support")
     variant("openblas", default=True, description="Build with OpenBLAS support")
     variant("cuda", default=True, description="Build with CUDA support")
