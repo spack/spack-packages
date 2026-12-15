@@ -38,7 +38,10 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("openblas", when="+openblas")
 
     depends_on("cuda@12.9.1:", when="+cuda")
-
+with when("+rocm"):
+    depends_on("hip")
+    depends_on("rocblas")
+    depends_on("hipblas")
     conflicts(
         "+mkl",
         when="+openblas",
