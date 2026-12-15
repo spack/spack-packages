@@ -171,10 +171,12 @@ class Vecgeom(CMakePackage, CudaPackage):
             self.define("VECGEOM_DEVICE_BACKEND", device_backend)
         else:
             # Deprecated and ignored in v2.3
-            args.extend([
-                define(prefix + "BUILTIN_VECCORE", False),
-                define(prefix + "BACKEND", "Scalar"),
-            ])
+            args.extend(
+                [
+                    define(prefix + "BUILTIN_VECCORE", False),
+                    define(prefix + "BACKEND", "Scalar"),
+                ]
+            )
             args.append(from_variant("VECGEOM_ENABLE_CUDA", "cuda"))
 
         if "+cuda" in spec:
