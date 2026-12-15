@@ -28,12 +28,13 @@ class Abacus(CMakePackage, CudaPackage):
     version(
         "3.11.0-beta15",
         sha256="0a111f120636458bb82db7c35e465810107a7a716890d49bb0f962f61cca2747",
-        preferred=True,
     )
     version("3.10.1", sha256="06873eba8a4e0bc085177a6580455b28e4b62ea8a18f8afe71a02105756d91a0")
+    # Preserve the existing release preference instead of preferring a beta.
     version(
         "3.9.0.27",
         sha256="066128d48517373b7b6d4d841f6bf2d8ceff94ae8c175ab089ff482b40789008",
+        preferred=True,
     )
     version("3.9.0.19", sha256="c985af3d8ac6edb5767b7a094ac2fd2e0ea70b46cf353cd5a4b60096b289939d")
 
@@ -62,6 +63,7 @@ class Abacus(CMakePackage, CudaPackage):
         description="Build ELPA with NVIDIA GPU support",
         when="@3.11: +cuda +elpa",
     )
+    # ABACUS parallel_device uses NCCL collectives independently of cuSOLVERMp.
     variant(
         "nccl",
         default=False,
@@ -134,7 +136,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define_from_variant("ENABLE_LIBXC", "libxc"),
             self.define_from_variant("ENABLE_LIBRI", "libri"),
             self.define_from_variant("USE_CUDA", "cuda"),
-            self.define("USE_CUDA_MPI", "+cuda_mpi" in spec),
+            self.define_from_variant("USE_CUDA_MPI", "cuda_mpi"),
         ]
 
         if spec.satisfies("@3.11:"):
@@ -144,9 +146,9 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 self.define_from_variant("ENABLE_DFTD4", "dftd4"),
                 self.define_from_variant("ENABLE_PLUMED", "plumed"),
                 self.define_from_variant("ENABLE_JSON", "json"),
-                self.define("ENABLE_LIBRI_GPU", "+libri_gpu" in spec),
-                self.define("ENABLE_LIBXC_CUDA", "+libxc_cuda" in spec),
-                self.define("ENABLE_NCCL_PARALLEL_DEVICE", "+nccl" in spec),
+                self.define_from_variant("ENABLE_LIBRI_GPU", "libri_gpu"),
+                self.define_from_variant("ENABLE_LIBXC_CUDA", "libxc_cuda"),
+                self.define_from_variant("ENABLE_NCCL_PARALLEL_DEVICE", "nccl"),
                 self.define("ENABLE_CUSOLVERMP", False),
                 self.define("ENABLE_CUBLASMP", False),
             ]
