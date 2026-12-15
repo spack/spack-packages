@@ -49,6 +49,9 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         (None, "https://github.com/ROCm/llvm-project/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
 
+    version(
+        "10.3.0", branch="release/therock-10.3", commit="d196b6e0be625ae654e4d7e06bbeba0e380b51f4"
+    )
     version("10.2.0", sha256="a1955ec80de8cb48dc6302a88b57e50d6af944e0715afc794d266c7660e321a6")
     version("10.1.0", sha256="db317aadb90366b61af0fd93b0ccf3cefe70a18e4e37c23744d968ea6f900654")
     version("10.0.0", sha256="92dcfe3d2e1ca52b460c7f168d8d74e47cd17370fa8bdffb919174115f94ab0f")
@@ -265,6 +268,14 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
             sha256=d_shasum,
             when=f"@{d_version}",
         )
+    resource(
+        name="rocm-systems",
+        placement="rocm-systems",
+        git="https://github.com/ROCm/rocm-systems.git",
+        branch="release/therock-10.3",
+        commit="21fbb5662e3409fb6649c60e08e05f46f9e424a5",
+        when="@10.3.0",
+    )
 
     for d_version, d_shasum in [
         ("7.1.0", "e6ef3e62eb0626765c55084c9de5fd19f9b216b11577e71ef36046c0081f1102"),
