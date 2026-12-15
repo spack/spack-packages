@@ -16,12 +16,14 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     """
 
     homepage = "https://gitlab.inria.fr/xkblas/dev"
+    url = "https://gitlab.inria.fr/xkblas/dev/-/archive/v0.6.1/dev-v0.6.1.tar.gz"
     git = "https://gitlab.inria.fr/xkblas/dev.git"
 
     maintainers("williampiat3")
 
-    license("CeCILL-C", checked_by="Thierry Gautier")
-    version("v0.6.1", branch="v0.6.1")
+    license("CeCILL-C", checked_by="williampiat3")
+    
+    version("0.6.1", sha256="4258f4ce1e1088ae1b83a810109f7f8b2f1672672ccea7a2e39476d22dbf37e3")
 
     variant("mkl", default=False, description="Build with MKL support")
     variant("openblas", default=True, description="Build with OpenBLAS support")
