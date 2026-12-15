@@ -13,8 +13,11 @@ class Libcgroup(AutotoolsPackage):
     homepage = "https://github.com/libcgroup/libcgroup/"
     url = "https://github.com/libcgroup/libcgroup/releases/download/v3.1.0/libcgroup-3.1.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-only")
 
+    version("3.2.0", sha256="9a0fc2d6c377215c3e0d849f9189ecd91fd075f1da0a24b73f56c8892e86bdfe")
     version("3.1.0", sha256="976ec4b1e03c0498308cfd28f1b256b40858f636abc8d1f9db24f0a7ea9e1258")
 
     depends_on("c", type="build")

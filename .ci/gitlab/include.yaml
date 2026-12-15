@@ -12,6 +12,10 @@ include:
     when: platform == "darwin"
 
   # == Linux ===
+  # gcc of the linux-gnu image, registered with its install prefix
+  - path: /opt/ci/gcc.yaml
+    when: platform == "linux" and not env.get("CRAYPE_VERSION")
+    optional: true
   # ARM
   - path: configs/linux/neoverse_v2
     when: platform == "linux" and not env.get("CRAYPE_VERSION") and env.get("SPACK_CI_TARGET") == "neoverse_v2"

@@ -44,6 +44,7 @@ class Go(Package):
     license("BSD-3-Clause")
 
     version("1.27.3", sha256="6e7749035cf360f06b2575d162ea79df9fda8ef671889e5c375f8e50777f26bb")
+    version("1.26.11", sha256="d44101b0ff27ed2a4c75ad46c17b9c74359209e2eb2ca7c9df6cb4fdb68e1969")
     version("1.26.10", sha256="fd63e883ba2f2bfca93c1646b31ebef63e2b1e4d2b317c9789d976a68d81f36f")
 
     # CVE-2026-111943
