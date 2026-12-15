@@ -160,6 +160,15 @@ class Mesa(MesonPackage):
         when="@21.0.0:21.0.3",
     )
 
+     # Backport upstream fix for glibc/C23 once_flag definitions.
+     # https://gitlab.freedesktop.org/mesa/mesa/-/commit/179e744f7577d98df7c79d7324c22acfb32a0154
+    patch(
+        "https://gitlab.freedesktop.org/mesa/mesa/-/commit/"
+        "179e744f7577d98df7c79d7324c22acfb32a0154.diff",
+        sha256="df8d69881455f7eafc9fe47e60c07887c69bd1355d4e99dba544ce99c6e3ef7c",
+        when="@25.0.5",
+    )
+
     # llvm::Module::setOverrideStackAlignment was added in LLVM 13.0.0, but forks based
     # on development versions of LLVM 13 may or may not have it. Use SFINAE to detect
     # the existence of the function and call it only if it is available.
