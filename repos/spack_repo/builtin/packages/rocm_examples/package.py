@@ -159,7 +159,17 @@ class RocmExamples(CMakePackage):
         depends_on(f"hipfft amdgpu_target={tgt}", when=f"@6.3.0: amdgpu_target={tgt}")
         depends_on(f"rocfft amdgpu_target={tgt}", when=f"@6.3.0: +rocm amdgpu_target={tgt}")
 
-    for ver in ["7.2.0", "7.2.1", "7.2.3", "7.13.0", "7.14.0", "10.0.0", "10.1.0", "10.2.0", "10.3.0"]:
+    for ver in [
+        "7.2.0",
+        "7.2.1",
+        "7.2.3",
+        "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
+        "10.2.0",
+        "10.3.0",
+    ]:
         depends_on(f"hipsparse@{ver}", when=f"@{ver}")
         depends_on(f"hip-tensor@{ver}", when=f"@{ver}")
         depends_on(f"rocwmma@{ver}", when=f"@{ver}")

@@ -25,9 +25,7 @@ class HipifyClang(ROCmLibrary, CMakePackage):
         ("7.2.3", "https://github.com/ROCm/HIPIFY/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/HIPIFY/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
-    version(
-        "10.3.0", branch="docs/10.3.0", commit="a98a7877d3d34e0e58d32bc49884c7f928762473"
-    )
+    version("10.3.0", branch="docs/10.3.0", commit="a98a7877d3d34e0e58d32bc49884c7f928762473")
     version("10.2.0", sha256="083b962e3ac5f917c3135cc61e2c1a8e733d70f0cf8c38560ed1a616b1f60a4b")
     version("10.1.0", sha256="257f545d98e214599bdb372e40029f63ad2f5de6a6f890d27a4172d66d98f448")
     version("10.0.0", sha256="cd8c4722cddb4049ffb4240b3ad1aee85245abae4ccfac7d2d030e3546e72b46")
