@@ -31,6 +31,8 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
         ("7.2.3", "https://github.com/ROCm/rocm-libraries/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
+    version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
     version("7.14.0", sha256="7bd30a64e1ac823861db07d9fe115256a16f02c527de49a6ecbdbbcb4018c0d8")
     version("7.13.0", sha256="ae19ac6c8a86d0e1685d937409390506fa0f80f3cb82ea3e3b76071898c25771")
     version("7.2.3", sha256="300cc50720d40bad7c7ed1f6d67e8c5ebecaba62c07a6ea1cc5813c0ea2e41b5")
@@ -125,6 +127,8 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"hipsparse@{ver}", when=f"@{ver}")
@@ -148,13 +152,25 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"rocm-smi-lib@{ver}", when=f"@{ver}")
 
     for ver in ["7.0.0", "7.0.2"]:
         depends_on(f"roctracer-dev@{ver}", when=f"@{ver}")
 
-    for ver in ["7.1.0", "7.1.1", "7.2.0", "7.2.1", "7.2.3", "7.13.0", "7.14.0"]:
+    for ver in [
+        "7.1.0",
+        "7.1.1",
+        "7.2.0",
+        "7.2.1",
+        "7.2.3",
+        "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
+    ]:
         depends_on(f"roctracer-dev@{ver}", when=f"@{ver}")
         depends_on(f"hipblas-common@{ver}", when=f"@{ver}")
         depends_on(f"rocm-cmake@{ver}", when=f"@{ver}")
@@ -169,7 +185,7 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
     depends_on("py-joblib")
     depends_on("googletest@1.10.0:", type="test")
     depends_on("netlib-lapack@3.7.1:", type="test")
-    depends_on("amdblis", type="test", when="@7.2:")
+    depends_on("aocl-blas", type="test", when="@7.2:")
     depends_on("python-venv", when="@7.0:")
     depends_on("py-pyyaml+libyaml", when="@7.1:")
     depends_on("py-packaging", when="@7.1:")
@@ -204,12 +220,17 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
                 int(match.group(1)), int(match.group(2)), int(match.group(3))
             )
         else:
-            ver = None
+            ver = super().determine_version(lib)
         return ver
 
     def patch(self):
         purelib = self.spec["python"].package.purelib
-        joblib_path = os.path.join(self.spec["py-joblib"].prefix, purelib)
+        # py-joblib@1.6: no longer vendors cloudpickle
+        joblib_path = ":".join(
+            os.path.join(self.spec[dep].prefix, purelib)
+            for dep in ("py-joblib", "py-cloudpickle")
+            if dep in self.spec
+        )
         if not self.spec["hip"].external:
             if self.spec.satisfies("@6.4:7.1") and self.run_tests:
                 filter_file(
@@ -227,7 +248,7 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
                 "hipBLASLt/library/src/amd_detail/rocblaslt/src/extops/CMakeLists.txt",
                 string=True,
             )
-        if self.spec.satisfies("@7.1:"):
+        if self.spec.satisfies("@7.1:7.14"):
             filter_file(
                 "${PROJECT_BINARY_DIR}/lib",
                 ":".join(["${PROJECT_BINARY_DIR}/lib", joblib_path]),
@@ -235,6 +256,18 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
                 "projects/hipblaslt/tensilelite/Tensile/cmake/TensileConfig.cmake",
                 string=True,
             )
+            yaml_path = os.path.join(self.spec["py-pyyaml"].prefix, purelib)
+            packaging_path = os.path.join(self.spec["py-packaging"].prefix, purelib)
+            msgpack_path = os.path.join(self.spec["py-msgpack"].prefix, purelib)
+            filter_file(
+                "${_python_path}",
+                ":".join(
+                    ["${_python_path}", joblib_path, yaml_path, packaging_path, msgpack_path]
+                ),
+                "projects/hipblaslt/cmake/hipblaslt_python.cmake",
+                string=True,
+            )
+        if self.spec.satisfies("@10.0:"):
             yaml_path = os.path.join(self.spec["py-pyyaml"].prefix, purelib)
             packaging_path = os.path.join(self.spec["py-packaging"].prefix, purelib)
             msgpack_path = os.path.join(self.spec["py-msgpack"].prefix, purelib)
@@ -296,6 +329,7 @@ class Hipsparselt(ROCmLibrary, CMakePackage, ROCmPackage):
         if self.spec.satisfies("@7.1"):
             args.append(self.define("BUILD_USE_LOCAL_TENSILE", "OFF"))
         if self.spec.satisfies("@7.2:"):
+            args.append(self.define("TENSILELITE_BUILD_PARALLEL_LEVEL", make_jobs))
             args.append(self.define("BUILD_TESTING", self.run_tests))
             args.append(self.define("HIPSPARSELT_ENABLE_CLIENT", self.run_tests))
             args.append(self.define("HIPSPARSELT_ENABLE_SAMPLES", "OFF"))

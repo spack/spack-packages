@@ -29,6 +29,8 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         ("7.2.3", "https://github.com/ROCm/rocm-libraries/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
+    version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
     version("7.14.0", sha256="7bd30a64e1ac823861db07d9fe115256a16f02c527de49a6ecbdbbcb4018c0d8")
     version("7.13.0", sha256="ae19ac6c8a86d0e1685d937409390506fa0f80f3cb82ea3e3b76071898c25771")
     version("7.2.3", sha256="300cc50720d40bad7c7ed1f6d67e8c5ebecaba62c07a6ea1cc5813c0ea2e41b5")
@@ -123,6 +125,8 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"llvm-amdgpu@{ver}", when=f"@{ver}")
@@ -149,6 +153,8 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"hipblas-common@{ver}", when=f"@{ver}")
         depends_on(f"rocm-smi-lib@{ver}", when=f"@{ver}")
@@ -167,6 +173,8 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"roctracer-dev@{ver}", when=f"@{ver}")
 
@@ -256,7 +264,12 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
 
     def patch(self):
         purelib = self.spec["python"].package.purelib
-        joblib_path = os.path.join(self.spec["py-joblib"].prefix, purelib)
+        # py-joblib@1.6: no longer vendors cloudpickle
+        joblib_path = ":".join(
+            os.path.join(self.spec[dep].prefix, purelib)
+            for dep in ("py-joblib", "py-cloudpickle")
+            if dep in self.spec
+        )
         if self.spec.satisfies("@6.3:6.4"):
             filter_file(
                 "${rocm_path}/llvm/bin",
@@ -319,13 +332,14 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
                 "projects/hipblaslt/cmake/hipblaslt_python.cmake",
                 string=True,
             )
-            filter_file(
-                "${PROJECT_BINARY_DIR}/lib",
-                ":".join(["${PROJECT_BINARY_DIR}/lib", joblib_path]),
-                "projects/hipblaslt/tensilelite/CMakeLists.txt",
-                "projects/hipblaslt/tensilelite/Tensile/cmake/TensileConfig.cmake",
-                string=True,
-            )
+            if self.spec.satisfies("@:7.14"):
+                filter_file(
+                    "${PROJECT_BINARY_DIR}/lib",
+                    ":".join(["${PROJECT_BINARY_DIR}/lib", joblib_path]),
+                    "projects/hipblaslt/tensilelite/CMakeLists.txt",
+                    "projects/hipblaslt/tensilelite/Tensile/cmake/TensileConfig.cmake",
+                    string=True,
+                )
 
     @classmethod
     def determine_version(cls, lib):
@@ -335,7 +349,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
                 int(match.group(1)), int(match.group(2)), int(match.group(3))
             )
         else:
-            ver = None
+            ver = super().determine_version(lib)
         return ver
 
     @property
@@ -351,6 +365,7 @@ class Hipblaslt(ROCmLibrary, CMakePackage):
             self.define("MSGPACK_DIR", self.spec["msgpack-c"].prefix),
             self.define_from_variant("ADDRESS_SANITIZER", "asan"),
             self.define("BUILD_CLIENTS_TESTS", self.run_tests),
+            self.define("CMAKE_INSTALL_LIBDIR", "lib"),
         ]
         if "auto" not in self.spec.variants["amdgpu_target"]:
             if self.spec.satisfies("@7.1:"):

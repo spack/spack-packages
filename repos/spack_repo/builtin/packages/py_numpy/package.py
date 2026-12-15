@@ -23,6 +23,9 @@ class PyNumpy(PythonPackage):
     license("BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0")
 
     version("main", branch="main")
+    version("2.5.5", sha256="5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf")
+    version("2.5.4", sha256="9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a")
+    version("2.5.3", sha256="df2d5874ff183595a4ba404edd04f6bd9b5505c1d7708573f6a6c17489a67563")
     version("2.5.2", sha256="d482d171c406ae88c5b19cad3b6a1c4c5209f886ab74bc44c2c865c23f52d860")
     version("2.5.1", sha256="a48a113e6afea91f5608793bafa7ef2ad481fefbda87ec5069f483de61cb9fa3")
     version("2.5.0", sha256="5a129578019311b6e56bdd714250f19b518f7dceeeb8d1af5490f4942d3f891c")
@@ -298,16 +301,28 @@ class PyNumpy(PythonPackage):
             The string "mkl-dynamic-[i]lp64-[seq,tbb,iomp,gomp]"
         """
         lp64_or_ilp64 = "ilp64" if spec.satisfies("+ilp64") else "lp64"
-        if spec.satisfies("threads=none"):
-            threads = "seq"
-        elif spec.satisfies("threads=tbb"):
+        if spec.satisfies("threads=tbb"):
             threads = "tbb"
         elif spec.satisfies("threads=openmp"):
             threads = "gomp" if spec.satisfies("%gcc") else "iomp"
         else:
-            raise InstallError("Unknown 'threads' variant for the Intel MKL libaray")
+            threads = "seq"
 
         return "mkl-dynamic-" + lp64_or_ilp64 + "-" + threads
+
+    def _blas_lapack_pkg_config_nvpl(self, name, spec) -> str:
+        """Determine pkg-config name from NVPL configuration
+
+        Returns:
+            The string "nvpl-[name]-[i]lp64-[seq,gomp]"
+        """
+        lp64_or_ilp64 = "ilp64" if spec.satisfies("+ilp64") else "lp64"
+        if spec.satisfies("threads=openmp"):
+            threads = "gomp"
+        else:
+            threads = "seq"
+
+        return f"nvpl-{name}-{lp64_or_ilp64}-{threads}"
 
     def blas_lapack_pkg_config(self) -> Tuple[str, str, str]:
         """Convert library names to pkg-config names.
@@ -325,15 +340,21 @@ class PyNumpy(PythonPackage):
         if spec["lapack"].name in ["intel-mkl", "intel-parallel-studio", "intel-oneapi-mkl"]:
             lapack = self._blas_lapack_pkg_config_mkl(spec["lapack"])
 
+        if spec["blas"].name == "nvpl-blas":
+            blas = self._blas_lapack_pkg_config_nvpl("blas", spec["blas"])
+
+        if spec["lapack"].name == "nvpl-lapack":
+            lapack = self._blas_lapack_pkg_config_nvpl("lapack", spec["lapack"])
+
         if spec["blas"].name == "blis":
             blas = "blis"
 
         # Handle AMD BLIS: use multithreaded pkg-config name for @5.1: when threading is enabled
-        if spec["blas"].name == "amdblis":
+        if spec["blas"].name in ("amdblis", "aocl-blas"):
             blas = "blis"
-            if spec["amdblis"].satisfies("@5.1:") and (
-                spec["amdblis"].satisfies("threads=openmp")
-                or spec["amdblis"].satisfies("threads=pthreads")
+            if spec["blas"].satisfies("@5.1:") and (
+                spec["blas"].satisfies("threads=openmp")
+                or spec["blas"].satisfies("threads=pthreads")
             ):
                 blas = "blis-mt"
 
@@ -454,7 +475,7 @@ class PyNumpy(PythonPackage):
                 write_library_dirs(f, lapackblas_lib_dirs)
                 f.write("include_dirs = {0}\n".format(lapackblas_header_dirs))
 
-            if "^blis" in spec or "^amdblis" in spec:
+            if "^blis" in spec or "^amdblis" in spec or "^aocl-blas" in spec:
                 f.write("[blis]\n")
                 f.write("libraries = {0}\n".format(blas_lib_names))
                 write_library_dirs(f, blas_lib_dirs)
@@ -469,7 +490,7 @@ class PyNumpy(PythonPackage):
                 if symbol_suffix != "none":
                     f.write("symbol_suffix = {0}\n".format(symbol_suffix))
 
-            if "^libflame" in spec or "^amdlibflame" in spec:
+            if "^libflame" in spec or "^amdlibflame" in spec or "^aocl-lapack" in spec:
                 f.write("[flame]\n")
                 f.write("libraries = {0}\n".format(lapack_lib_names))
                 write_library_dirs(f, lapack_lib_dirs)
@@ -541,7 +562,7 @@ class PyNumpy(PythonPackage):
         # https://numpy.org/doc/1.25/user/building.html#blas
         if spec["blas"].name == "intel-oneapi-mkl":
             blas = "mkl"
-        elif spec["blas"].name == "blis" or spec["blas"].name == "amdblis":
+        elif spec["blas"].name in ("blis", "amdblis", "aocl-blas"):
             blas = "blis"
         elif spec["blas"].name == "openblas":
             blas = "openblas"
@@ -559,7 +580,7 @@ class PyNumpy(PythonPackage):
             lapack = "mkl"
         elif spec["lapack"].name == "openblas":
             lapack = "openblas"
-        elif spec["lapack"].name == "libflame" or spec["lapack"].name == "amdlibflame":
+        elif spec["lapack"].name in ("libflame", "amdlibflame", "aocl-lapack"):
             lapack = "flame"
         elif spec["lapack"].name == "atlas":
             lapack = "atlas"

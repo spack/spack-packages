@@ -51,8 +51,11 @@ class Gromacs(CMakePackage, CudaPackage):
     # Exception: Otherwise, versions before 2022 will be removed when
     # 2025 is supported.
     version("main", branch="main")
+    version("2026.3", sha256="1094b7bbc6a3960223827114626657110b40096cdf9598a727935fc84ebf8aa0")
+    version("2026.2", sha256="d27e4455e8246177952366798631a0dad9f2e1f567400a6cb854a168dcc050dd")
     version("2026.1", sha256="d95a313f56db7e05ee3a21e50f582fdee5176c2f60b900bab2461fd95c5e81be")
     version("2026.0", sha256="229726f436cc515bfd8c4aa7af3a97b18072f71b5ebd0b08daf6565571e2d9eb")
+    version("2025.5", sha256="7d0c7791675d0171af71dbfb35bfbb90bc4deb08266e62fbdcdac996f1f60174")
     version("2025.4", sha256="ca17720b4a260eb73649211e9f6a940ee7543452129844213c3accb0a927a5c3")
     version("2025.3", sha256="8bdfca0268f3f10a7ca3c06e59b62f73ea02420c67211c0ff3912f32d7833c65")
     version("2025.2", sha256="0df09f9d45a99ef00e66b9baa9493a27e906813763a3b6c7672217c66b43ea11")
@@ -72,6 +75,12 @@ class Gromacs(CMakePackage, CudaPackage):
     depends_on("cxx", type="build")
     depends_on("fortran", type="build", when="@:4.5.5")  # No core Fortran code since 4.6
     depends_on("fortran", type="build", when="+cp2k")  # Need Fortan compiler for CP2K
+
+    # inferred from the install guide and experimentation
+    depends_on("cuda@7:12", when="@2019.6 +cuda")
+    depends_on("cuda@11:12", when="@2024 +cuda")
+    depends_on("cuda@12.1:12", when="@2025.0:2025.2 +cuda")
+    depends_on("cuda@12.1:", when="@2025.3: +cuda")
 
     variant(
         "mpi", default=True, description="Activate MPI support (disable for Thread-MPI support)"
@@ -114,6 +123,18 @@ class Gromacs(CMakePackage, CudaPackage):
         description="Enable support for Intel Data Center GPU Max",
     )
     variant("nosuffix", default=False, description="Disable default suffixes")
+    variant(
+        "binary_suffix",
+        default="auto",
+        values=any,
+        description="Executable suffix (auto uses defaults; none disables the suffix)",
+    )
+    variant(
+        "libs_suffix",
+        default="auto",
+        values=any,
+        description="Library suffix (auto uses defaults; none disables the suffix)",
+    )
     variant(
         "build_type",
         default="Release",
@@ -350,7 +371,7 @@ class Gromacs(CMakePackage, CudaPackage):
 
     depends_on("cp2k@8.1:", when="+cp2k")
 
-    depends_on("nvhpc", when="+cufftmp")
+    depends_on("cufftmp", when="+cufftmp")
     depends_on("nvhpc", when="+nvshmem")
     depends_on("heffte", when="+heffte")
 
@@ -375,11 +396,6 @@ class Gromacs(CMakePackage, CudaPackage):
     # https://gitlab.com/gromacs/gromacs/-/issues/5289
     # https://gitlab.com/gromacs/gromacs/-/merge_requests/4965
     patch("pr4965-2025.0.patch", when="@2025.0")
-
-    filter_compiler_wrappers(
-        "*.cmake", relative_root=os.path.join("share", "cmake", "gromacs_mpi")
-    )
-    filter_compiler_wrappers("*.cmake", relative_root=os.path.join("share", "cmake", "gromacs"))
 
     def patch(self):
         # Otherwise build fails with GCC 11 (11.2)
@@ -462,20 +478,34 @@ class Gromacs(CMakePackage, CudaPackage):
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("+cufftmp"):
-            env.append_path(
-                "LD_LIBRARY_PATH",
-                join_path(
-                    self.spec["nvhpc"].prefix,
-                    f"Linux_{self.spec.target.family}",
-                    self.spec["nvhpc"].version,
-                    "comm_libs",
-                    "nvshmem",
-                    "lib",
-                ),
-            )
+            env.append_path("LD_LIBRARY_PATH", self.spec["nvshmem"].prefix.lib)
+
+    def _suffix(self, variant):
+        suffix = self.spec.variants[variant].value if variant in self.spec.variants else "auto"
+        if suffix != "auto":
+            return "" if suffix == "none" else suffix
+        if "+nosuffix" in self.spec:
+            return ""
+        return ("_mpi" if "+mpi" in self.spec else "") + ("_d" if "+double" in self.spec else "")
+
+    @property
+    def libs(self):
+        suffix = self._suffix("libs_suffix")
+        if "+mdrun_only" in self.spec:
+            suffix = "_mdrun" + suffix
+        return find_libraries(
+            "libgromacs" + suffix,
+            root=self.prefix,
+            shared="+shared" in self.spec,
+            recursive=True,
+        )
 
 
 class CMakeBuilder(cmake.CMakeBuilder):
+    filter_compiler_wrappers(
+        "*.cmake", relative_root=os.path.join("share", "cmake"), recursive=True
+    )
+
     @run_after("build")
     def build_test_binaries(self):
         """Build the test binaries.
@@ -578,8 +608,19 @@ class CMakeBuilder(cmake.CMakeBuilder):
         if self.spec.satisfies("+double"):
             options.append("-DGMX_DOUBLE:BOOL=ON")
 
-        if self.spec.satisfies("+nosuffix"):
+        custom_suffix = any(
+            name in self.spec.variants and self.spec.variants[name].value != "auto"
+            for name in ("binary_suffix", "libs_suffix")
+        )
+        if self.spec.satisfies("+nosuffix") or custom_suffix:
             options.append("-DGMX_DEFAULT_SUFFIX:BOOL=OFF")
+        if custom_suffix:
+            options.extend(
+                [
+                    self.define("GMX_BINARY_SUFFIX", self.pkg._suffix("binary_suffix")),
+                    self.define("GMX_LIBS_SUFFIX", self.pkg._suffix("libs_suffix")),
+                ]
+            )
 
         if self.spec.satisfies("~shared"):
             options.append("-DBUILD_SHARED_LIBS:BOOL=OFF")
@@ -627,10 +668,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
 
         if self.spec.satisfies("+cufftmp"):
             options.append("-DGMX_USE_CUFFTMP=ON")
-            options.append(
-                f"-DcuFFTMp_ROOT={self.spec['nvhpc'].prefix}/Linux_{self.spec.target.family}"
-                + f"/{self.spec['nvhpc'].version}/math_libs"
-            )
+            options.append(f"-DcuFFTMp_ROOT={self.spec['cufftmp'].prefix}")
 
         if self.spec.satisfies("+heffte"):
             options.append("-DGMX_USE_HEFFTE=on")
@@ -758,14 +796,12 @@ class CMakeBuilder(cmake.CMakeBuilder):
         else:
             # we rely on the fftw-api@3
             options.append("-DGMX_FFT_LIBRARY=fftw3")
-            if self.spec.satisfies("^[virtuals=fftw-api] amdfftw"):
-                options.append("-DGMX_FFT_LIBRARY=fftw3")
-                options.append(
-                    "-DFFTWF_INCLUDE_DIRS={0}".format(self.spec["amdfftw"].headers.directories[0])
-                )
-                options.append(
-                    "-DFFTWF_LIBRARIES={0}".format(self.spec["amdfftw"].libs.joined(";"))
-                )
+            if self.spec.satisfies("^[virtuals=fftw-api] amdfftw") or self.spec.satisfies(
+                "^[virtuals=fftw-api] aocl-fftw"
+            ):
+                fftw = self.spec["fftw-api"]
+                options.append("-DFFTWF_INCLUDE_DIRS={0}".format(fftw.headers.directories[0]))
+                options.append("-DFFTWF_LIBRARIES={0}".format(fftw.libs.joined(";")))
             elif self.spec.satisfies("^armpl-gcc"):
                 options.append(
                     "-DFFTWF_INCLUDE_DIR={0}".format(self.spec["armpl-gcc"].headers.directories[0])
@@ -792,14 +828,4 @@ class CMakeBuilder(cmake.CMakeBuilder):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("+cufftmp"):
-            env.append_path(
-                "LD_LIBRARY_PATH",
-                join_path(
-                    self.spec["nvhpc"].prefix,
-                    f"Linux_{self.spec.target.family}",
-                    self.spec["nvhpc"].version,
-                    "comm_libs",
-                    "nvshmem",
-                    "lib",
-                ),
-            )
+            env.append_path("LD_LIBRARY_PATH", self.spec["nvshmem"].prefix.lib)

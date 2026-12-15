@@ -22,6 +22,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     url = "https://github.com/arcaneframework/framework/releases/download/arcane-v4.1.16.0/framework-4.1.16.0.src.tar.gz"
     git = "https://github.com/arcaneframework/framework.git"
 
+    version("4.2.5.0", sha256="ad8bd48c6178460a0dfdf8a3bc9acdd7001411ecd42e8ba31368932bd5fc35e9")
     version("4.1.16.0", sha256="094fbddacbda9d44a2344b472ec28574918f824d14d68fd573608b99650359db")
 
     def url_for_version(self, version):
@@ -43,13 +44,13 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     variant("alien", default=False, description="Compile the component 'Alien'")
     variant("mpi", default=False, description="Use MPI")
 
-    variant("hdf5", default=False, description="HDF5 IO")
+    variant("hdf5", default=False, when="+arcane", description="HDF5 IO")
     variant("tbb", default=False, description="Use Intel TBB")
     variant("dotnet_wrapper", default=False, when="+arcane", description=".Net wrappers")
 
     variant("med", default=False, when="+arcane", description="Salome MED support")
     variant("otf2", default=False, when="+arcane", description="OTF2 library support")
-    variant("mkl", default=False, description="Use Intel MKL")
+    variant("mkl", default=False, when="+alien", description="Use Intel MKL")
 
     variant("lz4", default=False, when="+arcane", description="Add support for lz4 compression")
     variant(
@@ -67,10 +68,13 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     variant("udunits", default=False, when="+arcane", description="Udunits")
     variant("papi", default=False, when="+arcane", description="PAPI counters")
 
-    variant("build_tests", default=False, description="Compile tests")
+    variant("build_tests", default=False, when="+arcane", description="Compile tests")
 
     variant(
-        "cuda_clang", default=False, description="Use clang (instead of nvcc) to compile CUDA code"
+        "cuda_clang",
+        default=False,
+        when="+cuda",
+        description="Use clang (instead of nvcc) to compile CUDA code",
     )
 
     with default_args(type="build"):
@@ -80,6 +84,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("fortran", when="+alien")
         depends_on("cmake@3.26:")
         depends_on("swig@4:", when="+dotnet_wrapper")
+        depends_on("swig@:4.4", when="@:4.1 +dotnet_wrapper")
 
     # Hack to only add 'dotnet-core-sdk' because 'spack audit' can not
     # find a valid 'dotnet-core-sdk' version on macos or windows.
@@ -90,6 +95,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     # TODO: handle the dependencies of this variant
     depends_on("blas", when="+alien")
     depends_on("boost +program_options", when="+alien")
+    depends_on("eigen", when="+alien")
 
     # TODO: Handle variants for alien standalone and alien with arcane
     # For example, alien standalone does not depend on 'libxml2'
@@ -97,7 +103,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("libxml2", when="+alien")
 
     depends_on("glib")
-    depends_on("mpi", when="+mpi")
+    depends_on("mpi@3.1:", when="+mpi")
     depends_on("hdf5@1.10:", when="+hdf5")
     depends_on("intel-tbb@2021:", when="+tbb")
     depends_on("mkl", when="+mkl")
@@ -119,24 +125,43 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("+parmetis", when="~mpi")
     conflicts("+zoltan", when="~mpi")
     conflicts("+scotch", when="~mpi")
-    conflicts("+med", when="~mpi")
+    conflicts("+med", when="~hdf5")
+    conflicts("+otf2", when="~mpi")
+    conflicts("+hypre", when="~mpi")
+    conflicts("+trilinos", when="~mpi")
+    conflicts("+petsc", when="~mpi")
+    conflicts("+hypre", when="~arcane ~alien")
+    conflicts("%gcc@:10")
+    conflicts("%clang@:15")
+    conflicts("build_type=MinSizeRel", when="+arcane")
     conflicts("+alien", when="~mpi")
 
     # To be moved
     # For Aleph
     variant("hypre", default=False, description="hypre linear solver (for Aleph)")
     depends_on("hypre", when="+hypre")
-    variant("trilinos", default=False, description="Trilinos linear solver (for Aleph)")
+    variant(
+        "trilinos", default=False, when="+arcane", description="Trilinos linear solver (for Aleph)"
+    )
     depends_on("trilinos +aztec+ml+ifpack", when="+trilinos")
     depends_on("trilinos +zoltan", when="+zoltan+trilinos")
-    variant("petsc", default=False, description="PETSc linear solver (for Aleph)")
+    variant("petsc", default=False, when="+arcane", description="PETSc linear solver (for Aleph)")
     depends_on("petsc +mpi", when="+petsc")
 
-    depends_on("cuda", when="+cuda")
-    depends_on("hip", when="+rocm")
+    depends_on("cuda@12:", when="+cuda")
+    depends_on("cuda@12.4:", when="@4.2: +cuda")
+    depends_on("hip@6.3:", when="+rocm")
+    depends_on("rocprim", when="+rocm")
+    depends_on("hipcub", when="@4.2.5: +rocm")
     conflicts("+cuda", when="+rocm")
 
-    depends_on("llvm+clang+cuda", when="+cuda +cuda_clang")
+    depends_on("llvm@19: +clang", when="+cuda_clang")
+    # Clang 19 needs CUDA 12.4 or later to build Arcane, and CMake calls the
+    # fatbinary of CUDA with an option removed in CUDA 13
+    depends_on("cuda@12.4:12", when="+cuda_clang")
+
+    # The samples are compiled by the user, outside of Spack
+    filter_compiler_wrappers("ArcaneCompilerConfig.cmake", relative_root="samples")
 
     def build_required(self):
         to_cmake = {
@@ -159,15 +184,30 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
             "hwloc": "HWLoc",
             "papi": "Papi",
             "hypre": "Hypre",
-            "trilinos": "Trilinos",
+            "trilinos": "TrilinosAleph",
+            "petsc": "PETSc",
             "dotnet_wrapper": ["SWIG", "CoreClrEmbed"],
         }
-        return ";".join(
-            map(
-                lambda v: v[1] if not isinstance(v[1], list) else ";".join(v[1]),
-                filter(lambda v: "+{}".format(v[0]) in self.spec, to_cmake.items()),
-            )
-        )
+        required = [
+            v if isinstance(v, str) else ";".join(v)
+            for k, v in to_cmake.items()
+            if self.spec.satisfies("+" + k)
+        ]
+        # The tests of Arcane 4.2 need Neo
+        if self.spec.satisfies("@4.2: +build_tests"):
+            required.append("Neo")
+        return ";".join(required)
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("+rocm"):
+            # Arcane includes these header-only libraries without looking for
+            # them. CMake reads HIPFLAGS, where the hip package also puts its
+            # own flags.
+            hip_deps = ["rocprim"]
+            if self.spec.satisfies("@4.2.5:"):
+                hip_deps.append("hipcub")
+            for dep in hip_deps:
+                env.append_flags("HIPFLAGS", f"-I{self.spec[dep].prefix.include}")
 
     def cmake_args(self):
         args = [
@@ -214,7 +254,7 @@ class ArcaneFramework(CMakePackage, CudaPackage, ROCmPackage):
                 )
 
             cuda_arch = self.spec.variants["cuda_arch"].value
-            if cuda_arch:
+            if not self.spec.satisfies("cuda_arch=none"):
                 args.append(self.define("CMAKE_CUDA_ARCHITECTURES", ";".join(cuda_arch)))
 
         return args

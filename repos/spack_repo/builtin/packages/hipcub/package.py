@@ -26,6 +26,8 @@ class Hipcub(ROCmLibrary, CMakePackage, CudaPackage, ROCmPackage):
         ("7.2.3", "https://github.com/ROCm/rocm-libraries/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
+    version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
     version("7.14.0", sha256="7bd30a64e1ac823861db07d9fe115256a16f02c527de49a6ecbdbbcb4018c0d8")
     version("7.13.0", sha256="ae19ac6c8a86d0e1685d937409390506fa0f80f3cb82ea3e3b76071898c25771")
     version("7.2.3", sha256="300cc50720d40bad7c7ed1f6d67e8c5ebecaba62c07a6ea1cc5813c0ea2e41b5")
@@ -107,13 +109,14 @@ class Hipcub(ROCmLibrary, CMakePackage, CudaPackage, ROCmPackage):
         "7.2.3",
         "7.13.0",
         "7.14.0",
+        "10.0.0",
+        "10.1.0",
     ]:
         depends_on(f"rocm-cmake@{ver}:", type="build", when=f"@{ver}")
         depends_on(f"hip@{ver} +cuda", when=f"+cuda @{ver}")
-        for tgt in itertools.chain(["auto"], amdgpu_targets):
-            depends_on(
-                f"rocprim@{ver} amdgpu_target={tgt}", when=f"@{ver} +rocm amdgpu_target={tgt}"
-            )
+        depends_on(f"rocprim@{ver}", when=f"@{ver} +rocm")
+    for tgt in itertools.chain(["auto"], amdgpu_targets):
+        depends_on(f"rocprim amdgpu_target={tgt}", when=f"+rocm amdgpu_target={tgt}")
 
     # fix hardcoded search in /opt/rocm and broken config mode search
     patch("find-hip-cuda-rocm-5.3.patch", when="@5.7 +cuda")
@@ -126,7 +129,7 @@ class Hipcub(ROCmLibrary, CMakePackage, CudaPackage, ROCmPackage):
             return "."
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        if self.spec.satisfies("+rocm"):
+        if self.spec.satisfies("@:6.3 +rocm"):
             env.set("CXX", self.spec["hip"].hipcc)
         if self.spec.satisfies("+asan"):
             self.asan_on(env)
@@ -142,7 +145,11 @@ class Hipcub(ROCmLibrary, CMakePackage, CudaPackage, ROCmPackage):
             args.append(self.define("CMAKE_MODULE_PATH", self.spec["hip"].prefix.lib.cmake.hip))
         if self.spec.satisfies("@:6.3.1"):
             args.append(self.define("BUILD_FILE_REORG_BACKWARD_COMPATIBILITY", True))
-        if "auto" not in self.spec.variants["amdgpu_target"]:
+        if self.spec.satisfies("@6.4: +rocm"):
+            args.append(self.define("USE_HIPCXX", True))
+            if "auto" not in self.spec.variants["amdgpu_target"]:
+                args.append(self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"))
+        elif "auto" not in self.spec.variants["amdgpu_target"]:
             args.append(self.define_from_variant("GPU_TARGETS", "amdgpu_target"))
 
         return args

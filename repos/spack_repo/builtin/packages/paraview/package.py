@@ -64,12 +64,9 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
     license("Apache-2.0")
 
     version("master", branch="master", submodules=True)
-    version("6.2.0-RC1", sha256="d459f4fc0a8203887d6c4c9f4f507753aa0db3c116f52e177a7f7487336ac67f")
-    version(
-        "6.1.1",
-        sha256="43671df11e1629cf9079815bfdfa9f22063a90cd1baed694072f80622f5ad92f",
-        preferred=True,
-    )
+    version("6.2.1", sha256="54b59a88d5e687945405dbcf31e2709a8470e63a6b6dfc705f1a47ca608d43c4")
+    version("6.2.0", sha256="373afd566ef5f6c650c3acf4a5d4f43ad75975537f7fe225cb53ed20fe41cd20")
+    version("6.1.1", sha256="43671df11e1629cf9079815bfdfa9f22063a90cd1baed694072f80622f5ad92f")
     version("6.1.0", sha256="4e9d882874b2a161f3338a6644a5d8bc63748f0d7846f4690701b86a8a821dfc")
     version("6.0.1", sha256="5e56ac7af5e925b3cfd3fab82470933cbabc7e8fda87e14af64f995d6064eb06")
     version("5.13.3", sha256="3bd31bb56e07aa2af2a379895745bbc430c565518a363d935f2efc35b076df09")
@@ -555,6 +552,10 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
         if spec.satisfies("^[virtuals=gl] egl"):
             cmake_args.append("-DVTK_OPENGL_HAS_EGL:BOOL=ON")
 
+        # TODO: Set up Wayland (which allows EGL in a desktop window) correctly.
+        if spec.satisfies("@6.2:"):
+            cmake_args.append("-DVTK_USE_Wayland:BOOL=OFF")
+
         # Disable patched externals
         if spec.satisfies("@5.12:"):
             cmake_args.append("-DVTK_MODULE_USE_EXTERNAL_VTK_fast_float:BOOL=OFF")
@@ -677,10 +678,8 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
 
             archs = spec.variants["amdgpu_target"].value
 
-            if archs != "none":
-                arch_str = ",".join(archs)
-                cmake_args.append("-DCMAKE_HIP_ARCHITECTURES=%s" % arch_str)
-            cmake_args.append("-DKokkos_CXX_COMPILER=%s" % spec["hip"].hipcc)
+            if "none" not in archs:
+                cmake_args.append(self.define("CMAKE_HIP_ARCHITECTURES", archs))
 
         if "+catalyst" in spec:
             cmake_args.append("-DVTK_MODULE_ENABLE_ParaView_Catalyst=YES")

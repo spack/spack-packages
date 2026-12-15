@@ -6,6 +6,7 @@ import os
 import pathlib
 import re
 import sys
+import warnings
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
@@ -53,6 +54,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     version("master", branch="master")
     version("develop", branch="develop")
+    version("17.3.0", sha256="8094740da60bf75b675ad556ed00e337c8547be0dc9603893c4894f4abf0396b")
     version("17.2.1", sha256="b1d076c9c474893ddb340f0e2418a2dec50f52edaf134b54e4c01c5c53032eae")
     version(
         "17.2.0",
@@ -208,6 +210,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         description="Build vendored Googletest (uses external Googletest for @17:)",
     )
     variant("kokkos", default=True, description="Compile with Kokkos")
+    variant("krino", default=False, when="@15.1:", description="Compile with Krino")
     variant("minitensor", default=False, description="Compile with MiniTensor")
     variant("muelu", default=True, description="Compile with Muelu")
     variant("nox", default=False, description="Compile with NOX")
@@ -403,6 +406,22 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         conflicts("~nox")
         conflicts("~thyra")
 
+    # Required dependencies of Krino and of the STK subpackages it needs
+    # (STKEmend requires MPI, STKIO requires SEACAS Ioss/Exodus and STKBalance
+    # requires Zoltan, Tpetra and Zoltan2Core), see
+    # packages/krino/cmake/Dependencies.cmake
+    with when("+krino"):
+        conflicts("~mpi")
+        conflicts("~stk")
+        conflicts("~exodus")
+        conflicts("~zoltan")
+        conflicts("~tpetra")
+        conflicts("~intrepid2")
+        conflicts("~boost", when="@:17")
+        conflicts("~sacado", when="@16.2:")
+        conflicts("~rol", when="@17.1:")
+        conflicts("~minitensor", when="@17.2.1:")
+
     # Known requirements from tribits dependencies
     conflicts("~thyra", when="+stratimikos")
     conflicts("+adelus", when="~kokkos")
@@ -417,10 +436,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     conflicts("+rocm~rocm_rdc", when="@:16 +stk")
     conflicts("+rocm~rocm_rdc", when="@17: +stk ^hip@:6.2")
-    # rocm@7 conflicts with cxxstd=20 per https://github.com/llvm/llvm-project/issues/184856
-    # this conflict can be updated once https://github.com/llvm/llvm-project/pull/184894
-    # makes it into hip
-    conflicts("cxxstd=20", when="+rocm ^hip@7:")
+    # https://github.com/llvm/llvm-project/issues/184856, fixed in ROCm 7.13
+    conflicts("cxxstd=20", when="+rocm ^hip@7:7.2")
 
     # TRIbits dependencies only relied on by testing are invoked regardless,
     # whether +test or ~test. see https://github.com/TriBITSPub/TriBITS/issues/56
@@ -525,7 +542,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("kokkos+hip_relocatable_device_code", when="+rocm_rdc")
         depends_on("kokkos-kernels+cusparse", when="+cusparse")
         depends_on("kokkos~complex_align")
-        depends_on("kokkos@=5.2.1", when="@master:")
+        depends_on("kokkos@=5.2.2", when="@master:")
+        depends_on("kokkos@=5.2.2", when="@17.3.0")
         depends_on("kokkos@=5.2.1", when="@17.2.1")
         depends_on("kokkos@=5.2.1", when="@17.2.0")
         depends_on("kokkos@=5.1.1", when="@17.1.2")
@@ -539,7 +557,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("kokkos@=4.3.01", when="@16.0")
         depends_on("kokkos@=4.2.01", when="@15.1:15")
         depends_on("kokkos@=4.1.00", when="@14.4:15.0")
-        depends_on("kokkos-kernels@=5.2.1", when="@master:")
+        depends_on("kokkos-kernels@=5.2.2", when="@master:")
+        depends_on("kokkos-kernels@=5.2.2", when="@17.3.0")
         depends_on("kokkos-kernels@=5.2.1", when="@17.2.1")
         depends_on("kokkos-kernels@=5.2.1", when="@17.2.0")
         depends_on("kokkos-kernels@=5.1.1", when="@17.1.2")
@@ -598,6 +617,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("suite-sparse@:7.3.1", when="+suite-sparse")
     depends_on("superlu-dist", when="+superlu-dist")
     depends_on("swig", when="@:14 +python")
+    # Needed by the krino executable to read its YAML input files
+    depends_on("yaml-cpp", when="+krino")
     depends_on("zlib-api", when="+zoltan")
 
     # Trilinos' Tribits config system is limited which makes it very tricky to
@@ -650,7 +671,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         "0001-use-the-gcnArchName-inplace-of-gcnArch-as-gcnArch-is.patch",
         when="@15.0.0 ^hip@6.0 +rocm",
     )
-    patch("cstdint_gcc13.patch", when="@13.4.0:13.4.1 %gcc@13.0.0:")
+    patch("cstdint_gcc13.patch", when="@13.0.0:13.4.1 %gcc@13.0.0:")
 
     # Allow building with +teko gotype=long
     patch(
@@ -760,10 +781,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
 
     @property
     def kokkos_cxx(self) -> str:
-        if self.spec.satisfies("+wrapper"):
-            return self["kokkos-nvcc-wrapper"].kokkos_cxx
-        # Assumes build-time globals have been set already
-        return spack_cxx
+        warnings.warn("Trilinos.kokkos_cxx is deprecated. Use Kokkos.kokkos_cxx instead.")
+        return self["kokkos"].kokkos_cxx
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         spec = self.spec
@@ -868,12 +887,15 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
         else:
             options.append(define_trilinos_enable("TESTS", False))
             if "+stk" in spec:
-                options.append(define_trilinos_enable("STKUnit_test_utils", False))
+                # Krino 17.1.0-17.1.1 requires STKUnit_test_utils (which requires
+                # STKNGP_TEST) as a library dependency
+                if not spec.satisfies("@17.1.0:17.1.1 +krino"):
+                    options.append(define_trilinos_enable("STKUnit_test_utils", False))
+                    options.append(define_trilinos_enable("STKNGP_TEST", False))
                 options.append(define_trilinos_enable("STKUnit_tests", False))
                 options.append(define_trilinos_enable("STKDoc_tests", False))
                 options.append(define_trilinos_enable("STKIntegration_tests", False))
                 options.append(define_trilinos_enable("STKPerformance_tests", False))
-                options.append(define_trilinos_enable("STKNGP_TEST", False))
 
         if spec.version >= Version("13"):
             options.append(define_from_variant("CMAKE_CXX_STANDARD", "cxxstd"))
@@ -910,6 +932,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
                 define_trilinos_enable("Intrepid2"),
                 define_trilinos_enable("Isorropia"),
                 define_trilinos_enable("Kokkos"),
+                define_trilinos_enable("Krino"),
                 define_trilinos_enable("MiniTensor"),
                 define_trilinos_enable("Mesquite"),
                 define_trilinos_enable("ML"),
@@ -1070,6 +1093,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
             ("Netcdf", "netcdf-c"),
             ("SCALAPACK", "scalapack"),
             ("Zlib", "zlib-api"),
+            # yaml-cpp is only a dependency with +krino (it also changes Teuchos' YAML parsing)
+            ("yamlcpp", "yaml-cpp"),
         ]
         if spec.satisfies("@12.12.1:"):
             tpl_dep_map.append(("Pnetcdf", "parallel-netcdf"))
@@ -1084,6 +1109,13 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
             options.append(define_tpl_enable("Kokkos"))
         if spec.satisfies("@15.1: +kokkos"):
             options.append(define_tpl_enable("KokkosKernels", True))
+        if spec.satisfies("@14.4.0: +kokkos +cuda ~wrapper"):
+            # kokkos_launch_compiler sends C++ commands that use Kokkos to the compiler Kokkos
+            # was built with, so that a regular C++ compiler can stay CMAKE_CXX_COMPILER while
+            # Kokkos code goes to nvcc_wrapper. With ~wrapper, clang compiles CUDA itself and
+            # gets the CUDA flags from the Kokkos target, so keep CMAKE_CXX_COMPILER (the MPI or
+            # Spack compiler wrapper, whose flags the redirect would drop).
+            options.append(define("Kokkos_LAUNCH_COMPILER", False))
 
         # MPI settings
         options.append(define_tpl_enable("MPI"))
@@ -1224,13 +1256,9 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
                 )
                 if "+tpetra" in spec:
                     options.append(define("Tpetra_INST_HIP", True))
-                amdgpu_arch_map = Kokkos.amdgpu_arch_map
                 for amd_target in spec.variants["amdgpu_target"].value:
-                    try:
-                        arch = amdgpu_arch_map[amd_target][0]
-                    except KeyError:
-                        pass
-                    else:
+                    arch = Kokkos.get_amd_arch_name(amd_target, spec["kokkos"])
+                    if arch:
                         options.append(define("Kokkos_ARCH_" + arch.upper(), True))
 
         # ################# System-specific ######################

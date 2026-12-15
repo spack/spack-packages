@@ -33,6 +33,12 @@ class Umpire(CachedCMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop", submodules=False)
     version(
+        "2026.07.2",
+        tag="v2026.07.2",
+        commit="356dd9cf245360c07f9a09fbe39a9f3c83e77f0c",
+        submodules=False,
+    )
+    version(
         "2026.07.1",
         tag="v2026.07.1",
         commit="5639f6c1fd4ca1fed7f0f1f48dcbbfbd00899484",
@@ -248,31 +254,16 @@ class Umpire(CachedCMakePackage, CudaPackage, ROCmPackage):
     variant("examples", default=False, description="Build Umpire Examples")
     variant(
         "cxxstd",
-        default="11",
-        values=("11", "14", "17", "20", "23"),
-        when="@:6.0.0",
-        description="C++ standard to build with",
-    )
-    variant(
-        "cxxstd",
-        default="14",
-        values=("14", "17", "20", "23"),
-        when="@2022.03.0:2025.03.1",
-        description="C++ standard to build with",
-    )
-    variant(
-        "cxxstd",
-        default="17",
-        values=("17", "20", "23"),
-        when="@2025.09.0:2025.12.0",
-        description="C++ standard to build with",
-    )
-    variant(
-        "cxxstd",
         default="20",
-        values=("20", "23"),
-        when="@2026.07:",
         description="C++ standard to build with",
+        values=(
+            conditional("11", when="@:6.0.0"),
+            conditional("14", when="@:2025.03.1"),
+            conditional("17", when="@:2025.12.0"),
+            "20",
+            "23",
+        ),
+        multi=False,
     )
     variant(
         "tests",
@@ -319,7 +310,8 @@ class Umpire(CachedCMakePackage, CudaPackage, ROCmPackage):
     depends_on("camp+openmp", when="+openmp")
     depends_on("camp~cuda", when="~cuda")
     depends_on("camp~rocm", when="~rocm")
-    depends_on("camp@2026.07.1:", when="@2026.07:")
+    depends_on("camp@2026.07.2:", when="@2026.07.2:")
+    depends_on("camp@2026.07.1", when="@2026.07.0:2026.07.1")
     depends_on("camp@2025.12", when="@2025.12")
     depends_on("camp@2025.09", when="@2025.09")
     depends_on("camp@2025.03", when="@2025.03")

@@ -10,8 +10,15 @@ spack:
       - target=x86_64_v3
       - ~cuda
       - ~rocm
+    c:
       prefer:
-        - "%gcc"
+      - gcc
+    cxx:
+      prefer:
+      - gcc
+    fortran:
+      prefer:
+      - gcc
   concretizer:
     unify: true
     reuse: false
@@ -50,6 +57,8 @@ spack:
   - py-mypy
   - py-black
   - py-flake8
+  - py-ruff
+  - py-ty
     # cli dev tools
   - ripgrep
   - gh
@@ -70,7 +79,6 @@ spack:
     # ensure we can use a jobserver build and do this fast
   - gmake
   - ninja   # should be @kitware, can't be because of meson requirement
-  - openssl certs=system     # must be this, system external does not work
   - libtree
   - patchelf
   - sed
@@ -85,15 +93,9 @@ spack:
   - meson
   # spack developer tools
   # style
-  - "py-mypy@0.900: ^py-mypy-extensions@:1.0"
   - py-pytest@9.0.3
   - py-ruff@0.15.0
   - py-ty@0.0.20
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image: ghcr.io/spack/x86_64_v3-linux-gnu:2024-12-12
 
   cdash:
     build-group: Developer Tools x86_64_v3-linux-gnu

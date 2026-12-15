@@ -23,6 +23,26 @@ from spack.package import *
 #  - package key must be in the form '{os}-{arch}' where 'os' is in the
 #    format returned by platform.system() and 'arch' by platform.machine()
 _versions = {
+    "26.11": {
+        "Linux-aarch64": (
+            "38fe118866cab2aaf405ade6e3eae6cd1e5b0c8b78285ffc78849c0c7303ac51",
+            "https://developer.download.nvidia.com/hpc-sdk/26.11/nvhpc_2026_2611_Linux_aarch64_cuda_multi.tar.gz",
+        ),
+        "Linux-x86_64": (
+            "2fd72e4f60bbf2e4a6da0fa00e2e2ed4e32feca825280f3e6bfba3073465b062",
+            "https://developer.download.nvidia.com/hpc-sdk/26.11/nvhpc_2026_2611_Linux_x86_64_cuda_multi.tar.gz",
+        ),
+    },
+    "26.9": {
+        "Linux-aarch64": (
+            "f4ef231f4bb3f4709e1e0ac6c547cbbd8893bfd9297aa4639a57f63f9f7e22a3",
+            "https://developer.download.nvidia.com/hpc-sdk/26.9/nvhpc_2026_269_Linux_aarch64_cuda_multi.tar.gz",
+        ),
+        "Linux-x86_64": (
+            "d77c7a8f0798a53c10a5c9bea5c5ce8100502059eef93fa13b557c40c10e3129",
+            "https://developer.download.nvidia.com/hpc-sdk/26.9/nvhpc_2026_269_Linux_x86_64_cuda_multi.tar.gz",
+        ),
+    },
     "26.5": {
         "Linux-aarch64": (
             "470e0deed377286ecb7a9b6d213d6750834c648091e1d11f702a5c1b733687da",
@@ -530,6 +550,8 @@ class Nvhpc(Package, CompilerPackage):
         if pkg:
             version(ver, sha256=pkg[0], url=pkg[1])
 
+    depends_on("findutils", type="build")
+    depends_on("util-linux", type="build")
     depends_on("gcc languages=c,c++,fortran", type="run")
 
     variant("blas", default=True, description="Enable BLAS")

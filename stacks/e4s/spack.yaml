@@ -45,6 +45,10 @@ spack:
       - target=x86_64_v3
     libunwind:
       variants: +pic +xz
+    llvm:
+      require:
+      - ~cuda
+      - target=x86_64_v3
     openblas:
       variants: threads=openmp
     rccl:
@@ -80,8 +84,8 @@ spack:
     paraview:
       # Don't build GUI support or GLX rendering for HPC/container deployments
       require:
-      - +examples
-      - "~qt ^[virtuals=gl] osmesa" # Headless
+      - "@5 +examples"
+      - "~qt %[virtuals=gl] osmesa" # Headless
       - target=x86_64_v3
     boost:
       require:
@@ -113,6 +117,7 @@ spack:
     - kokkos
     - kokkos-kernels
     - kokkos-fft device_backend=cufft
+    - kokkos-tools
     - legion
     - libceed
     - libpressio +bitgrooming +bzip2 +fpzip +hdf5 +libdistributed +lua +openmp +python +sz +sz3 +unix +zfp +json +remote +netcdf +cusz +mgard ^cusz
@@ -191,9 +196,10 @@ spack:
   - kokkos +openmp
   - kokkos-kernels +openmp
   - kokkos-fft host_backend=fftw-openmp
+  - kokkos-tools
   - laghos
-  - lammps +amoeba +asphere +bocs +body +bpm +brownian +cg-dna +cg-spica +class2 +colloid +colvars +compress +coreshell +dielectric +diffraction +dipole +dpd-basic +dpd-meso +dpd-react +dpd-smooth +drude +eff +electrode +extra-compute +extra-dump +extra-fix +extra-molecule +extra-pair +fep +granular +interlayer +kspace +lepton +machdyn +manybody +mc +meam +mesont +misc +ml-iap +ml-pod +ml-snap +mofff +molecule +openmp-package +opt +orient +peri +phonon +plugin +poems +qeq +reaction +reaxff +replica +rigid +shock +sph +spin +srd +tally +uef +voronoi +yaff
-  - lbann
+  - lammps +amoeba +asphere +bocs +body +bpm +brownian +cg-dna +cg-spica +class2 +colloid +colvars +compress +coreshell +dielectric +diffraction +dipole +dpd-basic +dpd-meso +dpd-react +dpd-smooth +drude +eff +electrode +extra-compute +extra-dump +extra-fix +extra-molecule +extra-pair +fep +granular +interlayer +kspace +lepton +machdyn +manybody +mc +meam +mesont +misc +ml-iap +ml-pod +ml-snap +mofff +molecule +openmp-package +opt +orient +peri +phonon +plugin +qeq +reaction +reaxff +replica +rigid +shock +sph +spin +srd +tally +uef +voronoi +yaff
+  - lbann ~pfe  # +pfe: py-protobuf@:4.21 conflicts with %gcc@14:
   - legion
   - libceed
   - libnrm
@@ -239,7 +245,6 @@ spack:
   - qthreads scheduler=distrib
   - quantum-espresso
   - raja
-  - rempi
   - scr
   - slate ~cuda
   - slepc
@@ -392,6 +397,7 @@ spack:
     - hpx
     - hypre
     - kokkos
+    - kokkos-tools
     - lammps
     - legion
     - libceed
@@ -438,11 +444,6 @@ spack:
           prefer:
           - +rocm amdgpu_target=gfx90a ~cuda
           - ~superlu-dist
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image: ghcr.io/spack/spack/ubuntu22.04-runner-amd64-gcc-11.4:2024.03.01
 
   cdash:
     build-group: E4S

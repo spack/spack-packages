@@ -24,6 +24,10 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     tags = ["e4s"]
 
     version("main", branch="main")
+    version("3.26.2", sha256="991dfb273ffa2c31d0730c5066ef1a733ffb6bd8c865474ca8bf107caf1d34ca")
+    version("3.26.1", sha256="a4dc46c1b4403545ac2274741ce10801366c4a9a7b2683b678d18f6663b93496")
+    version("3.26.0", sha256="f5230023e6e22ee607802a13c82bc25f3d81e71654ad386a5b9bdff17fed93df")
+    version("3.25.6", sha256="00ac91c7ae96eae6a39d7380c7e869c1c7ddbc0c64a23a0b5fd3442227c7cdb9")
     version("3.25.5", sha256="6d61c472db39006d261542d1a42f1fa6c52d6e89f9e77041386189aa8c24b490")
     version("3.25.4", sha256="12c990fb39a5764ac8311211d09c01ed80fb983136c75bf7b558312b2509dbbd")
     version("3.25.3", sha256="95ce60df2c7f9c5044d6a544c41e996a512557f91df1a60bdb690b332904ebb5")
@@ -131,6 +135,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     # Mumps is disabled by default, because it depends on Scalapack
     # which is not portable to all HPC systems
     variant("mumps", default=False, description="Activates support for MUMPS (only parallel)")
+    variant("superlu", default=False, description="Activates support for SuperLU (sequential)")
     variant(
         "superlu-dist",
         default=False,
@@ -148,6 +153,13 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         default="C",
         values=("C", "C++"),
         description="Specify C (recommended) or C++ to compile PETSc",
+        multi=False,
+    )
+    variant(
+        "cxxstd",
+        default="auto",
+        values=("auto", "11", "14", "17", "20"),
+        description="Specify the C++ dialect to use (auto: let PETSc choose)",
         multi=False,
     )
     variant("fftw", default=False, description="Activates support for FFTW (only parallel)")
@@ -195,9 +207,6 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     variant("hwloc", default=False, description="Activates support for hwloc")
     variant("kokkos", default=False, description="Activates support for kokkos and kokkos-kernels")
     variant("fortran", default=True, description="Activates fortran support")
-    # Install-time footprint is dominated by ~8 k tutorial/example files.
-    # Give packagers a switch to trim them away (‘spack install petsc ~examples’)
-    # while preserving current behaviour by default.
     variant("examples", default=True, description="Install test and tutorial example sources")
     variant(
         "fortran-bindings", default=True, when="+fortran", description="Activates fortran bindings"
@@ -233,10 +242,11 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     patch("petsc_modifiable_lvalue.patch", when="@3.21.6:3.22.4+cuda")
 
     # fixes build with: +complex ^cuda@13.3. Upstream fix: petsc!9532.
+    # Included in petsc since 3.25.5, so this only patches versions up to 3.25.4.
     patch(
         "https://gitlab.com/petsc/petsc/-/commit/c0f7467a2261011568d510ece23f14cad8dcaaa4.diff",
         sha256="e91c9b9323f22fe8988f5707eb262290e850b81262cf41557dc552848313a6b8",
-        when="@3.16:3.25.5 +cuda +complex ^cuda@13.3:",
+        when="@3.16:3.25.4 +cuda +complex ^cuda@13.3:",
     )
 
     # These require +mpi
@@ -255,6 +265,8 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     conflicts("+p4est", when="~mpi", msg=mpi_msg)
     conflicts("+ptscotch", when="~mpi", msg=mpi_msg)
     conflicts("+superlu-dist", when="~mpi", msg=mpi_msg)
+    # SuperLU has no 64-bit integer support - use superlu-dist instead
+    conflicts("+superlu", when="+int64")
     conflicts("+kokkos", when="~mpi", msg=mpi_msg)
     conflicts("^openmpi~cuda", when="+cuda")  # +cuda requires CUDA enabled OpenMPI
 
@@ -307,6 +319,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         depends_on("python@2.6:2.8,3.4:")
         depends_on("python@3.4:", when="@3.18:")
         depends_on("python@:3.12", when="@:3.21")  # import xdrlib
+        depends_on("findutils", when="@3.24: +fortran-bindings")
 
     # Other dependencies
     # petsc-3.8+ uses default (float) metis with any (petsc) precision
@@ -350,6 +363,10 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     depends_on("hypre@2.21:", when="@3.20:3.21+hypre")
     depends_on("hypre@2.31:", when="@3.22:+hypre")
     depends_on("hypre@develop", when="@main+hypre")
+    # hypre@3: requires umpire for +cuda/+rocm - petsc has to link it as well
+    depends_on("umpire", when="@3.24:+hypre ^hypre+umpire")
+
+    depends_on("superlu@5.2.1:", when="+superlu")
 
     depends_on("superlu-dist@6.1:~int64", when="@3.13.0:+superlu-dist+mpi~int64")
     depends_on("superlu-dist@6.1:+int64", when="@3.13.0:+superlu-dist+mpi+int64")
@@ -384,10 +401,16 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     depends_on("libyaml", when="+libyaml")
     depends_on("hwloc", when="+hwloc")
     depends_on("kokkos", when="+kokkos")
+    depends_on("kokkos+pic", when="+kokkos+shared")
     depends_on("kokkos~complex_align", when="+kokkos+complex")
     depends_on("kokkos-kernels", when="+kokkos")
     conflicts("kokkos@4.5:", when="@:3.22 +kokkos")
     conflicts("kokkos-kernels@4.5:", when="@:3.22 +kokkos")
+    conflicts(
+        "~openmp",
+        when="+kokkos ^kokkos+openmp",
+        msg="+kokkos with ^kokkos+openmp requires +openmp",
+    )
     for cuda_arch in CudaPackage.cuda_arch_values:
         depends_on(
             "kokkos+cuda+cuda_lambda cuda_arch=%s" % cuda_arch,
@@ -492,6 +515,12 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         lapack_blas = spec["lapack"].libs + spec["blas"].libs
         options.extend(["--with-blas-lapack-lib=%s" % lapack_blas.joined()])
 
+        # Avoid configure's runtime test for 64-bit BLAS indices (unreliable, e.g. with +cuda)
+        blas_lapack = (spec["blas"], spec["lapack"])
+        if all("ilp64" in s.variants for s in blas_lapack):
+            ilp64 = any(s.satisfies("+ilp64") for s in blas_lapack)
+            options.append(f"--known-64-bit-blas-indices={int(ilp64)}")
+
         if "+batch" in spec:
             options.append("--with-batch=1")
         if "+knl" in spec:
@@ -518,6 +547,14 @@ class Petsc(Package, CudaPackage, ROCmPackage):
 
         if spec.satisfies("@:3.22 ^cuda@12.8:"):
             options.append("CUDAPPFLAGS=-Wno-deprecated-gpu-targets")
+
+        if not spec.satisfies("cxxstd=auto"):
+            cxxstd = spec.variants["cxxstd"].value
+            options.append("--with-cxx-dialect=%s" % cxxstd)
+            if spec.satisfies("+cuda"):
+                options.append("--with-cuda-dialect=%s" % cxxstd)
+            if spec.satisfies("+rocm"):
+                options.append("--with-hip-dialect=%s" % cxxstd)
 
         if spec.satisfies("clanguage=C++"):
             options.append("--with-clanguage=C++")
@@ -546,9 +583,11 @@ class Petsc(Package, CudaPackage, ROCmPackage):
             ("hip", "hip", True, False),
             "metis",
             "hypre",
+            "umpire",
             "parmetis",
             ("kokkos", "kokkos", False, False),
             ("kokkos-kernels", "kokkos-kernels", False, False),
+            "superlu",
             ("superlu-dist", "superlu_dist", True, True),
             ("scotch", "ptscotch", True, True),
             (
@@ -652,13 +691,16 @@ class Petsc(Package, CudaPackage, ROCmPackage):
                 hip_inc += spec[pkg].headers.include_flags + " "
             for pkg in hip_lpkgs:
                 hip_lib += spec[pkg].libs.joined() + " "
+            if spec.satisfies("%gcc"):
+                # silence hipcc warnings from the gcc toolchain flags hip injects
+                hip_inc += "-w "
             options.append("HIPPPFLAGS=%s" % hip_inc)
             options.append("--with-hip-lib=%s -L%s -lamdhip64" % (hip_lib, spec["hip"].prefix.lib))
         else:
             options.append("--with-hipc=0")
 
         if "superlu-dist" in spec:
-            if spec.satisfies("@3.10.3:3.15"):
+            if spec.satisfies("@3.10.3:3.15 cxxstd=auto"):
                 options.append("--with-cxx-dialect=C++11")
             if spec["superlu-dist"].satisfies("+rocm"):
                 # Suppress HIP header warning message, otherwise the PETSc
