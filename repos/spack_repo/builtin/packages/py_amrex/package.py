@@ -14,7 +14,7 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
     """AMReX Python Bindings with pybind11"""
 
     homepage = "https://amrex-codes.github.io/amrex/"
-    url = "https://github.com/AMReX-Codes/pyamrex/archive/refs/tags/26.11.tar.gz"
+    url = "https://github.com/AMReX-Codes/pyamrex/archive/refs/tags/26.12.tar.gz"
     git = "https://github.com/AMReX-Codes/pyamrex.git"
 
     maintainers("ax3l", "EZoni", "atmyers", "WeiqunZhang")
@@ -24,6 +24,7 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
     license("BSD-3-Clause-LBNL")
 
     version("develop", branch="development")
+    version("26.12", sha256="cefd8c83df09507e3cfb880a3e3fe5b4a84f906c1145b70f9eb1340b8de0a5bd")
     version("26.11", sha256="e018ce8ac9750f6c0aa0140b82c9cba21b88868c392e84660d786864cf66a273")
     version("26.10", sha256="47a2aed5522d0925d2ec4c7576945a35e974d1b8d3c84575a9548da747d23cf5")
     version("26.09", sha256="4d4e7fad1f7df16c45e2fdaeda368b60df0c289a6aa023793892c529a6478641")
@@ -41,6 +42,7 @@ class PyAmrex(CMakePackage, PythonExtension, CudaPackage, ROCmPackage):
 
     for v in [
         "develop",
+        "26.12",
         "26.11",
         "26.10",
         "26.09",
