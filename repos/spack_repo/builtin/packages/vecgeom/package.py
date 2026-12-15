@@ -168,7 +168,7 @@ class Vecgeom(CMakePackage, CudaPackage):
             device_backend = "OFF"
             if "+cuda" in spec:
                 device_backend = "CUDA"
-            self.define("VECGEOM_DEVICE_BACKEND", device_backend)
+            args.append(define("VECGEOM_DEVICE_BACKEND", device_backend))
         else:
             # Deprecated and ignored in v2.3
             args.extend(
