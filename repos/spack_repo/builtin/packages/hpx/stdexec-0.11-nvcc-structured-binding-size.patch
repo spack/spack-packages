@@ -1,0 +1,13 @@
+diff --git a/include/stdexec/__detail/__structured_binding_size.hpp b/include/stdexec/__detail/__structured_binding_size.hpp
+index fb464b4e..a6a3db31 100644
+--- a/include/stdexec/__detail/__structured_binding_size.hpp
++++ b/include/stdexec/__detail/__structured_binding_size.hpp
+@@ -49,7 +49,7 @@ namespace STDEXEC
+   template <class _Ty>
+   inline constexpr int __structured_binding_size_v = -1;
+ 
+-#  if STDEXEC_HAS_BUILTIN(__builtin_structured_binding_size)
++#  if STDEXEC_HAS_BUILTIN(__builtin_structured_binding_size) && !defined(__NVCC__)
+   template <class _Ty>
+     requires(__builtin_structured_binding_size(_Ty) >= 0U)
+   inline constexpr int __structured_binding_size_v<_Ty> = __builtin_structured_binding_size(_Ty);
