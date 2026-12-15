@@ -728,7 +728,8 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
             if not spec["hip"].external:
                 if spec.satisfies("@:2.21.0"):
                     env.set(
-                        "TF_ROCM_AMDGPU_TARGETS", ",".join(self.spec.variants["amdgpu_target"].value)
+                        "TF_ROCM_AMDGPU_TARGETS",
+                        ",".join(self.spec.variants["amdgpu_target"].value),
                     )
                 env.set("LLVM_PATH", spec["llvm-amdgpu"].prefix)
 
