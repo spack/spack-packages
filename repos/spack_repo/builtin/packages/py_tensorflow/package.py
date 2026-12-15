@@ -726,9 +726,10 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         if "+rocm" in spec:
             env.set("TF_NEED_ROCM", "1")
             if not spec["hip"].external:
-                env.set(
-                    "TF_ROCM_AMDGPU_TARGETS", ",".join(self.spec.variants["amdgpu_target"].value)
-                )
+                if spec.satisfies("@:2.21.0"):
+                    env.set(
+                        "TF_ROCM_AMDGPU_TARGETS", ",".join(self.spec.variants["amdgpu_target"].value)
+                    )
                 env.set("LLVM_PATH", spec["llvm-amdgpu"].prefix)
 
                 if spec.satisfies("@:2.18"):
@@ -1085,6 +1086,10 @@ toolchain(
                 lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")
                 args.append(f"--host_linkopt=-fuse-ld={lld}")
                 args.append(f"--linkopt=-fuse-ld={lld}")
+                args.append(
+                    "--repo_env=TF_ROCM_AMDGPU_TARGETS="
+                    + ",".join(self.spec.variants["amdgpu_target"].value)
+                )
             else:
                 args.append("--config=rocm")
 
