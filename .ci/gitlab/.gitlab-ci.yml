@@ -191,10 +191,7 @@ force_pipeline_status:
 sign-pkgs:
   stage: sign
   interruptible: false
-  # Only needs dotenv so long as we are pushing public keys.
-  needs:
-    - job: dotenv
-      artifacts: true
+  dependencies: []
   retry:
     max: 2
     when:
@@ -225,7 +222,6 @@ sign-pkgs:
     matrix:
       - SIGN_MIRROR: ["shared", "tutorial"]
   script:
-  # Do signing step
   - - export MIRROR="${PROTECTED_MIRROR_PUSH_DOMAIN}/${CI_COMMIT_REF_NAME}"
     - if [ "${SIGN_MIRROR}" != "shared" ]; then MIRROR="${MIRROR}/${SIGN_MIRROR}"; fi
     - export BUILD_CACHE="${MIRROR}/v3/manifests/spec"
@@ -235,16 +231,6 @@ sign-pkgs:
     # those before failing the job
     - /sign.sh || sign_status=$?
     - aws s3 sync --no-progress --exclude "*" --include "*spec.manifest.json" /tmp/output ${BUILD_CACHE}
-  # Update public keys in build cache
-  # TODO: Do we still need to do this?
-  - - !reference [.clone_spack]
-    - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
-    - |+
-      for keyfile in $( find /tmp/public_keys -type f );
-      do
-        spack gpg trust -y $keyfile
-      done
-    - spack gpg publish --update-index --mirror-url ${MIRROR}
     - exit ${sign_status:-0}
   id_tokens:
     GITLAB_OIDC_TOKEN:
