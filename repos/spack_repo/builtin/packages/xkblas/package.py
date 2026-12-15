@@ -34,7 +34,7 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("hwloc")
-    depends_on("intel-oneapi-mkl", when="+mkl")
+    depends_on("mkl", when="+mkl")
     depends_on("openblas", when="+openblas")
 
     depends_on("cuda@12.9.1:", when="+cuda")
