@@ -14,8 +14,11 @@ class Unibilium(CMakePackage, AutotoolsPackage):
     homepage = "https://github.com/neovim/unibilium/"
     url = "https://github.com/neovim/unibilium/archive/v2.1.2.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("LGPL-3.0-or-later")
 
+    version("2.1.4", sha256="7360907bcf79ba49f6fc4a504767ff86e93ab9018477026fcc70d5ab77e1f2c1")
     version("2.1.2", sha256="370ecb07fbbc20d91d1b350c55f1c806b06bf86797e164081ccc977fc9b3af7a")
     version("2.1.1", sha256="6f0ee21c8605340cfbb458cbd195b4d074e6d16dd0c0e12f2627ca773f3cabf1")
     version("2.1.0", sha256="05bf97e357615e218126f7ac086e7056a23dc013cfac71643b50a18ad390c7d4")

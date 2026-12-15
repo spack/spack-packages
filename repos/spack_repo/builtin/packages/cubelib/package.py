@@ -26,6 +26,7 @@ class Cubelib(AutotoolsPackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    depends_on("findutils", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("zlib-api")
 

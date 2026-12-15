@@ -873,17 +873,17 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
             # Please specify the home path of the Android NDK to use
             env.set("ANDROID_NDK_HOME", spec["android-ndk"].prefix)
-            env.set("ANDROID_NDK_API_LEVEL", spec["android-ndk"].version)
+            env.set("ANDROID_NDK_API_LEVEL", str(spec["android-ndk"].version))
 
             # Please specify the home path of the Android SDK to use
             env.set("ANDROID_SDK_HOME", spec["android-sdk"].prefix)
-            env.set("ANDROID_SDK_API_LEVEL", spec["android-sdk"].version)
+            env.set("ANDROID_SDK_API_LEVEL", str(spec["android-sdk"].version))
 
             # Please specify the Android SDK API level to use
-            env.set("ANDROID_API_LEVEL", spec["android-sdk"].version)
+            env.set("ANDROID_API_LEVEL", str(spec["android-sdk"].version))
 
             # Please specify an Android build tools version to use
-            env.set("ANDROID_BUILD_TOOLS_VERSION", spec["android-sdk"].version)
+            env.set("ANDROID_BUILD_TOOLS_VERSION", str(spec["android-sdk"].version))
         else:
             env.set("TF_SET_ANDROID_WORKSPACE", "0")
 

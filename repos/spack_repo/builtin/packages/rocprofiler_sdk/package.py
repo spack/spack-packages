@@ -193,6 +193,13 @@ class RocprofilerSdk(ROCmLibrary, CMakePackage):
 
     variant("internal-fmt", default=False, description="build internal fmt")
 
+    # rocmcc cannot be used to build otf2 component (otf2's build-backend needs to compile
+    # executables that run during the build). The CMake build can recover in some environments
+    # (e.g., Cray) by automatically assigning an appropriate compiler, but we prefer to
+    # control this at the Spack level by requiring a standard compiler.
+    conflicts("%c=rocmcc", msg="cannot build otf2 component with rocmcc")
+    conflicts("%cxx=rocmcc", msg="cannot build otf2 component with rocmcc")
+
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("findutils", type="build")
