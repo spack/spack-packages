@@ -22,7 +22,7 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     maintainers("williampiat3")
 
     license("CeCILL-C", checked_by="williampiat3")
-    
+
     version("0.6.1", sha256="4258f4ce1e1088ae1b83a810109f7f8b2f1672672ccea7a2e39476d22dbf37e3")
 
     variant("mkl", default=False, description="Build with MKL support")
@@ -44,7 +44,7 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("hip")
         depends_on("rocblas")
         depends_on("hipblas")
-        
+
     conflicts(
         "+mkl",
         when="+openblas",
