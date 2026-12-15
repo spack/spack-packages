@@ -111,14 +111,10 @@ class Cgns(CMakePackage):
         )
 
         if "+mpi" in spec and not is_windows:
-            options.extend(
-                [
-                    "-DCMAKE_C_COMPILER=%s" % spec["mpi"].mpicc,
-                    "-DCMAKE_CXX_COMPILER=%s" % spec["mpi"].mpicxx,
-                ]
-            )
+            # Discover MPI separately so compiler ABI probes use the base compilers.
+            options.append(self.define("MPI_C_COMPILER", spec["mpi"].mpicc))
             if spec.satisfies("+fortran"):
-                options.append(self.define("CMAKE_Fortran_COMPILER", spec["mpi"].mpifc))
+                options.append(self.define("MPI_Fortran_COMPILER", spec["mpi"].mpifc))
 
         if spec.satisfies("+hdf5"):
             options.extend(
