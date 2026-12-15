@@ -25,9 +25,8 @@ class Ulmblas(MakefilePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
-    # the Netlib test programs of the check phase (the library is C++ only);
-    # Spack's compiler wrapper for gfortran needs this declaration
-    depends_on("fortran", type="build")
+    # only for the Netlib test programs of check-package
+    depends_on("fortran", type="test")
 
     # macOS: Apple Silicon only
     conflicts("platform=darwin target=x86_64:")
