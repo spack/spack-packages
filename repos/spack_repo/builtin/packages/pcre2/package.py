@@ -51,6 +51,7 @@ class Pcre2(AutotoolsPackage, CMakePackage):
     build_system("autotools", "cmake", default="autotools")
 
     depends_on("c", type="build")
+    depends_on("diffutils", type="test")
 
     with when("build_system=cmake"):
         depends_on("zlib")
