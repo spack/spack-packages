@@ -75,7 +75,14 @@ class GreenMbpt(CMakePackage, CudaPackage):
 
     @run_after("install")
     def install_ed_solver(self):
-        if not self.spec.satisfies("@1.0.0"):
+        # green-seet-solvers (embedding.exe) has known bugs in green-mbpt
+        # @:1.0.0, so the SEET solvers are intentionally not built for those
+        # versions. Do not re-enable this until the issues are resolved upstream.
+        if self.spec.satisfies("@:1.0.0"):
+            tty.warn(
+                "green-seet-solvers (embedding.exe) has known bugs in "
+                "green-mbpt @:1.0.0; skipping the SEET solver build."
+            )
             return
 
         source_dir = join_path(self.stage.source_path, "green-seet-solvers")
@@ -101,5 +108,7 @@ class GreenMbpt(CMakePackage, CudaPackage):
     def setup_run_environment(self, env):
         # Set environment variable for GreenMbpt
         env.set("GREENMBPT_ROOT", self.prefix)
-        if self.spec.satisfies("@1.0.0"):
+        # SEET solvers are only installed for versions where they are built
+        # (see install_ed_solver); skipped for @:1.0.0 due to embedding bugs.
+        if not self.spec.satisfies("@:1.0.0"):
             env.prepend_path("PATH", join_path(self.prefix, "seet_solvers", "bin"))
