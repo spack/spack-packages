@@ -256,9 +256,10 @@ class Python(Package):
     if sys.platform != "win32":
         depends_on("gmake", type="build")
         depends_on("pkgconfig", type="build")
-        depends_on("gettext +libxml2", when="+libxml2")
+        depends_on("intl")
+        depends_on("gettext +libxml2", when="+libxml2 %intl=gettext")
+        depends_on("gettext ~libxml2", when="~libxml2 %intl=gettext")
         depends_on("iconv", when="~libxml2")
-        depends_on("gettext ~libxml2", when="~libxml2 ^[virtuals=iconv] libiconv")
 
         # Optional dependencies and the minimum versions they require
         # https://docs.python.org/3/using/configure.html#optional-module-requirements

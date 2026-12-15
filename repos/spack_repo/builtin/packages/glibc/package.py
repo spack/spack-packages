@@ -27,6 +27,7 @@ class Glibc(AutotoolsPackage, GNUMirrorPackage):
 
     provides("libc")
     provides("iconv")
+    provides("intl")
 
     version("master", branch="master")
     version("2.43", sha256="e1e622cbd635019090fa23260e5d9ec219b12f97ae7ae02f033d4ae42cf2c004")

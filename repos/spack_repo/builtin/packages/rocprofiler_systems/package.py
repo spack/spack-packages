@@ -276,6 +276,8 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
     depends_on("sqlite", when="@7.1:")
     depends_on("tcl", type="build", when="@7.1:")
     depends_on("elfutils")
+    depends_on("intl", when="@6.3:7.1")
+    depends_on("intl", when="@7.14:")
     depends_on("m4")
     depends_on("texinfo")
     depends_on("libunwind", type=("build", "run"))
@@ -474,7 +476,7 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
     def flag_handler(self, name, flags):
         if self.spec.satisfies("@6.3:7.1") or self.spec.satisfies("@7.14:"):
             if name == "ldflags":
-                flags.append("-lintl")
+                flags.extend(self.spec["intl"].libs.ld_flags.split())
         return (flags, None, None)
 
     @classmethod

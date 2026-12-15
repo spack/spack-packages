@@ -52,6 +52,9 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
+    provides("intl", when="platform=darwin")
+    provides("intl", when="platform=freebsd")
+
     depends_on("iconv")
     # Recommended dependencies
     depends_on("ncurses", when="+curses")
@@ -79,6 +82,8 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
     patch("nvhpc-long-width.patch", when="%nvhpc")
 
     def patch(self):
+        filter_file(r"^(SUBDIRS = .*) examples\b", r"\1", "gettext-tools/Makefile.in")
+
         # Apply this only where we know that the system libc is glibc, be very careful:
         if self.spec.satisfies("@:0.21.0 target=ppc64le"):
             for fn in ("gettext-tools/gnulib-lib/cdefs.h", "gettext-tools/libgrep/cdefs.h"):
@@ -124,11 +129,12 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
             "--without-cvs",
         ]
 
-        # The name of the option to include libintl changed in 1.0
-        if spec.satisfies("@1.0:"):
-            config_args.append("--with-included-libintl")
-        else:
-            config_args.append("--with-included-gettext")
+        # glibc provides libintl
+        if not spec.satisfies("%libc=glibc"):
+            if spec.satisfies("@1.0:"):
+                config_args.append("--with-included-libintl")
+            else:
+                config_args.append("--with-included-gettext")
 
         # Until we know why we need them, do not build D or modula2 sources:
         if spec.satisfies("@0.25:"):
@@ -180,6 +186,16 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
             shared=True if not shared_variant else shared_variant.value,
         )
         return libs
+
+    @property
+    def intl_libs(self):
+        shared_variant = self.spec.variants.get("shared")
+        return find_libraries(
+            "libintl",
+            root=self.prefix,
+            recursive=True,
+            shared=True if not shared_variant else shared_variant.value,
+        )
 
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec

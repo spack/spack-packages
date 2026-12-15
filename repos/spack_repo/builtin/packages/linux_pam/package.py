@@ -36,6 +36,7 @@ class LinuxPam(AutotoolsPackage):
     depends_on("libtirpc")
     depends_on("libxcrypt")
     depends_on("xauth", when="+xauth")
+    depends_on("intl", when="+nls")
     depends_on("c", type="build")
 
     with default_args(type="build"):
@@ -51,7 +52,7 @@ class LinuxPam(AutotoolsPackage):
 
     def flag_handler(self, name, flags):
         if name == "ldflags" and self.spec.satisfies("+nls"):
-            flags += ["-lintl"]  # Addresses https://github.com/spack/spack/issues/44637
+            flags.extend(self.spec["intl"].libs.ld_flags.split())
         return (flags, None, None)
 
     def configure_args(self):

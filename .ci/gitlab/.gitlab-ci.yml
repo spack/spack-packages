@@ -111,6 +111,8 @@ default:
     - spack env activate --without-view ${SPACK_CI_PACKAGES_ROOT}/stacks/${SPACK_CI_STACK_NAME}
     - spack repo list
     - spack compiler find
+    # TODO: remove when spack core has a default provider for intl
+    - spack config --scope defaults:base add "packages:all:providers:intl:[glibc,musl,gettext]"
     - spack audit configs
     - spack python ${SPACK_CI_SCRIPTS_ROOT}/common/expand_vars.py
       "${SPACK_CI_CONFIG_ROOT}/${PIPELINE_MIRROR_TEMPLATE}"
