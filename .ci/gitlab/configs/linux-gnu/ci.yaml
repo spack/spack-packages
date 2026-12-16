@@ -1,11 +1,5 @@
 ci:
   pipeline-gen:
-  - copy-job:
-      variables:
-        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 60m"
-  - cleanup-job:
-      variables:
-        SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 60m"
   - noop-job:
       variables:
         SCHEDULER_PARAMETERS: "-q all -n 1 -c 1 -t 2m"
