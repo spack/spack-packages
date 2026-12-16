@@ -56,7 +56,7 @@ class Lfortran(CMakePackage, CompilerPackage):
     depends_on("llvm@11:15", type=("build", "run"), when="@0.19.0+llvm")
     depends_on("llvm@11:16", type=("build", "run"), when="@0.30.0+llvm")
     depends_on("llvm@11:", type=("build", "run"), when="+llvm")
-    depends_on("llvm@11:+lld", type=("build", "run"), when="@0.70.1:+llvm")
+    depends_on("llvm@11:+lld", type=("build", "run"), when="@0.70:+llvm")
     depends_on("zlib-api")
     depends_on("re2c", type="build", when="@main")
     depends_on("bison@:3.4", type="build", when="@main")
