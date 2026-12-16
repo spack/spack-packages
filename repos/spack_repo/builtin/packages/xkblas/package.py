@@ -19,7 +19,7 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     url = "https://gitlab.inria.fr/xkblas/dev/-/archive/v0.6.1/dev-v0.6.1.tar.gz"
     git = "https://gitlab.inria.fr/xkblas/dev.git"
 
-    maintainers("williampiat3")
+    maintainers("williampiat3","jcortial-safran")
 
     license("CeCILL-C", checked_by="williampiat3")
 
