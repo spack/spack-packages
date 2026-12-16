@@ -75,9 +75,14 @@ class DotnetCoreSdk(Package):
 
     variant("telemetry", default=False, description="allow collection of telemetry data")
 
+    # .NET loads ICU at run time on Linux
+    depends_on("icu4c", type="run", when="platform=linux")
+
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         # for apps built with this SDK to find the runtime
         env.set("DOTNET_ROOT", self.prefix)
+        if self.spec.satisfies("^icu4c"):
+            env.prepend_path("LD_LIBRARY_PATH", self.spec["icu4c"].prefix.lib)
         if self.spec.satisfies("platform=windows"):
             env.prepend_path("PATH", self.prefix)
         if self.spec.satisfies("~telemetry"):

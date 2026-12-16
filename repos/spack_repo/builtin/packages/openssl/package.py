@@ -29,16 +29,17 @@ class Openssl(Package):  # Uses Fake Autotools, should subclass Package
 
     license("Apache-2.0")
 
-    version("4.1.0", sha256="50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd")
-    version("4.0.3", sha256="325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9")
-    version("3.6.5", sha256="a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98")
-    # spack bootstrap builds from prebuild dev tools (built on python@3.14.3 ^openssl@3.6.1)
-    # version 3.6.1 can only be deprecated once the dev tools are rebuilt
-    version("3.6.1", sha256="b1bfedcd5b289ff22aee87c9d600f515767ebf45f77168cb6d64f231f518a82e")
-    version("3.5.9", sha256="603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a")
-    version("3.4.8", sha256="9de9ce2f29e584044ae07ab93fc601637be01fdc91d109c5a655ec7419e6022b")
+    version("4.1.1", sha256="cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62")
+    version("4.0.4", sha256="88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2")
+    version("3.5.10", sha256="809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03")
 
     with default_args(deprecated=True):
+        version("4.1.0", sha256="50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd")
+        version("4.0.3", sha256="325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9")
+        version("3.6.5", sha256="a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98")
+        version("3.6.1", sha256="b1bfedcd5b289ff22aee87c9d600f515767ebf45f77168cb6d64f231f518a82e")
+        version("3.5.9", sha256="603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a")
+        version("3.4.8", sha256="9de9ce2f29e584044ae07ab93fc601637be01fdc91d109c5a655ec7419e6022b")
         version("3.6.0", sha256="b6a5f44b7eb69e3fa35dbf15524405b44837a481d43d81daddde3ff21fcbb8e9")
         version("3.5.5", sha256="b28c91532a8b65a1f983b4c28b7488174e4a01008e29ce8e69bd789f28bc2a89")
         version("3.5.4", sha256="967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99")

@@ -87,7 +87,7 @@ class PyWaves(PythonPackage):
         env.set("PREFIX", self.prefix)
         env.set("PKG_NAME", "waves")
         if not self.spec.version.isdevelop():
-            env.set("SETUPTOOLS_SCM_PRETEND_VERSION", self.version)
+            env.set("SETUPTOOLS_SCM_PRETEND_VERSION", str(self.version))
 
     def install(self, spec, prefix):
         if self.spec.satisfies("@0.12.10:"):

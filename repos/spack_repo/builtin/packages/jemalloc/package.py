@@ -14,8 +14,11 @@ class Jemalloc(AutotoolsPackage):
     homepage = "http://jemalloc.net/"
     url = "https://github.com/jemalloc/jemalloc/releases/download/4.0.4/jemalloc-4.0.4.tar.bz2"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version("5.4.0", sha256="200776fac271093e7c2f21edd6d62657ecd2be578d9328633f2a86bfa6ef4f1d")
     version("5.3.1", sha256="3826bc80232f22ed5c4662f3034f799ca316e819103bdc7bb99018a421706f92")
     version("5.3.0", sha256="2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa")
     version("5.2.1", sha256="34330e5ce276099e2e8950d9335db5a875689a4c6a56751ef3b1d8c537f887f6")

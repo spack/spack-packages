@@ -234,14 +234,20 @@ class Plumed(AutotoolsPackage):
         filter_file("-lgslcblas", "", "configure.ac")
 
     def patch(self):
-        # Ensure Spack's wrappers are used to compile the Python interface
+        # Ensure Spack's wrappers are used to compile the Python interface.
+        # On macOS, Python extension modules are linked as bundles and the Python
+        # symbols are resolved at load time by the interpreter (like Python's sysconfig)
+        if self.spec.satisfies("platform=darwin"):
+            ldflags = "-bundle -undefined dynamic_lookup"
+        else:
+            ldflags = "-pthread -shared"
         env = (
-            'CC="{0}" LDSHARED="{0} -pthread -shared" '
-            'CXX="{1}" LDCXXSHARED="{1} -pthread -shared"'.format(spack_cc, spack_cxx)
+            f'CC="{spack_cc}" LDSHARED="{spack_cc} {ldflags}" '
+            f'CXX="{spack_cxx}" LDCXXSHARED="{spack_cxx} {ldflags}"'
         )
         filter_file(
             "plumed_program_name=plumed",
-            "{0} plumed_program_name=plumed".format(env),
+            f"{env} plumed_program_name=plumed",
             "src/lib/Makefile",
             "python/Makefile",
         )

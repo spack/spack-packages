@@ -37,11 +37,6 @@ spack:
         all:
           prefer:
           - rust@1.97.1
-  ci:
-    pipeline-gen:
-    - build-job:
-        variables:
-          CI_GPG_KEY_ROOT: /etc/protected-runner
 
   cdash:
     build-group: Spack Development Tools Darwin
