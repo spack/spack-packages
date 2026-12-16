@@ -41,18 +41,18 @@ class Apptainer(SingularityBase):
     version("1.6.1", sha256="93f6ac63d59ab68ec618b857c38be8faf7e12d857c1129c40e01661fa39ba8b9")
     # https://github.com/apptainer/apptainer/security/advisories/GHSA-8mmh-fcmf-f73r
     version(
-        "1.6.0", 
+        "1.6.0",
         sha256="1d3d1206179fbb2b84b9c0a473a51ffd6fd7826fcfaa76a11a97ef2a209fee98",
         deprecated=True,
     )
     # https://github.com/apptainer/apptainer/security/advisories/GHSA-52rx-ccm8-39xv
     version(
-        "1.5.5", 
+        "1.5.5",
         sha256="d61347c9e554954ae662f40077a163d2af6422e65bbd254797606a8a36cf31c6",
         deprecated=True,
     )
     version(
-        "1.5.4", 
+        "1.5.4",
         sha256="ec1f51e696ba384f90bc7ab2c7a438fee70da98763d001b8f3175d14a91cfcf6",
         deprecated=True,
     )
