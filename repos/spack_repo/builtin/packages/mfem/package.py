@@ -761,7 +761,8 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
         libext = "dylib" if sys.platform == "darwin" else "so"
         for name in fortran_rt_libs.get(os.path.basename(env["FC"]), []):
             libfile = fortran(f"-print-file-name=lib{name}.{libext}", output=str).strip()
-            ef_libs += LibraryList(os.path.abspath(libfile))
+            if os.path.isfile(libfile):
+                ef_libs += LibraryList(os.path.abspath(libfile))
         return ef_libs
 
     examples_src_dir = "examples"
