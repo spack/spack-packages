@@ -112,7 +112,9 @@ class Herwig3(AutotoolsPackage):
     def flag_handler(self, name, flags):
         if name == "fflags":
             flags.append("-std=legacy")
-            # LoopTools has -2147483648, out of range for gfortran without -fdefault-integer-8
+            # LoopTools has -2147483648, out of range for gfortran without -fdefault-integer-8.
+            # Standalone LoopTools always adds -fno-range-check, Herwig's m4/herwig.m4 does not
+            # (reported to herwig@projects.hepforge.org)
             flags.append("-fno-range-check")
             return (flags, None, None)
         return (flags, None, None)
