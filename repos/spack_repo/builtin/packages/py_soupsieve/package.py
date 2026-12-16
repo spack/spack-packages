@@ -18,7 +18,7 @@ class PySoupsieve(PythonPackage):
     # Circular dependency on beautifulsoup4
     skip_modules = ["soupsieve"]
 
-    version("4.1", sha256="ca9abf7126667010d8f6e9b39bfc1bc3b23c8aed9bcb0f54a754dde969bb8aab")
+    version("4.1.5", sha256="ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646")
     with default_args(deprecated=True):
         # https://github.com/facelessuser/soupsieve/security
         version("2.8.4", sha256="e121fd02e975c695e4e9e8774a5ee35d74714b59307868dcc5319ad2d9e3328e")
