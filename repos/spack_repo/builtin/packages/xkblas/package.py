@@ -49,11 +49,6 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("hipblas")
 
     conflicts(
-        "+mkl",
-        when="+openblas",
-        msg="MKL and OpenBLAS support cannot be enabled at the same time.",
-    )
-    conflicts(
         "+cuda", when="+rocm", msg="CUDA and ROCm support cannot be enabled at the same time."
     )
 
