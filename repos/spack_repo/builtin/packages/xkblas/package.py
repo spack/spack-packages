@@ -72,8 +72,17 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
                 )
             )
             args.append(self.define("BLAS_INCLUDE_DIRS", self.spec["openblas"].prefix.include))
-        args.append(self.define("KAAPI_BUILD_TESTING", True))
+        args.append(self.define("KAAPI_BUILD_TESTING", self.run_tests))
         return args
+
+    @run_after("build")
+    @on_package_attributes(run_tests=True)
+    def run_xkblas_tests(self):
+        test_dir = join_path(self.build_directory, "testing")
+        script = join_path(test_dir, "run_tests")
+        copy(join_path(self.stage.source_path, "testing", "run_tests"), script)
+        with working_dir(test_dir):
+            Executable(script)()
 
     @run_after("install", when="+pkgconfig")
     def create_pkgconfig(self):
