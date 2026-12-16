@@ -14,7 +14,7 @@ class Hmpi(Package):
 
     homepage = "https://www.hikunpeng.com/developer/hpc/hpckit-download"
 
-    license("UNKNOWN", checked_by="wjunLu")
+    license("custom", checked_by="wjunLu")
 
     version(
         "25.1.0",
