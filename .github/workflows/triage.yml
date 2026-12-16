@@ -7,7 +7,7 @@
 #-----------------------------------------------------------------------
 name: triage
 on:
-  pull_request_target:
+  pull_request_target:  # zizmor: ignore[dangerous-triggers] checks out develop, not the PR
     branches:
       - develop
     # the default types are opened, synchronize, and reopened but we also want RFR
@@ -32,12 +32,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: develop # DO NOT CHANGE
+          persist-credentials: false
 
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         id: generate-spackbot-token
         with:
           client-id: ${{ secrets.SPACKBOT_TRIAGE_CLIENT_ID }}
           private-key: ${{ secrets.SPACKBOT_TRIAGE_PRIVATE_KEY }}
+          permission-pull-requests: write
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       - uses: ./.github/actions/checkout-spack

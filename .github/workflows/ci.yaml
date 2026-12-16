@@ -35,6 +35,7 @@ jobs:
         if: ${{ github.event_name == 'push' || github.event_name == 'merge_group' }}
         with:
           fetch-depth: 0
+          persist-credentials: false
             # For pull requests it's not necessary to checkout the code
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d  # v4.0.3
         id: filter
@@ -57,7 +58,7 @@ jobs:
       - name: Detected old package repository root directory
         if: steps.filter.outputs.old_repos == 'true'
         run: |
-          files=${{ steps.filter.outputs.old_repos_files }}
+          files=${STEPS_FILTER_OUTPUTS_OLD_REPOS_FILES}
           echo "Error: Packages are no longer allowed under 'var/spack/repos/'."
           echo "       The following files need to be moved to the appropriate"
           echo "       subdirectory of 'repos/spack_repo/builtin':"
@@ -66,17 +67,17 @@ jobs:
               echo "  $f"
           done
           exit 1
+        env:
+          STEPS_FILTER_OUTPUTS_OLD_REPOS_FILES: ${{ steps.filter.outputs.old_repos_files }}
 
   unit-tests:
     # if: ${{ github.repository == 'spack/spack' && needs.changes.outputs.core == 'true' }}
     needs: [ prechecks, changes ]
     uses: ./.github/workflows/unit_tests.yaml
-    secrets: inherit
 
   prechecks:
     needs: [ changes ]
     uses: ./.github/workflows/prechecks.yml
-    secrets: inherit
     with:
       with_packages: ${{ needs.changes.outputs.packages }}
 

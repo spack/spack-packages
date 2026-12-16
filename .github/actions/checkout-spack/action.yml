@@ -25,9 +25,11 @@ runs:
       shell: bash
       run: |
         source .ci/env
-        REF="${{ inputs.ref }}"
+        REF="${INPUTS_REF}"
         echo "version=${REF:-$SPACK_CHECKOUT_VERSION}" >> $GITHUB_OUTPUT
         echo "gh-repo=${SPACK_CHECKOUT_REPO}" >> $GITHUB_OUTPUT
+      env:
+        INPUTS_REF: ${{ inputs.ref }}
     - name: Checkout Spack
       uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
@@ -35,14 +37,18 @@ runs:
         ref: ${{ steps.spack-version.outputs.version }}
         path: ${{ inputs.path }}
         fetch-depth: ${{ inputs.fetch-depth }}
+        persist-credentials: false
     - name: Override builtin repository path
       shell: bash
       run: |
-        REPOSITORY_PATH="$GITHUB_WORKSPACE/${{ inputs.builtin }}"
-        ${{ inputs.path }}/bin/spack repo set --destination "$REPOSITORY_PATH" --scope site builtin
-        ${{ inputs.path }}/bin/spack config blame repos
-        ${{ inputs.path }}/bin/spack repo list
+        REPOSITORY_PATH="$GITHUB_WORKSPACE/${INPUTS_BUILTIN}"
+        ${INPUTS_PATH}/bin/spack repo set --destination "$REPOSITORY_PATH" --scope site builtin
+        ${INPUTS_PATH}/bin/spack config blame repos
+        ${INPUTS_PATH}/bin/spack repo list
         if [ ! -f "$REPOSITORY_PATH/spack-repo-index.yaml" ]; then
           echo "Error: "'"'"$REPOSITORY_PATH/spack-repo-index.yaml"'"'" file not found."
           exit 1
         fi
+      env:
+        INPUTS_BUILTIN: ${{ inputs.builtin }}
+        INPUTS_PATH: ${{ inputs.path }}
