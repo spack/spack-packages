@@ -38,6 +38,11 @@ class Apptainer(SingularityBase):
     )
 
     version("main", branch="main", get_full_repo=True)  # apptainer version uses git describe
+    version("1.6.1", sha256="93f6ac63d59ab68ec618b857c38be8faf7e12d857c1129c40e01661fa39ba8b9")
+    version("1.6.0", sha256="1d3d1206179fbb2b84b9c0a473a51ffd6fd7826fcfaa76a11a97ef2a209fee98")
+    version("1.5.5", sha256="d61347c9e554954ae662f40077a163d2af6422e65bbd254797606a8a36cf31c6")
+    version("1.5.2", sha256="0dc689f4b1036941837f38376313082d953eec920520e295525d89e0f0e04f98")
+    version("1.5.1", sha256="ae00a6a2f1949a8f245c082660fd2990d61a6543159c9a28eede7966d89efe62")
     version("1.5.4", sha256="ec1f51e696ba384f90bc7ab2c7a438fee70da98763d001b8f3175d14a91cfcf6")
     # local privilege escalation for suid enabled builds in the 1.5.x series
     # https://github.com/apptainer/apptainer/security/advisories/GHSA-4wg8-vhjg-jq8p
