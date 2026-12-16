@@ -61,8 +61,8 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
         args = [
             self.define_from_variant("KAAPI_USE_CUDA_RT", "cuda"),
             self.define_from_variant("KAAPI_USE_HIP", "rocm"),
-            self.define_from_variant("KAAPI_USE_MKL", "mkl"),
-            self.define_from_variant("KAAPI_USE_OPENBLAS", "openblas"),
+            self.define("KAAPI_USE_MKL", self.spec.satisfies("%intel-oneapi-mkl")),
+            self.define("KAAPI_USE_OPENBLAS", self.spec.satisfies("%openblas")),
             self.define_from_variant("ENABLE_KAAPI_UNIFIED", "unified"),
         ]
         if self.spec.satisfies("+openblas"):
