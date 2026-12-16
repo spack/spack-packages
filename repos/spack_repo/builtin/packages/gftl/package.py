@@ -42,6 +42,7 @@ class Gftl(CMakePackage):
     version("develop", branch="develop")
     version("main", branch="main")
 
+    version("1.19.0", sha256="15f2991db73cd25801d5e7b97f054f773767fbe400f172cb4a11e9d7b054d259")
     version("1.18.0", sha256="0a38ae66b8c4e8b34d1c36c9d0782e4e6d482e211a5194be2979024e09e95c3a")
     version("1.17.0", sha256="2a86047d329297c1c6147b1619d1412259a21d9c2188e229ebf6c4e73ec51546")
     version("1.16.0", sha256="c72061a955e79a2d2fd58ddacedb5dfdf3a4a36881c53fad167830d320dbf1a6")
@@ -76,6 +77,14 @@ class Gftl(CMakePackage):
     conflicts(
         "%fj", when="@:1.11.0", msg="gftl only works with the Fujitsu compiler from 1.12 onwards"
     )
+
+    # gftl only works with LFortran from 1.19.0 onwards (requires LFortran >= 0.70.0)
+    conflicts(
+        "%fortran=lfortran",
+        when="@:1.18",
+        msg="gftl only works with LFortran from 1.19.0 onwards",
+    )
+    conflicts("%fortran=lfortran@:0.69", msg="gftl requires LFortran 0.70.0 or newer")
 
     variant(
         "build_type",
