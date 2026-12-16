@@ -161,21 +161,30 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
     @run_after("install", when="@0.12:")
     def check_install(self):
         """mallard and the solvers report their version; shell completion is installed."""
-        for name in ["mallard"] + [f"mallard{dim}d" for dim in self.spec.variants["dims"].value]:
-            Executable(join_path(self.prefix.bin, name))("--version", output=str, error=str)
+        dims = self.spec.variants["dims"].value
+        errors = []
+        for name in ["mallard"] + [f"mallard{dim}d" for dim in dims]:
+            try:
+                Executable(join_path(self.prefix.bin, name))("--version", output=str, error=str)
+            except ProcessError as e:
+                errors.append(f"{name} --version: {e}")
         for script in [
             "bash-completion/completions/mallard",
             "zsh/site-functions/_mallard",
             "fish/vendor_completions.d/mallard.fish",
         ]:
             if not os.path.exists(join_path(self.prefix.share, script)):
-                raise InstallError(f"no shell completion {script}")
+                errors.append(f"no shell completion {script}")
         if self.spec.satisfies("+python"):
-            for dim in self.spec.variants["dims"].value:
+            for dim in dims:
                 if not find_libraries(
                     f"libmallard{dim}d", self.prefix, shared=True, recursive=True
                 ):
-                    raise InstallError(f"no libmallard{dim}d")
+                    errors.append(f"no libmallard{dim}d")
+        if errors:
+            raise InstallError(
+                f"{len(errors)} install check(s) failed", long_msg="\n".join(errors)
+            )
 
     def _run_example(self, example, *command):
         share = join_path(self.prefix.share, "mallard")
