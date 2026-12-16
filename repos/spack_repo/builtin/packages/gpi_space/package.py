@@ -26,7 +26,7 @@ class GpiSpace(CMakePackage):
 
     license("GPL-3.0-or-later")
 
-    version("latest", branch="main")
+    version("latest", branch="main", deprecated=True)
     with default_args(deprecated=True):
         version("26.3", sha256="0f940bf8fd818998cdf5942cebdb187726f1f97ab8bf1a5b49192c503fdc7261")
         version("24.12", sha256="9cd97b8e41b4494c14a90afff6b801f9cf3b5811205e39c33a481ab09db59920")

@@ -70,7 +70,7 @@ class Rose(AutotoolsPackage):
     )
 
     # git versions depends on internet connection at build time
-    version("develop", branch="develop")
+    version("develop", branch="develop", deprecated=True)
 
     # --------------------------------------------------------------------------
     # Dependencies
