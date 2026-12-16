@@ -195,6 +195,7 @@ class RocprofilerSdk(ROCmLibrary, CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("sqlite", when="@7:")
     depends_on("elfutils")

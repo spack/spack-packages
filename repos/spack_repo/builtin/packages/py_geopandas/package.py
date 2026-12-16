@@ -22,6 +22,7 @@ class PyGeopandas(PythonPackage):
     maintainers("adamjstewart")
 
     version("main", branch="main")
+    version("1.2.1", sha256="777f8925eae4c6203e9757ad8bdc45c3aba54a8ca1fcb61e9a977a55547bd38c")
     version("1.2.0", sha256="72425b0dec1b77122b1e00f72c2b3b91f320cf0331ae236d37e26865e8808628")
     version("1.1.4", sha256="06f2890a07e1a239047daa14b486a7c6ae5ce82dcf7405e13c46bf31f5d0dd66")
     version("1.1.3", sha256="91a31989b6f566012838d21d5f8033f37dce882079ccb7cfdc40d5ccce7f284f")

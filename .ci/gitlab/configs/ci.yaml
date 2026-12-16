@@ -17,12 +17,13 @@ ci:
         - spack compiler list
       - - mkdir -p ${SPACK_ARTIFACTS_ROOT}/user_data
         # AWS runners mount E4S public key (verification), UO runners mount public/private (signing/verification)
-      - - k=$CI_GPG_KEY_ROOT/e4s.gpg; [[ -r $k ]] && spack gpg trust -y $k
+      - - k=$CI_GPG_KEY_ROOT/e4s.gpg; [[ -r $k ]] && spack gpg trust -y "$k"
         # UO runners mount intermediate ci public key (verification), AWS runners mount public/private (signing/verification)
-        - k=$CI_GPG_KEY_ROOT/intermediate_ci_signing_key.gpg; [[ -r $k ]] && spack gpg trust -y $k
-        - k=$CI_GPG_KEY_ROOT/spack_public_key.gpg; [[ -r $k ]] && spack gpg trust -y $k
+        - k=$CI_GPG_KEY_ROOT/intermediate_ci_signing_key.gpg; [[ -r $k ]] && spack gpg trust -y "$k"
+        - k=$CI_GPG_KEY_ROOT/spack_public_key.gpg; [[ -r $k ]] && spack gpg trust -y "$k"
       script::
-      - - if [ -n "$SPACK_EXTRA_MIRROR" ]; then spack mirror add local "${SPACK_EXTRA_MIRROR}/${PR_TARGET_REF_NAME:-$CI_COMMIT_REF_NAME}"; fi
+        # Optional runner-local cache; unsigned in PR pipelines
+      - - if [ -n "$SPACK_EXTRA_MIRROR" ]; then spack mirror add --type binary ${PR_TARGET_REF_NAME:+--unsigned} local "${SPACK_EXTRA_MIRROR}/${PR_TARGET_REF_NAME:-$CI_COMMIT_REF_NAME}"; fi
         - spack config blame mirrors
         - spack spec "/${SPACK_JOB_SPEC_DAG_HASH}"
       - - spack --color=always ci rebuild -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
@@ -83,43 +84,9 @@ ci:
         GITLAB_OIDC_TOKEN:
           aud: "${OIDC_TOKEN_AUDIENCE}"
 
-  - copy-job:
-      tags: ["service", "x86_64"]
-      image: "ghcr.io/spack/python-aws-bash:0.0.1"
-      before_script:
-      - - if [[ $CI_COMMIT_TAG == "v"* ]]; then export SPACK_REPLACE_VERSION=$(echo "$CI_COMMIT_TAG" | sed 's/\(v[[:digit:]]\+\.[[:digit:]]\+\).*/releases\/\1/'); fi
-        - if [[ $CI_COMMIT_TAG == "develop-"* ]]; then export SPACK_REPLACE_VERSION=develop; fi
-        - export SPACK_COPY_ONLY_SOURCE=${SPACK_BUILDCACHE_SOURCE//SPACK_REPLACE_VERSION/${SPACK_REPLACE_VERSION}}
-      script:
-      - - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
-        # TODO: remove this when we stop getting windows config includes added to the environment
-        - spack config add 'config:build_stage:["$tempdir/$user/spack-stage", "$user_cache_path/stage"]'
-        - spack config blame config
-        - echo Copying environment specs from ${SPACK_COPY_ONLY_SOURCE} to ${SPACK_COPY_ONLY_DESTINATION}
-        - spack buildcache sync "${SPACK_COPY_ONLY_SOURCE}" "${SPACK_COPY_ONLY_DESTINATION}"
-        - curl -fLsS https://spack.github.io/keys/spack-public-binary-key.pub -o /tmp/spack-public-binary-key.pub
-        - spack gpg trust -y /tmp/spack-public-binary-key.pub
-        - spack gpg publish --mirror-url "${SPACK_COPY_ONLY_DESTINATION}"
-        - spack buildcache update-index --keys "${SPACK_COPY_ONLY_DESTINATION}"
-      when: "always"
-      retry:
-        max: 2
-        when:
-        - "runner_system_failure"
-        - "stuck_or_timeout_failure"
-        - "script_failure"
-      interruptible: true
-      variables:
-        CI_JOB_SIZE: "medium"
-        KUBERNETES_CPU_REQUEST: "4000m"
-        KUBERNETES_MEMORY_REQUEST: "16G"
-      id_tokens:
-        GITLAB_OIDC_TOKEN:
-          aud: "${OIDC_TOKEN_AUDIENCE}"
-
   - reindex-job:
       tags: ["service", "x86_64"]
-      image: "ghcr.io/spack/ubuntu-24.04:v2026-11-09"
+      image: "ghcr.io/spack/linux-gnu@sha256:354df6496060cddb75b94b59f1a84e3a4b04dfe688586cdeab81999aef538010"  # v2026-12-11
       variables:
         CI_JOB_SIZE: "medium"
         KUBERNETES_CPU_REQUEST: "4000m"
@@ -143,10 +110,12 @@ ci:
 
   - any-job:
       tags: ["spack"]
-      image: "ghcr.io/spack/e4s-ubuntu-18.04:v2021-10-18"
+      image: "ghcr.io/spack/linux-gnu@sha256:354df6496060cddb75b94b59f1a84e3a4b04dfe688586cdeab81999aef538010"  # v2026-12-11
       variables:
         # Disable local configs to avoid issues on shell runners
         SPACK_DISABLE_LOCAL_CONFIG: "1"
+        # The runners' pre_build_script looks for PY3, python3 or python on PATH.
+        PY3: /opt/view/bin/python3
         REMOTE_SCRIPT_CLONE_SPACK_SHA256: da9ce276f9c0fbcaaa78a90c6047588fc468a7d945e9b199309bfb8edf2c5190
         REMOTE_SCRIPT_REF: e1c30b77cd582a0aed5ff432a31fc1202427c80c
       before_script:
@@ -155,7 +124,8 @@ ci:
         - grep -E "vendor|model name" /proc/cpuinfo 2>/dev/null | sort -u || head -n10 /proc/cpuinfo 2>/dev/null || true
         - nproc || true
       # Clone the other repo
-      - - curl -LSsO https://raw.githubusercontent.com/spack/spack-packages/$REMOTE_SCRIPT_REF/.ci/gitlab/scripts/common/clone_spack.sh
+      # Not curl: the linux-gnu image only has Spack's dependencies on PATH.
+      - - ${SPACK_PYTHON:-python3} -c "import sys, urllib.request as u; u.urlretrieve(sys.argv[1], 'clone_spack.sh')" https://raw.githubusercontent.com/spack/spack-packages/$REMOTE_SCRIPT_REF/.ci/gitlab/scripts/common/clone_spack.sh
         - echo "$REMOTE_SCRIPT_CLONE_SPACK_SHA256  clone_spack.sh" > digest.txt
         - sha256sum -c digest.txt
         - sh clone_spack.sh

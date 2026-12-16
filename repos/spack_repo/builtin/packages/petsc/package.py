@@ -24,6 +24,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     tags = ["e4s"]
 
     version("main", branch="main")
+    version("3.26.2", sha256="991dfb273ffa2c31d0730c5066ef1a733ffb6bd8c865474ca8bf107caf1d34ca")
     version("3.26.1", sha256="a4dc46c1b4403545ac2274741ce10801366c4a9a7b2683b678d18f6663b93496")
     version("3.26.0", sha256="f5230023e6e22ee607802a13c82bc25f3d81e71654ad386a5b9bdff17fed93df")
     version("3.25.6", sha256="00ac91c7ae96eae6a39d7380c7e869c1c7ddbc0c64a23a0b5fd3442227c7cdb9")
@@ -318,6 +319,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         depends_on("python@2.6:2.8,3.4:")
         depends_on("python@3.4:", when="@3.18:")
         depends_on("python@:3.12", when="@:3.21")  # import xdrlib
+        depends_on("findutils", when="@3.24: +fortran-bindings")
 
     # Other dependencies
     # petsc-3.8+ uses default (float) metis with any (petsc) precision
@@ -399,6 +401,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     depends_on("libyaml", when="+libyaml")
     depends_on("hwloc", when="+hwloc")
     depends_on("kokkos", when="+kokkos")
+    depends_on("kokkos+pic", when="+kokkos+shared")
     depends_on("kokkos~complex_align", when="+kokkos+complex")
     depends_on("kokkos-kernels", when="+kokkos")
     conflicts("kokkos@4.5:", when="@:3.22 +kokkos")
@@ -474,6 +477,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
 
     def configure_options(self):
         spec = self.spec
+        ppflags = {k: [] for k in ("CXXPPFLAGS", "CUDAPPFLAGS", "HIPPPFLAGS", "SYCLPPFLAGS")}
         options = [
             "--with-ssl=0",
             "--download-c2html=0",
@@ -538,12 +542,12 @@ class Petsc(Package, CudaPackage, ROCmPackage):
                 raise InstallError("PETSc's SYCL GPU Backend requires oneAPI CXX (icpx) compiler.")
             options.append("--with-sycl=1")
             options.append("--with-syclc=" + self.compiler.cxx)
-            options.append("SYCLPPFLAGS=-Wno-tautological-constant-compare")
+            ppflags["SYCLPPFLAGS"].append("-Wno-tautological-constant-compare")
         else:
             options.append("--with-sycl=0")
 
         if spec.satisfies("@:3.22 ^cuda@12.8:"):
-            options.append("CUDAPPFLAGS=-Wno-deprecated-gpu-targets")
+            ppflags["CUDAPPFLAGS"].append("-Wno-deprecated-gpu-targets")
 
         if not spec.satisfies("cxxstd=auto"):
             cxxstd = spec.variants["cxxstd"].value
@@ -691,7 +695,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
             if spec.satisfies("%gcc"):
                 # silence hipcc warnings from the gcc toolchain flags hip injects
                 hip_inc += "-w "
-            options.append("HIPPPFLAGS=%s" % hip_inc)
+            ppflags["HIPPPFLAGS"].append(hip_inc.strip())
             options.append("--with-hip-lib=%s -L%s -lamdhip64" % (hip_lib, spec["hip"].prefix.lib))
         else:
             options.append("--with-hipc=0")
@@ -702,7 +706,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
             if spec["superlu-dist"].satisfies("+rocm"):
                 # Suppress HIP header warning message, otherwise the PETSc
                 # configuration fails:
-                options.append("CXXPPFLAGS=-DROCM_NO_WRAPPER_HEADER_WARNING")
+                ppflags["CXXPPFLAGS"].append("-DROCM_NO_WRAPPER_HEADER_WARNING")
 
         if "+mkl-pardiso" in spec:
             options.append("--with-mkl_pardiso-dir=%s" % spec["mkl"].prefix)
@@ -716,6 +720,20 @@ class Petsc(Package, CudaPackage, ROCmPackage):
         # using download instead
         if "+hpddm" in spec:
             options.append("--download-hpddm")
+
+        if "+kokkos" in spec and "mdspan" in spec:
+            mdspan_inc = f"-I{spec['mdspan'].prefix.include}"
+            ppflags["CXXPPFLAGS"].append(mdspan_inc)
+            if "+cuda" in spec:
+                ppflags["CUDAPPFLAGS"].append(mdspan_inc)
+            if "+rocm" in spec:
+                ppflags["HIPPPFLAGS"].append(mdspan_inc)
+            if "+sycl" in spec:
+                ppflags["SYCLPPFLAGS"].append(mdspan_inc)
+
+        for var, flags in ppflags.items():
+            if flags:
+                options.append(f"{var}={' '.join(flags)}")
 
         return options
 

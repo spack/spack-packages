@@ -24,6 +24,7 @@ class Half(Package):
 
     license("MIT")
 
+    version("2.2.1", sha256="76ddbf406e9d9b772ec73af2bf925b38b290b4390cc4064720a08d4b4bca0aa9")
     version("2.1.0", sha256="ad1788afe0300fa2b02b0d1df128d857f021f92ccf7c8bddd07812685fa07a25")
     version("1.12.0", sha256="cdd70d3bf3fe091b688e7ab3f48471c881a197d2c186c95cca8bf156961fb41c")
     patch("f16fix.patch", when="@2.1.0")

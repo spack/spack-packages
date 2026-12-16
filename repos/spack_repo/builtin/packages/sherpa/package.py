@@ -96,6 +96,7 @@ class Sherpa(CMakePackage, AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("which", type="build", when="build_system=autotools")
     depends_on("fortran", type="build", when="@:2")
     depends_on("fortran", type="build", when="@3: +internal_pdfs")
     conflicts(
@@ -156,6 +157,12 @@ class Sherpa(CMakePackage, AutotoolsPackage):
         if self.spec.satisfies("@:2"):
             # remove errant 'R' which trips up newer texinfo
             filter_file(r"R@end", "@end", "Manual/Starting.texi", string=True)
+
+        if self.spec.satisfies("@:2 ^lhapdf@6.5.6:"):
+            # lhapdf-config --ldflags only gives -L since LHAPDF 6.5.6; --libs also adds -lLHAPDF
+            filter_file(
+                "lhapdf-config --ldflags", "lhapdf-config --libs", "m4/acinclude.m4", string=True
+            )
 
         if self.spec.satisfies("^recola@2:"):
             filter_file(

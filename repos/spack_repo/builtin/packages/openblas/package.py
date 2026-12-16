@@ -669,11 +669,16 @@ class MakefileBuilder(makefile.MakefileBuilder):
         return make_defs
 
     def build(self, pkg: MakefilePackage, spec: Spec, prefix: Prefix) -> None:
-        """Override 'make all' with sequential builds due to race conditions."""
+        """Build the libraries without the test suite, which "make all" includes."""
+        if spec.satisfies("@0.3.24:"):
+            targets = ["shared"]
+        else:
+            targets = ["libs", "netlib", "shared"]
         with working_dir(self.build_directory):
             # Due to the verbosity of the command line and number of object
             # files created, we suppress makefile command echoing via `-s`.
-            make("-s", *self.make_defs)
+            for target in targets:
+                make("-s", target, *self.make_defs)
 
     def edit(self, pkg, spec, prefix):
         # https://github.com/spack/spack-packages/pull/5883#issuecomment-5189054355

@@ -91,6 +91,9 @@ class Variorum(CMakePackage):
         # The examples remain in the build directory
         cmake_args.append("-DBUILD_EXAMPLES=ON")
         cmake_args.append("-DBUILD_TESTS=ON")
+        if spec.satisfies("@0.6:"):
+            # only used to set up the python examples
+            cmake_args.append(self.define("ENABLE_PYTHON", False))
 
         if spec.satisfies("%cce"):
             cmake_args.append("-DCMAKE_C_FLAGS=-fcommon")
