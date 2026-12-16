@@ -26,7 +26,6 @@ spack:
   - group: compiler
     specs:
     - gcc@16 +profiled +lto languages=c,c++,fortran,jit
-    - binutils+gas+ld+plugins   # the binutils used by the gcc above
 
   # Stage 2: developer tools, built with the gcc@16 of the compiler group
   - group: developer-tools
