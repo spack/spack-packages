@@ -38,7 +38,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         "c": "rocmcc/amdclang",
         "cxx": "rocmcc/amdclang++",
         "fortran": "rocmcc/amdflang",
-        "hip-lang": "rocmcc/spackhip",
+        "hip-lang": "rocmcc/hip/amdclang++",
     }
 
     stdcxx_libs = ("-lstdc++",)

@@ -39,6 +39,7 @@ class CompilerWrapper(Package):
     license("Apache-2.0 OR MIT")
 
     if sys.platform != "win32":
+        version("1.2.1", commit="b6ac1b71e7bbd555aa2e04b3a11f2cc144c6d0fc")
         version("1.2.0", commit="7817f1d394559b1080d2e789bd7a6544e6730a3a")
         version("1.1.0", sha256="a07b35081d14b0729090bc1e5790a5dda2d5b997e064c62da39a1224ee249b2a")
         version("1.0", sha256="ac876f7600fa6cb0c74ae172ef1c61661aacff03a6befbc7d87e092e2f2233f9")
@@ -123,6 +124,7 @@ class CompilerWrapper(Package):
             ("rocmcc", "amdclang++"),
             ("rocmcc", "amdflang"),
             ("rocmcc", "spackhip"),
+            ("rocmcc/hip", "amdclang++"),
             ("xl", "xlc"),
             ("xl", "xlc++"),
             ("xl", "xlf"),
