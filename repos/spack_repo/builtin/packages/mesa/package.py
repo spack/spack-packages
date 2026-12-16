@@ -160,8 +160,8 @@ class Mesa(MesonPackage):
         when="@21.0.0:21.0.3",
     )
 
-     # Backport upstream fix for glibc/C23 once_flag definitions.
-     # https://gitlab.freedesktop.org/mesa/mesa/-/commit/179e744f7577d98df7c79d7324c22acfb32a0154
+    # Backport upstream fix for glibc/C23 once_flag definitions.
+    # https://gitlab.freedesktop.org/mesa/mesa/-/commit/179e744f7577d98df7c79d7324c22acfb32a0154
     patch(
         "https://gitlab.freedesktop.org/mesa/mesa/-/commit/"
         "179e744f7577d98df7c79d7324c22acfb32a0154.diff",
