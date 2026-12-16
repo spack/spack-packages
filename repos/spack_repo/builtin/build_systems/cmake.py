@@ -530,7 +530,7 @@ def define(cmake_var: str, value: Any) -> str:
     Raises:
         ValueError: if ``cmake_var`` is empty or contains special CMake command line
             argument characters that are added by this method, i.e. ':' and '='.
-            An errant argument delimeter will cause a "cmake_var" to be processed 
+            An errant argument delimeter will cause a "cmake_var" to be processed
             not in the way the argument provider intended, and silently cause the
             package recipe to behave not as advertised.
     """
