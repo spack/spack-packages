@@ -60,44 +60,36 @@ class PyQiskitAer(PythonPackage, CudaPackage):
         env.set("DISABLE_DEPENDENCY_INSTALL", "1")
         env.set("CUDAHOSTCXX", spack_cxx)
 
-    @when("^py-pip@:23.0")
-    def install_options(self, spec, prefix):
+    def _get_cmake_args(self, spec):
         args = []
         args.append("-DDISABLE_CONAN=ON")
+
         if "~gdr" in self.spec:
             args.append("-DAER_DISABLE_GDR=True")
         else:
             args.append("-DAER_DISABLE_GDR=False")
+
         if "+mpi" in self.spec:
             args.append("-DAER_MPI=True")
         else:
             args.append("-DAER_MPI=False")
+
         if "+cuda" in self.spec:
             args.append("-DAER_THRUST_BACKEND=CUDA")
             cuda_archs = spec.variants["cuda_arch"].value
+
             if "none" not in cuda_archs:
                 args.append("-DCUDA_NVCC_FLAGS={0}".format(" ".join(self.cuda_flags(cuda_archs))))
+
         return args
+
+    @when("^py-pip@:23.0")
+    def install_options(self, spec, prefix):
+        return self._get_cmake_args(spec)
 
     @when("^py-pip@24.0:")
     def config_settings(self, spec, prefix):
-        args = []
-        args.append("-DDISABLE_CONAN=ON")
-        if "~gdr" in self.spec:
-            args.append("-DAER_DISABLE_GDR=True")
-        else:
-            args.append("-DAER_DISABLE_GDR=False")
-        if "+mpi" in self.spec:
-            args.append("-DAER_MPI=True")
-        else:
-            args.append("-DAER_MPI=False")
-        if "+cuda" in self.spec:
-            args.append("-DAER_THRUST_BACKEND=CUDA")
-            cuda_archs = spec.variants["cuda_arch"].value
-            if "none" not in cuda_archs:
-                args.append("-DCUDA_NVCC_FLAGS={0}".format(" ".join(self.cuda_flags(cuda_archs))))
-
-        return {"cmake.args": ";".join(args)}
+        return {"cmake.args": ";".join(self._get_cmake_args(spec))}
 
     def url_for_version(self, version):
         url = "https://files.pythonhosted.org/packages/source/q/qiskit-aer/qiskit{0}aer-{1}.tar.gz"
