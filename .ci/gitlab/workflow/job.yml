@@ -52,11 +52,11 @@
   - mkdir .ci/tmp/spack
   - cd .ci/tmp/spack
   - git init
-  - git remote add origin https://github.com/${SPACK_CHECKOUT_REPO}.git
-  - echo ${SPACK_CHECKOUT_VERSION}
-  - git fetch --depth 1 origin ${SPACK_CHECKOUT_VERSION}
+  - git remote add origin "https://github.com/${SPACK_CHECKOUT_REPO}.git"
+  - echo "${SPACK_CHECKOUT_VERSION}"
+  - git fetch --depth 1 origin "${SPACK_CHECKOUT_VERSION}"
   - git checkout FETCH_HEAD
-  - cd ${CI_PROJECT_DIR}
+  - cd "${CI_PROJECT_DIR}"
 
 ###############################################################################
 # Generate Job Templates
@@ -101,11 +101,11 @@
   stage: generate
   script:
     - spack --version
-    - spack env activate --without-view ${SPACK_CI_PACKAGES_ROOT}/stacks/${SPACK_CI_STACK_NAME}
+    - spack env activate --without-view "${SPACK_CI_PACKAGES_ROOT}/stacks/${SPACK_CI_STACK_NAME}"
     - spack repo list
     - spack compiler find
     - spack audit configs
-    - spack python ${SPACK_CI_SCRIPTS_ROOT}/common/expand_vars.py
+    - spack python "${SPACK_CI_SCRIPTS_ROOT}/common/expand_vars.py"
       "${SPACK_CI_CONFIG_ROOT}/${PIPELINE_MIRROR_TEMPLATE}"
       "${SPACK_CI_CONFIG_ROOT}/mirrors.yaml"
     - spack config add -f "${SPACK_CI_CONFIG_ROOT}/mirrors.yaml"
@@ -114,7 +114,7 @@
     - spack
       config blame > "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/spack.yaml.blame"
     - spack -v  --color=always
-      ci generate --check-index-only -j ${SPACK_CONCRETIZE_JOBS}
+      ci generate --check-index-only -j "${SPACK_CONCRETIZE_JOBS}"
       --forward-variable SPACK_CHECKOUT_VERSION
       --forward-variable SPACK_CHECKOUT_REPO
       --forward-variable SPACK_CI_PACKAGES_ROOT
@@ -189,22 +189,22 @@
   before_script:
     # Check if bypass for noop is set
     - |
-      [ ! -z ${NOOP_JOB} ] && \
-      $PY3 ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
-      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
-    - |
-      [ ! -z ${NOOP_JOB} ] && exit $?
+      if [ -n "${NOOP_JOB}" ]; then
+        "$PY3" "${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py" \
+          "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+        exit 0
+      fi
     - uname -a || true
     - grep -E 'vendor|model name' /proc/cpuinfo 2>/dev/null | sort -u || head -n10 /proc/cpuinfo 2>/dev/null || true
     - nproc || true
     - cat /proc/loadavg || true
-    - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+    - grep -E 'MemTotal|MemFree' /proc/meminfo || true
     - *clone_spack
     - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
     - spack arch
   after_script:
     - cat /proc/loadavg || true
-    - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+    - grep -E 'MemTotal|MemFree' /proc/meminfo || true
 
 
 .generate-ps1:
@@ -237,25 +237,25 @@
   before_script:
     # Check if bypass for noop is set
     - |
-      [ ! -z ${NOOP_JOB} ] && \
-      python3 ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
-      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
-    - |
-      [ ! -z ${NOOP_JOB} ] && exit $?
-    - echo $PATH
+      if [ -n "${NOOP_JOB}" ]; then
+        python3 "${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py" \
+          "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+        exit 0
+      fi
+    - echo "$PATH"
     - module avail
     - module list
     - uname -a || true
     - grep -E 'vendor|model name' /proc/cpuinfo 2>/dev/null | sort -u || head -n10 /proc/cpuinfo 2>/dev/null || true
     - nproc || true
     - cat /proc/loadavg || true
-    - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+    - grep -E 'MemTotal|MemFree' /proc/meminfo || true
     - *clone_spack
     - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
     - spack arch
   after_script:
     - cat /proc/loadavg || true
-    - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+    - grep -E 'MemTotal|MemFree' /proc/meminfo || true
 
 ###############################################################################
 # Generate Job configs

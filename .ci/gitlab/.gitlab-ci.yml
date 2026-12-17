@@ -226,12 +226,12 @@ sign-pkgs:
     - if [ "${SIGN_MIRROR}" != "shared" ]; then MIRROR="${MIRROR}/${SIGN_MIRROR}"; fi
     - export BUILD_CACHE="${MIRROR}/v3/manifests/spec"
     - mkdir -p /tmp/input /tmp/output
-    - aws s3 sync --only-show-errors --exclude "*" --include "*spec.manifest.json" ${BUILD_CACHE} /tmp/input
+    - aws s3 sync --only-show-errors --exclude "*" --include "*spec.manifest.json" "${BUILD_CACHE}" /tmp/input
     # sign.sh signs every good manifest even when it rejects some, so upload
     # those before failing the job
     - /sign.sh || sign_status=$?
-    - aws s3 sync --no-progress --exclude "*" --include "*spec.manifest.json" /tmp/output ${BUILD_CACHE}
-    - exit ${sign_status:-0}
+    - aws s3 sync --no-progress --exclude "*" --include "*spec.manifest.json" /tmp/output "${BUILD_CACHE}"
+    - exit "${sign_status:-0}"
   id_tokens:
     GITLAB_OIDC_TOKEN:
       aud: "protected_binary_mirror"
