@@ -582,9 +582,11 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
             with when("@2.8"):
                 # Either (bundled LLVM) or (system LLVM == 21) is allowed.
                 depends_on("llvm@21", when="llvm=spack")
-            with when("@2.9"):
-                # Bundled or system LLVM >= 21 allowed
-                depends_on("llvm@21:", when="llvm=spack")
+            with when("@2.9:"):
+                # Requires LLVM 21. Since from 2.9 onward the bundled LLVM is >
+                # 21, this also implies requiring system LLVM.
+                requires("llvm=spack", msg="Chapel 2.9+ ROCm 6.3 support requires llvm=spack")
+                depends_on("llvm@21")
         with when("^hsa-rocr-dev@7"):
             # For 7.x, we require LLVM 21 or 22.
             # In release 2.8, the bundled LLVM is 19, and the greatest LLVM
