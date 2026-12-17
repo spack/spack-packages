@@ -15,6 +15,7 @@ class PyScp(PythonPackage):
 
     license("LGPL-2.1-or-later")
 
+    version("0.16.2", sha256="d049f9aa77db4042c44b922cecabe97ef0716fb334a95701d68d1c7991684fc2")
     version("0.13.2", sha256="ef9d6e67c0331485d3db146bf9ee9baff8a48f3eb0e6c08276a8584b13bf34b3")
 
     depends_on("py-setuptools", type="build")

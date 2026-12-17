@@ -28,6 +28,7 @@ class PyPynacl(PythonPackage):
 
     depends_on("c", type="build")
     depends_on("gmake", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))
     depends_on("python@3.6:", type=("build", "run"), when="@1.5.0:")

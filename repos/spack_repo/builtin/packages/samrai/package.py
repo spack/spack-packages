@@ -32,9 +32,9 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
     list_url = homepage
     git = "https://github.com/LLNL/SAMRAI.git"
 
-    # using build_system 'cached_cmake' -- assets SAMRAI-v4.6.1.tar.gz
     version("4.6.1", sha256="0ad6f49672f09d01c1d6c500af09613b25519185f01ac4fa406c13b530c5b106")
     version("4.6.0", sha256="4dd69d648d9fd1d948fa33d9be1ea29d40e3df04ac3ff6f485501a9d19ec32f2")
+    version("4.5.1", sha256="235a280aec8cef03a1fa71ffe3318a8db6544d923c915e339784f3a8edaa4e33")
     version("4.5.0", sha256="1209a5be43d4aecfc2761f821f311cd54c9def45286edca3f4f0cc19dd8ba2ee")
     version("4.3.0", sha256="b124f5a44cbdf44e21341de47161357684a67aaca39b2ab2cf68b6edb794149b")
     version("4.2.1", sha256="dbd0b1f2c7f6c8eba2dc7e3535a73c97cbde929e8c08cecdbca8a98e2edf3bc1")
@@ -45,36 +45,49 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
 
     # using build_system 'autotools'
     version("3.12.0", sha256="3b02915bc3edc63da8960109e74ca7e61a1ca729d7631fa7a3635c7ca29c8266")
-    version("3.11.5", sha256="22a6216ad451efeccaabfe9f37bd0364841f3e50cdc0e7829afc0ecaf81c6fba")
-    version("3.11.4", sha256="a91884a89bd240c97f5f989b0decb7917a738e33c32a27795ba16b3cbe21bd76")
+    with default_args(deprecated=True):
+        version(
+            "3.11.5", sha256="22a6216ad451efeccaabfe9f37bd0364841f3e50cdc0e7829afc0ecaf81c6fba"
+        )
+        version(
+            "3.11.4", sha256="a91884a89bd240c97f5f989b0decb7917a738e33c32a27795ba16b3cbe21bd76"
+        )
 
-    # Version 3.11.3 permissions don't allow downloading
-    version("3.11.2", sha256="b0889efe25f21becda48fe42ccbcccf12bcacf56f638e171db705f135c5550ae")
-    version("3.11.1", sha256="8a02d51df50d0fdf4bc7ecc6dedc13b5d360bdd1f9a511264535a85cedd725e7")
-    version("3.11.0", sha256="5d609efb0b72f40e17b65a498665e9a35efc608cb380221ac4d2a6d053009c6c")
-    version("3.10.0", sha256="b63786a6597bfad03dd3fbd781f46ee1332c1b8e5af01c658fd9ed8cb93f1de2")
-    version("3.9.1", sha256="93ffd4c7f1423a36f1452cc81d4742f75aab2e6dc16cb40931df159d0cf2f321")
-    version("3.8.0", sha256="f3779f9816ddcc8e0a90c71f053e664bcd2c6169f8fd2fc37e1c2af6ceb5f1e4")
-    version("3.7.3", sha256="3ef5b0ce70d6181d12e224624c734105093ec0b9a753a791965bcf4fd8aa1b65")
-    version("3.7.2", sha256="f145b09b5b127ad63d7832cb29c001254027cb30f6a74d591792dbc8212a6aa8")
-    version(
-        "3.6.3-beta", sha256="6a9feb1dd61f4cf42d982acb26a05ae5596096b9d4ace2bb1bf797db47707505"
-    )
-    version(
-        "3.5.2-beta", sha256="9bcf7d8237b3efcbcac980ec2c8276aa2c060b9d45160d176f688af0d31e7431"
-    )
-    version(
-        "3.5.0-beta", sha256="dc43bb77769ad18a4a4c54b8c70710f900fe4990e62df7a5b6416f64bfc1bf9b"
-    )
-    version(
-        "3.4.1-beta", sha256="0d039f0c2d3e21232bc909bf65b04725bfe7443ea35664554c7546497a61d90b"
-    )
-    version(
-        "3.3.3-beta", sha256="8c9156401bd1db30ce591d5d0d5cbc6f24e24f997c61ebf55ed19e5b0a45041e"
-    )
-    version(
-        "3.3.2-beta", sha256="57d71e6848183786d65fb008d82aad62b4856caf5a043d243a0616c58f500296"
-    )
+        # Version 3.11.3 permissions don't allow downloading
+        version(
+            "3.11.2", sha256="b0889efe25f21becda48fe42ccbcccf12bcacf56f638e171db705f135c5550ae"
+        )
+        version(
+            "3.11.1", sha256="8a02d51df50d0fdf4bc7ecc6dedc13b5d360bdd1f9a511264535a85cedd725e7"
+        )
+        version(
+            "3.11.0", sha256="5d609efb0b72f40e17b65a498665e9a35efc608cb380221ac4d2a6d053009c6c"
+        )
+        version(
+            "3.10.0", sha256="b63786a6597bfad03dd3fbd781f46ee1332c1b8e5af01c658fd9ed8cb93f1de2"
+        )
+        version("3.9.1", sha256="93ffd4c7f1423a36f1452cc81d4742f75aab2e6dc16cb40931df159d0cf2f321")
+        version("3.8.0", sha256="f3779f9816ddcc8e0a90c71f053e664bcd2c6169f8fd2fc37e1c2af6ceb5f1e4")
+        version("3.7.3", sha256="3ef5b0ce70d6181d12e224624c734105093ec0b9a753a791965bcf4fd8aa1b65")
+        version("3.7.2", sha256="f145b09b5b127ad63d7832cb29c001254027cb30f6a74d591792dbc8212a6aa8")
+        version(
+            "3.6.3-beta", sha256="6a9feb1dd61f4cf42d982acb26a05ae5596096b9d4ace2bb1bf797db47707505"
+        )
+        version(
+            "3.5.2-beta", sha256="9bcf7d8237b3efcbcac980ec2c8276aa2c060b9d45160d176f688af0d31e7431"
+        )
+        version(
+            "3.5.0-beta", sha256="dc43bb77769ad18a4a4c54b8c70710f900fe4990e62df7a5b6416f64bfc1bf9b"
+        )
+        version(
+            "3.4.1-beta", sha256="0d039f0c2d3e21232bc909bf65b04725bfe7443ea35664554c7546497a61d90b"
+        )
+        version(
+            "3.3.3-beta", sha256="8c9156401bd1db30ce591d5d0d5cbc6f24e24f997c61ebf55ed19e5b0a45041e"
+        )
+        version(
+            "3.3.2-beta", sha256="57d71e6848183786d65fb008d82aad62b4856caf5a043d243a0616c58f500296"
+        )
     version("2.4.4", sha256="300998d26f21b206de392baff316b31aa3d6926bfed85c7f0ca94cb12fb03be0")
 
     # Debug mode reduces optimization, includes assertions, debug symbols
@@ -119,6 +132,10 @@ class Samrai(AutotoolsPackage, CachedCMakePackage, CudaPackage):
 
         depends_on("raja")  # TODO: check if this is only for +cuda
         depends_on("umpire")  # Umpire is needed when building with Raja
+
+        # `umpire+fmt_header_only` exposes fmt headers directly to SAMRAI TUs, which
+        # fails here with amdclang++/C++20 on the Cray ROCm mixed toolchain.
+        depends_on("umpire@2024.02.0: ~fmt_header_only", when="cxxstd=20 %cxx=llvm-amdgpu")
 
         # Miranda needs SAMRAI with conduit
         depends_on("conduit")

@@ -13,15 +13,18 @@ class Libevdev(AutotoolsPackage):
     library interface to the callers, thus avoiding erroneous ioctls, etc."""
 
     homepage = "https://cgit.freedesktop.org/libevdev"
-    url = "https://github.com/whot/libevdev/archive/libevdev-1.5.4.tar.gz"
+    url = "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
+
+    maintainers("robertexternbrink")
 
     license("MIT")
 
-    version("1.5.4", sha256="11ef3510970c049b0e30985be3149d27b4b36b7cbe14ca678746aac1ca86744d")
-    version("1.5.3", sha256="14575ecac843af1f05dd90099a3163086da5b7a888da9d14263036b7b93894eb")
-    version("1.5.2", sha256="75780467d76ee93ecaf62cfd0fa6020629231289230548dae04638936af1e1c8")
-    version("1.5.1", sha256="a9a789abf2f047d2449f09458bb754a9dd53f550ea537654d59492acad787ce6")
-    version("1.5.0", sha256="ae1b64f26f4b6b55d78bf6e8de87eeb8c58e964b1d457ffa8060e4a889dcb31f")
+    version("1.14.0", sha256="5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332")
+    version("1.5.4", sha256="11fe76d62cc76fbc9dbf8e94696a80eee63780139161e5cf54c55ec21a8173a4")
+    version("1.5.3", sha256="6dd58044c35eb30e97efe0e2f388d77bd3c64036c7780171f70ddb67004e62d3")
+    version("1.5.2", sha256="5ee2163656a61f5703cb5c08a05c9471ffb7b640bfbe2c55194ea50d908f629b")
+    version("1.5.1", sha256="17630821a57e6e3f02e01ade836f24068df9bd530067091152b0d468c3a86f40")
+    version("1.5.0", sha256="8c80cbc4b0a0b0c347867c6d03a5ef58a64b0dec52d0c725e279226c9ab442fc")
 
     depends_on("c", type="build")  # generated
 

@@ -30,15 +30,8 @@ class Adios2(CMakePackage, CudaPackage, ROCmPackage):
     license("Apache-2.0")
 
     version("master", branch="master")
-    version(
-        "2.13.0-rc1",
-        sha256="975cf73b4b7adc13f9e862410e7cf75eba2720a97603a8147f1059b4615c1e8d",
-    )
-    version(
-        "2.12.1",
-        sha256="71edd8f721448311852122fca8d83ae497b43846e5bfcdfd275dc06bb7f3d0c5",
-        preferred=True,
-    )
+    version("2.13.0", sha256="fd228dcab305ae2ec40787a2196da799b608a579b4d9cc623e35b7fdf81c9336")
+    version("2.12.1", sha256="71edd8f721448311852122fca8d83ae497b43846e5bfcdfd275dc06bb7f3d0c5")
     version("2.12.0", sha256="c59aeb75f3ea9949c4ae2d597115536ee593dedb50592784917ba8d29c8a3b34")
     version("2.11.0", sha256="0a2bd745e3f39745f07587e4a5f92d72f12fa0e2be305e7957bdceda03735dbf")
     version("2.10.2", sha256="14cf0bcd94772194bce0f2c0e74dba187965d1cffd12d45f801c32929158579e")
@@ -87,6 +80,18 @@ class Adios2(CMakePackage, CudaPackage, ROCmPackage):
         when="+shared",
         description="Enable the DataMan engine for WAN transports",
     )
+    variant(
+        "mercury",
+        default=False,
+        when="@2.13: +sst",
+        description="Enable the Mercury RPC data plane for the SST engine",
+    )
+    variant(
+        "sysvshmem",
+        default=False,
+        when="@2.13:",
+        description="Enable the SysV shared memory transport",
+    )
     variant("campaign", default=False, when="@2.10:", description="Enable campaign management")
     variant("dataspaces", default=False, description="Enable support for DATASPACES")
     variant("ssc", default=True, when="@:2.7", description="Enable the SSC staging engine")
@@ -112,6 +117,8 @@ class Adios2(CMakePackage, CudaPackage, ROCmPackage):
     variant("sycl", default=False, when="@2.10:", description="Enable SYCL support")
     variant("python", default=False, description="Enable the Python bindings")
     variant("fortran", default=True, description="Enable the Fortran bindings")
+
+    depends_on("mochi-margo", when="+mercury")
 
     conflicts("+shared", when="~pic")
     conflicts("+mgard-mdr", when="~mgard")
@@ -322,6 +329,8 @@ class Adios2(CMakePackage, CudaPackage, ROCmPackage):
             from_variant("ADIOS2_USE_DataSpaces", "dataspaces"),
             from_variant("ADIOS2_USE_Fortran", "fortran"),
             from_variant("ADIOS2_USE_HDF5", "hdf5"),
+            from_variant("ADIOS2_USE_Mercury", "mercury"),
+            from_variant("ADIOS2_USE_SysVShMem", "sysvshmem"),
             from_variant("ADIOS2_USE_MGARD", "mgard"),
             from_variant("ADIOS2_USE_MGARD_MDR", "mgard-mdr"),
             from_variant("ADIOS2_USE_MPI", "mpi"),

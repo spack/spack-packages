@@ -43,6 +43,7 @@ class Cfitsio(AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("fortran", type="build", when="+fortran")
+    depends_on("findutils", type="build")
 
     depends_on("curl")
     depends_on("bzip2", when="+bzip2")

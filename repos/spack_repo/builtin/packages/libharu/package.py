@@ -18,9 +18,12 @@ class Libharu(autotools.AutotoolsPackage, cmake.CMakePackage):
     homepage = "http://libharu.org"
     git = "https://github.com/libharu/libharu.git"
 
+    maintainers("robertexternbrink")
+
     license("custom")
 
     version("master", branch="master")
+    version("2.4.6", sha256="ec8f327520d1d354ce58b5d2af75b64f380cddc522437c169463b39760921348")
     version("2.4.5", sha256="0ed3eacf3ceee18e40b6adffbc433f1afbe3c93500291cd95f1477bffe6f24fc")
     version("2.4.4", sha256="227ab0ae62979ad65c27a9bc36d85aa77794db3375a0a30af18acdf4d871aee6")
     version("2.4.3", sha256="a2c3ae4261504a0fda25b09e7babe5df02b21803dd1308fdf105588f7589d255")

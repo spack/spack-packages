@@ -96,6 +96,7 @@ class Sherpa(CMakePackage, AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("which", type="build", when="build_system=autotools")
     depends_on("fortran", type="build", when="@:2")
     depends_on("fortran", type="build", when="@3: +internal_pdfs")
     conflicts(

@@ -14,9 +14,12 @@ class Rocksdb(MakefilePackage):
     url = "https://github.com/facebook/rocksdb/archive/v6.5.3.tar.gz"
     git = "https://github.com/facebook/rocksdb.git"
 
+    maintainers("robertexternbrink")
+
     license("Apache-2.0 OR GPL-2.0-only")
 
     version("master", git=git, branch="master", submodules=True)
+    version("11.13.2", sha256="6f12f408c4876175b1de73cfefcdd1baf0001ad8d799c1a09320d96e4fd213b5")
     version("11.1.1", sha256="63f11183fe40725a0e89a9e392f2c86c94b90064f1d95f5173a02cfe40de13f7")
     version("10.10.1", sha256="df2ff348f3fac8578fd4b727eee7267aaf90cd403c99b55e898d1db63fa8cff5")
     version("10.4.2", sha256="afccfab496556904900afacf7d99887f1d50cb893e5d2288bd502db233adacac")

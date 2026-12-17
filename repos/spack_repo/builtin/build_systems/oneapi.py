@@ -54,6 +54,9 @@ class IntelOneApiPackage(Package):
     ]:
         conflicts(c, msg="This package in only available for x86_64 and Linux")
 
+    # The installer needs libstdc++, which it does not find without an rpath
+    depends_on("gcc-runtime", type="build")
+
     # Add variant to toggle environment modifications from vars.sh
     variant("envmods", default=True, description="Toggles environment modifications")
 
@@ -121,6 +124,7 @@ class IntelOneApiPackage(Package):
             bash.add_default_env("HOME", join_path(self.stage.path, "home"))
             # Installer checks $XDG_RUNTIME_DIR/.bootstrapper_lock_file as well
             bash.add_default_env("XDG_RUNTIME_DIR", join_path(self.stage.path, "runtime"))
+            bash.add_default_env("LD_LIBRARY_PATH", self.spec["gcc-runtime"].prefix.lib)
 
             bash(
                 installer_path,

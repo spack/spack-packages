@@ -173,6 +173,7 @@ class Tau(Package):
     depends_on("fortran", type="build")  # generated
 
     depends_on("gmake", type="build")
+    depends_on("which", type="build")
     depends_on("cmake@3.14:", type="build", when="%clang")
     depends_on("cmake@3.14:", type="build", when="%aocc")
     depends_on("cmake@3.20:", type="build", when="+python ^python@3.12:")
@@ -276,6 +277,7 @@ class Tau(Package):
     patch("tau-rocm-disable-rocprofiler-default.patch", when="@2.34.0 +rocm")
     patch("cuptipc.patch", when="@2.34.1:2.35.1 +cuda")
     patch("tauroot.patch", when="@2.35.2")
+    patch("cumemcpyv2.patch", when="@:2.36 ^cuda@13.5:")
 
     filter_compiler_wrappers("Makefile", relative_root="include")
     filter_compiler_wrappers("Makefile.tau*", relative_root="lib")
