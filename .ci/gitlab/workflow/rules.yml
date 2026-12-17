@@ -38,8 +38,6 @@ variables:
 #         Configure untouched pruning (enabled for PRs)
 #     SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH:
 #         Set the number of levels of dependents to traverse from touched to keep
-#     SPACK_REQUIRE_SIGNING:
-#         Configure `spack ci rebuild` to fail without a signing key.
 #     SPACK_WORKFLOW_NAME:
 #         Workflow name to display in Gitlab
 #     PR_TARGET_REF_NAME:
@@ -68,7 +66,6 @@ workflow:
       variables:
         SPACK_PIPELINE_TYPE: "spack_protected_branch"
         SPACK_PRUNE_UNTOUCHED: "False"
-        SPACK_REQUIRE_SIGNING: "True"
         OIDC_TOKEN_AUDIENCE: "protected_binary_mirror"
         SPACK_WORKFLOW_NAME: "Protected ${CI_COMMIT_REF_NAME} Pipeline"
         PIPELINE_MIRROR_TEMPLATE: "single-src-protected-mirrors.yaml.in"

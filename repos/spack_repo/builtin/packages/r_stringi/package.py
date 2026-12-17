@@ -23,6 +23,7 @@ class RStringi(RPackage):
 
     license("custom")
 
+    version("1.8.9", sha256="427fcebd281d7ea850becce75e0807576dd394a723a814b2d487419b93275a33")
     version("1.8.7", sha256="0526decdcd41b7c42278aca96945394c2cb66ba6fdd47fd917b5d3d38ed5c8c6")
     version("1.8.4", sha256="c219f8f64d1a2bfd4ca9528452d44d30db1899af14f4b9ef248412443bc669f3")
     version("1.7.12", sha256="efe8ac2900001f986a75db5641fbb24587a6d23de274a6a85c39dfa58921e009")
