@@ -44,7 +44,7 @@ class Archer(CMakePackage):
         return [
             self.define("CMAKE_C_COMPILER", "clang"),
             self.define("CMAKE_CXX_COMPILER", "clang++"),
-            self.define("OMP_PREFIX:PATH", self.spec["llvm-openmp-ompt"].prefix),
+            self.define("OMP_PREFIX", self.spec["llvm-openmp-ompt"].prefix),
         ]
 
     @run_after("install")

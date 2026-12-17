@@ -319,6 +319,7 @@ supported, and netmod is ignored if device is ch3:sock.""",
         # Apply the changes to the configure script to skip the autoreconf stage if possible:
         patch("mpich32_411_CFI_configure.patch")
 
+    depends_on("diffutils", type="build")
     depends_on("findutils", type="build")
     depends_on("pkgconfig", type="build")
 
@@ -353,6 +354,8 @@ supported, and netmod is ignored if device is ch3:sock.""",
     # +argobots variant requires Argobots
     depends_on("argobots", when="+argobots")
 
+    depends_on("perl", type=("build", "run"))
+
     # building from git requires regenerating autotools files
     depends_on("automake@1.15:", when="@develop", type="build")
     depends_on("libtool@2.4.4:", when="@develop", type="build")
@@ -367,6 +370,7 @@ supported, and netmod is ignored if device is ch3:sock.""",
 
     # MPICH's Yaksa submodule requires python to configure
     depends_on("python@3.0:", when="@5:", type="build")
+    depends_on("python@3.0:", when="@4.0 +fortran", type="build")
 
     depends_on("cray-pmi", when="pmi=cray")
     depends_on("oneapi-level-zero", when="+level_zero")
