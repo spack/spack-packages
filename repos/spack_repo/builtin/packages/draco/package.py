@@ -142,9 +142,13 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
             options.extend([self.define("USE_OPENMP", spec.satisfies("+openmp"))])
         # "rocm" variant introduced at 7.18; cmake flag changed to DRACO_USE_GPU at 7.23
         if spec.satisfies("@7.23.0:"):
-            options.extend([self.define("DRACO_USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))])
+            options.extend(
+                [self.define("DRACO_USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))]
+            )
         elif spec.satisfies("@7.18.0:7.22.99"):
-            options.extend([self.define("USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))])
+            options.extend(
+                [self.define("USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))]
+            )
         elif spec.satisfies("@7.15.0:7.17.99"):
             options.extend([self.define("USE_GPU", spec.satisfies("+cuda"))])
         else:
