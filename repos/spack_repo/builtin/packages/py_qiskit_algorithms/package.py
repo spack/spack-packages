@@ -21,12 +21,11 @@ class PyQiskitAlgorithms(PythonPackage):
 
     version("0.3.1", sha256="cba9c573d47c0f9508745a5a2794298084ec4f8833781b426fa9b2cea0fca794")
 
-    depends_on("python@3.8:", type=("build", "run"))
-
     with default_args(type="build"):
         depends_on("py-setuptools")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.8:")
         depends_on("py-qiskit@0.44:")
         depends_on("py-scipy@1.4:")
         depends_on("py-numpy@1.17:")
