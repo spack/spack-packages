@@ -17,6 +17,7 @@ class Libdc1394(AutotoolsPackage):
 
     license("LGPL-2.1-or-later")
 
+    version("2.2.7", sha256="537ceb78dd3cef271a183f4a176191d1cecf85f025520e6bd3758b0e19e6609f")
     version("2.2.6", sha256="2b905fc9aa4eec6bdcf6a2ae5f5ba021232739f5be047dec8fe8dd6049c10fed")
 
     depends_on("c", type="build")  # generated

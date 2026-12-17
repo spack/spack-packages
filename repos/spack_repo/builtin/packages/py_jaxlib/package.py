@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 import glob
+import os
 
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.python import PythonPackage, PythonPipBuilder
@@ -49,6 +50,12 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     license("Apache-2.0")
     maintainers("adamjstewart", "jonas-eschle", "afzpatel")
 
+    # The GPU plugins import jax, which depends on jaxlib
+    skip_modules = ["jax_plugins"]
+
+    version("0.12.1", sha256="be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a")
+    version("0.12.0", sha256="341203199c5f331beefb73ecb3a8eec239b44e58aca63c5fdf85b0c97a638b1d")
+    version("0.11.2", sha256="12dd77d86ec5a316be6038c9a597a1479bce13c828722a249b022e774b2eff75")
     version("0.11.1", sha256="ef9826243bcb8eae6d39ac71580bb39154fbeca51b40c2371aab5db1a797dfb4")
     version("0.11.0", sha256="007ef373573ff2fb8a5485679b791581fda328754fd7ae491de3bcdb0fc70d07")
     version("0.10.2", sha256="fa7214ab31ed1cd418b4305807e9c4f3f175c783eeea40c28e0f77c3f4c24bc7")
@@ -106,6 +113,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("cuda@12.1:", when="@0.4.26:")
         depends_on("cuda@11.8:", when="@0.4.11:")
         depends_on("cuda@11.4:", when="@0.4.0:0.4.7")
+        depends_on("cudnn@9.10.2:9", when="@0.11.2:")
         depends_on("cudnn@9.8:9", when="@0.7.1:")
         depends_on("cudnn@9.1:9", when="@0.4.31:0.7.0")
         depends_on("cudnn@9", when="@0.4.29:0.4.30")
@@ -130,7 +138,12 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("hsakmt-roct", when="^hip@:6.2")
         depends_on("llvm-amdgpu")
         depends_on("rocprofiler-sdk", when="@0.8.1:")
-        depends_on("rocm-smi-lib", when="@0.11:")
+        depends_on("rocm-smi-lib", when="@0.11:0.11.1")
+        depends_on("amdsmi", when="@0.11.2:")
+        depends_on("libdrm", when="@0.12:")
+        # ar, nm, objcopy etc. of the ROCm crosstool
+        depends_on("binutils", type="build", when="@0.12.1")
+        depends_on("numactl", when="@0.12:")
         depends_on("py-nanobind")
 
     with default_args(type="build"):
@@ -139,7 +152,10 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
 
         # Bazel tends to be backwards-compatible within major versions
         # .bazelversion
-        depends_on("bazel@7.7.1:7", when="@0.11.1:")
+        depends_on("bazel@9.3.1:9", when="@0.12.1:")
+        depends_on("bazel@9.2.0:9", when="@0.12.0")
+        depends_on("bazel@8.7.0:8", when="@0.11.2")
+        depends_on("bazel@7.7.1:7", when="@0.11.1")
         depends_on("bazel@7.7.0:7", when="@0.8.1:0.11.0")
         depends_on("bazel@7.4.1:7", when="@0.5.3:0.8.0")
         depends_on("bazel@6.5.0:6", when="@0.4.28:0.5.2")
@@ -239,6 +255,11 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         when="@0.11.1 +rocm",
         working_dir="xla",
     )
+    # https://github.com/openxla/xla/pull/52224
+    # Teach the bzlmod XLA pin to merge TF_ROCM_SYSDEPS_PATHS under lib/rocm_sysdeps.
+    # For 0.12.1 also take the crosstool's binutils directory from GCC_HOST_COMPILER_PREFIX.
+    patch("rocm-sysdeps.patch", when="@0.12.0 +rocm")
+    patch("rocm-sysdeps-0.12.1.patch", when="@0.12.1 +rocm")
 
     with when("@0.7.1:"):
         with default_args(msg="Clang is the only acceptable compiler."):
@@ -301,6 +322,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                 "hsakmt-roct",
                 "rocprofiler-sdk",
                 "rocm-smi-lib",
+                "amdsmi",
             ]
             for pkg_dep in transitive_rocm_dependencies:
                 if self.spec.satisfies(f"^{pkg_dep}"):
@@ -308,6 +330,13 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
             for pkg_dep in rocm_dependencies:
                 env.prepend_path("TF_ROCM_MULTIPLE_PATHS", spec[pkg_dep].prefix)
                 env.prune_duplicate_paths("TF_ROCM_MULTIPLE_PATHS")
+
+            if spec.satisfies("@0.12.0:"):
+                # XLA looks for these under lib/rocm_sysdeps. Their prefixes are
+                # merged there from TF_ROCM_SYSDEPS_PATHS.
+                for dep in ("libdrm", "numactl"):
+                    env.prepend_path("TF_ROCM_SYSDEPS_PATHS", spec[dep].prefix)
+                env.prune_duplicate_paths("TF_ROCM_SYSDEPS_PATHS")
 
             if spec.satisfies("@0.11:"):
                 # xla is not compatible with multiple ROCm paths if a singular ROCM_PATH is set
@@ -376,13 +405,33 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
                 args.append(f"--rocm_path={self.spec['hip'].prefix}")
             if spec.satisfies("@:0.4.35"):
                 args.append("--enable_rocm")
+            if spec.satisfies("@0.11.2:"):
+                args.append(
+                    "--bazel_options=--extra_toolchains=@local_config_rocm//crosstool:toolchain-linux-x86_64"
+                )
             if spec.satisfies("@0.11:"):
+                # The host compiler, instead of Ubuntu's clang.
+                filter_file(r"/usr/lib/llvm-\d+/bin/clang", spack_cc, "build/rocm/rocm.bazelrc")
+                # The crosstool wrapper starts with "#!/usr/bin/env python3".
+                path = f"{os.path.dirname(python.path)}:/usr/bin:/bin"
                 args.extend(
                     [
                         "--bazel_startup_options=--bazelrc=build/rocm/rocm.bazelrc",
                         "--bazel_options=--config=rocm_clang_local",
+                        f"--bazel_options=--action_env=PATH={path}",
+                        f"--bazel_options=--host_action_env=PATH={path}",
+                        # local_config_clang reads it from the repository environment
+                        f"--bazel_options=--repo_env=CLANG_COMPILER_PATH={spack_cc}",
                     ]
                 )
+            if spec.satisfies("@0.12.1"):
+                prefix = spec["binutils"].prefix.bin
+                args.append(f"--bazel_options=--repo_env=GCC_HOST_COMPILER_PREFIX={prefix}")
+            if spec.satisfies("@0.12:"):
+                # Links pass -fuse-ld=lld, which Bazel does not find on PATH.
+                lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")
+                args.append(f"--bazel_options=--host_linkopt=-fuse-ld={lld}")
+                args.append(f"--bazel_options=--linkopt=-fuse-ld={lld}")
             if spec.satisfies("@0.4.38:") and not spec["hip"].external:
                 args.append("--bazel_options=--@local_config_rocm//rocm:rocm_path_type=multiple")
             if spec.satisfies("@0.4.38:0.5.2"):
@@ -392,7 +441,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
             elif spec.satisfies("@0.11.1"):
                 args.append(f"--local_xla_path={self.stage.source_path}/xla")
             amdgpu_targets = ",".join(self.spec.variants["amdgpu_target"].value)
-            args.append(f"--rocm_amdgpu_target={amdgpu_targets}")
+            args.append(f"--bazel_options=--repo_env=TF_ROCM_AMDGPU_TARGETS={amdgpu_targets}")
 
         args.extend(
             [
@@ -405,4 +454,4 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         python(*args)
 
         for whl in glob.glob(join_path("dist", "*.whl")):
-            pip(*PythonPipBuilder.std_args(self), f"--prefix={self.prefix}", whl)
+            pip(*PythonPipBuilder.std_args(), f"--prefix={self.prefix}", whl)

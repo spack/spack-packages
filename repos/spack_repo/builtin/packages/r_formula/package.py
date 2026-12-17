@@ -17,6 +17,7 @@ class RFormula(RPackage):
 
     cran = "Formula"
 
+    version("1.2-6", sha256="7e611ac371c045e100a6205d92fe5104001942673798f970290fea12e33bfd37")
     version("1.2-5", sha256="86254674600d64e18b65d52f42d7ebfc217c8e1945cb63ac06da22cbf04d355c")
     version("1.2-4", sha256="cb70e373b5ed2fc8450937fb3321d37dfd22dcc6f07cb872a419d51205125caf")
     version("1.2-3", sha256="1411349b20bd09611a9fd0ee6d15f780c758ad2b0e490e908facb49433823872")

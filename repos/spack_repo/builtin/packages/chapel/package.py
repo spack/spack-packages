@@ -54,7 +54,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     # A list of GitHub accounts to notify when the package is updated.
     # TODO: add chapel-project github account
-    maintainers("arezaii", "bonachea", "arifthpe")
+    maintainers("arezaii", "bonachea", "arifthpe", "bradcray")
 
     tags = ["e4s"]
 
@@ -63,11 +63,12 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     version("main", branch="main")
 
+    version("2.10.0", sha256="55234b391e32757fbdcf78a4c9517a1f0f8075e4d73a68005fc4ac251ef6b5d4")
     version("2.9.0", sha256="d91ececfc070f0e94c979dd08cdd3f6da84db4ee48fe06f3187ad259ea9553e7")
     version("2.8.0", sha256="80e8c3018e33e49674c7a2542e062547ea41d64d6595edb3b799e90c88f963f8")
-    version("2.7.0", sha256="5e3269babdae334c80fc3f25114698fdfe53e84ea06626af22d2b54eeb75bee6")
 
     with default_args(deprecated=True):
+        version("2.7.0", sha256="5e3269babdae334c80fc3f25114698fdfe53e84ea06626af22d2b54eeb75bee6")
         version("2.6.0", sha256="e469c35be601cf1f59af542ab885e8a14aa2b087b79af0d5372a4421976c74b6")
         version("2.5.0", sha256="020220ca9bf52b9f416e9a029bdc465bb1f635c1e274c6ca3c18d1f83e41fce1")
         version("2.4.0", sha256="a51a472488290df12d1657db2e7118ab519743094f33650f910d92b54c56f315")
@@ -170,7 +171,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
         "libevent": "libevent",
         "protobuf": "protobuf",
         "ssl": "openssl",
-        "yaml": "libyaml@0.1",
+        "yaml": "libyaml",
         "zmq": "libzmq",
     }
 
@@ -367,6 +368,7 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
     variant(
         "llvm",
         default="spack",
+        sticky=True,
         description="LLVM backend type. The 'spack' value can use an external "
         "source of LLVM or let spack build a version if no LLVM installs were "
         "previously detected by 'spack external find'",
@@ -663,14 +665,24 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
     requires("re2=bundled", when="+mason", msg="Mason requires re2=bundled")
 
     # TODO: keep up to date with util/chplenv/chpl_llvm.py
+    chpl_llvm_ver_deps = {
+        ":2.0.1": "11:17",
+        "2.1:2.2": "11:18",
+        "2.3:2.4": "11:19",
+        "2.5": "11:20",
+        "2.6:2.7": "14:20",
+        "2.8": "14:21",
+        "2.9": "14:22",
+        "2.10:": "15:22",
+    }
     with when("llvm=spack"):
-        depends_on("llvm@11:17", when="@:2.0.1")
-        depends_on("llvm@11:18", when="@2.1:2.2")
-        depends_on("llvm@11:19", when="@2.3:2.4")
-        depends_on("llvm@11:20", when="@2.5")
-        depends_on("llvm@14:20", when="@2.6:2.7")
-        depends_on("llvm@14:21", when="@2.8")
-        depends_on("llvm@14:22", when="@2.9:")
+        depends_on("llvm")
+        for chpl_ver_range, llvm_ver_range in chpl_llvm_ver_deps.items():
+            requires(
+                f"^llvm@{llvm_ver_range}",
+                when=f"@{chpl_ver_range}",
+                msg=f"Chapel {chpl_ver_range} supports LLVM versions {llvm_ver_range}",
+            )
 
     # This is because certain systems have binutils installed as a system package
     # but do not include the headers. Spack incorrectly supplies those external
@@ -723,21 +735,16 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
                     python("-m", "pip", "install", "tools/chapel-py")
 
     def install(self, spec, prefix):
-        # Needed to prevent invalidating cache on subsequent cmake runs due to
-        # env changes, likely pertaining to spack compiler wrappers.
-        with set_env(CHPL_CMAKE_USE_CC_CXX="1"):
-            make("install")
-            # We install CMakeLists.txt so we can later lookup the version number
-            # if working from a non-versioned release/branch (such as main)
-            if not self.is_versioned_release():
-                install("CMakeLists.txt", join_path(prefix.share, "chapel"))
-            install_tree(
-                "doc", join_path(prefix.share, "chapel", self._output_version_short, "doc")
-            )
-            install_tree(
-                "examples",
-                join_path(prefix.share, "chapel", self._output_version_short, "examples"),
-            )
+        make("install")
+        # We install CMakeLists.txt so we can later lookup the version number
+        # if working from a non-versioned release/branch (such as main)
+        if not self.is_versioned_release():
+            install("CMakeLists.txt", join_path(prefix.share, "chapel"))
+        install_tree("doc", join_path(prefix.share, "chapel", self._output_version_short, "doc"))
+        install_tree(
+            "examples",
+            join_path(prefix.share, "chapel", self._output_version_short, "examples"),
+        )
 
     def setup_chpl_platform(self, env):
         if self.spec.variants["host_platform"].value == "unset":
@@ -891,6 +898,8 @@ class Chapel(AutotoolsPackage, CudaPackage, ROCmPackage):
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         self.unset_chpl_env_vars(env)
         self.setup_env_vars(env)
+        # Use CC and CXX, so that re-running cmake keeps its cache
+        env.set("CHPL_CMAKE_USE_CC_CXX", "1")
 
     @run_before("configure")
     def print_configuration(self):
