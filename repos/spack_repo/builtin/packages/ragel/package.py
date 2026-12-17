@@ -21,8 +21,11 @@ class Ragel(AutotoolsPackage):
     git = "git://colm.net/ragel.git"
     url = "https://www.colm.net/files/ragel/ragel-6.10.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version("6.11", sha256="47653e376554adbb617d2f1da15394b6a163264e2410c2bff3581347a14890e3")
     version("6.10", sha256="5f156edb65d20b856d638dd9ee2dfb43285914d9aa2b6ec779dac0270cd56c3f")
 
     depends_on("c", type="build")  # generated

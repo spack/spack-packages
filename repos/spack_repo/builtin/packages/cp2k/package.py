@@ -333,6 +333,8 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     depends_on("blas")
     depends_on("lapack")
 
+    depends_on("libwignernj", when="@2027:")
+
     depends_on("libxs@1:+fortran", when="smm=libxs")
     depends_on("libxsmm@2:", when="+libxsmm")
 
@@ -351,6 +353,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     with when("+openmp"):
         depends_on("fftw+openmp", when="^[virtuals=fftw-api] fftw")
         depends_on("amdfftw+openmp", when="^[virtuals=fftw-api] amdfftw")
+        depends_on("aocl-fftw+openmp", when="^[virtuals=fftw-api] aocl-fftw")
         depends_on("cray-fftw+openmp", when="^[virtuals=fftw-api] cray-fftw")
         depends_on("armpl-gcc threads=openmp", when="^[virtuals=blas] armpl-gcc")
         depends_on("openblas threads=openmp", when="^[virtuals=blas] openblas")
@@ -490,6 +493,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("sirius@7.4:", when="@2023.2")
         depends_on("sirius@7.5:", when="@2024.1:")
         depends_on("sirius@7.6:+pugixml", when="@2024.2:")
+        depends_on("sirius@:7.6", when="@:2025.1")
         depends_on("sirius@7.7:+pugixml", when="@2025.2:")
         depends_on("sirius+vdwxc", when="+vdwxc")
         depends_on("sirius+nlcglib", when="@2025.2:+nlcg")
@@ -1237,7 +1241,9 @@ class MakefileBuilder(makefile.MakefileBuilder):
             content += " " + self.spec["fftw-api"].libs.ld_flags
 
             fftw = self.spec["fftw-api"]
-            if fftw.name in ["fftw", "amdfftw", "cray-fftw"] and fftw.satisfies("+openmp"):
+            if fftw.name in ["fftw", "amdfftw", "aocl-fftw", "cray-fftw"] and fftw.satisfies(
+                "+openmp"
+            ):
                 content += " -lfftw3_omp"
 
             content += "\n"

@@ -49,6 +49,7 @@ class Conduit(CachedCMakePackage):
     # is to bridge any spack dependencies that are still using the name master
     version("master", branch="develop", submodules=True)
     # note: 2021-05-05 latest tagged release is now preferred instead of develop
+    version("0.9.8", sha256="4f6e95b517030ee24d42e6065e295447647fa621c232b8c4590291852d9d26b1")
     version("0.9.7", sha256="e207016e453dd360b2d9a5a1245e53a9aa26ed83fdfb02cc08fc7bfed664f923")
     version("0.9.6", sha256="370780082f095ebcb5c43067b650c78325088df726488dc5c6d414e7037c847d")
     version("0.9.5", sha256="d93294efbf0936da5a27941e13486aa1a04a74a59285786a2303eed19a24265a")
@@ -91,6 +92,13 @@ class Conduit(CachedCMakePackage):
     variant("shared", default=True, description="Build Conduit as shared libs")
     variant("test", default=True, description="Enable Conduit unit tests")
     variant("utilities", default=True, description="Build Conduit utilities")
+    variant(
+        "cxxstd",
+        default="auto",
+        values=("auto", "11", "14", "17", "20"),
+        multi=False,
+        description="C++ standard; auto preserves the project's default",
+    )
 
     # variants for python support
     variant("python", default=False, description="Build Conduit Python support")
@@ -101,14 +109,6 @@ class Conduit(CachedCMakePackage):
     # set to false for systems that implicitly link mpi
     variant("blt_find_mpi", default=True, description="Use BLT CMake Find MPI logic")
     variant("hdf5", default=True, description="Build Conduit HDF5 support")
-    # TODO: remove 'compat' variant when VisIt starts distributing HDF5
-    # binaries
-    variant(
-        "hdf5_compat",
-        default=True,
-        when="+hdf5",
-        description="Build Conduit with HDF5 1.8.x (compatibility mode)",
-    )
     variant("silo", default=False, description="Build Conduit Silo support")
     variant("adios", default=False, description="Build Conduit ADIOS support")
     variant("parmetis", default=True, description="Build Conduit Parmetis support")
@@ -145,6 +145,8 @@ class Conduit(CachedCMakePackage):
     depends_on("cmake@3.14.1:", type="build")
     # cmake 3.21.0 or newer for conduit 0.9.0
     depends_on("cmake@3.21.0:", type="build", when="@0.9.0:")
+    # cmake 3.26.0 or newer for conduit 0.9.8
+    depends_on("cmake@3.26.0:", type="build", when="@0.9.8:")
 
     #######################
     # Python
@@ -166,8 +168,6 @@ class Conduit(CachedCMakePackage):
     ###############
     depends_on("hdf5", when="+hdf5")
     depends_on("hdf5~shared", when="+hdf5~shared")
-    # Require older HDF5 to ensure compatibility with VisIt: see #29132
-    depends_on("hdf5@1.8.0:1.8", when="+hdf5+hdf5_compat")
 
     ###############
     # Silo
@@ -263,6 +263,9 @@ class Conduit(CachedCMakePackage):
     def initconfig_compiler_entries(self):
         spec = self.spec
         entries = super().initconfig_compiler_entries()
+        cxxstd = spec.variants["cxxstd"].value
+        if cxxstd != "auto":
+            entries.append(cmake_cache_string("BLT_CXX_STD", "c++{0}".format(cxxstd)))
         f_compiler = getattr(self.compiler, "fc", None)
         cpp_compiler = getattr(self.compiler, "cxx", "")
         rpaths = list(self.compiler.extra_rpaths)

@@ -17,6 +17,7 @@ class RMass(RPackage):
 
     license("GPL-2.0-only OR GPL-3.0-only")
 
+    version("7.3-66", sha256="59c619c70bfca653f1c74aef880e69405daefd0134e716a1862ecc5334b4e155")
     version("7.3-65", sha256="b07ef1e3c364ce56269b4a8a7759cc9f87c876554f91293437bb578cfe38172f")
     version("7.3-61", sha256="3144c8bf579dd7b7c47c259728c27f53f53e294e7ed307da434dfd144e800a90")
     version("7.3-59", sha256="454200bec7a52835fbb7f9fe8e01a7aaa728b3ab87b068fc6d900e01c930da5a")

@@ -36,6 +36,7 @@ class Plumed(AutotoolsPackage):
 
     version("master", branch="master")
 
+    version("2.10.2", sha256="74b3f35b62a338716efd3455aa488e292728b62a6cef71d9d3a9f41ff5a8733c")
     version("2.10.1", sha256="92e504371869091fe1ef1dd5a1f2996aa369ed9db6c7d2a56650231786ac7c5d")
     version("2.10.0", sha256="ca6410d47e91b4e0f953e1a8933f15b05c4681167611ab3b096ab121155f6879")
     version("2.9.2", sha256="301fbc958374f81d9b8c7a1eac73095f6dded52cce73ce33d64bdbebf51ac63d")
@@ -233,14 +234,20 @@ class Plumed(AutotoolsPackage):
         filter_file("-lgslcblas", "", "configure.ac")
 
     def patch(self):
-        # Ensure Spack's wrappers are used to compile the Python interface
+        # Ensure Spack's wrappers are used to compile the Python interface.
+        # On macOS, Python extension modules are linked as bundles and the Python
+        # symbols are resolved at load time by the interpreter (like Python's sysconfig)
+        if self.spec.satisfies("platform=darwin"):
+            ldflags = "-bundle -undefined dynamic_lookup"
+        else:
+            ldflags = "-pthread -shared"
         env = (
-            'CC="{0}" LDSHARED="{0} -pthread -shared" '
-            'CXX="{1}" LDCXXSHARED="{1} -pthread -shared"'.format(spack_cc, spack_cxx)
+            f'CC="{spack_cc}" LDSHARED="{spack_cc} {ldflags}" '
+            f'CXX="{spack_cxx}" LDCXXSHARED="{spack_cxx} {ldflags}"'
         )
         filter_file(
             "plumed_program_name=plumed",
-            "{0} plumed_program_name=plumed".format(env),
+            f"{env} plumed_program_name=plumed",
             "src/lib/Makefile",
             "python/Makefile",
         )
@@ -297,17 +304,23 @@ class Plumed(AutotoolsPackage):
         # Set flags to help with PyTorch
         if enable_libtorch:
             pytorch_path = Path(spec["py-torch"].package.cmake_prefix_paths[0]).parent.parent
+
             extra_ldflags.append(spec["py-torch"].libs.search_flags)
-            extra_libs.append(spec["py-torch"].libs.link_flags)
-            extra_ldflags.append(spec["python"].libs.search_flags)
-            extra_libs.append(spec["python"].libs.link_flags)
+
+            # PLUMED only needs libtorch (PyTorch C++ API)
+            # Here we manually remove the torch_python library to avoid linking against it
+            # Linking against torch_python requires linking against Python as well,
+            # which is not needed and can cause issues with some workflows
+            # (e.g. GIL-related when mixing Spack installed-PLUMED with external Python
+            # installations)
+            extra_libs.append(spec["py-torch"].libs.link_flags.replace("-ltorch_python ", ""))
+
             # Add include paths manually
             # Spack HeaderList.cpp_flags does not support include paths within include paths
             extra_cppflags.extend(
                 [
                     f"-I{pytorch_path / 'include'}",
                     f"-I{pytorch_path / 'include' / 'torch' / 'csrc' / 'api' / 'include'}",
-                    spec["python"].headers.include_flags,
                 ]
             )
         if enable_libmetatomic:

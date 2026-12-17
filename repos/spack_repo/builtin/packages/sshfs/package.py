@@ -18,7 +18,12 @@ class Sshfs(MesonPackage):
 
     license("GPL-2.0-or-later")
 
-    version("3.7.1", sha256="fe5d3436d61b46974889e0c4515899c21a9d67851e3793c209989f72353d7750")
+    version("3.7.7", sha256="893013ce6cdbf6f9fa790c9a4ca2b07eea95139f965f5c14f06b458cbe17f00d")
+    version(
+        "3.7.1",
+        sha256="fe5d3436d61b46974889e0c4515899c21a9d67851e3793c209989f72353d7750",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 

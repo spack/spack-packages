@@ -24,6 +24,8 @@ class Libthai(AutotoolsPackage):
     version("0.1.27", sha256="1659fa1b7b1d6562102d7feb8c8c3fd94bb2dc5761ed7dbaae4f300e1c03eff6")
 
     depends_on("c", type="build")  # generated
+    depends_on("findutils", type="build")
+    depends_on("pkgconfig", type="build")
 
     depends_on("libdatrie")
     depends_on("doxygen@1.8.8:", type="build")

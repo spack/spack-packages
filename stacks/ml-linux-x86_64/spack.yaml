@@ -3,6 +3,8 @@ spack:
 
   include:
   - ../../.ci/gitlab/
+  # clang of the linux-gnu image, for the %clang specs
+  - /opt/ci/llvm.yaml
   packages:
     all:
       target: ["x86_64_v3"]
@@ -37,7 +39,6 @@ spack:
     - py-timm
     - py-torch
     - py-torch-geometric
-    - py-torch-nvidia-apex
     - py-torchaudio
     - py-torchgeo
     - py-torchmetrics
@@ -84,6 +85,7 @@ spack:
     - $scikit_learn_specs
     - $tensorboard_specs
     - $tensorflow_specs
+    - py-torch-nvidia-apex
     # xgboost requires older cuda, which doesn't support newer GCC
     # - $xgboost_specs
     override:
@@ -113,15 +115,11 @@ spack:
     - $jax_specs
     - matrix:
       - [$keras_specs]
-      exclude:
-      - py-keras backend=torch
-    # Does not yet support Spack-installed ROCm
-    # - $torch_specs
+    - $torch_specs
     - $scikit_learn_specs
     - $tensorboard_specs
     - $tensorflow_specs
-    # Does not yet support Spack-installed ROCm
-    # - $xgboost_specs
+    - $xgboost_specs
     override:
       packages:
         all:
@@ -139,16 +137,17 @@ spack:
             - target=x86_64_v3
             - ~cuda
             - +rocm
+            - ~distributed
             - amdgpu_target=gfx90a
-            - ~flash_attention
+            - +flash_attention
             - "%c,cxx=gcc"
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image:
-          name: ghcr.io/spack/ubuntu-24.04:v2025-09-15
-          entrypoint: ['']
+        py-jaxlib:
+          require:
+            - +rocm
+            - amdgpu_target=gfx90a
+        hwloc:
+          require:
+            - ~rocm
 
   cdash:
     build-group: Machine Learning

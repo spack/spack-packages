@@ -21,11 +21,11 @@ class IntelTbb(CMakePackage, MakefilePackage):
     """
 
     homepage = "https://www.threadingbuildingblocks.org/"
-    url_prefix = "https://github.com/oneapi-src/oneTBB/"
-    url = url_prefix + "archive/v2020.1.tar.gz"
-    git = "https://github.com/oneapi-src/oneTBB.git"
+    url_prefix = "https://github.com/uxlfoundation/oneTBB/"
+    url = url_prefix + "archive/v2023.2.0.tar.gz"
+    git = "https://github.com/uxlfoundation/oneTBB.git"
 
-    maintainers("rscohn2")
+    maintainers("lukaszstolarczuk", "rbanka1", "rscohn2")
 
     # Note: when adding new versions, please check and update the
     # patches, filters and url_for_version() below as needed.
@@ -33,6 +33,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     license("Apache-2.0")
 
     version("master", branch="master")
+    version("2023.2.0", sha256="80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c")
     version("2023.1.0", sha256="191288b52e1e6b17198000b64d77d194bb65e791be46ebc606e9b091781e2070")
     version("2023.0.0", sha256="f8767b971ec6aea25dde58ae0f593e94e7aa75a739a86f67967012f69e2199b1")
     version("2022.3.0", sha256="01598a46c1162c27253a0de0236f520fd8ee8166e9ebb84a4243574f88e6e50a")
@@ -122,6 +123,15 @@ class IntelTbb(CMakePackage, MakefilePackage):
 
     variant("tm", default=True, description="Enable use of transactional memory on x86")
 
+    variant(
+        "tcm",
+        default=True,
+        description="Build the Thread Composability Manager",
+        when="@2023.2.0:",
+    )
+    # https://github.com/uxlfoundation/oneTBB/issues/2241
+    conflicts("+tcm", when="platform=darwin", msg="TCM does not support macOS")
+
     # Testing version ranges inside when clauses was fixed in e9ee9eaf.
     # See: #8957 and #13989.
 
@@ -133,6 +143,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     depends_on("cmake@3.1.0:", type="build", when="@2017.7:")
 
     depends_on("hwloc", when="@2021.1.1:")
+    depends_on("hwloc@2.5:", when="+tcm")
 
     # Patch for pedantic warnings (#10836).  This was fixed in the TBB
     # source tree in 2019.6.
@@ -198,6 +209,15 @@ class IntelTbb(CMakePackage, MakefilePackage):
         shared = True if self.spec.satisfies("+shared") else False
         return find_libraries("libtbb*", root=self.prefix, shared=shared, recursive=True)
 
+    def flag_handler(self, name, flags):
+        # lld 16+ (rocmcc's default linker) errors on version-script entries for
+        # ITT and libirc symbols that libtbbmalloc does not define. GNU ld accepts
+        # them. --undefined-version is an lld flag, so limit it to %rocmcc.
+        # https://github.com/uxlfoundation/oneTBB/issues/1274
+        if name == "ldflags" and self.spec.satisfies("%rocmcc"):
+            flags.append("-Wl,--undefined-version")
+        return (flags, None, None)
+
 
 class SetupEnvironment:
     # We set OS here in case the user has it set to something else
@@ -219,6 +239,9 @@ class CMakeBuilder(cmake.CMakeBuilder, SetupEnvironment):
 
         if spec.satisfies("@2021.6.0:"):
             options.append(self.define_from_variant("TBB_ENABLE_IPO", "ipo"))
+
+        if spec.satisfies("@2023.2.0:"):
+            options.append(self.define_from_variant("TCM_BUILD", "tcm"))
 
         if spec.variants["cxxstd"].value != "default":
             options.append(self.define("CMAKE_CXX_STANDARD", spec.variants["cxxstd"].value))
