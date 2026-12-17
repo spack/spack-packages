@@ -63,7 +63,7 @@ class Enzyme(CMakePackage):
     def cmake_args(self):
         args = ["-DLLVM_DIR=" + self.llvm_cmakedir]
         for lit in ["llvm-lit", "lit"]:
-            lit_path = f"{self.llvm_prefix}/bin/{lit}"
+            lit_path = join_path(self.llvm_prefix, "bin", lit)
             if os.access(lit_path, os.R_OK):
                 args += [f"-DLLVM_EXTERNAL_LIT={lit_path}"]
         clang_dir = f"{self.llvm_cmakedir}/../clang"
