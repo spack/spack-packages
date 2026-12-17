@@ -21,7 +21,6 @@ class Neovim(CMakePackage):
 
     version("master", branch="master")
     version("stable", tag="stable")
-    
     version("0.13.0", sha256="1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3")
     version("0.12.4", sha256="2727da95d2b8b809bc7c71e085452e47dfe1d8aa7cfaa15c68004e23f6f0a6dd")
     version("0.12.3", sha256="36a6c66bfbba5d96fa512110aecddb981148a4d013b5ecd01a42877c49855a41")
@@ -141,8 +140,6 @@ class Neovim(CMakePackage):
     with when("@0.13:"):
         depends_on("libuv@1.46.0", type="link")
         depends_on("tree-sitter@0.25:", type="link")
-
-
 
     # Support for `libvterm@0.2:` has been added in neovim@0.8.0
     # term: Add support for libvterm >= 0.2 (https://github.com/neovim/neovim/releases/tag/v0.8.0)
