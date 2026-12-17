@@ -24,6 +24,7 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
 
     tags = ["e4s"]
 
+    version("2.4.3", tag="v2.4.3", commit="b10248d6f3a3e565e0b2f4c33ebb34071033e393")
     version("2.4.2", tag="v2.4.2", commit="65b070310350f2d95d2b266145929c8d4b90a7b7")
     version("2.4.1", tag="v2.4.1", commit="f57a634e3f1f136e8932ad81f267d3b69657ae15")
     version("2.4.0", tag="v2.4.0", commit="598d518b4105ec91ee42ee50420aa46a32a0f60f")
