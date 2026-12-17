@@ -20,6 +20,7 @@ class PyXarray(PythonPackage):
     license("Apache-2.0")
     maintainers("Chrismarsh", "adamjstewart")
 
+    version("2026.12.0", sha256="1daa1b3e66faf64499048192d11c5e636e76c20ffa396ff25d9cad93232a3e89")
     version("2026.9.0", sha256="6abc69694c22fa1f0fb2f357ff4e41d88beb4477ed71091f944b7dbf67ed54fe")
     version("2026.7.0", sha256="361b495928fdbf5b58d0969bb6775339019da5e93ca74d61ddf4eb5edd6ce604")
     version("2026.4.0", sha256="c4ac9a01a945d90d5b1628e2af045099a9d4943536d4f2ee3ae963c3b222d15b")
@@ -75,7 +76,9 @@ class PyXarray(PythonPackage):
         depends_on("py-setuptools-scm-git-archive", when="@0.17:2022.3")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.12:", when="@2026.12:")
         depends_on("python@3.11:", when="@2025.7:")
+        depends_on("py-numpy@2.2:", when="@2026.12:")
         depends_on("py-numpy@1.26:", when="@2025.7:")
         depends_on("py-numpy@1.23:", when="@2024.7:")
         depends_on("py-numpy@1.21:", when="@2023.7:")
@@ -87,11 +90,13 @@ class PyXarray(PythonPackage):
         depends_on("py-numpy@1.7:", when="@0.9.1")
         # https://github.com/pydata/xarray/releases/tag/v2024.06.0
         depends_on("py-numpy@:1", when="@:2024.5")
+        depends_on("py-packaging@25.0:", when="@2026.12:")
         depends_on("py-packaging@24.2:", when="@2026.4:")
         depends_on("py-packaging@24.1:", when="@2025.7:")
         depends_on("py-packaging@23.1:", when="@2024.7:")
         depends_on("py-packaging@21.3:", when="@2023.7:")
-        depends_on("py-packaging@20:", when="@0.21:")
+        depends_on("py-packaging@20.0:", when="@0.21:")
+        depends_on("py-pandas@2.3:", when="@2026.12:")
         depends_on("py-pandas@2.2:", when="@2025.7:")
         depends_on("py-pandas@2.0:2.1", when="@2024.7:2025.6")
         depends_on("py-pandas@1.4:2.1", when="@2023.7:2024.6")
@@ -107,6 +112,7 @@ class PyXarray(PythonPackage):
         depends_on("py-setuptools", when="@:0.19")
 
         with when("+accel"):
+            depends_on("py-scipy@1.16:", when="@2026.12:")
             depends_on("py-scipy@1.15:", when="@2026.4:")
             depends_on("py-scipy@1.13:")
             depends_on("py-bottleneck")
@@ -119,6 +125,7 @@ class PyXarray(PythonPackage):
             depends_on("py-opt-einsum")
 
         with when("+io"):
+            depends_on("py-netcdf4@1.7:", when="@2026.12:")
             depends_on("py-netcdf4@1.6:", when="@2025.7:")
             depends_on("py-netcdf4")
             depends_on("py-h5netcdf@1.8:+h5py", when="@2026.9:")
@@ -126,10 +133,12 @@ class PyXarray(PythonPackage):
             depends_on("py-h5netcdf@1.4:", when="@2026:")
             depends_on("py-h5netcdf")
             depends_on("py-pydap")
+            depends_on("py-scipy@1.16:", when="@2026.12:")
             depends_on("py-scipy@1.15:", when="@2026.4:")
             depends_on("py-scipy@1.13:", when="@2025.7:")
             depends_on("py-scipy")
-            depends_on("py-zarr@3:", when="@2026.4:")
+            depends_on("py-zarr@3.1:", when="@2026.12:")
+            depends_on("py-zarr@3.0:", when="@2026.4:")
             depends_on("py-zarr@2.18:", when="@2025.7:")
             depends_on("py-zarr")
             depends_on("py-fsspec")
@@ -141,6 +150,7 @@ class PyXarray(PythonPackage):
             depends_on("py-cfgrib", when="@:2022.3")
 
         with when("+etc"):
+            depends_on("py-sparse@0.17:", when="@2026.12:")
             depends_on("py-sparse@0.15:")
 
         with when("+parallel"):
@@ -156,6 +166,7 @@ class PyXarray(PythonPackage):
             )
 
         with when("+viz"):
+            depends_on("py-cartopy@0.25:", when="@2026.12:")
             depends_on("py-cartopy@0.24:", when="@2026.4:")
             depends_on("py-cartopy@0.23:", when="@2025.7:")
             depends_on("py-matplotlib@3.10:", when="@2026.4:")

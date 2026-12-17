@@ -26,7 +26,9 @@ ci:
       - - if [ -n "$SPACK_EXTRA_MIRROR" ] && [ "$SPACK_CI_STACK_NAME" != "tutorial" ]; then spack mirror add --type binary ${PR_TARGET_REF_NAME:+--unsigned} local "${SPACK_EXTRA_MIRROR}/${PR_TARGET_REF_NAME:-$CI_COMMIT_REF_NAME}"; fi
         - spack config blame mirrors
         - spack spec "/${SPACK_JOB_SPEC_DAG_HASH}"
-      - - spack --color=always ci rebuild -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
+      - - ${SPACK_CI_SCRIPTS}/unix/run.sh spack --color=always ci rebuild --no-push -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
+        # Only try to push if the spec is found
+        - if spack find "/${SPACK_JOB_SPEC_DAG_HASH}"; then spack buildcache push --only package --private buildcache-destination "/${SPACK_JOB_SPEC_DAG_HASH}"; fi
       after_script:
       - - cat /proc/loadavg || true
         - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
@@ -62,7 +64,7 @@ ci:
 
   - reindex-job:
       tags: ["service", "x86_64"]
-      image: "ghcr.io/spack/linux-gnu@sha256:354df6496060cddb75b94b59f1a84e3a4b04dfe688586cdeab81999aef538010"  # v2026-12-11
+      image: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
       variables:
         CI_JOB_SIZE: "medium"
         KUBERNETES_CPU_REQUEST: "4000m"
@@ -86,7 +88,7 @@ ci:
 
   - any-job:
       tags: ["spack"]
-      image: "ghcr.io/spack/linux-gnu@sha256:354df6496060cddb75b94b59f1a84e3a4b04dfe688586cdeab81999aef538010"  # v2026-12-11
+      image: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
       variables:
         # Disable local configs to avoid issues on shell runners
         SPACK_DISABLE_LOCAL_CONFIG: "1"
@@ -108,3 +110,4 @@ ci:
       - - . "${SPACK_CI_SPACK_ROOT}/share/spack/setup-env.sh"
         - spack --version
         - spack arch
+      - - export SPACK_CI_SCRIPTS=${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/
