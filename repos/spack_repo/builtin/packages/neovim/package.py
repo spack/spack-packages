@@ -104,7 +104,7 @@ class Neovim(CMakePackage):
     depends_on("pkgconfig", type="build")
     depends_on("gettext")
     depends_on("gperf", type="build", when="@:0.7")
-    depends_on("lua-lpeg")
+    depends_on("lua-lpeg", when="@:0.12")
     depends_on("lua-mpack", when="@:0.9")
     depends_on("iconv", type="link")
     depends_on("libuv@1.28.0:", type="link")
@@ -138,6 +138,11 @@ class Neovim(CMakePackage):
         depends_on("cmake@3.16:", type="build")
         depends_on("utf8proc@2.10.0:", type="link")
         depends_on("tree-sitter@0.25:", type="link")
+    with when("@0.13:"):
+        depends_on("libuv@1.46.0", type="link")
+        depends_on("tree-sitter@0.25:", type="link")
+
+
 
     # Support for `libvterm@0.2:` has been added in neovim@0.8.0
     # term: Add support for libvterm >= 0.2 (https://github.com/neovim/neovim/releases/tag/v0.8.0)
