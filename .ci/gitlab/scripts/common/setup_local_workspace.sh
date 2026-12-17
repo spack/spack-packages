@@ -37,10 +37,13 @@ for entry in "${SPACK_CI_LOCAL_ROOT}"/packages/.ci/*; do
 done
 
 # after_script runs in a new container (and under Jacamar, on the login node) and cannot see
-# the local install tree, so aggregate install logs before this shell exits instead.
-aggregate_install_logs() {
+# the local install tree or the load this job produced, so report system load and
+# aggregate install logs before this shell exits instead.
+on_exit() {
     status=$?
     trap - EXIT
+    cat /proc/loadavg || true
+    grep 'MemTotal\|MemFree' /proc/meminfo || true
     if [ -n "${SPACK_JOB_SPEC_DAG_HASH:-}" ]; then
         cd "${CI_PROJECT_DIR}" && "${SPACK_CI_SPACK_ROOT}/bin/spack" python \
             "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/aggregate_package_logs.spack.py" \
@@ -49,4 +52,4 @@ aggregate_install_logs() {
     fi
     exit "$status"
 }
-trap aggregate_install_logs EXIT
+trap on_exit EXIT

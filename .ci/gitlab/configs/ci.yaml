@@ -29,9 +29,8 @@ ci:
       - - ${SPACK_CI_SCRIPTS}/unix/run.sh spack --color=always ci rebuild --no-push -j ${SPACK_BUILD_JOBS} --tests --timeout 300 > >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt) 2> >(tee ${SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt >&2)
         # Only try to push if the spec is found
         - if spack find "/${SPACK_JOB_SPEC_DAG_HASH}"; then spack buildcache push --only package --private buildcache-destination "/${SPACK_JOB_SPEC_DAG_HASH}"; fi
-      after_script:
-      - - cat /proc/loadavg || true
-        - cat /proc/meminfo | grep 'MemTotal\|MemFree' || true
+      # No after_script: under Jacamar CI it runs on the login node, which has no access to the job's
+      # logs or usage metrics. The EXIT trap in setup_local_workspace.sh handles both within the batch allocation.
       variables:
         CI_JOB_SIZE: "default"
         SPACK_BUILD_JOBS: "4"
