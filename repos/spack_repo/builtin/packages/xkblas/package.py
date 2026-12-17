@@ -28,8 +28,6 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
     # Patch for CUDA 11+ compatibility: deviceOverlap was removed in CUDA 11.0
     patch("cuda-deviceoverlap.patch", when="+cuda")
 
-    variant("mkl", default=False, description="Build with MKL support")
-    variant("openblas", default=True, description="Build with OpenBLAS support")
     variant("cuda", default=True, description="Build with CUDA support")
     variant("rocm", default=False, description="Build with ROCm support")
     ## Only for grace hopper GPUs
