@@ -25,6 +25,7 @@ class Vim(AutotoolsPackage):
     license("Vim")
 
     version("master", branch="master")
+    version("9.2.1514", sha256="64e9ac6cd9e3901dd52580ea813cb6e3ff4ae4ecb8eec02a291425777fac0a6b")
     version("9.2.1342", sha256="321d6b7832b9c6def7fb7f533d28266a4a4f80e46506cedeea177e26096b2957")
     version("9.2.0000", sha256="875875fb5988af3db0726bef9b048a559a9563aa0ecca8240e82057e8e5941c3")
     version("9.1.2103", sha256="b0fb638adc1ee6e28c53ce734dc5a73bbdda044658df1257be790c50d6ff2749")

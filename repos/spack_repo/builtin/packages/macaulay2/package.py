@@ -51,6 +51,7 @@ class Macaulay2(AutotoolsPackage):
     depends_on("googletest")
     depends_on("jansson", when="@1.26.05:")
     depends_on("lapack")
+    depends_on("llvm-openmp", when="%apple-clang")
     depends_on("mathic")
     depends_on("mathicgb+tbb")
     depends_on("memtailor")

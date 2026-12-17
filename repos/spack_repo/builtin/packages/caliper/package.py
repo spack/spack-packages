@@ -28,7 +28,7 @@ class Caliper(CachedCMakePackage, CudaPackage, ROCmPackage):
 
     homepage = "https://github.com/LLNL/Caliper"
     git = "https://github.com/LLNL/Caliper.git"
-    url = "https://github.com/LLNL/Caliper/archive/v2.15.0.tar.gz"
+    url = "https://github.com/LLNL/Caliper/archive/v2.16.0.tar.gz"
     tags = ["e4s", "radiuss"]
 
     maintainers("daboehme", "adrienbernede")
@@ -38,6 +38,7 @@ class Caliper(CachedCMakePackage, CudaPackage, ROCmPackage):
     license("BSD-3-Clause")
 
     version("master", branch="master")
+    version("2.16.0", sha256="961298174c3cd56afaca9f7b59bf7fd1ac8416988f8c681981265aa357940f60")
     version("2.15.0", sha256="6951d084679314f0466bbf2c3df7afde6e75b1539fdfda5aaf6bd72a5459a98f")
     version("2.14.0", sha256="b42c35dfbe485960dd326033893dae37ac00d9807c5c3e6b5b1f396bc4af273f")
     version("2.13.1", sha256="7cef0173e0e0673abb7943a2641b660adfbc3d6bc4b33941ab4f431f92a4d016")

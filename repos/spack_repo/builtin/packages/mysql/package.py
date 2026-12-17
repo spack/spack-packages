@@ -60,6 +60,7 @@ class Mysql(CMakePackage):
     depends_on(Boost.with_default_variants)
 
     depends_on("openssl@3:")
+    depends_on("openssl@:3", when="@:8")
     requires("cxxstd=17")
 
     depends_on("zstd")
@@ -75,6 +76,8 @@ class Mysql(CMakePackage):
     depends_on("libtirpc", when="platform=linux")
     depends_on("libedit", type=("build", "run"))
     depends_on("bison@2.1:", type="build")
+    depends_on("diffutils", type="build", when="platform=linux %gcc")
+    depends_on("perl", type="build")
     depends_on("m4", type="build", when="@develop platform=solaris")
 
     @property
@@ -88,6 +91,11 @@ class Mysql(CMakePackage):
     def url_for_version(self, version):
         url = "https://dev.mysql.com/get/Downloads/MySQL-{0}/mysql-{1}.tar.gz"
         return url.format(version.up_to(2), version)
+
+    def patch(self):
+        filter_file(
+            r"^#!\s*/usr/bin/perl", "#!/usr/bin/env perl", "scripts/invoke-with-relative-paths.pl"
+        )
 
     def cmake_args(self):
         spec = self.spec
