@@ -28,6 +28,7 @@ class Libgpiod(AutotoolsPackage, MesonPackage):
     )
 
     version("master", branch="master")
+    version("2.3.2", sha256="dc48fb87cd72019745acb201599caf559556b5d913844df0ed011067d19e9a6b")
     version("2.3.1", sha256="e3a358a90a9204ff16f92b6f4028ed91460b1926f10589eb54b3566484650a30")
     version("2.3.0", sha256="cb71db463aec2604ac520c95bf04eff1839d86bdc9a2dfd67ef879fbb10426ea")
     version("2.2.5", sha256="0df1bb2be89d9091a167b9f702f8f31d89863e8d84997aad09ee4aba12fe78c5")
