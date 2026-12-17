@@ -110,6 +110,9 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
         env.prepend_path("PATH", join_path(mpidir, "pt2pt"))
         env.prepend_path("PATH", join_path(mpidir, "one-sided"))
         env.prepend_path("PATH", join_path(mpidir, "collective"))
+        # osu_bw_fan_in/osu_bw_fan_out and the *_persistent benchmarks
+        env.prepend_path("PATH", join_path(mpidir, "congestion"))
+        env.prepend_path("PATH", join_path(mpidir, "pt2pt", "persistent"))
         if self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm"):
             xccldir = join_path(self.prefix.libexec, "osu-micro-benchmarks", "xccl")
             env.prepend_path("PATH", join_path(xccldir, "pt2pt"))
