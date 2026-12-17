@@ -58,7 +58,7 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
             self.define("KAAPI_USE_OPENBLAS", self.spec.satisfies("%openblas")),
             self.define_from_variant("ENABLE_KAAPI_UNIFIED", "unified"),
         ]
-        if self.spec.satisfies("+openblas"):
+        if self.spec.satisfies("%blas=openblas"):
             args.append(
                 self.define(
                     "BLAS_LIBRARIES", join_path(self.spec["openblas"].prefix.lib, "libopenblas.so")
