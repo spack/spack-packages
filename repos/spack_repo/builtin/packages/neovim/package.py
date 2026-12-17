@@ -138,7 +138,7 @@ class Neovim(CMakePackage):
         depends_on("utf8proc@2.10.0:", type="link")
         depends_on("tree-sitter@0.25:", type="link")
     with when("@0.13:"):
-        depends_on("libuv@1.46.0", type="link")
+        depends_on("libuv@1.46.0:", type="link")
         depends_on("tree-sitter@0.25:", type="link")
 
     # Support for `libvterm@0.2:` has been added in neovim@0.8.0
