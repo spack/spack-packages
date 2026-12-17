@@ -23,6 +23,7 @@ class Openfpgaloader(CMakePackage):
     license("Apache-2.0 OR MIT")
 
     version("master", branch="master")
+    version("1.2.0", sha256="f75e9896bd8c6310f98ecd629ed260ecaa83329c31e0f8f831b07531aa64d30a")
     version("1.1.1", sha256="ca965f933c52a2a9dbb318df4d4de70fac5f095a8e64523f81036ab467a4b567")
     version("1.1.0", sha256="d2d3da194e3e578ce81f1156f85c128eb6021b73b0c67bbeec9cd5d8bea35fda")
     version("1.0.0", sha256="cf19b596e5dea21891b1be3cb9a04be7a1501926ee0919dcc5c9f1b6d3bd0a96")

@@ -89,7 +89,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define_from_variant("ENABLE_OPENMP", "openmp"),
             self.define_from_variant("ENABLE_NATIVE", "native"),
             self.define_from_variant("ENABLE_BLAS", "blas"),
-            self.define_from_variant("CMAKE_VERBOSE_MAKEFILE:BOOL", "verbose"),
+            self.define_from_variant("CMAKE_VERBOSE_MAKEFILE", "verbose"),
             self.define_from_variant("BUILD_TESTS", "cpptests"),
             self.define_from_variant("ENABLE_GATE_DISPATCHER", "dispatcher"),
         ]

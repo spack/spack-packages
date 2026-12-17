@@ -28,6 +28,7 @@ class XkeyboardConfig(AutotoolsPackage, XorgPackage):
     depends_on("libxslt", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("intltool@0.30:", type="build")
+    depends_on("python@3:", type="build", when="@2.29:")
     depends_on("xproto@7.0.20:", type="build")
 
     provides("xkbdata-api")

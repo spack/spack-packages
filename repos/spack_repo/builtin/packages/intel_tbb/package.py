@@ -21,11 +21,11 @@ class IntelTbb(CMakePackage, MakefilePackage):
     """
 
     homepage = "https://www.threadingbuildingblocks.org/"
-    url_prefix = "https://github.com/oneapi-src/oneTBB/"
-    url = url_prefix + "archive/v2020.1.tar.gz"
-    git = "https://github.com/oneapi-src/oneTBB.git"
+    url_prefix = "https://github.com/uxlfoundation/oneTBB/"
+    url = url_prefix + "archive/v2023.2.0.tar.gz"
+    git = "https://github.com/uxlfoundation/oneTBB.git"
 
-    maintainers("rscohn2")
+    maintainers("lukaszstolarczuk", "rbanka1", "rscohn2")
 
     # Note: when adding new versions, please check and update the
     # patches, filters and url_for_version() below as needed.
@@ -129,6 +129,8 @@ class IntelTbb(CMakePackage, MakefilePackage):
         description="Build the Thread Composability Manager",
         when="@2023.2.0:",
     )
+    # https://github.com/uxlfoundation/oneTBB/issues/2241
+    conflicts("+tcm", when="platform=darwin", msg="TCM does not support macOS")
 
     # Testing version ranges inside when clauses was fixed in e9ee9eaf.
     # See: #8957 and #13989.
@@ -141,6 +143,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     depends_on("cmake@3.1.0:", type="build", when="@2017.7:")
 
     depends_on("hwloc", when="@2021.1.1:")
+    depends_on("hwloc@2.5:", when="+tcm")
 
     # Patch for pedantic warnings (#10836).  This was fixed in the TBB
     # source tree in 2019.6.
@@ -205,6 +208,15 @@ class IntelTbb(CMakePackage, MakefilePackage):
     def libs(self):
         shared = True if self.spec.satisfies("+shared") else False
         return find_libraries("libtbb*", root=self.prefix, shared=shared, recursive=True)
+
+    def flag_handler(self, name, flags):
+        # lld 16+ (rocmcc's default linker) errors on version-script entries for
+        # ITT and libirc symbols that libtbbmalloc does not define. GNU ld accepts
+        # them. --undefined-version is an lld flag, so limit it to %rocmcc.
+        # https://github.com/uxlfoundation/oneTBB/issues/1274
+        if name == "ldflags" and self.spec.satisfies("%rocmcc"):
+            flags.append("-Wl,--undefined-version")
+        return (flags, None, None)
 
 
 class SetupEnvironment:

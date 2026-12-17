@@ -17,6 +17,7 @@ class Botan(MakefilePackage):
 
     license("BSD-2-Clause")
 
+    version("3.14.1", sha256="5b85cba0f014d344eb8e9919aee0a3bdc31e16acb05816410025be9bee1e0930")
     version("3.4.0", sha256="71843afcc0a2c585f8f33fa304f0b58ae4b9c5d8306f894667b3746044277557")
     version("3.3.0", sha256="368f11f426f1205aedb9e9e32368a16535dc11bd60351066e6f6664ec36b85b9")
     version("3.2.0", sha256="049c847835fcf6ef3a9e206b33de05dd38999c325e247482772a5598d9e5ece3")
