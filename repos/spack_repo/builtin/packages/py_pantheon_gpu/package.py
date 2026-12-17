@@ -45,7 +45,7 @@ class PyPantheonGpu(PythonPackage):
     # so a C++ compiler is needed to run and to test the package, and the
     # Makefile names g++ explicitly.
     depends_on("cxx", type=("build", "run", "test"))
-    requires("%[virtuals=cxx] gcc", msg="Pantheon's CPU backend compiles with g++")
+    requires("%cxx=gcc", msg="Pantheon's CPU backend compiles with g++")
     depends_on("cuda", when="+cuda", type="run")
     depends_on("hip+rocm", when="+rocm", type="run")
 
