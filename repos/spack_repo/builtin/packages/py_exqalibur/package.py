@@ -30,7 +30,7 @@ class PyExqalibur(PythonPackage):
     elif system == "darwin":
         if "x86_64" == machine:
             platform_tag = "macosx_10_15_x86_64"
-        if "aarch64" == machine:
+        if "arm64" == machine:
             platform_tag = "macosx_11_0_arm64"
     elif system == "windows":
         platform_tag = "win_amd64"
