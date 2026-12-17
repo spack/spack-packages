@@ -762,13 +762,14 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
                 mpi_lib_name = "libmpi_ibm_mpifh"
             if mpi_lib_name:
                 ef_libs += find_libraries(mpi_lib_name, root=mpi.prefix, recursive=True)
-        if os.path.basename(env["FC"]) == "gfortran":
-            gfortran = Executable(env["FC"])
-            libext = "dylib" if sys.platform == "darwin" else "so"
-            libfile = os.path.abspath(
-                gfortran("-print-file-name=libgfortran.%s" % libext, output=str).strip()
-            )
-            ef_libs += LibraryList(libfile)
+        # Runtime libraries that the Fortran compiler links by default
+        fortran_rt_libs = {"gfortran": ["gfortran"], "ifx": ["ifport", "ifcoremt"]}
+        fortran = Executable(env["FC"])
+        libext = "dylib" if sys.platform == "darwin" else "so"
+        for name in fortran_rt_libs.get(os.path.basename(env["FC"]), []):
+            libfile = fortran(f"-print-file-name=lib{name}.{libext}", output=str).strip()
+            if os.path.isfile(libfile):
+                ef_libs += LibraryList(os.path.abspath(libfile))
         return ef_libs
 
     examples_src_dir = "examples"
