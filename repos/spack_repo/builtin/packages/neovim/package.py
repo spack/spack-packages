@@ -150,7 +150,7 @@ class Neovim(CMakePackage):
     # https://github.com/tree-sitter/tree-sitter/pull/4814
     conflicts("tree-sitter@0.26:", when="@:0.11")
 
-    @when("^lua")
+    @when("@:0.12 ^lua")
     def cmake_args(self):
         return [
             self.define("PREFER_LUA", True),
