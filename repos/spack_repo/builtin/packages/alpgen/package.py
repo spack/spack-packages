@@ -34,6 +34,8 @@ class Alpgen(CMakePackage, MakefilePackage):
         description="CMS for CMS experiment, SFT for ATLAS/LHCb/others.",
     )
 
+    depends_on("fortran", type="build")
+
     patch("alpgen-214.patch", when="recipe=cms")
     patch("alpgen-214-Darwin-x86_84-gfortran.patch", when="platform=darwin recipe=cms")
     patch("alpgen-2.1.4-sft.patch", when="recipe=sft", level=0)

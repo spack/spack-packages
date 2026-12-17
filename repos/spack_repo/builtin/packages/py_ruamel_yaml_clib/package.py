@@ -26,7 +26,6 @@ class PyRuamelYamlClib(PythonPackage):
 
     # Based on PyPI wheel availability
     with default_args(type=("build", "link", "run")):
-        depends_on("python@:3.14")
         depends_on("python@:3.13", when="@:0.2.12")
         depends_on("python@:3.12", when="@:0.2.8")
         depends_on("python@:3.11", when="@:0.2.7")
