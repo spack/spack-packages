@@ -134,7 +134,7 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
             [
                 "-Wno-dev",
                 self.define("BUILD_TESTING", self.run_tests),
-                self.define("USE_QT", spec.satisfies("+qt"))
+                self.define("USE_QT", spec.satisfies("+qt")),
             ]
         )
         # OpenMP toggle exposed via CMake for 7.16+
