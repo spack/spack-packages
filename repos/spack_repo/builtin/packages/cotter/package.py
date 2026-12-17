@@ -13,8 +13,9 @@ class Cotter(CMakePackage):
     homepage = "https://github.com/MWATelescope/cotter"
     git = "https://github.com/MWATelescope/cotter.git"
 
-    version("master", branch="master")
-    version("20190205", commit="b7b07f3298a8d57b9dfff0b72fc21e68b23a42da")
+    version("master", branch="master", deprecated=True)
+    with default_args(deprecated=True):
+        version("20190205", commit="b7b07f3298a8d57b9dfff0b72fc21e68b23a42da")
 
     depends_on("cxx", type="build")  # generated
 

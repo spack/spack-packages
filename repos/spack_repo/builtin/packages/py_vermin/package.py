@@ -12,12 +12,13 @@ class PyVermin(PythonPackage):
     """Concurrently detect the minimum Python versions needed to run code."""
 
     homepage = "https://github.com/netromdk/vermin"
-    url = "https://github.com/netromdk/vermin/archive/v1.8.0.tar.gz"
+    url = "https://github.com/netromdk/vermin/archive/v1.9.3.tar.gz"
 
     maintainers("netromdk")
 
     license("MIT")
 
+    version("1.9.3", sha256="525c0125b021a6a08c43dba501998e702ed6c34baa235b957770d0daadc3a60c")
     version("1.8.0", sha256="a1f3692f8c69b1f7ed1f417bfa2d63407e0213f33f92070762b08d198c0a59e8")
     version("1.7.0", sha256="ffffc0c879e1643a12f9dcea782529a21e2c92a81e0f54e4b6b64bffcc2172bd")
     version("1.6.0", sha256="31200b1e674e064c7473484372db2743f5abbf1409d994880486bca5bcf05bec")
@@ -45,6 +46,7 @@ class PyVermin(PythonPackage):
     version("0.10.0", sha256="3458a4d084bba5c95fd7208888aaf0e324a07ee092786ee4e5529f539ab4951f")
 
     depends_on("py-setuptools", type=("build"))
+    depends_on("py-setuptools@80:", type="build", when="@1.8:")
     depends_on("gmake", type="build")
 
     @run_after("install")
