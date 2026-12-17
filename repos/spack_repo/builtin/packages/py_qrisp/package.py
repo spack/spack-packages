@@ -21,7 +21,6 @@ class PyQrisp(PythonPackage):
 
     version("0.5.4", sha256="faa39059eec8eb50a937378a752c5781023ff07a0974d9880c0bd924a75661bb")
 
-
     with default_args(type="build"):
         depends_on("py-setuptools")
 
