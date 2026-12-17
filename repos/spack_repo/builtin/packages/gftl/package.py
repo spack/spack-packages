@@ -85,6 +85,11 @@ class Gftl(CMakePackage):
         msg="gftl only works with LFortran from 1.19.0 onwards",
     )
     conflicts("%fortran=lfortran@:0.69", msg="gftl requires LFortran 0.70.0 or newer")
+    # https://github.com/lfortran/lfortran/issues/20912
+    conflicts(
+        "%fortran=lfortran@0.71.0",
+        msg="LFortran 0.71.0 has a regression with gFTL's set_impl.inc; use 0.70.x or >= 0.71.1",
+    )
 
     variant(
         "build_type",
