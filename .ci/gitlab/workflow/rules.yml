@@ -15,7 +15,7 @@ variables:
     SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH: "1"
     # TODO: Update this ref for release backports
     # ie. releases/v2021.1.2
-    PR_TARGET_REF_NAME: "develop"
+    PR_TARGET_REF_NAME: "releases/v2026.12"
     PIPELINE_MIRROR_TEMPLATE: "multi-src-mirrors.yaml.in"
     OIDC_TOKEN_AUDIENCE: "pr_binary_mirror"
 
