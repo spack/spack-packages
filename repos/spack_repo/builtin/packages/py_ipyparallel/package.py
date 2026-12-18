@@ -24,7 +24,7 @@ class PyIpyparallel(PythonPackage):
     depends_on("python@3.10:", type=("build", "run"), when="@9.2:")
     depends_on("python@3.6:", type=("build", "run"), when="@7.1:")
     depends_on("python@3.5:", type=("build", "run"), when="@6.3:")
-    depends_on("python@2.7,3.4:", type=("build", "run"), when="@:6.2")
+    depends_on("python", type=("build", "run"))
 
     depends_on("py-jupyterlab@3.0:3", type="build", when="@7.1:8.2")
     depends_on("py-packaging", type="build", when="@7.1:8.0.0")
