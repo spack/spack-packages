@@ -8,9 +8,10 @@ spec:
       description: "The name of the stack"
       regex: ^[\w\-]+$
 
-    env_name:
+    stack_name:
       description: "The directory name for the stack environment."
-      default: "$[[ inputs.name ]]"
+      regex: ^[\w\-]+$
+      default: null
 
     os:
       description: "The system OS"
@@ -70,7 +71,7 @@ include:
 "$[[ inputs.name ]]-generate":
   extends: [ .stack_rules, ".generate-$[[ inputs.os ]]-$[[ inputs.target ]]" ]
   variables:
-    SPACK_CI_STACK_NAME: "$[[ inputs.env_name ]]"
+    SPACK_CI_STACK_NAME: "$[[ inputs.stack_name | default(inputs.name) ]]"
     SPACK_CONCRETIZE_JOBS: "$[[ inputs.concretizer_jobs ]]"
     KUBERNETES_CPU_REQUEST: "$[[ inputs.request_cpu ]]000m"
     KUBERNETES_MEMORY_REQUEST: "$[[ inputs.request_memory ]]G"
@@ -87,10 +88,10 @@ include:
   stage: build
   variables:
     # Need this variable for .stack_rules evaluation
-    SPACK_CI_STACK_NAME: "$[[ inputs.env_name ]]"
+    SPACK_CI_STACK_NAME: "$[[ inputs.stack_name | default(inputs.name) ]]"
   trigger:
     include:
-      - artifact: "jobs_scratch_dir/$[[ inputs.env_name ]]/cloud-ci-pipeline.yml"
+      - artifact: "jobs_scratch_dir/$[[ inputs.stack_name | default(inputs.name) ]]/cloud-ci-pipeline.yml"
         job: "$[[ inputs.name ]]-generate"
     strategy: depend
     forward:
