@@ -23,4 +23,4 @@ Make your PR easy to review:
 - Do not add forward compat bounds speculatively.
 - Avoid mixing forward and backward bounds in a single `depends_on` statement (unless the package uses this pattern).
 - Upper bounds are inclusive (`@:2.1` means `<2.2`).
-- Do not delete or rename existing versions; deprecated them instead.
+- Do not delete or rename existing versions; deprecate them instead.
