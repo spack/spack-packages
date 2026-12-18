@@ -958,25 +958,21 @@ class Root(CMakePackage):
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("ROOTSYS", self.prefix)
         env.set("ROOT_VERSION", "v{0}".format(self.version.up_to(1)))
-        env.prepend_path("PYTHONPATH", self.prefix.lib.root)
-        # the following vars are copied from thisroot.sh; silence a cppyy warning
-        env.set("CLING_STANDARD_PCH", "none")
-        env.set("CPPYY_API_PATH", "none")
-        env.set("CPPYY_BACKEND_LIBRARY", self.prefix.lib.root.libcppyy_backend)
+        if self.spec.satisfies("@:6.41") or "+python" in self.spec:
+            env.prepend_path("PYTHONPATH", self.prefix.lib.root)
+
+        if self.spec.satisfies("@:6.41"):
+            # Silence cppyy warnings for ROOT versions before the switch to cppjit.
+            env.set("CLING_STANDARD_PCH", "none")
+            env.set("CPPYY_API_PATH", "none")
+            env.set("CPPYY_BACKEND_LIBRARY", self.prefix.lib.root.libcppyy_backend)
+
         # Always define ROOT's library path for downstream usage
         env.prepend_path(self.root_library_path, self.prefix.lib.root)
 
         # https://github.com/root-project/root/issues/18949
         if "+cxxmodules" in self.spec and "+vc" in self.spec:
             env.prepend_path("ROOT_INCLUDE_PATH", self.spec["vc"].prefix.include)
-
-    @when("@6.42:")
-    def setup_run_environment(self, env: EnvironmentModifications) -> None:
-        env.set("ROOTSYS", self.prefix)
-        env.set("ROOT_VERSION", "v{0}".format(self.version.up_to(1)))
-        if "+python" in self.spec:
-            env.prepend_path("PYTHONPATH", self.prefix.lib.root)
-        env.prepend_path(self.root_library_path, self.prefix.lib.root)
 
     def setup_dependent_build_environment(self, env: EnvironmentModifications, dependent_spec):
         env.set("ROOTSYS", self.prefix)
