@@ -27,6 +27,8 @@ class Xkblas(CMakePackage, CudaPackage, ROCmPackage):
 
     # Patch for CUDA 11+ compatibility: deviceOverlap was removed in CUDA 11.0
     patch("cuda-deviceoverlap.patch", when="+cuda")
+    # CUDA 13 removed cudaMemAdvise_v2 (used by libkaapi)
+    patch("cuda13-memadvise.patch", when="+cuda ^cuda@13:")
 
     variant("cuda", default=True, description="Build with CUDA support")
     variant("rocm", default=False, description="Build with ROCm support")
