@@ -22,6 +22,7 @@ class Libxs(CMakePackage):
     license("BSD-3-Clause", checked_by="mkrack")
 
     version("main", branch="main")
+    version("2.0.0", sha256="757009121d657c4db2f990a7daf960a4667766d07cf0935c958eaa470165c281")
     version("1.0.0", sha256="de26f50cb986a2f0e4f92c0eb489d40a44f7e4c5acd22751a6cfa2829dabd04d")
 
     variant("fortran", default=False, description="Build Fortran module interface")
