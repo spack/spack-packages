@@ -10,7 +10,7 @@ from spack.package import *
 
 
 class FluxCore(AutotoolsPackage):
-    """A next-generation resource manager (pre-alpha)"""
+    """A next-generation resource manager"""
 
     homepage = "https://github.com/flux-framework/flux-core"
     url = "https://github.com/flux-framework/flux-core/releases/download/v0.8.0/flux-core-0.8.0.tar.gz"
@@ -23,6 +23,7 @@ class FluxCore(AutotoolsPackage):
     license("LGPL-3.0-only")
 
     version("master", branch="master")
+    version("0.92.0", sha256="ddcd00e34772e4115cc7bb1878761a420edc91d918a93b4373e44c0b8aab8c41")
     version("0.91.0", sha256="71e291d7fb75d6ab73539cac379371844e9278afeeafb174a7a12dd691e72cf9")
     version("0.90.0", sha256="5bd9d9a25524c7a8638046464daa6fff35548a5681a1c3600a6a0745b47f26ce")
     version("0.89.0", sha256="322cb1f7460cf3844d0c974bbfd6c93aee07761f799f1745f15b2214ba10cb24")

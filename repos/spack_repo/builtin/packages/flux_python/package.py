@@ -15,6 +15,14 @@ class FluxPython(PythonPackage):
 
     license("LGPL-3.0-only")
 
+    version("0.88.0", sha256="f697dd18370c050807e76d3e25a7b70aa3c213f34ad0d892d5b925f74c3b6950")
+    version("0.87.0", sha256="37f15ec5e995349cf4f0c6eaceeb48e4ca1a0e08c3048f79ea3ec73dd98536ce")
+    version("0.86.0", sha256="bb24f95c05b6af9b2de3a0d4094e6c1b4c2a18a26a9f29597cc7430501193d02")
+    version("0.85.0", sha256="f08c03416520dc57f2768932d265ca9c996407fc752d474150eb387f4154396b")
+    version("0.84.0", sha256="7d5d86a9fc3f5ec6298891d1bf3ce8afc5d3f8e1ff25702ae81f2725527a4efc")
+    version("0.83.0", sha256="30e8e110daf51c2829e472c69685175ca8a0a0fdf9f2bf8000a7bca32b8005da")
+    version("0.82.0", sha256="65cd008447f470b3f219b951e0aeaf09dc63c13b562f2d9337dea155c2fc2ce0")
+    version("0.81.0", sha256="ba3a7fa1788d91d5a879dea559d3bef8da987e0b9daffe1748bec1bb7518f56c")
     version("0.80.0", sha256="afb0d7beca1e34f5ee91da6c5bdae9cca88b77f9aa74ee3461a1cf587e644ee0")
     version("0.78.0", sha256="537a958b44822f045cea78644952bf696bd9fe4b6f509e583a5a1cb1e2a28406")
     version("0.77.0", sha256="9b08b6cb4edf8c366b66dcaf084823594d01b79dc060701043198d1942faf19a")
