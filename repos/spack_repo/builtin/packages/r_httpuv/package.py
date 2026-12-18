@@ -22,6 +22,7 @@ class RHttpuv(RPackage):
 
     license("GPL-2.0-or-later OR custom")
 
+    version("1.6.17", sha256="d18506e13546b8bcd022446bb8344434cc786c2bbe8b3152909e1da42c1d6273")
     version("1.6.15", sha256="5e6ded3623a39df3e1db6cb7e7292b4c03c80b3c6c5faaac3b78b711cb205ed0")
     version("1.6.9", sha256="8d77f25b22fa7473b45007c2048e9a38d3792d59b2716e1fcdf9e99bd585d95d")
     version("1.6.6", sha256="41395fd324c5cb884d4f2a8060744758904119db22eeb312f2ea1e7ad7711293")

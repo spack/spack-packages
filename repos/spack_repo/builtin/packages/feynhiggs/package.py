@@ -26,6 +26,7 @@ class Feynhiggs(AutotoolsPackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
+    depends_on("findutils", type="build")
 
     # GCC PR125383: undefined reference to f_ in ODESolve, fixed on trunk but not yet released
     patch("ODESolve-interface.patch", when="@2.18.1 %fortran=gcc@14.4:14,15.3:15,16")
