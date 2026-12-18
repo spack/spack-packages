@@ -63,6 +63,7 @@ class Root(CMakePackage):
 
     # Supported STS release series
     # 6.42 (through 2027-06-30)
+    version("6.42.02", sha256="84d504194a60e1261ef268a28ade03b87ba25492695b781f91a3a2f5ef1522bd")
     version("6.42.00", sha256="9649ad16d5773bd05199eb5e3cca1580847a30c959e3e68c3717b471c154c4b2")
 
     # 6.38 (through 2026-06-30)
