@@ -168,17 +168,6 @@ class KynemaSgf(CMakePackage, CudaPackage, ROCmPackage):
         if spec.satisfies("+fft"):
             args.append(define("FFTW_DIR", spec["fftw"].prefix))
 
-        if spec.satisfies("+sycl"):
-            requires(
-                "%dpcpp",
-                "%oneapi",
-                policy="one_of",
-                msg=(
-                    "AMReX's SYCL GPU Backend requires DPC++ (dpcpp) "
-                    "or the oneAPI CXX (icpx) compiler."
-                ),
-            )
-
         if spec.satisfies("+openfast"):
             args.append(define("KYNEMA_SGF_OPENFAST_VERSION", spec["openfast"].version))
 

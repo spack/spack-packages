@@ -417,7 +417,6 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
     generator("ninja", "make", default="ninja")
     # https://gitlab.kitware.com/paraview/paraview/-/issues/21223
     conflicts("generator=ninja", when="%xl")
-    conflicts("generator=ninja", when="%xl_r")
 
     # Versions 5.13.0-5.13.2 do not compile with Intel classic compilers
     conflicts("%intel", when="@5.13:5.13.2")

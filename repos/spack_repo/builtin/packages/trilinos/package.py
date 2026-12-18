@@ -509,9 +509,8 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     # is not tagged yet. See discussion here https://github.com/trilinos/Trilinos/issues/11839
     conflicts("+cuda +stokhos +superlu-dist")
 
-    # stokhos fails on xl/xl_r
+    # stokhos fails on xl
     conflicts("+stokhos", when="%xl")
-    conflicts("+stokhos", when="%xl_r")
 
     # Current Windows support, only have serial static builds
     conflicts(
@@ -654,7 +653,7 @@ class Trilinos(CMakePackage, CudaPackage, ROCmPackage):
     patch("shylu-node-optional.patch", when="@13:14.4.0 +shylu")
 
     patch("umfpack_from_suitesparse.patch", when="@11.14.1:12.8.1")
-    for _compiler in ["xl", "xl_r", "clang"]:
+    for _compiler in ["xl", "clang"]:
         patch("xlf_seacas.patch", when="@12.10.1:12.12.1 %" + _compiler)
         patch("xlf_tpetra.patch", when="@12.12.1 %" + _compiler)
     patch("fix_clang_errors_12_18_1.patch", when="@12.18.1%clang")

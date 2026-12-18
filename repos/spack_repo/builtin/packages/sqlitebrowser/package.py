@@ -29,7 +29,6 @@ class Sqlitebrowser(CMakePackage):
     conflicts("%clang@:3.2", msg=msg)
     conflicts("%intel@:12", msg=msg)
     conflicts("%xl@:13.0", msg=msg)
-    conflicts("%xl_r@:13.0", msg=msg)
 
     depends_on("sqlite@3:+functions")
     depends_on("qt@5.5:")
