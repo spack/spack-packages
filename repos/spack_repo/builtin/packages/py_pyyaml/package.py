@@ -23,6 +23,7 @@ class PyPyyaml(PythonPackage):
     # (see url_for_version below). Since "spack checksum" does not use url_for_version,
     # for versions older than 6.0.2, you'll need to use "spack checksum py-pyyaml x.y.z"
     # as we changed the pypi url above to lowercase.
+    version("6.0.5", sha256="0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4")
     version("6.0.4", sha256="e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a")
     version("6.0.3", sha256="d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f")
     version("6.0.2", sha256="d584d9ec91ad65861cc08d42e834324ef890a082e591037abe114850ff7bbc3e")
