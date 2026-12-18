@@ -56,10 +56,9 @@ class FluxAccounting(AutotoolsPackage):
     depends_on("which", type="test")
 
     def autoreconf(self, spec, prefix):
-        if not os.path.exists("configure"):
-            # Bootstrap with autotools
-            bash = which("bash", required=True)
-            bash("./autogen.sh")
+        if not os.path.exists(self.configure_abs_path):
+            with working_dir(self.configure_directory):
+                Executable("./autogen.sh")()
 
     def configure_args(self):
         return self.enable_or_disable("docs")

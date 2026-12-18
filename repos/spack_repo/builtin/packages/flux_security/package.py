@@ -56,13 +56,9 @@ class FluxSecurity(AutotoolsPackage):
             depends_on("py-sphinx-rtd-theme")
 
     def autoreconf(self, spec, prefix):
-        if os.path.exists(self.configure_abs_path):
-            return
-        # make sure configure doesn't get confused by the staging symlink
-        with working_dir(self.configure_directory):
-            # Bootstrap with autotools
-            bash = which("bash", required=True)
-            bash("./autogen.sh")
+        if not os.path.exists(self.configure_abs_path):
+            with working_dir(self.configure_directory):
+                Executable("./autogen.sh")()
 
     def configure_args(self):
         return self.enable_or_disable("docs")

@@ -183,10 +183,9 @@ class FluxCore(AutotoolsPackage):
         return url.format(version.up_to(3), version.up_to(2))
 
     def autoreconf(self, spec, prefix):
-        if not os.path.exists("configure"):
-            # Bootstrap with autotools
-            bash = which("bash", required=True)
-            bash("./autogen.sh")
+        if not os.path.exists(self.configure_abs_path):
+            with working_dir(self.configure_directory):
+                Executable("./autogen.sh")()
 
     @property
     def lua_version(self):
