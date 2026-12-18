@@ -22,7 +22,9 @@ class RocmExamples(CMakePackage):
     maintainers("srekolam", "renjithravindrankannath", "afzpatel")
 
     license("MIT")
-
+    version(
+        "10.3.0", branch="release/therock-10.3", commit="933609962d2c5d34f9b76073f4a9927d2cbe4f97"
+    )
     version(
         "10.2.0", branch="release/therock-10.2", commit="ebff63c5c67b5ce56a5f50d154102e3474c94726"
     )
@@ -106,6 +108,7 @@ class RocmExamples(CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"hipify-clang@{ver}", when=f"@{ver}")
@@ -148,6 +151,7 @@ class RocmExamples(CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hipfft@{ver}", when=f"@{ver}")
         depends_on(f"rocfft@{ver}", when=f"@{ver} +rocm")
@@ -155,7 +159,17 @@ class RocmExamples(CMakePackage):
         depends_on(f"hipfft amdgpu_target={tgt}", when=f"@6.3.0: amdgpu_target={tgt}")
         depends_on(f"rocfft amdgpu_target={tgt}", when=f"@6.3.0: +rocm amdgpu_target={tgt}")
 
-    for ver in ["7.2.0", "7.2.1", "7.2.3", "7.13.0", "7.14.0", "10.0.0", "10.1.0", "10.2.0"]:
+    for ver in [
+        "7.2.0",
+        "7.2.1",
+        "7.2.3",
+        "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
+        "10.2.0",
+        "10.3.0",
+    ]:
         depends_on(f"hipsparse@{ver}", when=f"@{ver}")
         depends_on(f"hip-tensor@{ver}", when=f"@{ver}")
         depends_on(f"rocwmma@{ver}", when=f"@{ver}")
@@ -173,6 +187,12 @@ class RocmExamples(CMakePackage):
     depends_on("hipfft+cuda", when="@6.3: +cuda")
 
     depends_on("libtiff", when="@10.1:")
+
+    # Libraries/libhipcxx/* examples pull in libhipcxx (discovered via hipcub's
+    # CMAKE_PREFIX_PATH), whose amd_utils.h does '#include <rocm-core/rocm_version.h>'
+    # with no accompanying include dir added anywhere in the build. rocm-core isn't
+    # otherwise a dependency of this package.
+    depends_on("rocm-core@10.3.0", when="@10.3.0")
 
     patch(
         "https://github.com/ROCm/rocm-examples/commit/669fc3e90ce95567464e80d7925f45cb525c81db.patch?full_index=1",
@@ -242,4 +262,8 @@ class RocmExamples(CMakePackage):
             args.append(self.define("ROCM_EXAMPLES_ENABLE_ROCDECODE", False))
         if self.spec.satisfies("@10.1:"):
             args.append(self.define("CMAKE_DISABLE_FIND_PACKAGE_Tiff", True))
+        if self.spec.satisfies("@10.3:"):
+            rocm_core_include = self.spec["rocm-core"].prefix.include
+            args.append(self.define("CMAKE_CXX_FLAGS", f"-I{rocm_core_include}"))
+            args.append(self.define("CMAKE_HIP_FLAGS", f"-I{rocm_core_include}"))
         return args

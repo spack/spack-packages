@@ -46,6 +46,9 @@ class Rocsparse(ROCmLibrary, CMakePackage):
     conflicts("+asan", when="os=centos7")
     conflicts("+asan", when="os=centos8")
 
+    version(
+        "10.3.0", branch="release/therock-10.3", commit="b804a7cfe2da265e5185f066c5e700bc96345797"
+    )
     version("10.2.0", sha256="60d38a107c19bc231e34586103e7ec5f194c1ca55eeb2091f0bda277802f6e6e")
     version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
     version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
@@ -114,6 +117,7 @@ class Rocsparse(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"rocprim@{ver}", when=f"@{ver}")
@@ -121,7 +125,17 @@ class Rocsparse(ROCmLibrary, CMakePackage):
     for tgt in itertools.chain(["auto"], amdgpu_targets):
         depends_on(f"rocprim amdgpu_target={tgt}", when=f"amdgpu_target={tgt}")
 
-    for ver in ["7.2.0", "7.2.1", "7.2.3", "7.13.0", "7.14.0", "10.0.0", "10.1.0", "10.2.0"]:
+    for ver in [
+        "7.2.0",
+        "7.2.1",
+        "7.2.3",
+        "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
+        "10.2.0",
+        "10.3.0",
+    ]:
         depends_on(f"rocblas@{ver}", when=f"@{ver}")
     for tgt in itertools.chain(["auto"], amdgpu_targets):
         depends_on(f"rocblas amdgpu_target={tgt}", when=f"@7.2.0: amdgpu_target={tgt}")

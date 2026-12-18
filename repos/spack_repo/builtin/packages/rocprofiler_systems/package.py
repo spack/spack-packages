@@ -49,6 +49,12 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
     license("MIT")
 
     version(
+        "10.3.0",
+        branch="release/therock-10.3",
+        commit="21fbb5662e3409fb6649c60e08e05f46f9e424a5",
+        submodules=submodules,
+    )
+    version(
         "10.2.0",
         tag="therock-10.2",
         commit="43fa692e568e65a1fb84f2d1c74415b042839f10",
@@ -332,6 +338,7 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
             "10.0.0",
             "10.1.0",
             "10.2.0",
+            "10.3.0",
         ]:
             depends_on(f"hip@{ver}", when=f"@{ver}")
 
@@ -352,6 +359,7 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
             "10.0.0",
             "10.1.0",
             "10.2.0",
+            "10.3.0",
         ]:
             depends_on(f"rocprofiler-sdk@{ver}", when=f"@{ver}")
 
@@ -368,13 +376,14 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
             "10.0.0",
             "10.1.0",
             "10.2.0",
+            "10.3.0",
         ]:
             depends_on(f"amdsmi@{ver}", when=f"@{ver}")
 
-        for ver in ["10.0.0", "10.1.0", "10.2.0"]:
+        for ver in ["10.0.0", "10.1.0", "10.2.0", "10.3.0"]:
             depends_on(f"profiler-hub@{ver}", when=f"@{ver}")
 
-        for ver in ["10.2.0"]:
+        for ver in ["10.2.0", "10.3.0"]:
             depends_on(f"hipfile@{ver}", when=f"@{ver}")
 
     # Fix GCC 13 build failure caused by a missing include of <array> in dyninst
@@ -391,7 +400,8 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
         working_dir="external/timemory",
     )
     # Single-URL ExternalProject: CMake strips file:// then rejects path+URL lists.
-    patch("0002-binutils-single-url-10.0.patch", when="@10.0:")
+    # Upstream timemory already carries this fix as of the therock-10.3 submodule commit.
+    patch("0002-binutils-single-url-10.0.patch", when="@10.0:10.2")
 
     @property
     def root_cmakelists_dir(self):

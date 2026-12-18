@@ -13,6 +13,7 @@ class RocmGdb(ROCmLibrary, AutotoolsPackage):
     based on GDB, the GNU source-level debugger."""
 
     homepage = "https://github.com/ROCm/ROCgdb"
+    git = "https://github.com/ROCm/ROCgdb.git"
 
     tags = ["rocm"]
     executables = ["rocgdb"]
@@ -24,7 +25,9 @@ class RocmGdb(ROCmLibrary, AutotoolsPackage):
         (None, "https://github.com/ROCm/ROCgdb/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
     maintainers("srekolam", "renjithravindrankannath")
-
+    version(
+        "10.3.0", branch="release/therock-10.3", commit="636cd286c341879f7e60685960469f538a224129"
+    )
     version("10.2.0", sha256="be442c8c23cee1f3602909eb5117d755c7d798ee7f396fb0055c1760f428cfba")
     version("10.1.0", sha256="4971a2cd2d3c0328049ec15b88a5a9c3641592ec3b8f3222da4c45b675a75345")
     version("10.0.0", sha256="82a2d623c3d17e8ee14ef0d668fa6ef870542ae14b6ff8cbab3ed01286ffdffd")
@@ -103,6 +106,7 @@ class RocmGdb(ROCmLibrary, AutotoolsPackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"rocm-dbgapi@{ver}", type="link", when=f"@{ver}")
         depends_on(f"comgr@{ver}", type="link", when=f"@{ver}")
