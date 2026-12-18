@@ -36,17 +36,62 @@ class Legion(CMakePackage, CudaPackage, ROCmPackage):
     version("26.09.0", tag="legion-26.09.0", commit="baf03d794b14587f800e5d65d1bcda2c6aaa3671")
     version("26.06.0", tag="legion-26.06.0", commit="c1096661a42f970904881366a94ff26c686fde61")
     version("26.03.0", tag="legion-26.03.0", commit="b95c7bfdbdf564eac57f9ace73c394acea4ac216")
-    version("25.12.0", tag="legion-25.12.0", commit="6f710cb46590b04ad299362819fdecb3a4e429ca")
-    version("25.09.0", tag="legion-25.09.0", commit="8759d840099a138b5f395e86c841848520b34b73")
-    version("25.06.0", tag="legion-25.06.0", commit="d8e35c48d089014b0f764181b7b90278a7558b21")
-    version("25.03.0", tag="legion-25.03.0", commit="04716e3b3686d4af71e6a4398dfbe8cd869c057b")
-    version("24.12.0", tag="legion-24.12.0", commit="2f087ebe433a19f9a3abd05382f951027933bad9")
-    version("24.09.0", tag="legion-24.09.0", commit="4a03402467547b99530042cfe234ceec2cd31b2e")
-    version("24.06.0", tag="legion-24.06.0", commit="3f27977943626ef23038ef0049b7ad1b389caad1")
-    version("24.03.0", tag="legion-24.03.0", commit="c61071541218747e35767317f6f89b83f374f264")
-    version("23.12.0", tag="legion-23.12.0", commit="8fea67ee694a5d9fb27232a7976af189d6c98456")
-    version("23.09.0", tag="legion-23.09.0", commit="7304dfcf9b69005dd3e65e9ef7d5bd49122f9b49")
-    version("23.06.0", tag="legion-23.06.0", commit="7b5ff2fb9974511c28aec8d97b942f26105b5f6d")
+    with default_args(deprecated=True):
+        version(
+            "25.12.0",
+            tag="legion-25.12.0",
+            commit="6f710cb46590b04ad299362819fdecb3a4e429ca",
+        )
+        version(
+            "25.09.0",
+            tag="legion-25.09.0",
+            commit="8759d840099a138b5f395e86c841848520b34b73",
+        )
+        version(
+            "25.06.0",
+            tag="legion-25.06.0",
+            commit="d8e35c48d089014b0f764181b7b90278a7558b21",
+        )
+        version(
+            "25.03.0",
+            tag="legion-25.03.0",
+            commit="04716e3b3686d4af71e6a4398dfbe8cd869c057b",
+        )
+        version(
+            "24.12.0",
+            tag="legion-24.12.0",
+            commit="2f087ebe433a19f9a3abd05382f951027933bad9",
+        )
+        version(
+            "24.09.0",
+            tag="legion-24.09.0",
+            commit="4a03402467547b99530042cfe234ceec2cd31b2e",
+        )
+        version(
+            "24.06.0",
+            tag="legion-24.06.0",
+            commit="3f27977943626ef23038ef0049b7ad1b389caad1",
+        )
+        version(
+            "24.03.0",
+            tag="legion-24.03.0",
+            commit="c61071541218747e35767317f6f89b83f374f264",
+        )
+        version(
+            "23.12.0",
+            tag="legion-23.12.0",
+            commit="8fea67ee694a5d9fb27232a7976af189d6c98456",
+        )
+        version(
+            "23.09.0",
+            tag="legion-23.09.0",
+            commit="7304dfcf9b69005dd3e65e9ef7d5bd49122f9b49",
+        )
+        version(
+            "23.06.0",
+            tag="legion-23.06.0",
+            commit="7b5ff2fb9974511c28aec8d97b942f26105b5f6d",
+        )
     version("stable", branch="stable")
     version("master", branch="master")
 
