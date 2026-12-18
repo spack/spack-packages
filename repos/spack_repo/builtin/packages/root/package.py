@@ -151,7 +151,8 @@ class Root(CMakePackage):
     # ###################### Patches ##########################
 
     # The CDT package installs its headers directly in the include directory.
-    patch("external-cdt.patch", when="@6.42:")
+    # https://github.com/root-project/root/pull/24642
+    patch("external-cdt.patch", when="@6.42:6.42.02")
 
     # Widely used patch (CMS, FNAL) to increase the size of static
     # buffers used to improve the operation of TString.
