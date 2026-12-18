@@ -35,7 +35,11 @@ class PyCwlUtils(PythonPackage):
     depends_on("py-rdflib", type=("build", "run"))
     depends_on("py-requests", type=("build", "run"))
     depends_on("py-cachecontrol", type=("build", "run"))
-    depends_on("py-schema-salad@8.10.20261106141337:8", type=("build", "run"))
+    depends_on("py-schema-salad@8.3.20220825114525:8", when="@:0.31", type=("build", "run"))
+    # intermediate versions 0.32:0.36 may not require 8.8, but should work with this stricter
+    # requirement
+    depends_on("py-schema-salad@8.8.20250205075315:8", when="@0.32:0.42", type=("build", "run"))
+    depends_on("py-schema-salad@8.10.20261106141337:8", when="@0.44:", type=("build", "run"))
     depends_on("py-ruamel-yaml@0.17.6:0.18", when="@0.30:0.41", type=("build", "run"))
     depends_on("py-ruamel-yaml@0.17.6:0.19", when="@0.42:", type=("build", "run"))
     depends_on("py-typing-extensions", when="@0.37 ^python@:3.9", type=("build", "run"))

@@ -63,7 +63,7 @@ class PySchemaSalad(PythonPackage):
         depends_on("py-mypy@1.12.1", when="@8.7.20241021092521")
         depends_on("py-mypy@1.15.0", when="@8.8.20250205075315")
         depends_on("py-mypy@1.20.1", when="@8.9.20260417192335")
-        depends_on("py-mypy@2.3.1", when="@8.8.10.20260825112551")
+        depends_on("py-mypy@2.3.1", when="@8.10.20260825112551")
         depends_on("py-mypy@2.4.1", when="@8.10.20261106141337:")
         depends_on("py-black@19.10b0:")
         depends_on("py-black@19.10b0:24.10", when="@8.7.20241021092521:8.8.20250205075315")
@@ -73,10 +73,10 @@ class PySchemaSalad(PythonPackage):
         depends_on("py-types-requests")
         depends_on("py-types-dataclasses")
         depends_on("py-types-setuptools")
-        depends_on("py-rich-argparse", when="@8.9.20260417192335:")
 
     with default_args(type=("build", "run")):
         depends_on("py-requests@1:")
+        depends_on("py-mypy-extensions", when="@8.7.20241021092521:")
         depends_on("py-ruamel-yaml@0.17.6:0.17.21", when="@8.3.20221209165047")
         depends_on(
             "py-ruamel-yaml@0.17.6:0.18",
@@ -96,6 +96,7 @@ class PySchemaSalad(PythonPackage):
             when="@8.7.20240820070935:8.7.20241021092521",
         )
         depends_on("py-cachecontrol@0.14+filecache", when="@8.8.20241204110045:")
+        depends_on("py-rich-argparse", when="@8.9.20260417192335:")
 
     def url_for_version(self, version):
         url = "https://files.pythonhosted.org/packages/source/s/{0}/{0}-{1}.tar.gz"

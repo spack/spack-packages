@@ -53,7 +53,7 @@ class PyToil(PythonPackage):
     with default_args(type=("build", "run")):
         depends_on("py-dill@0.3.2:0.4")
         depends_on("py-requests@:2.33.1", when="@:9.5.0")
-        depends_on("py-requests@:2.33.1", when="@9.6.0:")
+        depends_on("py-requests@:2.34.2", when="@9.6.0:")
         depends_on("py-docker@6.1")
         depends_on("py-urllib3@1.26:2")
         depends_on("py-python-dateutil")
