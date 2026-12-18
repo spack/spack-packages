@@ -75,7 +75,7 @@ class Mumps(Package):
         + "(warning: might not be supported by all multithread BLAS)",
     )
     variant("pkgconfig", default=False, description="Create unofficial pkgconfig files")
-    variant("cuda", default=False, description="Cuda support for mumps")
+    variant("cuda", default=False, description="Cuda support for mumps", when="@5.9:",)
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
@@ -90,7 +90,7 @@ class Mumps(Package):
     depends_on("mpi", when="+mpi")
     depends_on("gmake", type="build")
     ## GPU build
-    depends_on("xkblas",when="+cuda")
+    depends_on("xkblas+cuda",when="+cuda")
 
 
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
@@ -295,7 +295,7 @@ class Mumps(Package):
             optl.append("-L{}/lib64".format(self.spec["cuda"].prefix))
             optl.append("-lcublas")
             optl.append("-lcudart")
-            
+
             optf.append("-DUSE_XKBLAS")
             optc.append("-DUSE_XKBLAS")
             optc.append("-I{}".format(self.spec["xkblas"].prefix.include))
