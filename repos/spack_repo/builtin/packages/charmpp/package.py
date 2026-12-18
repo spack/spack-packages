@@ -36,6 +36,11 @@ class Charmpp(Package):
     version("main", branch="recharm", submodules=True)
 
     version(
+        "8.1.1",
+        sha256="2de3232891145c7feb9a9cb9497abf043cf7d1e584ce315bbb39c895868191ad",
+        url="https://github.com/charmplusplus/charm/archive/refs/tags/v8.1.1.tar.gz",
+    )
+    version(
         "8.1.0",
         sha256="cc078d3c2fbffcdae04dad00b6c3fc71dce27fb359edb39739c720b8867e6f7e",
         url="https://github.com/charmplusplus/charm/archive/refs/tags/v8.1.0.tar.gz",
