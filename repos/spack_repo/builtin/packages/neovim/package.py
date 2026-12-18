@@ -155,4 +155,9 @@ class Neovim(CMakePackage):
         return [
             self.define("PREFER_LUA", True),
             self.define("LPEG_LIBRARY", self.spec["lua-lpeg"].libs),
-        ]
+    @when("^lua")
+    def cmake_args(self):
+        args = [self.define("PREFER_LUA", True)]
+        if self.spec.satisfies("@:0.12"):
+            args.append(self.define("LPEG_LIBRARY", self.spec["lua-lpeg"].libs))
+        return args
