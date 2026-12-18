@@ -75,7 +75,8 @@ class Mumps(Package):
         + "(warning: might not be supported by all multithread BLAS)",
     )
     variant("pkgconfig", default=False, description="Create unofficial pkgconfig files")
-    variant("cuda", default=False, description="Cuda support for mumps", when="@5.9:",)
+    variant("cuda", default=False, description="Cuda support for mumps", when="@5.9:")
+    variant("rocm", default=False, description="Rocm support for mumps", when="@5.9:")
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
@@ -89,8 +90,9 @@ class Mumps(Package):
     depends_on("scalapack", when="+mpi")
     depends_on("mpi", when="+mpi")
     depends_on("gmake", type="build")
-    ## GPU build
+    ## GPU build: conflict +cuda+rocm is in xkblas
     depends_on("xkblas+cuda",when="+cuda")
+    depends_on("xkblas+rocm",when="+rocm")
 
 
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
@@ -295,7 +297,7 @@ class Mumps(Package):
             optl.append("-L{}/lib64".format(self.spec["cuda"].prefix))
             optl.append("-lcublas")
             optl.append("-lcudart")
-
+        if "+cuda" in self.spec or "+rocm" in self.spec:
             optf.append("-DUSE_XKBLAS")
             optc.append("-DUSE_XKBLAS")
             optc.append("-I{}".format(self.spec["xkblas"].prefix.include))
@@ -380,7 +382,7 @@ class Mumps(Package):
             inject_libs += [lapack_blas.ld_flags]
             inject_libs = " ".join(inject_libs)
 
-            if "+cuda" in self.spec:
+            if "+cuda" in self.spec or "+rocm" in self.spec:
                 inject_libs += [self.spec["xkblas"].libs.ld_flags]
             inject_libs = " ".join(inject_libs)
 
