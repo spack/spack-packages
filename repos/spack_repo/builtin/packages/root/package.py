@@ -292,8 +292,6 @@ class Root(CMakePackage):
     variant("sqlite", default=False, description="Enable SQLite support")
     variant("ssl", default=False, description="Enable SSL encryption support")
     variant("tbb", default=True, description="TBB multi-threading support")
-    # ROOT removed asimage_tiff during 6.41 development, so the tiff variant
-    # applies only through 6.40. ROOT 6.42 is the first stable series without it.
     variant(
         "tiff",
         when="@6.36:6.40",
