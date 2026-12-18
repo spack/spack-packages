@@ -128,7 +128,7 @@ class FluxSched(CMakePackage, AutotoolsPackage):
     # This workaround is documented in PR #3543
     build_directory = "spack-build"
 
-    variant("docs", default=False, description="Build flux manpages and docs")
+    variant("docs", default=False, description="Build flux-sched manpages and docs")
     variant("cuda", default=False, description="Build dependencies with support for CUDA")
 
     depends_on("c", type="build")  # generated

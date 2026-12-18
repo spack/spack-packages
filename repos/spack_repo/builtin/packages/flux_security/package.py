@@ -35,6 +35,7 @@ class FluxSecurity(AutotoolsPackage):
     version("0.8.0", sha256="9963628063b4abdff6bece03208444c8f23fbfda33c20544c48b21e9f4819ce2")
 
     depends_on("c", type="build")  # generated
+    variant("docs", default=False, description="Build flux-security manpages and docs")
 
     # Need autotools when building on master:
     depends_on("autoconf", type="build", when="@master")
@@ -48,6 +49,12 @@ class FluxSecurity(AutotoolsPackage):
     depends_on("munge")
     depends_on("libpam")
 
+    with default_args(type="build"):
+        with when("+docs"):
+            depends_on("py-docutils@0.11.0:")
+            depends_on("py-sphinx@1.6.7:")
+            depends_on("py-sphinx-rtd-theme")
+
     def autoreconf(self, spec, prefix):
         if os.path.exists(self.configure_abs_path):
             return
@@ -56,3 +63,6 @@ class FluxSecurity(AutotoolsPackage):
             # Bootstrap with autotools
             bash = which("bash", required=True)
             bash("./autogen.sh")
+
+    def configure_args(self):
+        return self.enable_or_disable("docs")

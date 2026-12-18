@@ -96,7 +96,7 @@ class FluxCore(AutotoolsPackage):
     # This workaround is documented in PR #3543
     build_directory = "spack-build"
 
-    variant("docs", default=False, description="Build flux manpages and docs")
+    variant("docs", default=False, description="Build flux-core manpages and docs")
     variant("cuda", default=False, description="Build dependencies with support for CUDA")
     variant("security", default=False, description="Build with flux-security")
 

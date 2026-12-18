@@ -27,7 +27,7 @@ class FluxAccounting(AutotoolsPackage):
     version("0.62.0", sha256="b6aefc830123d7b69d96b93fef475e77020764bd762dab9d5ca7ac3754f39532")
     version("0.61.0", sha256="e542871141ed7f63c513bbec6ee7e1f3521cb82f8cb796cf022c5d60f41a3c36")
 
-    variant("docs", default=False, description="Build flux manpages and docs")
+    variant("docs", default=False, description="Build flux-accounting manpages and docs")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")

@@ -34,6 +34,7 @@ class FluxPmix(AutotoolsPackage):
         version("0.2.0", sha256="d09f1fe6ffe54f83be4677e1e727640521d8110090515d94013eba0f58216934")
 
     depends_on("c", type="build")  # generated
+    variant("docs", default=False, when="@0.8.0:", description="Build flux-pmix manpages and docs")
 
     depends_on("flux-core@0.49:", when="@0.3:")
     depends_on("flux-core@0.30.0:")
@@ -45,11 +46,22 @@ class FluxPmix(AutotoolsPackage):
     depends_on("automake", type="build")
     depends_on("libtool", type="build")
 
+    with default_args(type="build"):
+        with when("+docs"):
+            depends_on("py-docutils@0.11.0:")
+            depends_on("py-sphinx@1.6.7:")
+            depends_on("py-sphinx-rtd-theme")
+
     def autoreconf(self, spec, prefix):
         if not os.path.exists("configure"):
             # Bootstrap with autotools
             bash = which("bash", required=True)
             bash("./autogen.sh")
+
+    def configure_args(self):
+        args = []
+        args += self.enable_or_disable("docs")
+        return args
 
     @run_after("install")
     def add_pluginpath(self):
