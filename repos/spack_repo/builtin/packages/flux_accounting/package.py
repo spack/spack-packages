@@ -29,31 +29,34 @@ class FluxAccounting(AutotoolsPackage):
 
     variant("docs", default=False, description="Build flux-accounting manpages and docs")
 
-    depends_on("c", type="build")
-    depends_on("cxx", type="build")
-
-    depends_on("pkgconfig", type="build")
-
-    # Need autotools when building on master:
-    depends_on("autoconf", type="build", when="@master")
-    depends_on("automake", type="build", when="@master")
-    depends_on("libtool", type="build", when="@master")
-
-    depends_on("flux-core")
-    depends_on("flux-core@0.81:", when="@0.54.0:")
     depends_on("jansson@2.10:")
     depends_on("sqlite")
 
-    depends_on("py-docutils@0.11.0:", type="build", when="+docs")
-    depends_on("py-sphinx@1.6.7:", type="build", when="+docs")
-    depends_on("py-sphinx-rtd-theme", type="build", when="+docs")
+    depends_on("python@3.6:", type=("build", "run"))
 
-    # Testing Dependencies
-    depends_on("flux-security", type="test")
-    depends_on("jq", type="test")
-    depends_on("lua", type="test")
-    depends_on("valgrind", type="test")
-    depends_on("which", type="test")
+    depends_on("flux-core@0.81:", type=("build", "link", "run"))
+
+    with default_args(type="build"):
+        depends_on("c")
+        depends_on("cxx")
+        depends_on("pkgconfig")
+
+        # Need autotools when building on master or from a git ref:
+        depends_on("autoconf")
+        depends_on("automake")
+        depends_on("libtool")
+
+        with when("+docs"):
+            depends_on("py-docutils@0.11.0:")
+            depends_on("py-sphinx@1.6.7:")
+            depends_on("py-sphinx-rtd-theme")
+
+    with default_args(type="test"):
+        depends_on("flux-core+security")
+        depends_on("jq")
+        depends_on("lua")
+        depends_on("valgrind")
+        depends_on("which")
 
     def autoreconf(self, spec, prefix):
         if not os.path.exists(self.configure_abs_path):

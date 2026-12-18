@@ -131,53 +131,76 @@ class FluxSched(CMakePackage, AutotoolsPackage):
     variant("docs", default=False, description="Build flux-sched manpages and docs")
     variant("cuda", default=False, description="Build dependencies with support for CUDA")
 
-    depends_on("c", type="build")  # generated
-    depends_on("cxx", type="build")  # generated
-
-    # Needs to be seen if tis is needed once we remove the default variants
-    depends_on(
-        "boost+exception+filesystem+system+serialization+graph+container+regex@1.53.0,1.59.0: "
-    )
-    depends_on("py-pyyaml@3.10:", type=("build", "run"))
-    depends_on("py-jsonschema@2.3:", type=("build", "run"))
-    depends_on("libedit")
-    depends_on("libxml2@2.9.1:")
-    # pin yaml-cpp to 0.6.3 due to issue #886
-    # https://github.com/flux-framework/flux-sched/issues/886
-    depends_on("yaml-cpp@0.6.3")
-    depends_on("uuid")
-    depends_on("pkgconfig")
-    conflicts("%gcc@:9.3", when="@0.34:")
-    conflicts("%gcc@:11", when="@0.37:", msg="gcc version must be 12 or higher")
-    conflicts("%clang@:14", when="@0.37:", msg="clang must be version 15 or higher")
-    conflicts("flux-core@0.68:", when="@:0.38", msg="sched before 0.38 requires older core")
-    depends_on("py-sphinx@1.6.3:", when="+docs", type="build")
-
-    depends_on("flux-core", type=("build", "link", "run"))
-    depends_on("flux-core+cuda", when="+cuda", type=("build", "run", "link"))
-    depends_on("flux-core@0.29.0:", when="@0.18.0", type=("build", "run", "link"))
-    depends_on("flux-core@0.30.0:", when="@0.19.0", type=("build", "run", "link"))
-    depends_on("flux-core@0.31.0:", when="@0.20.0", type=("build", "run", "link"))
-    depends_on("flux-core@0.38.0:", when="@0.21.0:", type=("build", "run", "link"))
-    depends_on("flux-core@0.78.0:", when="@0.47.0:", type=("build", "run", "link"))
-    depends_on("flux-core@master", when="@master", type=("build", "run", "link"))
-
-    # Need autotools when building on master:
-    depends_on("autoconf", type="build", when="@master")
-    depends_on("automake", type="build", when="@master")
-    depends_on("libtool", type="build", when="@master")
-
     # Set default to cmake so master (and branches) use it
     build_system(
         conditional("cmake", when="@0.29.0:"),
         conditional("autotools", when="@:0.28.0"),
         default="cmake",
     )
+    generator("ninja")
 
-    # Required dependencies
-    with when("build_system=cmake"):
-        generator("ninja")
-        depends_on("cmake@3.18:", type="build")
+    conflicts("%gcc@:9.3", when="@0.34:", msg="gcc version must be 9.4 or higher")
+    conflicts("%gcc@:11", when="@0.38:", msg="gcc version must be 12 or higher")
+    conflicts("%clang@:14", when="@0.38:", msg="clang must be version 15 or higher")
+    conflicts("flux-core@0.68:", when="@:0.38", msg="sched before 0.38 requires older core")
+
+    depends_on("boost+system+filesystem+graph+regex@1.53,1.59:", when="@:0.28.0")
+    depends_on("boost+system+filesystem+graph+regex@1.50:", when="@0.29.0:0.36.0")
+    depends_on("boost+system+filesystem+graph+regex@1.66:", when="@0.37.0")
+    depends_on("boost+graph@1.66:", when="@0.38.0:")
+    depends_on("jansson@2.10:")
+    depends_on("jansson@2.11:", when="@0.39.0:")
+    depends_on("libedit")
+    depends_on("libxml2@2.9.1:", when="@:0.24.0")
+    depends_on("uuid")
+    depends_on("yaml-cpp@0.5.1:")
+
+    with default_args(type=("build", "link", "run")):
+        depends_on("flux-core")
+        depends_on("flux-core+cuda", when="+cuda")
+        depends_on("flux-core@0.29.0:", when="@0.18.0")
+        depends_on("flux-core@0.30.0:", when="@0.19.0")
+        depends_on("flux-core@0.31.0:", when="@0.20.0")
+        depends_on("flux-core@0.38.0:", when="@0.21.0:")
+        depends_on("flux-core@0.78.0:", when="@0.47.0:")
+        depends_on("flux-core@master", when="@master")
+
+    with default_args(type=("build", "run")):
+        depends_on("python@3.6:")
+        depends_on("py-pyyaml@3.10:")
+        depends_on("py-jsonschema@2.3:")
+
+    with default_args(type=("build", "link", "test")):
+        depends_on("hwloc@1.11.1:")
+        depends_on("hwloc@2:", when="@0.50.0:")
+
+    with default_args(type="build"):
+        depends_on("c")
+        depends_on("cxx")
+        depends_on("pkgconfig")
+
+        with when("build_system=cmake"):
+            depends_on("cmake@3.18:")
+            depends_on("ninja")
+
+        # Need autotools when building from a git ref before 0.29.0
+        with when("build_system=autotools"):
+            depends_on("autoconf")
+            depends_on("automake")
+            depends_on("libtool")
+
+        with when("+docs"):
+            depends_on("doxygen", when="@0.53.0:")
+            depends_on("py-breathe@4.32:", when="@0.53.0:")
+            depends_on("py-docutils@0.11:", when="@0.21.0:")
+            depends_on("py-sphinx@1.6.7:", when="@0.21.0:")
+            depends_on("py-sphinx-rtd-theme", when="@0.21.0:")
+
+    with default_args(type="test"):
+        depends_on("jq")
+        depends_on("lua")
+        depends_on("valgrind")
+        depends_on("which")
 
     # Disable t5000-valgrind.t by default due to false positives not yet
     # in the suppressions file. (This patch will be in v0.21.0)

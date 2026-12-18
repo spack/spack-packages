@@ -34,22 +34,23 @@ class FluxSecurity(AutotoolsPackage):
     version("0.9.0", sha256="2258120c6f32ca0b5b13b166bae56d9bd82a44c6eeaa6bc6187e4a4419bdbcc0")
     version("0.8.0", sha256="9963628063b4abdff6bece03208444c8f23fbfda33c20544c48b21e9f4819ce2")
 
-    depends_on("c", type="build")  # generated
     variant("docs", default=False, description="Build flux-security manpages and docs")
 
-    # Need autotools when building on master:
-    depends_on("autoconf", type="build", when="@master")
-    depends_on("automake", type="build", when="@master")
-    depends_on("libtool", type="build", when="@master")
-
-    depends_on("pkgconfig")
-    depends_on("libsodium@1.0.14:")
     depends_on("jansson")
-    depends_on("uuid")
-    depends_on("munge")
     depends_on("libpam")
+    depends_on("libsodium@1.0.14:")
+    depends_on("munge")
+    depends_on("uuid")
 
     with default_args(type="build"):
+        depends_on("c")
+        depends_on("pkgconfig")
+
+        # Need autotools when building on master or from a git ref:
+        depends_on("autoconf")
+        depends_on("automake")
+        depends_on("libtool")
+
         with when("+docs"):
             depends_on("py-docutils@0.11.0:")
             depends_on("py-sphinx@1.6.7:")

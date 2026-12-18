@@ -33,24 +33,39 @@ class FluxPmix(AutotoolsPackage):
         version("0.3.0", sha256="88edb2afaeb6058b56ff915105a36972acc0d83204cff7f4a4d2f65a5dee9d34")
         version("0.2.0", sha256="d09f1fe6ffe54f83be4677e1e727640521d8110090515d94013eba0f58216934")
 
-    depends_on("c", type="build")  # generated
     variant("docs", default=False, when="@0.8.0:", description="Build flux-pmix manpages and docs")
 
-    depends_on("flux-core@0.49:", when="@0.3:")
-    depends_on("flux-core@0.30.0:")
-    depends_on("pmix@v4.1.0:")
-    depends_on("openmpi")
+    depends_on("hwloc@2:", when="@0.9.0:")
+    depends_on("jansson@2.10:")
+    depends_on("pmix@3.2.3:")
+    depends_on("pmix@4:", when="@:0.2.0")
+    depends_on("openmpi@3:", when="@:0.2.0")
+    depends_on("libzmq@4.0.4:", when="@:0.2.0")
+    depends_on("czmq@3:", when="@:0.2.0")
 
-    depends_on("pkgconfig", type="build")
-    depends_on("autoconf", type="build")
-    depends_on("automake", type="build")
-    depends_on("libtool", type="build")
+    with default_args(type=("build", "link", "run")):
+        depends_on("flux-core@0.30.0:")
+        depends_on("flux-core@0.49.0:", when="@0.3.0:")
+        depends_on("flux-core@0.91.0:", when="@0.10.0:")
 
     with default_args(type="build"):
+        depends_on("c")
+        depends_on("pkgconfig")
+
+        # Need autotools when building on master or from a git ref:
+        depends_on("autoconf")
+        depends_on("automake")
+        depends_on("libtool")
+
         with when("+docs"):
             depends_on("py-docutils@0.11.0:")
             depends_on("py-sphinx@1.6.7:")
             depends_on("py-sphinx-rtd-theme")
+
+    with default_args(type="test"):
+        depends_on("openmpi@3:", when="@:0.6.0")
+        depends_on("lua")
+        depends_on("which")
 
     def autoreconf(self, spec, prefix):
         if not os.path.exists(self.configure_abs_path):
@@ -59,6 +74,8 @@ class FluxPmix(AutotoolsPackage):
 
     def configure_args(self):
         args = []
+        if self.spec.satisfies("@0.7.0:"):
+            args += ["--without-openmpi"]
         args += self.enable_or_disable("docs")
         return args
 
