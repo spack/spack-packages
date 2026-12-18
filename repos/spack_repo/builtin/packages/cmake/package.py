@@ -32,8 +32,11 @@ class Cmake(Package):
 
     version("master", branch="master")
     version("4.5.1", sha256="a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e")
+    version("4.4.6", sha256="814609883f3d57633ab53defef863f2fcee85ecf6a5f8fe09017dbabe24e102d")
     version("4.4.5", sha256="a0c54c88abb8078dd8eccadb717fc6bb194bf18e7d44c86309910288886e04e2")
+    version("4.3.7", sha256="7bb98bf49b6e8b3b246a7d7832d1f99c4f3dd3dcbba723a74c3df7ada9369425")
     version("4.3.6", sha256="52203d4b31fdb20e8b8b630b98f6381f1d037fd2c1eb758d4271455f132d1eed")
+    version("4.2.9", sha256="a045f6f5b02c6e0178ae89c4d12fd1810888cc6864ba90102bc6648824463371")
     version("4.2.8", sha256="f1fbcf2756029e14fb4ff37b4582d6c81a51f43d5ffa7b0849fccbf53cf39bf9")
     version("4.1.5", sha256="50ce77215cf266630fa5de97c360f4c313bb79f94b35236b63c1216de3196356")
     version("4.0.6", sha256="9ebe11be8d304336d62a3e71ca36c18f0a4e40036b97c533d63cf730364b6528")
