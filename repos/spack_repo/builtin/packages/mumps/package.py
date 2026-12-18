@@ -91,9 +91,8 @@ class Mumps(Package):
     depends_on("mpi", when="+mpi")
     depends_on("gmake", type="build")
     ## GPU build: conflict +cuda+rocm is in xkblas
-    depends_on("xkblas+cuda",when="+cuda")
-    depends_on("xkblas+rocm",when="+rocm")
-
+    depends_on("xkblas+cuda", when="+cuda")
+    depends_on("xkblas+rocm", when="+rocm")
 
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
     patch("gfortran8.patch", when="@5.1.2")
@@ -305,7 +304,6 @@ class Mumps(Package):
             optl.append("-lxkblas")
             optl.append("-lkaapi")
 
-
         # MUMPS uses MPI_IN_PLACE in some collective MPI operations. In case of
         # MPI environments where MPI_IN_PLACE is failing, it is possible to
         # avoid the use of MPI_IN_PLACE at the cost of more temporary memory
@@ -385,7 +383,6 @@ class Mumps(Package):
             if "+cuda" in self.spec or "+rocm" in self.spec:
                 inject_libs += [self.spec["xkblas"].libs.ld_flags]
             inject_libs = " ".join(inject_libs)
-
 
             if sys.platform == "darwin":
                 # Building dylibs with mpif90 causes segfaults on 10.8 and
