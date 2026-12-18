@@ -130,7 +130,7 @@ class Root(CMakePackage):
         )
 
     # Stage the REve web assets in Spack's fetch phase for offline builds.
-    with when("@=6.42.00 +root7 +webgui"):
+    with when("@6.42 +root7 +webgui"):
         resource(
             name="rendercore",
             url="https://github.com/UL-FRI-LGM/RenderCore/releases/download/2.3.2/RenderCore-2.3.2.tar.gz",
