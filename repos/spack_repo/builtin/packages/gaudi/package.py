@@ -18,6 +18,7 @@ class Gaudi(CMakePackage, CudaPackage):
     tags = ["hep"]
 
     version("master", branch="master")
+    version("41.1", sha256="3bc3f40eec785c4c75f2832c7466595d1505c277d9aad4cb3f768be1882280d5")
     version("41.0", sha256="9d42bdc976927e470ccd712eb0bcd5cfdaa27e82fda896576cbeb023b23ecb7d")
     version("40.6", sha256="674b7f4063f6cb4678e92ffad8e11bd5c25523efc42eb4b66b20c539ed6844dc")
     version("40.5", sha256="3b8cc6f0d677f24eff51d5f51f31880320f4761ab8ebdb57e968397ca53f0e04")
@@ -68,7 +69,7 @@ class Gaudi(CMakePackage, CudaPackage):
     _cxxstd_values = (
         conditional("14", when="@:38"),
         conditional("17", when="@:38"),
-        conditional("20", when="@38:"),
+        conditional("20", when="@38:41.0"),
         conditional("23", when="@40:"),
     )
     _cxxstd_common = {
@@ -77,7 +78,8 @@ class Gaudi(CMakePackage, CudaPackage):
         "description": "Use the specified C++ standard when building.",
     }
     variant("cxxstd", default="17", when="@:38", **_cxxstd_common)
-    variant("cxxstd", default="20", when="@39:", **_cxxstd_common)
+    variant("cxxstd", default="20", when="@39:40", **_cxxstd_common)
+    variant("cxxstd", default="23", when="@41:", **_cxxstd_common)
 
     variant("aida", default=False, description="Build AIDA interfaces support")
     variant("cppunit", default=False, description="Build with CppUnit unit testing", when="@:40.0")
@@ -188,7 +190,7 @@ class Gaudi(CMakePackage, CudaPackage):
     depends_on("py-networkx", type=("build", "run"))
     depends_on("py-six", type=("build", "run"))
     depends_on("py-pyyaml", type=("build", "run", "test"))
-    depends_on("range-v3")
+    depends_on("range-v3", when="@:41.0")
     depends_on("root +python +root7 +ssl +tbb")
     # force root to have the same cxxstd
     for _cxxstd in _cxxstd_values:
