@@ -20,7 +20,7 @@ class FluxSecurity(AutotoolsPackage):
 
     maintainers("grondo")
 
-    license("LGPL-3.0-or-later")
+    license("LGPL-3.0-only")
 
     version("master", branch="master")
     version("0.17.0", sha256="f2e58073f9580c2299626200d381d6828e98bfb15a048b7d2876c6963e36f55e")
