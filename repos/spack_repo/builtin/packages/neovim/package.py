@@ -94,7 +94,7 @@ class Neovim(CMakePackage):
     depends_on("luajit", when="~no_luajit")
     depends_on("lua-lang@5.1", when="+no_luajit")
 
-    # dependencies to allow regular lua to work
+    # dependencies to allow regular lua to work:0.12 
     depends_on("lua-ffi", when="^[virtuals=lua-lang] lua", type=("link", "run"))
     depends_on("lua-bitlib", when="^[virtuals=lua-lang] lua", type=("link", "run"))
 
@@ -149,12 +149,7 @@ class Neovim(CMakePackage):
     # https://github.com/neovim/neovim/pull/33141
     # https://github.com/tree-sitter/tree-sitter/pull/4814
     conflicts("tree-sitter@0.26:", when="@:0.11")
-
-    @when("@:0.12 ^lua")
-    def cmake_args(self):
-        return [
-            self.define("PREFER_LUA", True),
-            self.define("LPEG_LIBRARY", self.spec["lua-lpeg"].libs),
+    
     @when("^lua")
     def cmake_args(self):
         args = [self.define("PREFER_LUA", True)]
