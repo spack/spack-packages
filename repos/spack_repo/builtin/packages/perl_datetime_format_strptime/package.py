@@ -17,6 +17,7 @@ class PerlDatetimeFormatStrptime(PerlPackage):
 
     license("Artistic-2.0")
 
+    version("1.80", sha256="efe5e2be70425efc123a4e57f4b96b2d23beb03200c8326495b5b433b6b77158")
     version("1.79", sha256="701e46802c86ed4d88695c1a6dacbbe90b3390beeb794f387e7c792300037579")
 
     depends_on("perl-datetime@1.00:", type=("build", "run", "test"))

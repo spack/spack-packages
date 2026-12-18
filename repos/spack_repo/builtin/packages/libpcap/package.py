@@ -17,12 +17,24 @@ class Libpcap(AutotoolsPackage):
 
     license("BSD-3-Clause", checked_by="wdconinc")
 
-    version("1.10.5", sha256="37ced90a19a302a7f32e458224a00c365c117905c2cd35ac544b6880a81488f0")
-    version("1.10.4", sha256="ed19a0383fad72e3ad435fd239d7cd80d64916b87269550159d20e47160ebe5f")
-    version("1.10.3", sha256="2a8885c403516cf7b0933ed4b14d6caa30e02052489ebd414dc75ac52e7559e6")
-    version("1.10.0", sha256="8d12b42623eeefee872f123bd0dc85d535b00df4d42e865f993c40f7bfc92b1e")
-    version("1.9.1", sha256="635237637c5b619bcceba91900666b64d56ecb7be63f298f601ec786ce087094")
-    version("1.8.1", sha256="673dbc69fdc3f5a86fb5759ab19899039a8e5e6c631749e48dcd9c6f0c83541e")
+    version("1.11.1", sha256="7985b1d20ff82c1e384115038046e0b15034648c6f45c92e08601d4ee1b369ed")
+    version("1.10.7", sha256="0b394ac90dbc0a9838ff97468e05c9c9a3e873dec2514cd58db65d859d296e31")
+
+    with default_args(deprecated=True):
+        version(
+            "1.10.5", sha256="37ced90a19a302a7f32e458224a00c365c117905c2cd35ac544b6880a81488f0"
+        )
+        version(
+            "1.10.4", sha256="ed19a0383fad72e3ad435fd239d7cd80d64916b87269550159d20e47160ebe5f"
+        )
+        version(
+            "1.10.3", sha256="2a8885c403516cf7b0933ed4b14d6caa30e02052489ebd414dc75ac52e7559e6"
+        )
+        version(
+            "1.10.0", sha256="8d12b42623eeefee872f123bd0dc85d535b00df4d42e865f993c40f7bfc92b1e"
+        )
+        version("1.9.1", sha256="635237637c5b619bcceba91900666b64d56ecb7be63f298f601ec786ce087094")
+        version("1.8.1", sha256="673dbc69fdc3f5a86fb5759ab19899039a8e5e6c631749e48dcd9c6f0c83541e")
 
     depends_on("c", type="build")
     depends_on("flex", type="build")
