@@ -20,11 +20,17 @@ class Opencarp(CMakePackage):
     maintainers("MarieHouillon")
 
     version(
+        "21.0",
+        commit="4a34b0b80144ae410609f01e631dbcc7734da727",
+        submodules=False,
+        no_cache=True,
+        preferred=True,
+    )
+    version(
         "20.0",
         commit="ffce19513ca90235192fff261160f53167921877",
         submodules=False,
         no_cache=True,
-        preferred=True,
     )
     version(
         "19.0",
@@ -97,6 +103,7 @@ class Opencarp(CMakePackage):
     depends_on("meshtool", when="+meshtool", type=("build", "run"))
     # Use specific versions of carputils and meshtool for releases
     for ver in [
+        "21.0",
         "20.0",
         "19.0",
         "18.1",
