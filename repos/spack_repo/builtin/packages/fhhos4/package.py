@@ -22,6 +22,7 @@ class Fhhos4(CMakePackage):
 
     license("LGPL-3.0-or-later", checked_by="pmatalon")
 
+    version("1.6.0", sha256="9aae228a61e7001420cd7694bd4aea9707e836997881b63ac65e0e1820e0dd30")
     version("1.5.0", sha256="863ef51fb03c27faa60e0382a2ad0077a468ff7a89bb2d1aab3cf20eab64eeeb")
     version("1.4.0", sha256="1134cc878c56c0e1e9ffe4e1bd87a0524b519cf4090c7bff9691d8026249ba88")
 

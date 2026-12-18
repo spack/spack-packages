@@ -83,6 +83,8 @@ class PyScikitBuildCore(PythonPackage):
         depends_on("py-typing-extensions@3.10:", when="@0.8: ^python@:3.8")
         depends_on("py-typing-extensions@3.10:", when="@:0.7 ^python@:3.7")
         depends_on("cmake@3.15:")
+        # Used when the ninja Python module is absent; 1.13 is the first to join a make jobserver
+        depends_on("ninja@1.13:")
 
         # Optional dependencies
         depends_on("py-pyproject-metadata@0.5:", when="@:0.8 +pyproject")

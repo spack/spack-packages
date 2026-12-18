@@ -527,7 +527,22 @@ def define(cmake_var: str, value: Any) -> str:
                 "-DCMAKE_CXX_STANDARD:STRING=14",
                 "-DSWR:STRING=avx;avx2]
 
+    Raises:
+        ValueError: if ``cmake_var`` is empty or contains special CMake command line
+            argument characters that are added by this method, i.e. ':' and '='.
+            An errant argument delimeter will cause a "cmake_var" to be processed
+            not in the way the argument provider intended, and silently cause the
+            package recipe to behave not as advertised.
     """
+    if not cmake_var:
+        raise ValueError("CMake variable name cannot be empty")
+
+    if ":" in cmake_var or "=" in cmake_var:
+        raise ValueError(
+            f"invalid CMake variable name '{cmake_var}': ':' and '=' are not allowed. "
+            "Pass ONLY the variable name, as understood by CMake"
+        )
+
     # Create a list of pairs. Each pair includes a configuration
     # option and whether or not that option is activated
     if isinstance(value, bool):

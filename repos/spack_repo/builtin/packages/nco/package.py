@@ -94,7 +94,10 @@ class Nco(AutotoolsPackage):
     depends_on("zstd")
 
     depends_on("flex", type="build")
+    # flex 2.7 turns the two-argument yyunput call in ncap_lex.l into the one-argument unput
+    depends_on("flex@:2.6", type="build", when="@:5.4.2")
     depends_on("bison", type="build")
+    depends_on("which", type="build")
     depends_on("texinfo@4.12:", type="build", when="+doc")
 
     conflicts("%gcc@9:", when="@:4.7.8")

@@ -669,16 +669,15 @@ class MakefileBuilder(makefile.MakefileBuilder):
         return make_defs
 
     def build(self, pkg: MakefilePackage, spec: Spec, prefix: Prefix) -> None:
-        """Override 'make all' with sequential builds due to race conditions."""
+        """Build the libraries without the test suite, which "make all" includes."""
+        if spec.satisfies("@0.3.24:"):
+            targets = ["shared"]
+        else:
+            targets = ["libs", "netlib", "shared"]
         with working_dir(self.build_directory):
             # Due to the verbosity of the command line and number of object
             # files created, we suppress makefile command echoing via `-s`.
-            # A bare "make" builds "all", which includes the test suite, so tests
-            # run (and can fail the build) outside the run_tests hooks below.
-            # Build the library targets one at a time: as three goals of one
-            # make they race in "ar" ("error reading zlatm5.o: file truncated").
-            # See https://github.com/spack/spack-packages/issues/6278
-            for target in ("libs", "netlib", "shared"):
+            for target in targets:
                 make("-s", target, *self.make_defs)
 
     def edit(self, pkg, spec, prefix):

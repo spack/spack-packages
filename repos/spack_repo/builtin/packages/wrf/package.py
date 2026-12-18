@@ -260,6 +260,7 @@ class Wrf(Package):
 
     depends_on("gmake", type="build")
     depends_on("pkgconfig", type="build")
+    depends_on("which", type="build", when="@4:")
     depends_on("libtirpc")
 
     depends_on("mpi")

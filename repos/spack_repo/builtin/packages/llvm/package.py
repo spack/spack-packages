@@ -1,7 +1,6 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
-import glob
 import os
 import re
 
@@ -56,6 +55,8 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
     # Note: remember to update `provides("libllvm")` according to major versions listed
 
     # Latest stable
+    version("23.1.8", sha256="3818e67e549ac0e6787088b1e7b412611425442dbb935a0b416c1d26fe693b21")
+    version("23.1.7", sha256="c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2")
     version("23.1.6", sha256="66b37a51976c46ad86f49a2304c4dfd64be971f858846dfffaa8a32632474bb8")
     version("23.1.5", sha256="70642a7e44e63c0ceff6624e5fd077b87766e4ed0bcd4a3ea8e3ffa3827ba538")
     version("23.1.4", sha256="3e1c70b30f623976c2046d94b8eeab6cac536f107914cb4ed7bac572a03131db")
@@ -114,6 +115,12 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
     variant(
         "clang", default=True, description="Build the LLVM C/C++/Objective-C compiler frontend"
+    )
+    variant(
+        "clang_tools_extra",
+        default=True,
+        when="+clang",
+        description="Build clang-tools-extra: clangd, clang-tidy, clang-include-cleaner, etc.",
     )
 
     variant("flang", default=False, description="Build the LLVM Fortran compiler frontend ")
@@ -798,6 +805,18 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             prefix = "+" if var in variants else "~"
             variant_strings.append(prefix + var)
 
+        # clangd and clang-tidy are not among the detected executables, so look for them next
+        # to clang, with the same version suffix (e.g. clang-tidy-18 next to clang-18)
+        if "clang" in variants:
+            bindir, clang = os.path.split(compilers.get("c") or compilers["cxx"])
+            match = re.search(r"-[\d.]+$", clang)
+            suffix = match.group(0) if match else ""
+            found = any(
+                os.path.exists(os.path.join(bindir, f"{tool}{suffix}"))
+                for tool in ("clangd", "clang-tidy")
+            )
+            variant_strings.append(("+" if found else "~") + "clang_tools_extra")
+
         return "".join(variant_strings), {"compilers": compilers}
 
     @classmethod
@@ -943,15 +962,7 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
     @classmethod
     def runtime_constraints(cls, *, spec, pkg):
-        # Very old spec files do not have a gcc dependency node
-        for gcc in spec.dependencies("gcc", deptype="build"):
-            for language in ("c", "cxx", "fortran"):
-                pkg("*").depends_on(
-                    f"gcc-runtime@{gcc.version}:",
-                    when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
-                    type="link",
-                    description=f"Inject gcc-runtime when llvm is used as a {language} compiler",
-                )
+        inject_gcc_runtime(spec=spec, pkg=pkg)
 
     root_cmakelists_dir = "llvm"
 
@@ -1060,7 +1071,8 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
         if spec.satisfies("+clang"):
             projects.append("clang")
-            projects.append("clang-tools-extra")
+            if spec.satisfies("+clang_tools_extra"):
+                projects.append("clang-tools-extra")
             if spec.satisfies("openmp=runtime"):
                 runtimes.append("openmp")
             elif spec.satisfies("openmp=project"):
@@ -1259,7 +1271,7 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             cfg_files.append("flang.cfg")
         gcc_install_dir_flag = get_gcc_install_dir_flag(spec, self.compiler)
         if gcc_install_dir_flag:
-            gcc_rpath_flag = get_gcc_rpath_flag(spec)
+            gcc_rpath_flag = get_gcc_rpath_flag(spec) if spec.satisfies("@20:") else None
             for cfg in cfg_files:
                 with open(os.path.join(self.prefix.bin, cfg), "w") as f:
                     print(gcc_install_dir_flag, file=f)
@@ -1305,16 +1317,24 @@ def get_gcc_install_dir_flag(spec: Spec, compiler) -> Optional[str]:
 
 
 def get_gcc_rpath_flag(spec: Spec) -> Optional[str]:
-    """Get the linker-only $-Wl,-rpath,... flag for the runtime libraries of a Spack-built GCC."""
-    if not spec.satisfies("@20: %cxx=gcc"):
+    """Get the linker-only $-Wl,-rpath,... flag for the GCC runtime libraries."""
+    if not spec.satisfies("%cxx=gcc %gcc-runtime"):
         return None
-    gcc = spec["cxx"]
-    if gcc.external:
-        return None
-    for libdir in (gcc.prefix.lib64, gcc.prefix.lib):
-        if glob.glob(os.path.join(libdir, "libgcc_s.*")):
-            return f"$-Wl,-rpath,{libdir}"
-    return None
+    return f"$-Wl,-rpath,{spec['gcc-runtime'].prefix.lib}"
+
+
+def inject_gcc_runtime(*, spec: Spec, pkg) -> None:
+    """Make packages compiled by this clang depend on the gcc-runtime of the GCC it was built
+    with, since clang links its runtime libraries."""
+    # Very old spec files do not have a gcc dependency node
+    for gcc in spec.dependencies("gcc", deptype="build"):
+        for language in ("c", "cxx", "fortran"):
+            pkg("*").depends_on(
+                f"gcc-runtime@{gcc.version}:",
+                when=f"%[deptypes=build virtuals={language}] {spec.name}/{spec.dag_hash()}",
+                type="link",
+                description=f"Inject gcc-runtime when {spec.name} is the {language} compiler",
+            )
 
 
 def get_llvm_targets_to_build(spec):

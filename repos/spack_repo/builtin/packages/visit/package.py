@@ -134,8 +134,8 @@ class Visit(CMakePackage):
 
     depends_on("cmake@3.14.7:", type="build")
     depends_on("cmake@3.24:", type="build", when="@3.4:")
-    # 3.5.0 sets policy CMP0033 to OLD and uses export_library_dependencies (removed in 4.0)
-    depends_on("cmake@:3", type="build", when="@3.5.0")
+    # sets policy CMP0033 to OLD and uses export_library_dependencies (removed in 4.0)
+    depends_on("cmake@:3", type="build")
     depends_on("mpi", when="+mpi")
     conflicts("mpi", when="~mpi")
 
@@ -249,6 +249,10 @@ class Visit(CMakePackage):
         # not what Visit's CMake logic expects
         if "+netcdf" in self.spec:
             filter_file(r"(set\(NETCDF_CXX_DIR)", r"#\1", "src/CMake/FindNetcdf.cmake")
+
+        # adios2 2.13 removed adios2_enet
+        if self.spec.satisfies("+adios2 ^adios2@2.13:"):
+            filter_file(r"\badios2_enet\b", "", "src/CMake/FindADIOS2.cmake")
 
         # The OpenPMD plugin forces the hdf5 1.8 api in its headers, but these call the
         # five argument signature of H5Oget_info_by_name (PMDParticle keeps the 1.8 one)
