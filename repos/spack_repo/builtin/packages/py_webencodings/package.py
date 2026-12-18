@@ -20,4 +20,4 @@ class PyWebencodings(PythonPackage):
 
     depends_on("py-setuptools", type="build")
     depends_on("python@3.10:", type=("build", "run"), when="@0.6.1:")
-    depends_on("python@2.6:2.8,3.3:", type=("build", "run"), when="@0.5")
+    depends_on("python", type=("build", "run"))
