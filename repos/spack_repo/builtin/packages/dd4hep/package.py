@@ -36,6 +36,7 @@ class Dd4hep(CMakePackage):
     license("LGPL-3.0-or-later")
 
     version("master", branch="master")
+    version("1.39.1", sha256="2892a2e85b3e363ceab28cbc060a1659952e95464702fd555af13283f19ce3a0")
     version("1.39", sha256="e562136fa95302c88939ee779151ac9f67e85031d7564b8cf16995b0812790ab")
     version("1.38", sha256="8a11c42cfd2026faae421260bc3dea9f61c78ebacd1f9ba1b0ca3ff054425ffd")
     version("1.37", sha256="ade63b28c13d8e265ef95185326bc311fdf76cd3afe1a2bc44c7ff3f6a19409c")
