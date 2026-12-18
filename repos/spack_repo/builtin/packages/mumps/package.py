@@ -75,6 +75,7 @@ class Mumps(Package):
         + "(warning: might not be supported by all multithread BLAS)",
     )
     variant("pkgconfig", default=False, description="Create unofficial pkgconfig files")
+    variant("cuda", default=False, description="Cuda support for mumps")
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
@@ -88,6 +89,9 @@ class Mumps(Package):
     depends_on("scalapack", when="+mpi")
     depends_on("mpi", when="+mpi")
     depends_on("gmake", type="build")
+    ## GPU build
+    depends_on("xkblas",when="+cuda")
+
 
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
     patch("gfortran8.patch", when="@5.1.2")
@@ -284,6 +288,22 @@ class Mumps(Package):
         if using_intel or using_oneapi:
             optl.append("-nofor-main")
 
+        if "+cuda" in self.spec:
+            optf.append("-DUSE_GPU")
+            optc.append("-DUSE_GPU")
+            optc.append("-I{}".format(self.spec["cuda"].prefix.include))
+            optl.append("-L{}/lib64".format(self.spec["cuda"].prefix))
+            optl.append("-lcublas")
+            optl.append("-lcudart")
+            
+            optf.append("-DUSE_XKBLAS")
+            optc.append("-DUSE_XKBLAS")
+            optc.append("-I{}".format(self.spec["xkblas"].prefix.include))
+            optl.append("-L{}/lib".format(self.spec["xkblas"].prefix))
+            optl.append("-lxkblas")
+            optl.append("-lkaapi")
+
+
         # MUMPS uses MPI_IN_PLACE in some collective MPI operations. In case of
         # MPI environments where MPI_IN_PLACE is failing, it is possible to
         # avoid the use of MPI_IN_PLACE at the cost of more temporary memory
@@ -359,6 +379,11 @@ class Mumps(Package):
                 inject_libs += ["-L%s -l%s" % (self.spec["metis"].prefix.lib, "metis")]
             inject_libs += [lapack_blas.ld_flags]
             inject_libs = " ".join(inject_libs)
+
+            if "+cuda" in self.spec:
+                inject_libs += [self.spec["xkblas"].libs.ld_flags]
+            inject_libs = " ".join(inject_libs)
+
 
             if sys.platform == "darwin":
                 # Building dylibs with mpif90 causes segfaults on 10.8 and
