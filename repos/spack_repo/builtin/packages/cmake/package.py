@@ -31,6 +31,7 @@ class Cmake(Package):
     license("BSD-3-Clause")
 
     version("master", branch="master")
+    version("4.5.2", sha256="643d30d1e939eaf827a9a8c4f1ec3ff67c2f6df9f8b90dc523f2c37eb545a2a7")
     version("4.5.1", sha256="a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e")
     version("4.4.5", sha256="a0c54c88abb8078dd8eccadb717fc6bb194bf18e7d44c86309910288886e04e2")
     version("4.3.6", sha256="52203d4b31fdb20e8b8b630b98f6381f1d037fd2c1eb758d4271455f132d1eed")
