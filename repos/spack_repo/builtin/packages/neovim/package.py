@@ -21,6 +21,7 @@ class Neovim(CMakePackage):
 
     version("master", branch="master")
     version("stable", tag="stable")
+    version("0.13.0", sha256="1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3")
     version("0.12.4", sha256="2727da95d2b8b809bc7c71e085452e47dfe1d8aa7cfaa15c68004e23f6f0a6dd")
     version("0.12.3", sha256="36a6c66bfbba5d96fa512110aecddb981148a4d013b5ecd01a42877c49855a41")
     version("0.12.2", sha256="ef9f58da7d687ed4d1dad9715542bf0dabdeedbfe8089e2ce17fff21b920a268")
@@ -93,7 +94,7 @@ class Neovim(CMakePackage):
     depends_on("luajit", when="~no_luajit")
     depends_on("lua-lang@5.1", when="+no_luajit")
 
-    # dependencies to allow regular lua to work
+    # dependencies to allow regular lua to work:0.12 
     depends_on("lua-ffi", when="^[virtuals=lua-lang] lua", type=("link", "run"))
     depends_on("lua-bitlib", when="^[virtuals=lua-lang] lua", type=("link", "run"))
 
@@ -102,7 +103,7 @@ class Neovim(CMakePackage):
     depends_on("pkgconfig", type="build")
     depends_on("gettext")
     depends_on("gperf", type="build", when="@:0.7")
-    depends_on("lua-lpeg")
+    depends_on("lua-lpeg", when="@:0.12")
     depends_on("lua-mpack", when="@:0.9")
     depends_on("iconv", type="link")
     depends_on("libuv@1.28.0:", type="link")
@@ -136,6 +137,8 @@ class Neovim(CMakePackage):
         depends_on("cmake@3.16:", type="build")
         depends_on("utf8proc@2.10.0:", type="link")
         depends_on("tree-sitter@0.25:", type="link")
+    with when("@0.13:"):
+        depends_on("libuv@1.46.0:", type="link")
 
     # Support for `libvterm@0.2:` has been added in neovim@0.8.0
     # term: Add support for libvterm >= 0.2 (https://github.com/neovim/neovim/releases/tag/v0.8.0)
@@ -146,10 +149,10 @@ class Neovim(CMakePackage):
     # https://github.com/neovim/neovim/pull/33141
     # https://github.com/tree-sitter/tree-sitter/pull/4814
     conflicts("tree-sitter@0.26:", when="@:0.11")
-
+    
     @when("^lua")
     def cmake_args(self):
-        return [
-            self.define("PREFER_LUA", True),
-            self.define("LPEG_LIBRARY", self.spec["lua-lpeg"].libs),
-        ]
+        args = [self.define("PREFER_LUA", True)]
+        if self.spec.satisfies("@:0.12"):
+            args.append(self.define("LPEG_LIBRARY", self.spec["lua-lpeg"].libs))
+        return args
