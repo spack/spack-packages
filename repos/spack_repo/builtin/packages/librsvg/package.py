@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
+
 from spack_repo.builtin.build_systems import autotools, meson
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.meson import MesonPackage
@@ -99,9 +101,15 @@ class Librsvg(AutotoolsPackage, MesonPackage):
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
         env.prepend_path("XDG_DATA_DIRS", self.prefix.share)
+        env.set("GDK_PIXBUF_MODULE_FILE", self.loaders_cache_path)
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.prepend_path("XDG_DATA_DIRS", self.prefix.share)
+        env.set("GDK_PIXBUF_MODULE_FILE", self.loaders_cache_path)
+
+    @property
+    def loaders_cache_path(self) -> str:
+        return join_path(self.prefix.share, "librsvg", "loaders.cache")
 
 
 class BuildEnvironment:
@@ -109,16 +117,33 @@ class BuildEnvironment:
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
         env.prepend_path("XDG_DATA_DIRS", self.prefix.share)
+        env.set("GDK_PIXBUF_MODULE_FILE", self.pkg.loaders_cache_path)
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         env.prepend_path("XDG_DATA_DIRS", self.prefix.share)
         # librsvg uses pthread_atfork() but does not use -pthread on Ubuntu 18.04 %gcc@8
         env.append_flags("LDFLAGS", "-pthread")
 
+    @run_after("install")
+    def generate_loaders_cache(self) -> None:
+        query_loaders = Executable(
+            join_path(self.spec["gdk-pixbuf"].prefix.bin, "gdk-pixbuf-query-loaders")
+        )
+        svg_loaders = find(self.prefix, "*pixbufloader*svg.*")
+        if not svg_loaders:
+            return
+
+        mkdirp(os.path.dirname(self.pkg.loaders_cache_path))
+        default_cache = query_loaders(output=str)
+        svg_cache = query_loaders(*svg_loaders, output=str)
+        with open(self.pkg.loaders_cache_path, "w") as f:
+            f.write(default_cache)
+            f.write(svg_cache)
+
 
 class MesonBuilder(meson.MesonBuilder, BuildEnvironment):
     def meson_args(self):
-        args = []
+        args = ["-Dpixbuf-loader=enabled"]
         if self.spec.satisfies("+doc"):
             args.append("-Ddocs=enabled")
         else:
