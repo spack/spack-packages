@@ -21,7 +21,7 @@
    target_link_libraries(metis m)
  endif()
 
-+# Programs use internal symbols not exported from metis.dll; link them statically.
++# Programs read GKlib globals (gk_optarg), which need dllimport from a DLL; link statically.
 +if(WIN32 AND SHARED)
 +  add_library(metis_internal STATIC ${GKlib_sources} ${metis_sources})
 +  set_target_properties(metis_internal PROPERTIES EXCLUDE_FROM_ALL TRUE)

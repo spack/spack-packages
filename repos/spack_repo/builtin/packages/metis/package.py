@@ -277,6 +277,11 @@ class CMakeBuilder(cmake.CMakeBuilder, SetupEnvironment):
         if self.spec.satisfies("+gkrand"):
             options.append(self.define("GKRAND", 1))
 
+        if self.spec.satisfies("+shared platform=windows"):
+            # Only the METIS_* API is marked for export, but ParMETIS also
+            # calls GKlib (gk_*) and libmetis internals, as it can on ELF.
+            options.append(self.define("CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS", True))
+
         if self.spec.satisfies("~shared"):
             # Remove all RPATH options
             # (RPATHxxx options somehow trigger cmake to link dynamically)
