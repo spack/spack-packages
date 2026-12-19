@@ -310,7 +310,30 @@ class Tfel(CMakePackage):
 
         extends("python", when="+python_bindings")
 
-    conflicts("%gcc@:7", when="@4:,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4")
+    # C++17
+    conflicts(
+        "%gcc@:7",
+        when="@4:,rliv-4.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # C++20 concepts
+    conflicts(
+        "%gcc@:9",
+        when="@5:,rliv-5.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # std::bit_cast, or its fallback for older versions of libstdc++
+    conflicts("%gcc@:10", when="@5.0.2:5.0,5.1.0,rliv-5.0")
+    # constrained templates defined out of their class
+    for _compiler in ("clang@:15", "oneapi@:2022"):
+        conflicts(
+            f"%{_compiler}",
+            when="@5.0.0:5.0.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+        )
+    # clang 16 and the versions of icpx close to it reject the quantities
+    for _compiler in ("clang@16", "oneapi@2023.1:2023.2"):
+        conflicts(
+            f"%{_compiler}",
+            when="@5:,rliv-5.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        )
 
     def cmake_args(self):
         args = []
