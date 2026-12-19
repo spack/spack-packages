@@ -234,6 +234,27 @@ class Mgis(CMakePackage):
     for _compiler in ("clang@:17", "apple-clang@:17", "oneapi@:2024.0"):
         conflicts(f"%{_compiler}", when="@snapshot-for-mfemmgis-1.0.4")
 
+    # the installed CMake package links OpenMP without looking for it,
+    # fixed on master and rliv-3.1
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/112a1703bedfcb0441c88205892cdcc23560905c.patch?full_index=1",
+        sha256="0c5e625337f1531e53c27380acbf9bab7fbf9ca740fcd270edc0886c77066f9d",
+        when="@3.1.0,snapshot-for-mfemmgis-1.0.4 +openmp",
+    )
+    # the static library lacks the TFEL definition and libraries,
+    # fixed in rliv-3.1 (thelfer/MFrontGenericInterfaceSupport#205)
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/18fc681b972175477e23fa2a236ee0b03eb244c5.patch?full_index=1",
+        sha256="4f9185d15585fbc60747c743685e225123f7bc83719d0c42625a793adb0ba5b0",
+        when="@3.1.0 +static",
+    )
+    # <execution> is included without being used, and the one of GCC 10 does not
+    # build with oneTBB, fixed on master and rliv-3.1
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/3bc0284766d3b99880377f1cea7510e242a01dc8.patch?full_index=1",
+        sha256="b69124f72c58ab921f18a0573bf2f4ebfadfc0c6c5984ccf86ef3188c378bd73",
+        when="@3.1.0,snapshot-for-mfemmgis-1.0.4",
+    )
     # wrapInitializeNumPy does not return a value, so importing
     # mgis.behaviour prints a numpy error, fixed in 1.1.0 and rliv-1.0
     patch(
