@@ -16,6 +16,7 @@ class PyPytz(PythonPackage):
 
     license("MIT")
 
+    version("2026.6", sha256="3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284")
     version("2025.2", sha256="360b9e3dbb49a209c21ad61809c7fb453643e048b38924c765813546746e81c3")
     version("2024.2", sha256="2aa355083c50a0f93fa581709deac0c9ad65cca8a9e9beac660adcbd493c798a")
     version("2023.3", sha256="1d8ce29db189191fb55338ee6d0387d82ab59f3d00eac103412d64e0ebd0c588")

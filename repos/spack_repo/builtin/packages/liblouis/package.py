@@ -16,6 +16,7 @@ class Liblouis(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
+    version("3.40.0", sha256="0527738de38be935dca6e9e0031d4700a07cb4ccf6e078939f330268bd482231")
     version("3.25.0", sha256="d720aa5fcd51de925a28ae801b8b2ca76ee67e2360b40055c679bce8e565f251")
     version("3.17.0", sha256="78c71476467850935d145010c8fcb26b513df1843505b3eb4c41888541a0113d")
     version("3.15.0", sha256="3a381b132b140747e5fcd47354da6cf43959da2167f8bc598430bbac51224467")
@@ -25,3 +26,4 @@ class Liblouis(AutotoolsPackage):
     version("3.11.0", sha256="b802aba0bff49636907ca748225e21c56ecf3f3ebc143d582430036d4d9f6259")
 
     depends_on("c", type="build")  # generated
+    depends_on("m4", type="build", when="@3.30:")

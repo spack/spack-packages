@@ -95,6 +95,8 @@ class Binutils(AutotoolsPackage, GNUMirrorPackage):
     # https://sourceware.org/bugzilla/show_bug.cgi?id=27482
     patch("parallel-build-2.36.patch", when="@2.36")
     patch("gold-gcc4.patch", when="@2.42 %gcc@:4.8.5")
+    # https://sourceware.org/git/?p=binutils-gdb.git;a=commit;h=d9ab6e42e739fe826b02a5f868586132ea2d893a
+    patch("bfd-armap-use-after-free-2.47.patch", when="@=2.47")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
