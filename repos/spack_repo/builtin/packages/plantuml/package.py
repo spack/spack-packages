@@ -32,7 +32,8 @@ class Plantuml(Package):
         expand=False,
     )
 
-    depends_on("java@8.0:", type="run")
+    depends_on("java@11:", type="run", when="@1.2026.10:")
+    depends_on("java@8:", type="run")
     depends_on("graphviz", type="run")
 
     def install(self, spec, prefix):
