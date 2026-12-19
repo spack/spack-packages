@@ -57,7 +57,7 @@ class Gimp(AutotoolsPackage):
     depends_on("babl")
     depends_on("fontconfig@2.12.4:")
     depends_on("gegl")
-    depends_on("gexiv2")
+    depends_on("gexiv2@:0.14")
     depends_on("ghostscript+gtk", when="+ghostscript")
     depends_on("glib")
     depends_on("glib-networking")
