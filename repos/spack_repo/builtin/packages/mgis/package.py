@@ -115,9 +115,6 @@ class Mgis(CMakePackage):
             description="use exceptions to report contract violation and error reporting",
         )
 
-    with when("@3.1:,snapshot-for-mfemmgis-1.0.4"):
-        depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
-
     # dependencies
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
@@ -158,21 +155,26 @@ class Mgis(CMakePackage):
     depends_on("tfel@snapshot-for-mfemmgis-1.0.0", when="@snapshot-for-mfemmgis-1.0.0")
 
     depends_on("py-numpy", when="+python", type=("build", "link", "run"))
+    # these versions use NPY_IN_ARRAY, removed in numpy 2
+    depends_on("py-numpy@:1", when="@1.0.1,1.1.0 +python", type=("build", "link", "run"))
 
-    with when("@3.1:,snapshot-for-mfemmgis-1.0.4"):
+    with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
         depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
 
-    with when("@1.0:3.0.99,snapshot-for-mfemmgis-1.0.0,snapshot-for-mfemmgis-1.0.1"):
-        depends_on(
-            "boost+python+numpy+exception+container", when="+python", type=("build", "link", "run")
-        )
-
-    with when("@rliv-1.0:rliv-3.0"):
-        depends_on(
-            "boost+python+numpy+exception+container", when="+python", type=("build", "link", "run")
-        )
+    with when(
+        "@1.0:3.0,rliv-1.0:rliv-3.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+    ):
+        depends_on("boost+python+numpy", when="+python", type=("build", "link", "run"))
 
     extends("python", when="+python")
+
+    # wrapInitializeNumPy does not return a value, so importing
+    # mgis.behaviour prints a numpy error, fixed in 1.1.0 and rliv-1.0
+    patch(
+        "https://github.com/thelfer/MFrontGenericInterfaceSupport/commit/f866c5cb2eb8e0ddcc0c47a3670c3a93a789a876.patch?full_index=1",
+        sha256="8c4b33657ac53584715c05aead69efc8344f74f2166ee275e9683d582c3f1f2e",
+        when="@1.0.1 +python",
+    )
 
     def cmake_args(self):
         args = []
@@ -200,9 +202,10 @@ class Mgis(CMakePackage):
         args.append("-DPYTHON_LIBRARY={0}".format(python.libs[0]))
         args.append("-DPYTHON_INCLUDE_DIR={0}".format(python.headers.directories[0]))
         args.append("-DPython_ADDITIONAL_VERSIONS={0}".format(python.version.up_to(2)))
-
-        if "py-pybind11" in self.spec:
-            args.append("-Dpybind11_DIR={0}".format(self.spec["py-pybind11"].prefix))
+        if self.spec.satisfies("@1.0.1"):
+            # this version does not look for the numpy headers
+            numpy = python.command("-c", "import numpy; print(numpy.get_include())", output=str)
+            args.append(self.define("CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES", numpy.strip()))
 
         if "boost" in self.spec:
             # adding path to boost
