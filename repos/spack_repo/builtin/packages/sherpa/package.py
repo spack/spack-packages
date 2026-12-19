@@ -85,7 +85,12 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     variant("fastjet", default=True, when="@:2", description="Enable FASTJET")
     variant("openloops", default=False, description="Enable OpenLoops")
     variant("recola", default=False, description="Enable Recola")
-    variant("lhole", default=False, description="Enable Les Houches One-Loop Generator interface", when="@:3.0")
+    variant(
+        "lhole",
+        default=False,
+        description="Enable Les Houches One-Loop Generator interface",
+        when="@:3.0",
+    )
     variant("root", default=False, description="Enable ROOT support")
     variant("lhapdf", default=True, description="Enable LHAPDF support")
     variant("gzip", default=False, description="Enable gzip support")
