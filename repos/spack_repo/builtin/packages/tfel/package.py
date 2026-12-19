@@ -350,6 +350,32 @@ class Tfel(CMakePackage):
         when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
         msg="the Cast3M interface of this version requires +fortran",
     )
+    # code that GCC 15 and clang 19 reject, fixed in later patch releases
+    patch(
+        "https://github.com/thelfer/tfel/commit/8a29e3182e84cfd87eb1b3ad68e33ab7e3694b68.patch?full_index=1",
+        sha256="43ac653b28afdc0ccf56c105f5ab55d5cbfb164638e55afbef2aca155597f311",
+        when="@4.0.0:4.0.3,4.1.0:4.1.2,4.2.0:4.2.1,"
+        "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+    )
+    # std::ostringstream used without <sstream>, fixed on master
+    patch(
+        "https://github.com/thelfer/tfel/commit/b54d1fdfbccc62c8b73fa5b2dd202a8ca240efcf.patch?full_index=1",
+        sha256="d719fc71042493e6c191f20f69ca843d32bfa2106853bde10d3d1956bd48fcba",
+        when="@snapshot-for-mfemmgis-1.0.4",
+    )
+
+    def flag_handler(self, name, flags):
+        if name == "cxxflags":
+            # TFEL only adds it to its own flags, disabled below
+            if self.spec.satisfies("@3.0.6:3.0,rliv-3.0"):
+                flags.append("-DNO_RUNTIME_CHECK_BOUNDS")
+            # headers used without being included, fixed in later patch releases
+            if self.spec.satisfies(
+                "@3.0.0:3.0.5,3.1.0:3.1.11,3.2.0:3.2.8,3.3.0:3.3.4,3.4.0:3.4.4,"
+                "4.0.0:4.0.2,4.1.0:4.1.1,4.2.0"
+            ):
+                flags.extend(["-include ostream", "-include cstdint", "-include algorithm"])
+        return (flags, None, None)
 
     def cmake_args(self):
         args = []
@@ -358,6 +384,9 @@ class Tfel(CMakePackage):
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-Denable-reference-doc=OFF")
+        # these versions use dynamic exception specifications, removed in C++17
+        if self.spec.satisfies("@2.0.4,rliv-2.0"):
+            args.append(self.define("enable-cxx-11", True))
 
         for i in [
             "fortran",
