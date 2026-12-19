@@ -233,6 +233,12 @@ class Mgis(CMakePackage):
     # a GNU attribute before [[nodiscard]], chosen for clang older than 18
     for _compiler in ("clang@:17", "apple-clang@:17", "oneapi@:2024.0"):
         conflicts(f"%{_compiler}", when="@snapshot-for-mfemmgis-1.0.4")
+    # the static targets are not defined correctly, fixed in 2.0.1 and 2.1.1
+    conflicts(
+        "+static",
+        when="@1.0.0:2.0.0,2.1.0,rliv-1.0:rliv-1.2",
+        msg="the static libraries of this version do not build",
+    )
 
     # the installed CMake package links OpenMP without looking for it,
     # fixed on master and rliv-3.1
