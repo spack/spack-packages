@@ -69,6 +69,18 @@ class MfemMgis(CMakePackage):
 
     # the project is written in C++20 and documents gcc 11 as the minimum version
     conflicts("%gcc@:10")
+    # a GNU attribute before [[nodiscard]]: MGIS chooses it for clang older than
+    # 18, and for any clang in the versions that mfem-mgis@:1.0.3 uses
+    for _compiler in ("clang@:17", "apple-clang@:17", "oneapi@:2024.0"):
+        conflicts(f"%{_compiler}", msg="clang 18 or icpx 2024.1 is required")
+    for _compiler in ("clang", "apple-clang", "oneapi"):
+        conflicts(f"%{_compiler}", when="@:1.0.3")
+    # other declarations that clang rejects, fixed after 1.1.0
+    patch(
+        "https://github.com/thelfer/mfem-mgis/commit/c28492f1725b9a2fde3bfc2383a252a271d4fc49.patch?full_index=1",
+        sha256="6ae600d4a101c0706e4f292e029b1c1368bd96e09d693999f05a844383f0587f",
+        when="@1.1.0",
+    )
 
     # releases do not compile without MPI, fixed after 1.0.4
     conflicts("~mpi", when="@:1.0.4")
