@@ -15,6 +15,7 @@ class PyPrometheusClient(PythonPackage):
 
     license("Apache-2.0")
 
+    version("0.26.0", sha256="04a91bcf94e2cf74a44a1a874d651a2e853ed354b6e822f3b7487751465d5c2b")
     version("0.25.0", sha256="5e373b75c31afb3c86f1a52fa1ad470c9aace18082d39ec0d2f918d11cc9ba28")
     version("0.22.1", sha256="190f1331e783cf21eb60bca559354e0a4d4378facecf78f5428c39b675d20d28")
     version("0.17.0", sha256="9c3b26f1535945e85b8934fb374678d263137b78ef85f305b1156c7c881cd11b")

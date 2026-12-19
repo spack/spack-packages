@@ -1,0 +1,13 @@
+--- a/cmake/KaMinParConfig.cmake.in
++++ b/cmake/KaMinParConfig.cmake.in
+@@ -16,8 +16,8 @@
+ if(KAMINPAR_BUILD_DISTRIBUTED)
+   find_dependency(MPI REQUIRED)
+ 
+-  if(NOT KAMINPAR_DOWNLOAD_KAGEN)
+-    find_dependency(kagen REQUIRED)
++  if(@KAMINPAR_BUILD_IO@)
++    find_dependency(KaGen REQUIRED)
+   endif()
+ endif()
+ 

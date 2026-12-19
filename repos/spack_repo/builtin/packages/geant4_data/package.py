@@ -81,6 +81,7 @@ class Geant4Data(BundlePackage):
     # Note: since we build geant4 in CI (see e.g. stacks/hep/spack.yaml), and since
     # data files are immutable, please add a non-buildable external version entry in
     # the CI stack definitions when adding new versions.
+    version("11.5.0")
     version("11.4.0")
     version("11.3.0")
     version("11.2.2")
@@ -125,7 +126,8 @@ class Geant4Data(BundlePackage):
             "4.4": "10.0",
         },
         "g4emlow": {
-            "8.8": "11.4:",
+            "9.0": "11.5:",
+            "8.8": "11.4",
             "8.6.1": "11.3",
             "8.5": "11.2",
             "8.2": "11.1",
@@ -148,7 +150,8 @@ class Geant4Data(BundlePackage):
             "3.0": "10.0",
         },
         "g4radioactivedecay": {
-            "6.1.2": "11.3:",
+            "6.1.4": "11.5:",
+            "6.1.2": "11.3:11.4",
             "5.6": "10.7:11.2",
             "5.4": "10.6",
             "5.3": "10.5",

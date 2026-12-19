@@ -19,6 +19,7 @@ class RCpp11(RPackage):
 
     license("MIT")
 
+    version("0.5.5", sha256="72486beb0605c1229bf3d422cd536224af8dc09bd389a3116f62f4c7705c62f4")
     version("0.5.4", sha256="6e0053ce3886a3c1a66149df2bfd3da98f61ac8817c10276298ac0eb1cd71dec")
     version("0.5.2", sha256="0e8ac07f9d599b82e7a811f9d084e5125ae787b1ba04e5ba57f79e2642af091b")
     version("0.4.7", sha256="801d1266824c3972642bce2db2a5fd0528a65ec845c58eb5a886edf082264344")
