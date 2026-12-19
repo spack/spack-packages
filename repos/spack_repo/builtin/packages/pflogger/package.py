@@ -23,6 +23,8 @@ class Pflogger(CMakePackage):
     version("develop", branch="develop")
     version("main", branch="main")
 
+    version("1.21.0", sha256="f57c82d4a6a2c30dbd117fdf0528f084e8fa1a3e21c33a26cf6e3d42a5aa1a82")
+    version("1.20.0", sha256="3082e4cca181b1622b548d36b8dab39d78db104945d4c781aa621f1ae8381fda")
     version("1.19.1", sha256="a4653af271fa32b16ee77dc25e867d40707912eb30d63954ffe9943a31ee16ec")
     version("1.18.1", sha256="e88bb22bc1212bdbfade87bc16ec3ba8306540ef66cd99f201633f86043c3f89")
     version("1.18.0", sha256="e4ccd77b4fbe49396f0659c2f3a82622ed7a3ad3d89574fda6783fc8cf6d6b3e")
@@ -68,6 +70,16 @@ class Pflogger(CMakePackage):
     depends_on("gftl-shared@1.5:", when="@1.9:")
     depends_on("yafyaml@1.0.4:", when="@1.9:")
 
+    depends_on("gftl@1.10.0:", when="@1.10:")
+    depends_on("gftl-shared@1.6.0:", when="@1.10:")
+    depends_on("yafyaml@1.1.0:", when="@1.10:")
+
+    depends_on("yafyaml@1.3.0:", when="@1.13:")
+
+    depends_on("gftl@1.16.0:", when="@1.17:")
+    depends_on("gftl-shared@1.11.0:", when="@1.17:")
+    depends_on("yafyaml@1.6.0:", when="@1.17:")
+
     depends_on("mpi", when="+mpi")
 
     # Using pFlogger with MPICH 4 is only supported from version 1.11
@@ -99,6 +111,18 @@ class Pflogger(CMakePackage):
 
     depends_on("cmake@3.12:3", type="build", when="@:1.16")
     depends_on("cmake@3.24:", type="build", when="@1.17:")
+
+    # LFortran support added in 1.21.0; requires LFortran >= 0.70
+    conflicts(
+        "%fortran=lfortran",
+        when="@:1.20",
+        msg="LFortran support was added in pFlogger 1.21.0",
+    )
+    conflicts(
+        "%fortran=lfortran@:0.69",
+        when="@1.21:",
+        msg="pFlogger requires LFortran >= 0.70",
+    )
 
     def cmake_args(self):
         spec = self.spec

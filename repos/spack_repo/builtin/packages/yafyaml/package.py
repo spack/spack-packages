@@ -31,6 +31,8 @@ class Yafyaml(CMakePackage):
 
     version("main", branch="main")
 
+    version("1.9.0", sha256="f36edc2e9ff0f93aa9618a8c78ca1778846f37da692404664033d3a43f98ec35")
+    version("1.8.0", sha256="0a8725b4b25460966ef9d83bac29c75443437f02d1eed6083d950f40fd0b88cb")
     version("1.7.3", sha256="3ba435441f816d090ba222100122b8c98d144adb62478299da6ef35ab83308d5")
     version("1.7.2", sha256="788404c262077a7e49a0d9fd343c8063aff2a72dc884b8c4d81b168c2b6cd982")
     version("1.6.0", sha256="4eb4834c40e70eb1d81669e4397fe09e9f08dde292feb3a889362debdbf9d339")
@@ -58,7 +60,13 @@ class Yafyaml(CMakePackage):
     depends_on("fortran", type="build")
 
     depends_on("gftl-shared")
+    depends_on("gftl-shared@1.4.1:", when="@1.0.0:")
+    depends_on("gftl-shared@1.6.0:", when="@1.1.0:")
+    depends_on("gftl-shared@1.11.0:", when="@1.6.0:")
     depends_on("gftl")
+    depends_on("gftl@1.7.2:", when="@1.0.0:")
+    depends_on("gftl@1.10.0:", when="@1.1.0:")
+    depends_on("gftl@1.16.0:", when="@1.6.0:")
 
     depends_on("cmake@3.12:3", type="build", when="@:1.5")
     depends_on("cmake@3.24:", type="build", when="@1.6:")
@@ -75,6 +83,17 @@ class Yafyaml(CMakePackage):
     # https://community.intel.com/t5/Intel-Fortran-Compiler/Regression-with-fpp-2025-2-0/td-p/1703735
     conflicts(
         "%oneapi@2025.2", when="@:1.5.0", msg="oneAPI 2025.2 only works with yafyaml 1.5.1 onwards"
+    )
+
+    conflicts(
+        "%fortran=lfortran",
+        when="@:1.8",
+        msg="yaFyaml LFortran support requires 1.9.0 or newer",
+    )
+    conflicts(
+        "%fortran=lfortran@:0.69",
+        when="@1.9:",
+        msg="yaFyaml requires LFortran 0.70 or newer",
     )
 
     # This is needed because for ifx 2025.2, we need to use cpp from GNU as fpp from oneapi
