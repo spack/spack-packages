@@ -438,7 +438,6 @@ class Boost(Package):
     patch("python_jam_pre156.patch", when="@:1.55.0   ^python@3:")
 
     # Patch fix for IBM XL compiler
-    patch("xl_1_62_0_le.patch", when="@1.62.0%xl_r")
     patch("xl_1_62_0_le.patch", when="@1.62.0%xl")
 
     # Patch fix from https://svn.boost.org/trac/boost/ticket/10125
@@ -615,7 +614,6 @@ class Boost(Package):
             "%apple-clang": "clang",
             "%arm": "clang",
             "%xl": "xlcpp",
-            "%xl_r": "xlcpp",
             "%nvhpc": "pgi",
             "%fj": "clang",
         }
@@ -801,7 +799,7 @@ class Boost(Package):
             if spec.satisfies("+clanglibcpp"):
                 cxxflags.append("-stdlib=libc++")
                 options.extend(["toolset=clang", 'linkflags="-stdlib=libc++"'])
-        elif spec.satisfies("%xl") or spec.satisfies("%xl_r"):
+        elif spec.satisfies("%xl"):
             # see also: https://lists.boost.org/boost-users/2019/09/89953.php
             # the cxxstd setting via spack is not sufficient to drive the
             # change into boost compilation

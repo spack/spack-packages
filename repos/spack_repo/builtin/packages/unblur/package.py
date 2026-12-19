@@ -31,7 +31,6 @@ class Unblur(AutotoolsPackage):
     conflicts("%clang")
     conflicts("%cce")
     conflicts("%xl")
-    conflicts("%xl_r")
     conflicts("%nag")
 
     configure_directory = "src"

@@ -39,7 +39,6 @@ class Raxml(Package):
     conflicts("%clang")
     conflicts("%nag")
     conflicts("%xl")
-    conflicts("%xl_r")
 
     # can't build multiple binaries in parallel without things breaking
     parallel = False

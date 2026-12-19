@@ -19,14 +19,7 @@ class Maverick(MakefilePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    conflicts("%gcc@:6.0")
-    conflicts("%cce")
-    conflicts("%apple-clang")
-    conflicts("%clang")
-    conflicts("%intel")
-    conflicts("%nag")
-    conflicts("%xl")
-    conflicts("%xl_r")
+    requires("%c,cxx=gcc@6.1:", msg="maverick compiles only with gcc 6.1 or newer")
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)
