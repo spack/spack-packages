@@ -21,7 +21,7 @@ class PySphinxcontribPlantuml(PythonPackage):
     version(
         "0.30",
         sha256="2a1266ca43bddf44640ae44107003df4490de2b3c3154a0d627cfb63e9a169bf",
-        url=" https://files.pythonhosted.org/packages/source/s/sphinxcontrib-plantuml/sphinxcontrib-plantuml-0.31.tar.gz",
+        url="https://files.pythonhosted.org/packages/source/s/sphinxcontrib-plantuml/sphinxcontrib-plantuml-0.30.tar.gz",
     )
 
     depends_on("py-setuptools", type="build")
