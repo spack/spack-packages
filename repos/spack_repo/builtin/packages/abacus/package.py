@@ -5,11 +5,12 @@
 
 from spack_repo.builtin.build_systems import cmake
 from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cuda import CudaPackage
 
 from spack.package import *
 
 
-class Abacus(CMakePackage):
+class Abacus(CMakePackage, CudaPackage):
     """ABACUS (Atomic-orbital Based Ab-initio Computation at UStc)
     is an open-source computer code package aiming
     for large-scale electronic-structure simulations
@@ -24,6 +25,10 @@ class Abacus(CMakePackage):
     license("LGPL-3.0-or-later")
 
     version("develop", branch="develop")
+    version(
+        "3.11.0-beta15",
+        sha256="0a111f120636458bb82db7c35e465810107a7a716890d49bb0f962f61cca2747",
+    )
     # Version 3.10.1 is an "LTS" release that predates 3.9.0.19. Unfortunately,
     # the LTS branch is now less robust than development branch due to lack of
     # backport mechanism, so 3.9.0.27 is currently choosen as preferred.
@@ -48,10 +53,15 @@ class Abacus(CMakePackage):
     variant("pexsi", default=False, description="Enable PEXSI support", when="+mpi +lcao")
     variant("json", default=False, description="Enable JSON output support", when="@3.11:")
 
+    # GPU support in this recipe uses the current CMake interface.
+    conflicts("@:3.10", when="+cuda", msg="This recipe supports CUDA for ABACUS 3.11 and newer")
+
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
     depends_on("cmake@3.16:", type="build")
+    depends_on("cmake@3.18:", when="@3.11:", type="build")
+    depends_on("cuda@11:", when="+cuda")
 
     depends_on("blas")
     depends_on("lapack")
@@ -69,6 +79,31 @@ class Abacus(CMakePackage):
     depends_on("plumed@2:", when="+plumed")
     depends_on("libri", when="+libri")
     depends_on("libcomm", when="+libri")
+
+    with when("+cuda"):
+        # Without an explicit architecture NCCL can force the solver to drop MPI.
+        conflicts("cuda_arch=none", msg="Specify cuda_arch for ABACUS CUDA builds.")
+        requires(
+            "^[virtuals=mpi] openmpi +cuda",
+            "^[virtuals=mpi] mpich +cuda",
+            "^[virtuals=mpi] cray-mpich +cuda",
+            when="+mpi",
+            policy="one_of",
+            msg="ABACUS with CUDA and MPI requires a CUDA-aware MPI implementation.",
+        )
+        # ABACUS uses MPI to initialize NCCL communicators.
+        depends_on("nccl +cuda", when="+mpi")
+        depends_on("elpa +cuda", when="+elpa")
+        depends_on("libxc@7.1: +cuda build_system=cmake", when="+libxc")
+        depends_on("libri@0.3: +cuda", when="+libri")
+        depends_on("libddla@0.0.7: +cuda", when="+libri")
+        for cuda_arch in CudaPackage.cuda_arch_values:
+            with when(f"cuda_arch={cuda_arch}"):
+                depends_on(f"libddla cuda_arch={cuda_arch}", when="+libri")
+                depends_on(f"libxc cuda_arch={cuda_arch}", when="+libxc")
+                depends_on(f"elpa cuda_arch={cuda_arch}", when="+elpa")
+                depends_on(f"nccl cuda_arch={cuda_arch}", when="+mpi")
+
     # Older releases require Cereal for LCAO builds
     # Current versions use it only with LibRI
     depends_on("cereal", when="@:3.10 +lcao")
@@ -88,6 +123,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define_from_variant("ENABLE_PEXSI", "pexsi"),
             self.define_from_variant("ENABLE_LIBXC", "libxc"),
             self.define_from_variant("ENABLE_LIBRI", "libri"),
+            self.define_from_variant("USE_CUDA", "cuda"),
         ]
 
         if spec.satisfies("@3.11:"):
@@ -97,7 +133,25 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 self.define_from_variant("ENABLE_DFTD4", "dftd4"),
                 self.define_from_variant("ENABLE_PLUMED", "plumed"),
                 self.define_from_variant("ENABLE_JSON", "json"),
+                self.define("ENABLE_CUSOLVERMP", False),
+                self.define("ENABLE_CUBLASMP", False),
             ]
+
+        if "+cuda" in spec:
+            args += [
+                self.define_from_variant("USE_CUDA_MPI", "mpi"),
+                self.define_from_variant("ENABLE_NCCL_PARALLEL_DEVICE", "mpi"),
+                self.define_from_variant("ENABLE_LIBRI_GPU", "libri"),
+                self.define_from_variant("ENABLE_LIBXC_CUDA", "libxc"),
+                self.define("CUDAToolkit_ROOT", spec["cuda"].prefix),
+                self.define("CMAKE_CUDA_COMPILER", spec["cuda"].prefix.bin.nvcc),
+                self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"),
+            ]
+
+            if "+libri" in spec:
+                args.append(self.define("DDLA_ROOT", spec["libddla"].prefix))
+            if "+mpi" in spec:
+                args.append(self.define("NCCL_PATH", spec["nccl"].prefix))
 
         if spec.satisfies("+libri"):
             args += [
