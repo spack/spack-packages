@@ -579,6 +579,11 @@ class Tfel(CMakePackage, CudaPackage, ROCmPackage):
         args.append(self.define("generic-parallel-configurations", configurations))
         return args
 
+    @property
+    def cmake_prefix_paths(self):
+        # the CMake packages are here, where find_package does not look
+        return [self.prefix, self.prefix.share.tfel.cmake]
+
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # TFEL would build the Cast3M interface against this installation
         if self.spec.satisfies("~castem"):

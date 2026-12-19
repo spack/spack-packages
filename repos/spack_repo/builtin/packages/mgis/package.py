@@ -311,6 +311,11 @@ class Mgis(CMakePackage):
 
         return args
 
+    @property
+    def cmake_prefix_paths(self):
+        # before 3.2, the CMake package is only here, where find_package does not look
+        return [self.prefix, self.prefix.share.mgis.cmake]
+
     def check(self):
         """skip target 'test' which doesn't build the test programs used by tests"""
         with working_dir(self.build_directory):
