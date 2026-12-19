@@ -50,6 +50,6 @@ class Gexiv2(MesonPackage):
     def meson_args(self):
         # disable python2
         args = []
-        if self.spec.satisfies("python@:2.99.99") and self.spec.satisfies(":@0.12.3"):
+        if self.spec.satisfies("@:0.12"):
             args = ["-Dpython2_girdir=no"]
         return args
