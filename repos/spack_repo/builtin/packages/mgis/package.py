@@ -27,6 +27,7 @@ class Mgis(CMakePackage):
 
     # development branches
     version("master", branch="master")
+    version("rliv-3.2", branch="rliv-3.2")
     version("rliv-3.1", branch="rliv-3.1")
     version("rliv-3.0", branch="rliv-3.0")
     version("rliv-2.2", branch="rliv-2.2")
@@ -47,33 +48,43 @@ class Mgis(CMakePackage):
 
     # released version
     version(
-        "3.1.0",
-        sha256="61afae1a367dbb150b24ca85f042efb15a77184a54a746f11c08d9b7cb9e94f3",
-        url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-3.1.tar.gz",
+        "3.2.0",
+        sha256="eb526f191cf25437a8398183a50c8264761489aa8d0fa3cedc82b63663031fb2",
+        url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-3.2.tar.gz",
     )
-    version("3.0.2", sha256="189b53789d4e2af3a69970880f5b1e90ff596ad3a71109ace69b2026333a8641")
-    version("2.2.2", sha256="cd31a51939c5e15c880563ec738cf6801aa9142d5d2783607eb1400e992ef504")
-    version("2.1.1", sha256="3fb5500cdb855543403028e28b6418913b3067ab2509d254022a234ea59ed4a8")
-    version("2.0.1", sha256="9850aa177d4a6e43faa1434968d2daad65aab2a9b7d64fa4eea51bd25c3d2c5c")
+    version("3.1.1", sha256="ab8c0a7589a90701eda3651961987b422b5955e0403b8e775cbfff79fc33e38c")
+    version("3.0.3", sha256="d6d8c4bbc9dc4febac1737d2e0f50608a589f3f0462724327eb910011e998940")
+    version("2.2.3", sha256="35ec2306ea26d988e66cf87ab8b8a2057957dd875a740c8819a48814dbf6b2b2")
+    version("2.1.2", sha256="06e79d3771bd9724fd518aaf9e90591d7eb3a33d99487b66474b7bbae7254d15")
+    version("2.0.2", sha256="f8a0d88f313a418da6e1a796fa83fe70e0084d8a6c6c8bdad018141770963ede")
 
     with default_args(deprecated=True):
+        version(
+            "3.1.0",
+            sha256="61afae1a367dbb150b24ca85f042efb15a77184a54a746f11c08d9b7cb9e94f3",
+            url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-3.1.tar.gz",
+        )
+        version("3.0.2", sha256="189b53789d4e2af3a69970880f5b1e90ff596ad3a71109ace69b2026333a8641")
         version("3.0.1", sha256="fb9a7f5008a43c70bdb1c4b80f32f7fd3e4274c912b93c36af7011d3c4f93039")
         version(
             "3.0.0",
             sha256="dae915201fd20848b69745dabda1a334eb242d823af600825b8b010ddc597640",
             url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-3.0.tar.gz",
         )
+        version("2.2.2", sha256="cd31a51939c5e15c880563ec738cf6801aa9142d5d2783607eb1400e992ef504")
         version("2.2.1", sha256="a0e6af65f5fd2237f39306354ef786eadb0c6bc6868c23e2681e04a83e629ad2")
         version(
             "2.2.0",
             sha256="b3776d7b3a534ca626525a42b97665f7660ae2b28ea57b3f53fd7e8538da1ceb",
             url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-2.2.tar.gz",
         )
+        version("2.1.1", sha256="3fb5500cdb855543403028e28b6418913b3067ab2509d254022a234ea59ed4a8")
         version(
             "2.1.0",
             sha256="f5b556aab130da0c423f395fe4c35d6bf509dd8fc958242f2e37ea788464aea9",
             url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-2.1.tar.gz",
         )
+        version("2.0.1", sha256="9850aa177d4a6e43faa1434968d2daad65aab2a9b7d64fa4eea51bd25c3d2c5c")
         version(
             "2.0.0",
             sha256="cb427d77f2c79423e969815b948a8b44da33a4370d1760e8c1e22a569f3585e2",
@@ -88,6 +99,7 @@ class Mgis(CMakePackage):
             url="https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-1.2.tar.gz",
         )
         version("1.1.2", sha256="49b6a115f6ca758c1b29aa49e7f9940c36102edc2478c338de5f9fa6a13c0e95")
+        version("1.1.1", sha256="ffd56841dfaefaf55ae4115252adba5030776935a775141d2511c4787d91950d")
         version(
             "1.1.0",
             sha256="06593d7a052678deaee87ef60b2213db7545c5be9823f261d3388b3978a0b7a5",
@@ -106,7 +118,7 @@ class Mgis(CMakePackage):
     variant("python", default=True, description="Enables python bindings")
     variant("static", default=False, description="Enables static libraries")
 
-    with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
+    with when("@3.1:,rliv-3.1:rliv-3.2,snapshot-for-mfemmgis-1.0.4"):
         variant("openmp", default=False, description="Enables openmp support")
         variant("mgis-function", default=True, description="Enables MGIS/Function")
         variant(
@@ -122,15 +134,21 @@ class Mgis(CMakePackage):
 
     # a release works with the TFEL release it was made for and with the
     # later patch releases of the same series, except 1.2.0 and 1.0.0
+    depends_on("tfel@5.2.0:5.2", when="@3.2.0")
+    depends_on("tfel@5.1.1:5.1", when="@3.1.1")
     depends_on("tfel@5.1.0:5.1", when="@3.1.0")
+    depends_on("tfel@5.0.3:5.0", when="@3.0.3")
     depends_on("tfel@5.0.2:5.0", when="@3.0.2")
     depends_on("tfel@5.0.1:5.0", when="@3.0.1")
     depends_on("tfel@5.0.0:5.0", when="@3.0.0")
+    depends_on("tfel@4.2.6:4.2", when="@2.2.3")
     depends_on("tfel@4.2.4:4.2", when="@2.2.2")
     depends_on("tfel@4.2.3:4.2", when="@2.2.1")
     depends_on("tfel@4.2.0:4.2", when="@2.2.0")
+    depends_on("tfel@4.1.7:4.1", when="@2.1.2")
     depends_on("tfel@4.1.5:4.1", when="@2.1.1")
     depends_on("tfel@4.1.0:4.1", when="@2.1.0")
+    depends_on("tfel@4.0.8:4.0", when="@2.0.2")
     depends_on("tfel@4.0.6:4.0", when="@2.0.1")
     depends_on("tfel@4.0.0:4.0", when="@2.0.0")
     depends_on("tfel@3.4.9:3.4", when="@1.2.3")
@@ -138,9 +156,11 @@ class Mgis(CMakePackage):
     depends_on("tfel@3.4.1:3.4", when="@1.2.1")
     depends_on("tfel@3.4.0", when="@1.2.0")
     depends_on("tfel@3.3.8:3.3", when="@1.1.2")
+    depends_on("tfel@3.3.0:3.3", when="@1.1.1")
     depends_on("tfel@3.3.0:3.3", when="@1.1.0")
     depends_on("tfel@3.2.1:3.2", when="@1.0.1")
     depends_on("tfel@3.2.0", when="@1.0.0")
+    depends_on("tfel@rliv-5.2", when="@rliv-3.2")
     depends_on("tfel@rliv-5.1", when="@rliv-3.1")
     depends_on("tfel@rliv-5.0", when="@rliv-3.0")
     depends_on("tfel@rliv-4.2", when="@rliv-2.2")
@@ -156,9 +176,9 @@ class Mgis(CMakePackage):
 
     depends_on("py-numpy", when="+python", type=("build", "link", "run"))
     # these versions use NPY_IN_ARRAY, removed in numpy 2
-    depends_on("py-numpy@:1", when="@1.0.1,1.1.0 +python", type=("build", "link", "run"))
+    depends_on("py-numpy@:1", when="@1.0.1,1.1.0:1.1.1 +python", type=("build", "link", "run"))
 
-    with when("@3.1:,rliv-3.1,snapshot-for-mfemmgis-1.0.4"):
+    with when("@3.1:,rliv-3.1:rliv-3.2,snapshot-for-mfemmgis-1.0.4"):
         depends_on("py-pybind11", when="+python", type=("build", "link", "run"))
 
     with when(
