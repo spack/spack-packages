@@ -64,6 +64,7 @@ class Slate(CMakePackage, CudaPackage, ROCmPackage):
     )
 
     patch("omp.patch", when="@2023.11.05")
+    patch("slate-oneapi-2026.2.0.patch", when="@2025.05.28 %oneapi@=2026.2.0")
 
     variant(
         "mpi", default=True, description="Build with MPI support (without MPI is experimental)."
