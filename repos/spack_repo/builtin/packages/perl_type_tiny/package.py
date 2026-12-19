@@ -17,6 +17,7 @@ class PerlTypeTiny(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.010001", sha256="cd583e4983039f35052d490f0c4439124ba667d4f09c4e3aec47de5200f9921a")
     version("2.004000", sha256="697e7f775edfc85f4cf07792d04fd19b09c25285f98f5938e8efc4f74507a128")
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))

@@ -3,6 +3,8 @@ spack:
 
   include:
   - ../../.ci/gitlab/
+  # clang of the linux-gnu image, for the %clang specs
+  - /opt/ci/llvm.yaml
   packages:
     all:
       target: ["x86_64_v3"]
@@ -139,16 +141,13 @@ spack:
             - amdgpu_target=gfx90a
             - +flash_attention
             - "%c,cxx=gcc"
+        py-jaxlib:
+          require:
+            - +rocm
+            - amdgpu_target=gfx90a
         hwloc:
           require:
             - ~rocm
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image:
-          name: ghcr.io/spack/ubuntu-24.04:v2025-09-15
-          entrypoint: ['']
 
   cdash:
     build-group: Machine Learning

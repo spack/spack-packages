@@ -36,6 +36,8 @@ class Dd4hep(CMakePackage):
     license("LGPL-3.0-or-later")
 
     version("master", branch="master")
+    version("1.39.1", sha256="2892a2e85b3e363ceab28cbc060a1659952e95464702fd555af13283f19ce3a0")
+    version("1.39", sha256="e562136fa95302c88939ee779151ac9f67e85031d7564b8cf16995b0812790ab")
     version("1.38", sha256="8a11c42cfd2026faae421260bc3dea9f61c78ebacd1f9ba1b0ca3ff054425ffd")
     version("1.37", sha256="ade63b28c13d8e265ef95185326bc311fdf76cd3afe1a2bc44c7ff3f6a19409c")
     version("1.36", sha256="89c60c035fba04c94ee6ea68d4caecfe4c3c7edbb46aec9e613e6af9826fba2f")
@@ -133,6 +135,7 @@ class Dd4hep(CMakePackage):
             depends_on(f"{_pkg} cxxstd={_std}", when=f"{_when} cxxstd={_std}")
 
     depends_on("boost @1.49:")
+    depends_on("boost @1.70:", when="@1.39:")
     depends_on("boost +system +filesystem", when="%gcc@:7")
     depends_on("root @6.08: +gdml +math +python")
     depends_on("root @6.12.2: +root7", when="@1.26:")  # DDCoreGraphics needs ROOT::ROOTHistDraw
@@ -250,6 +253,14 @@ class Dd4hep(CMakePackage):
         args.append(self.define("DD4HEP_BUILD_PACKAGES", " ".join(enabled_packages)))
         return args
 
+    @property
+    def plugin_path_var(self):
+        # Equivalent to root_library_path in ROOT
+        # Plugin lookup mechanism is system-dependent and will hopefully change
+        # in the future to be independent from dynamic linker
+        # see e.g., https://github.com/AIDASoft/DD4hep/pull/1664
+        return "DYLD_LIBRARY_PATH" if self.spec.satisfies("platform=darwin") else "LD_LIBRARY_PATH"
+
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         # used p.ex. in ddsim to find DDDetectors dir
         env.set("DD4hepINSTALL", self.prefix)
@@ -257,13 +268,12 @@ class Dd4hep(CMakePackage):
         env.set("DD4hep_DIR", self.prefix)
         env.set("DD4hep_ROOT", self.prefix)
         if len(self.libs.directories) > 0:
-            # Plugin lookup mechanism is system-dependent
-            libvar = (
-                "DYLD_LIBRARY_PATH"
-                if self.spec.satisfies("platform=darwin")
-                else "LD_LIBRARY_PATH"
-            )
-            env.prepend_path(libvar, self.libs.directories[0])
+            env.prepend_path(self.plugin_path_var, self.libs.directories[0])
+
+    def setup_dependent_run_environment(self, env: EnvironmentModifications, dependent_spec):
+        # NOT currently implemented: downstream packages that depend on dd4hep
+        # must currently use setup_run_environment
+        pass
 
     def url_for_version(self, version):
         # dd4hep releases are dashes and padded with a leading zero

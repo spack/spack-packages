@@ -1,0 +1,11 @@
+--- a/kaapi/kaapi_plugin_cuda.c
++++ b/kaapi/kaapi_plugin_cuda.c
+@@ -2256,7 +2256,7 @@
+   device->prop.pciBusID = prop.pciBusID;
+   device->prop.pciDeviceID = prop.pciDeviceID;
+ #ifndef __HIP_PLATFORM_AMD__
+-  device->prop.overlap = prop.deviceOverlap;
++  device->prop.overlap = prop.concurrentKernels;
+   device->prop.async_engines = prop.asyncEngineCount;
+   device->prop.map = prop.canMapHostMemory;
+   device->prop.integrated = prop.integrated;

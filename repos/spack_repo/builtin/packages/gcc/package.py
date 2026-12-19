@@ -4,6 +4,7 @@
 import glob
 import os
 import sys
+from typing import Optional
 
 from spack_repo.builtin.build_systems import compiler
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
@@ -15,7 +16,8 @@ from spack.package import *
 
 class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     """The GNU Compiler Collection includes front ends for C, C++, Objective-C,
-    Fortran, Ada, and Go, as well as libraries for these languages.
+    Objective-C++, Fortran, Ada, Go, D, Modula-2 and COBOL, as well as libraries for
+    these languages.
     """
 
     homepage = "https://gcc.gnu.org"
@@ -45,7 +47,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     version("15.2.0", sha256="438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e")
     version("15.1.0", sha256="e2b09ec21660f01fecffb715e0120265216943f038d0e48a9868713e54f06cea")
 
-    # Final releases of previous versions
+    # Latest releases of previous series
     version("14.4.0", sha256="752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9")
     version(
         "14.2.0",
@@ -159,7 +161,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         version("4.8.4", sha256="4a80aa23798b8e9b5793494b8c976b39b8d9aa2e53cd5ed5534aff662a7f8695")
 
     # We specifically do not add 'all' variant here because:
-    # (i) Ada, D, Go, Jit, and Objective-C++ are not default languages.
+    # (i) Ada, COBOL, D, Go, Jit, Modula-2 and Objective-C++ are not default languages.
     # In that respect, the name 'all' is rather misleading.
     # (ii) Languages other than c,c++,fortran are prone to configure bug in GCC
     # For example, 'java' appears to ignore custom location of zlib
@@ -175,7 +177,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         default="c,c++,fortran",
         values=(
             "ada",
-            "brig",
             "c",
             "c++",
             "d",
@@ -186,6 +187,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             "lto",
             "objc",
             "obj-c++",
+            conditional("m2", when="@13:"),
+            conditional("cobol", when="@15:"),
         ),
         multi=True,
         description="Compilers and runtime libraries to build",
@@ -212,6 +215,12 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     variant(
         "profiled", default=False, description="Use Profile Guided Optimization", when="+bootstrap"
     )
+    variant(
+        "lto",
+        default=False,
+        description="Build GCC itself with link-time optimization",
+        when="@9: +bootstrap",
+    )
     variant("libsanitizer", default=True, description="Use libsanitizer")
     with when("platform=linux"):
         variant("futex", default=True, description="Use linux futex")
@@ -233,8 +242,10 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         depends_on("flex", type="build")
         # dependencies required for git versions
         depends_on("m4@1.4.6:", type="build")
-        depends_on("automake@1.15.1:", type="build")
-        depends_on("autoconf@2.69:", type="build")
+        # Regenerating configure / Makefile.in requires exactly these versions (the case since
+        # GCC 9), see _GCC_AUTOCONF_VERSION in config/override.m4. Update when master moves on.
+        depends_on("automake@1.15.1", type="build")
+        depends_on("autoconf@2.69", type="build")
 
     depends_on("gmp@4.3.2:")
 
@@ -242,7 +253,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #   https://github.com/spack/spack/issues/6902#issuecomment-433030376
     depends_on("mpfr@2.4.2:3.1.6", when="@:9.9")
     depends_on("mpfr@3.1.0:", when="@10:")
-    depends_on("mpc@1.0.1:", when="@4.5:")
+    depends_on("mpc@1.0.1:")
 
     # Already released GCC versions do not support any newer version of ISL
     #   GCC 5.4 https://github.com/spack/spack/issues/6902#issuecomment-433072097
@@ -274,7 +285,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # https://gcc.gnu.org/install/test.html
     with default_args(type="test"):
-        depends_on("dejagnu@1.4.4")
+        depends_on("dejagnu@1.4.4:")
+        depends_on("dejagnu@1.5.3:", when="@12:")
         depends_on("expect")
         depends_on("tcl")
         depends_on("autogen@5.5.4:")
@@ -328,15 +340,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     #    $ grep ^language= gcc/*/config-lang.in
     # See https://gcc.gnu.org/install/configure.html
 
-    # Support for processing BRIG 1.0 files was added in GCC 7
-    # BRIG is a binary format for HSAIL:
-    # (Heterogeneous System Architecture Intermediate Language).
-    # See https://gcc.gnu.org/gcc-7/changes.html
-    conflicts("languages=brig", when="@:6")
-
-    # BRIG does not seem to be supported on macOS
-    conflicts("languages=brig", when="platform=darwin")
-
     # GCC 4.8 added a 'c' language. I'm sure C was always built,
     # but this is the first version that accepts 'c' as a valid language.
     conflicts("languages=c", when="@:4.7")
@@ -350,48 +353,41 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     # See https://gcc.gnu.org/gcc-5/changes.html
     conflicts("languages=jit", when="@:4")
 
+    # COBOL needs 128-bit integers on host and target. GCC builds the runtime library only on the
+    # targets listed in libgcobol/configure.tgt (64-bit x86_64, aarch64, ppc64le and riscv64
+    # Linux, and x86_64 macOS), and without it gcobol is unusable.
+    with when("languages=cobol"):
+        requires("platform=linux", msg="COBOL is supported only on Linux")
+        # XML PARSE support in libgcobol
+        depends_on("libxml2@2.9:", when="@16:")
+        # Generated parser and lexer are included in release tarballs
+        depends_on("bison@3.8.2:", type="build", when="@master")
+        depends_on("flex@2.6.4:", type="build", when="@master")
+
     with when("languages=d"):
         # Support for the D programming language has been added to GCC 9.
         # See https://gcc.gnu.org/gcc-9/changes.html#d
         conflicts("@:8", msg="support for D has been added in GCC 9.1")
+        # libphobos/configure.tgt lists Darwin only from GCC 12
+        conflicts("platform=darwin", when="@:11", msg="GCC supports D on macOS from GCC 12")
 
         # Versions of GDC prior to 12 can be built with an ISO C++11 compiler. Starting version 12,
-        # the D frontend requires a working GDC. Moreover, it is strongly recommended to use an
-        # older version of GDC to build GDC.
-        # See https://gcc.gnu.org/install/prerequisites.html#GDC-prerequisite
-        with when("@12:"):
-            # All versions starting 12 have to be built GCC:
-            requires("%gcc")
-
-            # And it has to be GCC older than the version we build:
-            vv = ["11", "12.1.0", "12.2.0"]
-            for prev_v, curr_v in zip(vv, vv[1:]):
-                conflicts(
-                    "%gcc@{0}:".format(curr_v),
-                    when="@{0}".format(curr_v),
-                    msg="'gcc@{0} languages=d' requires '%gcc@:{1}' "
-                    "with the D language support".format(curr_v, prev_v),
-                )
-
-            # In principle, it is possible to have GDC even with GCC 5.
-            # See https://github.com/D-Programming-GDC/gdc
-            # We, however, require at least the oldest version that officially supports GDC. It is
-            # also a good opportunity to tell the users that they need a working GDC:
-            conflicts(
-                "%gcc@:8",
-                msg="'gcc@12: languages=d' requires '%gcc@9:' with the D language support",
-            )
+        # the D frontend requires GDC 9.4 or later, and preferably not newer than the version
+        # being built. See https://gcc.gnu.org/install/prerequisites.html#GDC-prerequisite
+        # This cannot be expressed as a constraint on the build compiler, since a recipe cannot
+        # constrain a build dependency with its own name, so _gdc_from_build_compiler checks it.
 
     # GPU offload backend supported by limited languages
     with when("+nvptx"):
         conflicts("languages=ada")
-        conflicts("languages=brig")
         conflicts("languages=go")
         conflicts("languages=java")
         conflicts("languages=jit")
         conflicts("languages=objc")
         conflicts("languages=obj-c++")
         conflicts("languages=d")
+        conflicts("languages=m2")
+        conflicts("languages=cobol")
 
     # Newlib version table
     newlib_shasum = {
@@ -402,21 +398,29 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         "4.3.0.20230120": "83a62a99af59e38eb9b0c58ed092ee24d700fff43a22c03e433955113ef35150",
         "4.4.0.20231231": "0c166a39e1bf0951dfafcd68949fe0e4b6d3658081d6282f39aeefc6310f2f13",
         "4.5.0.20241231": "33f12605e0054965996c25c1382b3e463b0af91799001f5bb8c0630f2ec8c852",
+        "4.6.0.20260123": "6ff27e3bf022666f43f7802255be680eeff722ac181b1725d21e2e8318604ee3",
     }
 
     with when("+nvptx"):
         depends_on("cuda")
-        nvptx_newlib_ver = "4.5.0.20241231"
+        nvptx_newlib_ver = "4.6.0.20260123"
         resource(
             name="newlib",
-            url="ftp://sourceware.org/pub/newlib/newlib-{0}.tar.gz".format(nvptx_newlib_ver),
+            url=f"https://sourceware.org/pub/newlib/newlib-{nvptx_newlib_ver}.tar.gz",
             sha256=newlib_shasum[nvptx_newlib_ver],
             destination="newlibsource",
             fetch_options=timeout,
         )
 
-        nvptx_tools_ver = "2023-09-13"
-        depends_on("nvptx-tools@" + nvptx_tools_ver, type="build")
+        depends_on("nvptx-tools@2023-09-13:", type="build")
+        # GCC 15 supports global constructors and destructors on nvptx, which needs
+        # nvptx-tools 96f8fc59a7 (2024-05-29) and its fix 87ce9dc599 (2024-06-03).
+        # See https://gcc.gnu.org/gcc-15/changes.html#nvptx
+        depends_on("nvptx-tools@2024-06-03:", type="build", when="@15:")
+        # nvptx-none-as verifies its output with ptxas from the CUDA toolkit. CUDA 13 dropped
+        # support for sm_52 and older, which GCC targets by default. Since 2026-02-24 nvptx-tools
+        # raise the target to the lowest one supported by CUDA (from libnvJitLink or libnvrtc).
+        depends_on("nvptx-tools@2026-10-17:", type="build", when="^cuda@13:")
 
         # NVPTX offloading supported in 7 and later by limited languages
         conflicts("@:6", msg="NVPTX only supported in gcc 7 and above")
@@ -429,6 +433,9 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # Binutils can't build ld on macOS
     conflicts("+binutils", when="platform=darwin")
+
+    # The LTO bootstrap requires a linker that supports the GCC LTO plugin, ld64 doesn't
+    conflicts("+lto", when="platform=darwin")
 
     # Bootstrap comparison failure:
     #   see https://github.com/spack/spack/issues/23296
@@ -663,12 +670,10 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     # see https://gcc.gnu.org/gcc-11/changes.html 11.5 Caveats
     patch("patch-5522dec054cb940fe83661b96249aa12c54c1d77.patch", when="@11.5.0 target=aarch64:")
-    patch("cuda11-drops-sm_30-support.patch", when="@13:14 +nvptx ^cuda@13:")
-    patch("cuda13-drops-sm_52-support.patch", when="@15: +nvptx ^cuda@13:")
 
     build_directory = "spack-build"
 
-    compiler_languages = ["c", "cxx", "fortran", "d", "go"]
+    compiler_languages = ["c", "cxx", "fortran", "d", "go", "m2", "cobol"]
 
     @property
     def supported_languages(self):
@@ -687,6 +692,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
     fortran_names = ["gfortran"]
     d_names = ["gdc"]
     go_names = ["gccgo"]
+    m2_names = ["gm2"]
+    cobol_names = ["gcobol"]
     compiler_suffixes = [r"-mp-\d+(?:\.\d+)?", r"-\d+(?:\.\d+)?", r"\d\d"]
     compiler_version_regex = r"([0-9.]+)"
     compiler_version_argument = ("-dumpfullversion", "-dumpversion")
@@ -712,12 +719,14 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "17": [("@5", "-std=c++1z"), ("@6:", "-std=c++17")],
                 "20": [("@8:10", "-std=c++2a"), ("@11:", "-std=c++20")],
                 "23": [("@11:13", "-std=c++2b"), ("@14:", "-std=c++23")],
+                "26": [("@14:", "-std=c++26")],
             },
             "c": {
                 "99": [("@4.5:", "-std=c99")],
                 "11": [("@4.7:", "-std=c11")],
                 "17": [("@8:", "-std=c17")],
-                "23": [("@14:", "-std=c23")],
+                "23": [("@9:13", "-std=c2x"), ("@14:", "-std=c23")],
+                "2y": [("@15:", "-std=c2y")],
             },
         }
         for condition, flag in flags[language][standard]:
@@ -803,21 +812,6 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
 
     def patch(self):
         spec = self.spec
-        prefix = self.spec.prefix
-
-        # Fix a standard header file for OS X Yosemite that
-        # is GCC incompatible by replacing non-GCC compliant macros
-        if "yosemite" in spec.architecture:
-            if os.path.isfile("/usr/include/dispatch/object.h"):
-                new_dispatch_dir = join_path(prefix, "include", "dispatch")
-                mkdirp(new_dispatch_dir)
-                new_header = join_path(new_dispatch_dir, "object.h")
-                install("/usr/include/dispatch/object.h", new_header)
-                filter_file(
-                    r"typedef void \(\^dispatch_block_t\)\(void\)",
-                    "typedef void* dispatch_block_t",
-                    new_header,
-                )
 
         # Use installed libz
         if self.version >= Version("6"):
@@ -828,7 +822,8 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
                 "@zlibinc@", "-I{0}".format(spec["zlib-api"].prefix.include), "gcc/Makefile.in"
             )
 
-        if spec.satisfies("+nvptx"):
+        # GCC 11 already defaults to sm_35, and GCC 13 and later set the default in config.gcc
+        if spec.satisfies("+nvptx @:10,12"):
             # backport of 383400a6078d upstream to allow support of cuda@11:
             filter_file(
                 '#define ASM_SPEC "%{misa=*:-m %*}"',
@@ -906,13 +901,16 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         spec = self.spec
 
         # Generic options to compile GCC
+        languages = list(spec.variants["languages"].value)
+        if "c++" not in languages and ("m2" in languages or "cobol" in languages):
+            languages.append("c++")
         options = [
             # Distributor options
             "--with-pkgversion=Spack GCC",
-            "--with-bugurl=https://github.com/spack/spack/issues",
+            "--with-bugurl=https://github.com/spack/spack-packages/issues",
             # Xcode 10 dropped 32-bit support
             "--disable-multilib",
-            "--enable-languages={0}".format(",".join(spec.variants["languages"].value)),
+            f"--enable-languages={','.join(languages)}",
             # Drop gettext dependency
             "--disable-nls",
         ]
@@ -934,6 +932,19 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         if spec.satisfies("languages=jit"):
             options.append("--enable-host-shared")
 
+        # Without these options, libgcobol looks for libxml2 in /usr. It is linked by the
+        # GCC being built, not by Spack's compiler wrapper, so it also needs an RPATH to libxml2.
+        if spec.satisfies("@16: languages=cobol"):
+            libxml2 = spec["libxml2"]
+            libxml2_lib = libxml2.libs.directories[0]
+            options.extend(
+                [
+                    f"--with-target-libxml2-include={libxml2.headers.directories[0]}",
+                    f"--with-target-libxml2-lib={libxml2_lib}",
+                    f"LDFLAGS_FOR_TARGET=-Wl,-rpath,{libxml2_lib}",
+                ]
+            )
+
         # https://github.com/spack/spack-packages/issues/5677
         if spec.satisfies("+binutils"):
             binutils = spec["binutils"].prefix.bin
@@ -951,12 +962,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         else:
             options.extend(["--disable-libsanitizer"])
 
-        # enable_libsanitizera
-        with when("platform=linux"):
-            if spec.satisfies("+futex"):
-                options.extend(["--enable-linux-futex"])
-            else:
-                options.extend(["--disable-linux-futex"])
+        options.extend(self.enable_or_disable("linux-futex", variant="futex"))
 
         # Configure include and lib directories explicitly for these
         # dependencies since the short GCC option assumes that libraries
@@ -1016,7 +1022,18 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         boot_ldflags = stage1_ldflags + " -static-libstdc++ -static-libgcc"
         options.append("--with-stage1-ldflags=" + stage1_ldflags)
         options.append("--with-boot-ldflags=" + boot_ldflags)
-        options.append("--with-build-config=spack")
+        if spec.satisfies("+lto"):
+            # "bootstrap-lto-lean" vs. "bootstrap-lto":
+            # - Pro: LTO only in the final stage, which produces the installed compilers.
+            #   "bootstrap-lto" also LTO-compiles the discarded intermediate stages.
+            # - Con: no stage2/stage3 comparison, since only stage3 is LTO bytecode.
+            options.append("--with-build-config=spack bootstrap-lto-lean")
+            if spec.satisfies("@11:"):
+                # One front-end link at a time, to cap peak memory regardless of -j. Each link
+                # still runs its LTRANS jobs in parallel (-flto=jobserver).
+                options.append("--enable-link-serialization")
+        else:
+            options.append("--with-build-config=spack")
 
         if spec.satisfies("languages=d"):
             # Phobos is the standard library for the D Programming Language. The documentation says
@@ -1028,7 +1045,7 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             # explicitly:
             options.append("--enable-libphobos")
             if spec.satisfies("@12:"):
-                options.append("GDC={0}".format(self.detect_gdc()))
+                options.append(f"GDC={self._gdc_from_build_compiler()}")
 
         return options
 
@@ -1048,9 +1065,13 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
         gcc_bin_path = self.prefix.bin
         mkdirp(gcc_bin_path)
         copy_list = ["as", "ld", "nm", "run", "run-single"]
+        optional = ["run", "run-single"]
         for file in copy_list:
             fullname = f"nvptx-none-{file}"
-            copy(join_path(nvptx_tools_bin_path, fullname), join_path(gcc_bin_path, fullname))
+            src = join_path(nvptx_tools_bin_path, fullname)
+            if file in optional and not os.path.exists(src):
+                continue
+            copy(src, join_path(gcc_bin_path, fullname))
         link_list = ["ar", "ranlib"]
         for file in link_list:
             fullname = f"nvptx-none-{file}"
@@ -1198,92 +1219,48 @@ class Gcc(AutotoolsPackage, GNUMirrorPackage, CompilerPackage):
             env.set("FC", self.fortran)
             env.set("F77", self.fortran)
 
-    def detect_gdc(self):
-        """Detect and return the path to GDC that belongs to the same instance of GCC that is used
-        by self.compiler.
+        # Read by e.g. Meson and dub
+        if self.gdc:
+            env.set("DC", self.gdc)
 
-        If the path cannot be detected, raise InstallError with recommendations for the users on
-        how to circumvent the problem.
+    @property
+    def gdc(self) -> Optional[str]:
+        """Path to the D compiler, or None if this GCC does not have the D language"""
+        if not self.spec.satisfies("languages=d"):
+            return None
+        if self.spec.external:
+            return self.spec.extra_attributes.get("compilers", {}).get("d")
+        return join_path(self.spec.prefix.bin, "gdc")
 
-        Should be use only if self.spec.satisfies("@12: languages=d")
-        """
-        # Detect GCC package in the directory of the GCC compiler
-        # or in the $PATH if self["c"].cc is not an absolute path:
-        from spack.detection import by_path  # TODO: remove use of private Spack API
-
-        compiler_dir = os.path.dirname(self["c"].cc)
-        detected_packages = by_path(
-            [self.name], path_hints=([compiler_dir] if os.path.isdir(compiler_dir) else None)
+    def _gdc_from_build_compiler(self) -> str:
+        """Returns the GDC of the GCC that builds this spec, after checking that its version
+        can build the D front end of this spec."""
+        build_compiler = self["cxx"]
+        how_to = (
+            "Build it with a GCC that has the D language and GDC 9.4 or later, and not newer "
+            f"than {self.version}. For instance, run 'spack install gcc@11 languages=c,c++,d' "
+            f"(no GDC needed before GCC 12), then add '%gcc@11' to the {self.name} spec."
         )
 
-        # We consider only packages that satisfy the following constraint:
-        required_spec = Spec("languages=c,c++,d")
-        candidate_specs = [
-            p.spec
-            for p in filter(
-                lambda p: p.spec.satisfies(required_spec), detected_packages.get(self.name, ())
-            )
-        ]
-
-        if candidate_specs:
-            # We now need to filter specs that match the compiler version:
-            compiler_spec = self["c"].spec
-
-            # First, try to filter specs that satisfy the compiler spec:
-            new_candidate_specs = list(
-                filter(lambda s: s.satisfies(compiler_spec), candidate_specs)
-            )
-
-            # The compiler version might be more specific than what we can detect. For example, the
-            # user might have "gcc@10.2.1-sys" as the compiler spec in compilers.yaml. In that
-            # case, we end up with an empty list of candidates. To circumvent the problem, we try
-            # to filter specs that are satisfied by the compiler spec:
-            if not new_candidate_specs:
-                new_candidate_specs = list(
-                    filter(lambda s: compiler_spec.satisfies(s), candidate_specs)
-                )
-
-            candidate_specs = new_candidate_specs
-
-        error_nl = "\n    "  # see SpackError.__str__()
-
-        if not candidate_specs:
+        gdc = build_compiler.gdc if build_compiler.name == "gcc" else None
+        if not gdc or not os.path.exists(gdc):
             raise InstallError(
-                "Cannot detect GDC",
-                long_msg="Starting version 12, the D frontend requires a working GDC."
-                "{0}You can install it with Spack by running:"
-                "{0}{0}spack install gcc@9:11 languages=c,c++,d"
-                "{0}{0}Once that has finished, you will need to add it to your compilers.yaml file"
-                "{0}and use it to install this spec (i.e. {1} ...).".format(
-                    error_nl, self.spec.format("{name}{@version} {variants.languages}")
-                ),
+                f"{self.spec.format('{name}{@version}')} languages=d needs a GDC, and "
+                f"{build_compiler.spec.format('{name}{@version}')} does not provide one",
+                long_msg=how_to,
             )
-        elif len(candidate_specs) == 1:
-            return candidate_specs[0].extra_attributes["compilers"]["d"]
-        else:
-            # It is rather unlikely to end up here but let us try to resolve the ambiguity:
-            candidate_gdc = candidate_specs[0].extra_attributes["compilers"]["d"]
-            if all(
-                candidate_gdc == s.extra_attributes["compilers"]["d"] for s in candidate_specs[1:]
-            ):
-                # It does not matter which one we take if they are all the same:
-                return candidate_gdc
-            else:
-                raise InstallError(
-                    "Cannot resolve ambiguity when detecting GDC that belongs to %{0}".format(
-                        self["c"].spec
-                    ),
-                    long_msg="The candidates are:{0}{0}{1}{0}".format(
-                        error_nl,
-                        error_nl.join(
-                            "{0} (cc: {1})".format(
-                                s.extra_attributes["compilers"]["d"],
-                                s.extra_attributes["compilers"]["c"],
-                            )
-                            for s in candidate_specs
-                        ),
-                    ),
-                )
+
+        try:
+            gdc_version = Version(Executable(gdc)("-dumpfullversion", output=str).strip())
+        except ProcessError as e:
+            raise InstallError(f"cannot get the version of {gdc}", long_msg=how_to) from e
+        if gdc_version < Version("9.4") or gdc_version > self.version:
+            raise InstallError(
+                f"{self.spec.format('{name}{@version}')} languages=d cannot be built "
+                f"with GDC {gdc_version} ({gdc})",
+                long_msg=how_to,
+            )
+        return gdc
 
     @classmethod
     def runtime_constraints(cls, *, spec, pkg):

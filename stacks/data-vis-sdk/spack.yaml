@@ -12,16 +12,20 @@ spack:
       - target=x86_64_v3
     c:
       require:
-      - gcc@11
+      - gcc
     cxx:
       require:
-      - gcc@11
+      - gcc
     fortran:
       require:
-        - gcc@11
+        - gcc
 
     cmake:
       variants: ~ownlibs
+
+    conduit:
+      # The included DAV-SDK config requires ~hdf5_compat, which conduit no longer has
+      require:: []
 
     mesa:
       require:
@@ -46,7 +50,7 @@ spack:
     libllvm:
       require: ["llvm"]
     visit:
-      require: ["@3.4.1:"]
+      require: ["@3.5:"]
 
   concretizer:
     unify: when_possible
@@ -58,12 +62,17 @@ spack:
       - - paraview
       - - +qt
         - ~qt
+  - vtk_specs:
+    - matrix:
+      - - vtk
+      - - +qt
+        - ~qt
   - visit_specs:
     - matrix:
       - - visit
-      - - ~gui ^[virtuals=gl] glx
-        - ~gui ^[virtuals=gl] osmesa
-        - +gui ^[virtuals=gl] glx # GUI Support w/ GLX Rendering
+      - - ~gui %[virtuals=gl] glx
+        - ~gui %[virtuals=gl] osmesa
+        - +gui %[virtuals=gl] glx # GUI Support w/ GLX Rendering
 
   - hdf5_specs:
     - hdf5
@@ -85,12 +94,8 @@ spack:
   - ascent
   - $paraview_specs
   - $visit_specs
+  - $vtk_specs
   - vtk-m
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image: {name: ghcr.io/spack/ubuntu20.04-runner-x86_64:2023-01-01, entrypoint: [""]}
 
   cdash:
     "build-group:": Data and Vis SDK

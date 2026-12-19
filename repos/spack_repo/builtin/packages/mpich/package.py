@@ -79,6 +79,7 @@ class Mpich(MpichEnvironmentModifications, AutotoolsPackage, CudaPackage, ROCmPa
     license("mpich2")
 
     version("develop", submodules=True)
+    version("5.0.2", sha256="928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d")
     version("5.0.1", sha256="8c1832a13ddacf071685069f5fadfd1f2877a29e1a628652892c65211b1f3327")
     version("5.0.0", sha256="e9350e32224283e95311f22134f36c98e3cd1c665d17fae20a6cc92ed3cffe11")
     version("4.3.2", sha256="47d774587a7156a53752218c811c852e70ac44db9c502dc3f399b4cb817e3818")
@@ -318,6 +319,7 @@ supported, and netmod is ignored if device is ch3:sock.""",
         # Apply the changes to the configure script to skip the autoreconf stage if possible:
         patch("mpich32_411_CFI_configure.patch")
 
+    depends_on("diffutils", type="build")
     depends_on("findutils", type="build")
     depends_on("pkgconfig", type="build")
 
@@ -352,6 +354,8 @@ supported, and netmod is ignored if device is ch3:sock.""",
     # +argobots variant requires Argobots
     depends_on("argobots", when="+argobots")
 
+    depends_on("perl", type=("build", "run"))
+
     # building from git requires regenerating autotools files
     depends_on("automake@1.15:", when="@develop", type="build")
     depends_on("libtool@2.4.4:", when="@develop", type="build")
@@ -366,6 +370,7 @@ supported, and netmod is ignored if device is ch3:sock.""",
 
     # MPICH's Yaksa submodule requires python to configure
     depends_on("python@3.0:", when="@5:", type="build")
+    depends_on("python@3.0:", when="@4.0 +fortran", type="build")
 
     depends_on("cray-pmi", when="pmi=cray")
     depends_on("oneapi-level-zero", when="+level_zero")

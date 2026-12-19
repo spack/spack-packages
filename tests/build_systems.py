@@ -303,6 +303,17 @@ class TestCMakePackage:
 
         assert define("SINGLE", "red") == "-DSINGLE:STRING=red"
 
+    def test_define_rejects_name_with_type_or_value(self, default_mock_concretization):
+        s = default_mock_concretization("cmake-client")
+
+        define = s.package.define
+
+        # including either ':' or '=' in the name silently corrupts the variable name or
+        # corrupts its value
+        for bad_name in ("ENABLE_TRUTH:BOOL", "ENABLE_TRUTH:BOOL=ON", "ENABLE_TRUTH=ON", ""):
+            with pytest.raises(ValueError, match="CMake variable name"):
+                define(bad_name, True)
+
     def test_define_from_variant(self):
         s = concretize_one("cmake-client multi=up,right ~truthy single=red")
 

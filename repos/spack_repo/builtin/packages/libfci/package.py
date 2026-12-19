@@ -24,15 +24,25 @@ class Libfci(CMakePackage):
     license("LicenseRef-Knizia-Permissive", checked_by="mkrack")
 
     version("main", branch="main")
+    version("0.2.0", sha256="7975bcaa55bae2de74ac99cff9d54c66fa2c5c27fdc30b9ff15542c91171cc11")
+    version("0.1.1", sha256="4364282dc8043817e7404541a347350c6d5089ea91a70ad993a7b73ca7924577")
     version("0.1.0", sha256="63e8bd632e55f4b99dbaa3e905cdcd3c5dbc17aefdca1391b855f34a792bb29a")
 
+    variant(
+        "ensemble",
+        default=False,
+        description="Enable the zero-temperature ensemble solver",
+        when="@0.2.0:",
+    )
     variant("openmp", default=True, description="Build with OpenMP parallelisation support")
     variant("shared", default=True, description="Build shared libraries (otherwise static)")
 
     depends_on("cmake@3.16:", type="build")
+    depends_on("cmake@3.24:", type="build", when="@0.2.0:")
     depends_on("cxx", type="build")
 
     depends_on("blas")
+    depends_on("eigen@3.4:", type="build", when="+ensemble")
     depends_on("lapack")
 
     def cmake_args(self):
@@ -40,4 +50,7 @@ class Libfci(CMakePackage):
             self.define_from_variant("LIBFCI_USE_OPENMP", "openmp"),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
         ]
+        if self.spec.satisfies("@0.2.0:"):
+            args.append(self.define_from_variant("LIBFCI_ENABLE_ENSEMBLE", "ensemble"))
+            args.append(self.define("BUILD_TESTING", self.run_tests))
         return args

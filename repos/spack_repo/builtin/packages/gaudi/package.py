@@ -18,12 +18,14 @@ class Gaudi(CMakePackage, CudaPackage):
     tags = ["hep"]
 
     version("master", branch="master")
+    version("40.6", sha256="674b7f4063f6cb4678e92ffad8e11bd5c25523efc42eb4b66b20c539ed6844dc")
     version("40.5", sha256="3b8cc6f0d677f24eff51d5f51f31880320f4761ab8ebdb57e968397ca53f0e04")
     version("40.4", sha256="dd288f066e09237f2968a2390e80bef5580e0075896116f4d729b9b609bc25c8")
     version("40.3", sha256="134b2f2be08a605e85669fd753c92ac1a982209285c0aa7c23887126f19a0a33")
     version("40.2", sha256="93bf0ae5e33d7d3a5aa36504840ed62aeab9f6f8ddddd4ea1b23bc5455b51e41")
     version("40.1", sha256="f02010c865717d397b8fc8b8bf5d904e711ee2e416f3d12330cf04deaa7a4343")
     version("40.0", sha256="0cfe696967067b23382968a5c5ab1b4b7f38a7dd3ee2e321d1bff0dd8f99d2f9")
+    version("39.5", sha256="e19649ce3cde7dafc98033847eca7e0ce9750be04e5a0d35389f2173dc780218")
     version("39.4", sha256="dd698e0788811fa8325ed5f37ecf3fd9bde55720489224a517b52360819564d7")
     version("39.3", sha256="009a306a7413f3207f0d5fa19034186c0bb3c8de0c807d38f515338a41a8a0bc")
     version("39.2", sha256="9697f5092df49187e3d30256c821a4400534e77ddaa2d976ba4bb22745c904d6")
@@ -93,7 +95,9 @@ class Gaudi(CMakePackage, CudaPackage):
         "vtune", default=False, description="Build with Intel VTune profiler support", when="@:39"
     )
     variant("xercesc", default=False, description="Build with Xerces-C XML support")
-
+    variant(
+        "zstd", default=False, description="Build with zstd compression support", when="@40.6:"
+    )
     patch("fmt_fix.patch", when="@36.6:36.12 ^fmt@10:")
     # fix issues with catch2 3.1 and above
     patch(
@@ -164,7 +168,7 @@ class Gaudi(CMakePackage, CudaPackage):
     depends_on("cmake", type="build")
     depends_on("cmake@3.19:", type="build", when="@39:40.0")
     depends_on("cmake@3.29:", type="build", when="@40.1:")
-    depends_on("cppgsl")
+    depends_on("ms-gsl")
     depends_on("fmt")
     depends_on("fmt@:8", when="@:36.9")
     depends_on("fmt@:10", when="@:38")
@@ -206,6 +210,8 @@ class Gaudi(CMakePackage, CudaPackage):
     depends_on("jemalloc", when="+jemalloc")
     depends_on("libunwind", when="+unwind")
     depends_on("xerces-c", when="+xercesc")
+    depends_on("zstd", when="+zstd")
+    depends_on("pkgconfig", when="+zstd")
     # NOTE: pocl cannot be added as a minimal OpenCL implementation because
     #       ROOT does not like being exposed to LLVM symbols.
 
@@ -238,6 +244,7 @@ class Gaudi(CMakePackage, CudaPackage):
             self.define_from_variant("GAUDI_USE_UNWIND", "unwind"),
             self.define_from_variant("GAUDI_USE_XERCESC", "xercesc"),
             self.define_from_variant("GAUDI_USE_DOXYGEN", "docs"),
+            self.define_from_variant("GAUDI_USE_ZSTD", "zstd"),
             # needed to build core services like rndmsvc
             self.define("GAUDI_USE_CLHEP", True),
             # todo:

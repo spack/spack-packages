@@ -17,6 +17,7 @@ class PerlModuleFind(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("0.17", sha256="75ff1c8c98e8c0537692645cd62d2a4c48ab097b1d4a5ea42a25305098d7fd39")
     version("0.16", sha256="4bcaaa376915014728d4f533a98c5b59d665051cd3cdbafc960e5a66fd131092")
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))
