@@ -8,6 +8,11 @@ variables:
     value: /cray|developer-tools-darwin|ml-darwin-aarch64-mps/
     expand: false
 
+default:
+  id_tokens:
+    SITE_ID_TOKEN:
+      aud: https://gitlab.spack.io
+
 include:
   - local: /.ci/gitlab/workflow/rules.yml
   ###############################################

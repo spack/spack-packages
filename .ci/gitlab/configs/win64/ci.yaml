@@ -1,5 +1,8 @@
 ci:
   pipeline-gen:
+  - any-job:
+      variables:
+        GIT_STRATEGY: "fetch"
   - build-job:
       before_script::
       - - $env:SPACK_USER_CACHE_PATH="${env:CI_PROJECT_DIR}/tmp/_user_cache/"
