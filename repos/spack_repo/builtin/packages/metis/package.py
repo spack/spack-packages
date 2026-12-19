@@ -77,7 +77,6 @@ class Metis(CMakePackage, MakefilePackage):
             sha256="3c9c41d133f427865f7b9d86c29e4ea8feab3caba6441895644e5205ecb6d916",
             when="+petsc_patches",
         )
-        patch("gklib_nomisleadingindentation_warning.patch", when="%gcc@6:")
         # Ensure appropriate linkage on MSVC
         patch("windows_msvc_build.patch", when="~petsc_patches platform=windows")
         # more guarded MSVC INFINITY fallback. From suitesparse-metis-for-windows.
