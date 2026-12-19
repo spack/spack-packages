@@ -108,7 +108,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define("FAISS_OPT_LEVEL", "generic"),
         ]
 
-        if spec.satisfies("+cuda"):
+        if spec.satisfies("+cuda") and "none" not in spec.variants["cuda_arch"].value:
             key = "CMAKE_CUDA_ARCHITECTURES"
             args.append(self.define_from_variant(key, "cuda_arch"))
             # args.append(self.define_from_variant(
