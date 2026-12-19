@@ -25,6 +25,9 @@ class Sherpa(CMakePackage, AutotoolsPackage):
 
     license("GPL-3.0-only")
 
+    version("master", branch="master")
+    version("3.0.develop", branch="rel-3-0-x")
+
     version("3.0.5", sha256="6c3804d48e1955ee82f713b3d3ffd16b013a9912752f488aab0ba6c1b1634288")
     version("3.0.4", sha256="a9ddc4ee35087c5a669cf6fae151ea72bcc6882270aa7e7c7a37f9574ceea197")
     version("3.0.3", sha256="57484a09a99ff1b58a89153675230e69cab9698179291fecd67a7bd26309c4ea")
@@ -44,7 +47,8 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     conflicts("%gcc@15:", when="@:3.0.1")
 
     _cxxstd_values = (
-        conditional("11", "14", "17", when="@:"),
+        conditional("11", "14", when="@:3.0"),
+        conditional("17", when="@:"),
         conditional("20", when="@3:"),
         conditional("23", when="@3:"),
     )
@@ -54,6 +58,15 @@ class Sherpa(CMakePackage, AutotoolsPackage):
         values=_cxxstd_values,
         multi=False,
         description="Use the specified C++ standard when building",
+        when="@:3.0",
+    )
+    variant(
+        "cxxstd",
+        default="17",
+        values=_cxxstd_values,
+        multi=False,
+        description="Use the specified C++ standard when building",
+        when="@3.1:",
     )
 
     variant("analysis", default=True, description="Enable analysis components")
