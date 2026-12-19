@@ -1,0 +1,32 @@
+name: gitlab-status
+
+# Adds a link to an overview of the GitLab CI pipeline of a commit: its failed
+# jobs across all stacks, and what is still running. The status is always
+# green and not required: the state of GitLab CI is what ci/gitlab-ci says.
+on: status
+
+permissions: {}
+
+jobs:
+  link:
+    name: Link the GitLab CI overview
+    # spackbot's status links to a pipeline once GitLab CI has started
+    if: >-
+      github.event.context == 'ci/gitlab-ci' &&
+      github.event.state == 'pending' &&
+      contains(github.event.target_url, '/pipelines/')
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write  # to set the commit status
+    steps:
+      - name: Set the commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.sha }}
+        run: |
+          gh api "repos/$REPO/statuses/$SHA" \
+            -f state=success \
+            -f context=ci/gitlab-status \
+            -f description="Failed and running GitLab CI jobs on one page" \
+            -f target_url="https://gl.stoppels.ch/$REPO/commit/$SHA"
