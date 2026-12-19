@@ -279,6 +279,13 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
         msg="py-torch@2.14+nnpack on x86_64_v4 requires Clang 16+ for AVX-512 BF16/NE-CONVERT",
     )
 
+    # https://github.com/pytorch/pytorch/pull/207210
+    patch(
+        "https://github.com/pytorch/pytorch/commit/64cb9e7ff59fff5ef355830445d7b88e00aa79c6.patch?full_index=1",
+        sha256="e5be2fada6282cf6cf9e70e85cef7d6c6547b6c2ff3edc03bd89378e0d8db044",
+        when="@2.16",
+    )
+
     # https://github.com/pytorch/pytorch/issues/172630 (GCC-14.2 ICE for aarch64)
     patch(
         "https://github.com/pytorch/pytorch/commit/8fd509399e25cb4b265dff663d3f777406001f2e.patch?full_index=1",
