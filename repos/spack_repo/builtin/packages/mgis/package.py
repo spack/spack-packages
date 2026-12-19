@@ -209,6 +209,19 @@ class Mgis(CMakePackage):
 
     extends("python", when="+python")
 
+    # C++20 headers
+    conflicts(
+        "%gcc@:9",
+        when="@3:,rliv-3.0:rliv-3.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # C++20 ranges, only used by MGIS/Function in 3.1
+    for _compiler in ("clang@:15", "oneapi@:2023.0"):
+        conflicts(f"%{_compiler}", when="@3.2:,rliv-3.2")
+        conflicts(f"%{_compiler}", when="@3.1,rliv-3.1 +mgis-function")
+    # a GNU attribute before [[nodiscard]], chosen for clang older than 18
+    for _compiler in ("clang@:17", "apple-clang@:17", "oneapi@:2024.0"):
+        conflicts(f"%{_compiler}", when="@snapshot-for-mfemmgis-1.0.4")
+
     # wrapInitializeNumPy does not return a value, so importing
     # mgis.behaviour prints a numpy error, fixed in 1.1.0 and rliv-1.0
     patch(
