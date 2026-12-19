@@ -20,6 +20,9 @@ class Kakoune(MakefilePackage):
     license("Unlicense")
 
     version(
+        "2026.05.21", sha256="be1deb3fe9808a0733ab1057309da380bb757307e8fdbb22dc478b674b6bad34"
+    )
+    version(
         "2024.05.18", sha256="dae8ac2e61d21d9bcd10145aa70b421234309a7b0bc57fad91bc34dbae0cb9fa"
     )
     version(
@@ -34,11 +37,15 @@ class Kakoune(MakefilePackage):
 
     depends_on("cxx", type="build")  # generated
 
-    depends_on("ncurses")
+    depends_on("ncurses", when="@:2024.05.18")
+    depends_on("findutils", type="build", when="@2026.05.21:")
+    depends_on("gzip", type="build", when="@2026.05.21:")
 
     conflicts("%gcc@:8", when="@2021.11.08", msg="GCC version must be at least 9.0!")
     conflicts("%gcc@:10.2", when="@2023.08.05", msg="GCC version must be at least 10.3!")
     conflicts("%llvm@:10", when="@2023.08.05", msg="Clang version must be at least 11!")
+    conflicts("%gcc@:10", when="@2025.06.03:", msg="GCC must support -std=c++2b")
+    conflicts("%llvm@:11", when="@2025.06.03:", msg="Clang must support -std=c++2b")
 
     build_targets = ["all", "man"]
 
