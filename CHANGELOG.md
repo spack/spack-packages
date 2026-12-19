@@ -1,3 +1,219 @@
+# Spack packages v2026.12.0
+
+The v2026.12.0 release of the spack packages comes in sync with version 1.3 of
+the Spack tool. This release brings new packages, and version updates and deprecations
+that are not made available via backports to previous releases.
+
+## Build Cache
+
+The release tag build cache is published as snapshot views under the the combined release mirror.
+
+### Adding the mirror
+
+Add only the release snapshot for the tag `v2026.12.0`
+
+```console
+spack mirror add --name v2026.12.0 release-v2026.12.0 s3://spack-binaries/releases/v2026.12/
+```
+
+Add the entire release mirror which will include binaries built by patch releases
+
+```console
+spack mirror add release-v2026.12 s3://spack-binaries/releases/v2026.12/
+```
+
+### Trusting Keys
+
+:key: Signing Key: `2C8DD3224EF3573A42BD221FA8E0CA3C1C2ADA2F`
+
+```console
+spack buildcache keys --install --trust release-v2026.12.0
+```
+
+## Spack version compatibility
+
+This release continues to use the v2.2 Package API. This is the Package API
+version introduced by the Spack v1.0.0 release. Any Spack version 1.0.0 or newer
+is compatible with this release of the packages repo.
+
+This release was created against Spack v1.3.0 (3a1be26f69c09a1bd289b3d0b9f49cd4baa05127)
+The binary caches themselves are compatible with any Spack v1.0.0 or newer
+(any Spack that supports the v3 URL build cache layout).
+
+See the [Package API
+Documentation](https://spack.readthedocs.io/en/latest/package_api.html)
+for full details on package versioning and compatibility.
+
+## Package statistics
+
+There are now 9215 packages in the spack-packages builtin repo. This
+is up from 9095 in the previous release.
+
+## New and removed packages
+
+This release contains a number of deprecations to address CVEs in a number
+of projects.
+
+In addition to new deprecations, any package versions deprecated prior to
+the v2026.10 release may have been removed.
+
+### New packages
+
+*  ada-url
+*  ann
+*  aocl-blas
+*  aocl-fftw
+*  aocl-fftz
+*  aocl-lapack
+*  aocl-libm
+*  aocl-openrng
+*  aocl-scalapack
+*  asciinema
+*  asciinema-agg
+*  bioconductor-rcummerbund
+*  caffeine
+*  cfp
+*  chrono
+*  cluestering
+*  croaring
+*  dlv
+*  docbook2x
+*  extra-cmake-modules
+*  fhhos4
+*  flux-accounting
+*  futhark
+*  golangci-lint
+*  graphene
+*  hipfile
+*  kaminpar
+*  kdreg2
+*  kfparticle
+*  kokkos-comm
+*  libddla
+*  liborc
+*  libtracefs
+*  libxfce4windowing
+*  libxmlb
+*  mallard
+*  miniz
+*  mpg123
+*  nono
+*  pacman
+*  palp
+*  perl-mime-base32
+*  perl-params-someutil
+*  perl-yaml-pp
+*  phloem
+*  profiler-hub
+*  py-aiohttp-retry
+*  py-array-api-extra
+*  py-array-record
+*  py-auth0-python
+*  py-autopage
+*  py-backports-asyncio-runner
+*  py-bambi
+*  py-boolean-py
+*  py-cwltest
+*  py-drawsvg
+*  py-duckdb
+*  py-durationpy
+*  py-einops-exts
+*  py-einx
+*  py-enlighten
+*  py-findpython
+*  py-freesasa
+*  py-gguf
+*  py-hedtools
+*  py-httpcore2
+*  py-jax-tqdm
+*  py-jaxonnxruntime
+*  py-jinxed
+*  py-jsonschema-rs
+*  py-lazy-importer
+*  py-legacy-cgi
+*  py-license-expression
+*  py-meegkit
+*  py-mne-icalabel
+*  py-msgspec
+*  py-numpyro
+*  py-onnx-ir
+*  py-onnxscript
+*  py-outcome
+*  py-packageurl-python
+*  py-pandas-flavor
+*  py-paranoid-scientist
+*  py-pingouin
+*  py-prefixed
+*  py-prometheus-fastapi-instrumentator
+*  py-proteus
+*  py-pyddm
+*  py-pylatexenc
+*  py-pymatgen-db
+*  py-pypubsub
+*  py-pyriemann
+*  py-python-sbom
+*  py-quarto
+*  py-scaffold
+*  py-scimba
+*  py-scotchpy
+*  py-scverse-misc
+*  py-simple-parsing
+*  py-socksio
+*  py-spdx-tools
+*  py-ssm-simulators
+*  py-tibs
+*  py-toil
+*  py-trio
+*  py-trio-websocket
+*  py-truststore
+*  py-typer-slim
+*  py-uritools
+*  py-vcs-versioning
+*  py-zipremove
+*  r-bayestestr
+*  r-capushe
+*  r-cigarillo
+*  r-coseq
+*  r-datawizard
+*  r-glmmtmb
+*  r-htscluster
+*  r-htsfilter
+*  r-otel
+*  r-performance
+*  r-rhandsontable
+*  r-rmixmod
+*  r-rtmb
+*  r-tmb
+*  r-watcher
+*  rapids-cmake
+*  robin-map
+*  simdutf
+*  sloth
+*  snowball
+*  ulmblas
+*  vte
+*  wavpack
+*  xfce4-terminal
+*  xosview
+
+### Removed packages
+
+*  melissa
+*  py-climax
+*  py-ctgan
+*  py-deepecho
+*  py-fastai
+*  py-melissa-core
+*  py-relion
+*  py-sdmetrics
+*  py-sdv
+*  py-torchbenchmark
+*  py-torchdata
+*  py-torchmeta
+*  py-torchtext
+*  the-platinum-searcher
+*  topaz-3dem
+
 # Spack packages v2026.10.0
 
 This release brings new packages, package version updates,
