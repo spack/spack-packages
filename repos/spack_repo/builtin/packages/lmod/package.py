@@ -25,6 +25,7 @@ class Lmod(AutotoolsPackage):
 
     license("MIT")
 
+    version("9.5.1", sha256="cbbadec6ac27c2de37550297c7532027f22f6ebcf4692766b8a26239ecaa5a72")
     version("9.1.2", sha256="b7277482677a22c3396b88a1290406ca20bb2564c59632403ca98373f132e65a")
     version("9.0.8", sha256="4b3fad3addc799f643f8c7fb56af892757b77594cd24bd9e405b645cdae4dca0")
     version("9.0.5", sha256="7d5b5db9f252dff7469d3a5369b7b58dbbfd4b3a879a97ee21954f26e04b13e3")
@@ -75,6 +76,7 @@ class Lmod(AutotoolsPackage):
     depends_on("tcl", type=("build", "link", "run"))
     depends_on("lua+shared@5.1:")
     depends_on("lua-luaposix", type=("build", "run"))
+    depends_on("lua-luaposix@33:", when="@9.3:", type=("build", "run"))
     depends_on("lua-luafilesystem", type=("build", "run"))
 
     patch("fix_tclsh_paths.patch", when="@:6.4.3")

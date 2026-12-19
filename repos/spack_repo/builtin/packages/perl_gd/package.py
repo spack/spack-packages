@@ -15,10 +15,13 @@ class PerlGd(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.92", sha256="9ad14a13b8e99cc1c63ed9eec46954f53704f96e513de3934df1cd8fb83684a4")
     version("2.81", sha256="21df5d9c5ced9971f661a69d1c80312bc59d27afdba17a242ac2e8c870b635d5")
     version("2.77", sha256="b56c88b8ef3be016ce29bb62dd1f1b6f6b5fbcaa57fea59e9468af6901016fb5")
     version("2.53", sha256="d05d01fe95e581adb3468cf05ab5d405db7497c0fb3ec7ecf23d023705fab7aa")
 
+    depends_on("c", type="build")
+    depends_on("perl-file-which", when="@2.83:", type="build")
     depends_on("perl-module-build", type="build")
     depends_on("perl-extutils-makemaker", type=("build", "run"))
     depends_on("perl-extutils-pkgconfig", type=("build", "run"))
