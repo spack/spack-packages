@@ -328,6 +328,7 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("libpng")
     depends_on("libtheora")
     depends_on("libtiff")
+    depends_on("nanoflann@2.0.2", when="@6.3:")
     depends_on("netcdf-c")
     depends_on("netcdf-c+parallel-netcdf", when="+mpi platform=darwin")
     depends_on("netcdf-c+parallel-netcdf", when="+mpi platform=freebsd")
