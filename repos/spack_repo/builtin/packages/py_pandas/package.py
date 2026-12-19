@@ -16,7 +16,9 @@ class PyPandas(PythonPackage):
     homepage = "https://pandas.pydata.org/"
     pypi = "pandas/pandas-1.2.0.tar.gz"
 
-    skip_modules = ["pandas.tests", "pandas.plotting._matplotlib", "pandas.core._numba.kernels"]
+    skip_modules = ["pandas.tests", "pandas.core._numba.kernels"]
+    with when("~plot"):
+        skip_modules.append("pandas.plotting._matplotlib")
 
     license("Apache-2.0")
     maintainers("adamjstewart", "rgommers")
@@ -78,6 +80,31 @@ class PyPandas(PythonPackage):
     variant("performance", default=True, description="Build recommended performance dependencies")
     variant("excel", when="@1.4:", default=False, description="Build with support for Excel")
     variant("parquet", when="@2:", default=False, description="Build with support for Parquet")
+    variant(
+        "output_formatting", when="@2:", default=False, description="Build with output formatting"
+    )
+    variant("pyarrow", when="@2:", default=False, description="Build with support for Pyarrow")
+    variant("fss", when="@2:", default=False, description="Build with support for FSSpec")
+    variant("aws", when="@2:", default=False, description="Build with support for S3FS")
+    variant("hdf5", when="@2:", default=False, description="Build with support for HDF5")
+    variant("mysql", when="@2:", default=False, description="Build with support for MySQL")
+    variant("html", when="@2:", default=False, description="Build with support for HTML")
+    variant("xml", when="@2:", default=False, description="Build with support for XML")
+    variant("plot", when="@2:", default=False, description="Build with support for plotting")
+    variant(
+        "clipboard", when="@2:", default=False, description="Build with support for Qt5 clipboard"
+    )
+    variant(
+        "compression",
+        when="@2.1:",
+        default=False,
+        description="Build with support for compression",
+    )
+    variant(
+        "timezone", when="@3.0:", default=False, description="Build with support for timezones"
+    )
+
+    requires("+pyarrow", when="+parquet")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -192,8 +219,93 @@ class PyPandas(PythonPackage):
             depends_on("py-xlsxwriter@1.2.2:", when="@1.4:")
 
         with when("+parquet"):
-            depends_on("py-pyarrow@13.0.0:", when="@3.0:")
-            depends_on("py-pyarrow@10.0.1:")
             depends_on("arrow+parquet")
+
+        with when("+output_formatting"):
+            depends_on("py-jinja2@3.1.6:", when="@3.1:")
+            depends_on("py-jinja2@3.1.5:", when="@3.0:")
+            depends_on("py-jinja2@3.1.2:", when="@2.1.0:")
+            depends_on("py-jinja2@3.0.0:")
+            depends_on("py-tabulate@0.9.0:", when="@2.2:")
+            depends_on("py-tabulate@0.8.10:", when="@2.1.0:")
+            depends_on("py-tabulate@0.8.9:")
+
+        with when("+pyarrow"):
+            depends_on("py-pyarrow@16.0.0:", when="@3.1:")
+            depends_on("py-pyarrow@13.0.0:", when="@3.0:")
+            depends_on("py-pyarrow@10.0.1:", when="@2.2:")
+            depends_on("py-pyarrow@7.0.0:")
+
+        with when("+fss"):
+            depends_on("py-fsspec@2025.7.0:", when="@3.1:")
+            depends_on("py-fsspec@2024.10.0:", when="@3.0:")
+            depends_on("py-fsspec@2022.11.0:", when="@2.2:")
+            depends_on("py-fsspec@2022.5.0:", when="@2.1:")
+            depends_on("py-fsspec@2021.7.0:")
+
+        with when("+aws"):
+            depends_on("py-s3fs@2025.7.0:", when="@3.1:")
+            depends_on("py-s3fs@2024.10.0:", when="@3.0:")
+            depends_on("py-s3fs@2022.11.0:", when="@2.2:")
+            depends_on("py-s3fs@2022.5.0:", when="@2.1:")
+            depends_on("py-s3fs@2021.8.0:")
+
+        with when("+hdf5"):
+            depends_on("py-tables@3.10.2:", when="@3.1:")
+            depends_on("py-tables@3.10.1:", when="@3.0:")
+            depends_on("py-tables@3.8.0:", when="@2.2:")
+            depends_on("py-tables@3.7.0:", when="@2.1:")
+            depends_on("py-tables@3.6.1:")
+
+        with when("+mysql"):
+            depends_on("py-sqlalchemy@2.0.42:", when="@3.0:")
+            depends_on("py-sqlalchemy@2.0.36:", when="@3.0:")
+            depends_on("py-sqlalchemy@2.0.0:", when="@2.2:")
+            depends_on("py-sqlalchemy@1.4.36:", when="@2.1:")
+            depends_on("py-sqlalchemy@1.4.16:")
+            depends_on("py-pymysql@1.1.1:", when="@3.0:")
+            depends_on("py-pymysql@1.0.2:")
+
+        with when("+html"):
+            depends_on("py-beautifulsoup4@4.13.4:", when="@3.1:")
+            depends_on("py-beautifulsoup4@4.12.3:", when="@3.0:")
+            depends_on("py-beautifulsoup4@4.11.2:", when="@2.2:")
+            depends_on("py-beautifulsoup4@4.11.1:", when="@2.1:")
+            depends_on("py-beautifulsoup4@4.9.3:")
+            depends_on("py-html5lib@1.1:")
+
+        for dep in ("+html", "+xml"):
+            with when(dep):
+                depends_on("py-lxml@6.0.0:", when="@3.1:")
+                depends_on("py-lxml@5.3.0:", when="@3.0:")
+                depends_on("py-lxml@4.9.2:", when="@2.2:")
+                depends_on("py-lxml@4.8.0:", when="@2.1:")
+                depends_on("py-lxml@4.6.3:")
+
+        with when("+plot"):
+            depends_on("py-matplotlib@3.10.5:", when="@3.1:")
+            depends_on("py-matplotlib@3.9.3:", when="@3.0:")
+            depends_on("py-matplotlib@3.6.3:", when="@2.2:")
+            depends_on("py-matplotlib@3.6.1:")
+
+        with when("+clipboard"):
+            depends_on("py-pyqt5@5.15.11:", when="@3.1:")
+            depends_on("py-pyqt5@5.15.9:", when="@2.2:")
+            depends_on("py-pyqt5@5.15.9:", when="@2.2:")
+            depends_on("py-pyqt5@5.15.6:", when="@2.1:")
+            depends_on("py-pyqt5@5.15.1:")
+            depends_on("py-qtpy@2.4.3:", when="@3.1:")
+            depends_on("py-qtpy@2.4.2:", when="@3.0:")
+            depends_on("py-qtpy@2.3.0:", when="@2.2:")
+            depends_on("py-qtpy@2.2.0:")
+
+        with when("+compression"):
+            depends_on("py-zstandard@0.23.0:", when="@3.0:")
+            depends_on("py-zstandard@0.19.0:", when="@2.2:")
+            depends_on("py-zstandard@0.17.0:")
+
+        with when("+timezone"):
+            depends_on("py-pytz@2020.1:", when="@3.1:")
+            depends_on("py-pytz@2024.2:")
 
     conflicts("py-numexpr@2.14.1")
