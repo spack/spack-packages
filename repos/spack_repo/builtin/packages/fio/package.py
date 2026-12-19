@@ -19,8 +19,11 @@ class Fio(AutotoolsPackage):
     homepage = "https://github.com/axboe/fio"
     url = "https://github.com/axboe/fio/archive/fio-3.26.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-only")
 
+    version("3.43", sha256="efa49b3f36eda9adf29294f27a87d7e457747d676cd0f73996d6365357832cfe")
     version("3.37", sha256="b59099d42d5c62a8171974e54466a688c8da6720bf74a7f16bf24fb0e51ff92d")
     version("3.36", sha256="b34b8f3c5cd074c09ea487ffe3f444e95565c214b34a73042f35b00cbaab0e17")
     version("3.34", sha256="42ea28c78d269c4cc111b7516213f4d4b32986797a710b0ff364232cc7a3a0b7")
@@ -34,6 +37,7 @@ class Fio(AutotoolsPackage):
     variant("gui", default=False, description="Enable building of gtk gfio")
     variant("doc", default=False, description="Generate documentation")
     variant("libaio", default=False, description="Enable libaio engine")
+    variant("daos", default=False, description="Enable the DAOS File System (dfs) engine")
 
     depends_on("c", type="build")
     depends_on("pkgconfig", type="build")
@@ -42,10 +46,23 @@ class Fio(AutotoolsPackage):
     depends_on("cairo", when="+gui")
     depends_on("libaio", when="+libaio")
     depends_on("py-sphinx", type="build", when="+doc")
+    depends_on("daos@2.2.0:", when="+daos")
 
     conflicts("+libaio", when="platform=darwin", msg="libaio does not support Darwin")
     conflicts("+libaio", when="platform=windows", msg="libaio does not support Windows")
+    conflicts("+daos", when="platform=darwin", msg="DAOS does not support Darwin")
+    conflicts("+daos", when="platform=windows", msg="DAOS does not support Windows")
     conflicts("@:3.18", when="%gcc@10:", msg="gcc@10: sets -fno-common by default")
+
+    def flag_handler(self, name: str, flags: List[str]):
+        if self.spec.satisfies("+daos"):
+            daos = self.spec["daos"].prefix
+            if name in ("cflags", "cxxflags"):
+                flags.append("-I{0}".format(daos.include))
+            if name == "ldflags":
+                flags.append("-L{0}".format(daos.lib64))
+                flags.append("-L{0}".format(daos.lib))
+        return (flags, None, None)
 
     def configure_args(self):
         config_args = ["--disable-native"]

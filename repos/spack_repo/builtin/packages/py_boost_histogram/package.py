@@ -15,6 +15,7 @@ class PyBoostHistogram(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("1.8.1", sha256="d1738fbb8b014fe3a4643005978299d6de267bcd4468852a84d42027df700ffd")
     version("1.7.1", sha256="6ed3d7d2688fa32889dd441a7ef4920d60d696137d2abc3ab14eb9bd3b455b19")
     version("1.6.1", sha256="cbe67507f62063590395cc9fe177bf979f26a53c0574365f8241b883b9a6f756")
     version("1.5.2", sha256="51e42e830b848f08ad4d28de2ade18ded6e9a2fa4e6038becc9c72592e484e5c")

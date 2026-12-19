@@ -54,6 +54,7 @@ class Squashfuse(AutotoolsPackage):
     # pkg-config external too, because spack's pkg-config doesn't know how to
     # locate system pkg-config's fuse.pc/fuse3.pc
     depends_on("pkgconfig", type="build")
+    depends_on("findutils", type="build")
 
     # compression libs
     depends_on("zlib-api", when="+zlib")

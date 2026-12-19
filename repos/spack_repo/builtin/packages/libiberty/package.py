@@ -23,6 +23,7 @@ class Libiberty(AutotoolsPackage, GNUMirrorPackage):
 
     license("LGPL-2.0-or-later")
 
+    version("2.47", sha256="154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff")
     version("2.46.0", sha256="d75a94f4d73e7a4086f7513e67e439e8fcdcbb726ffe63f4661744e6256b2cf2")
     version("2.41", sha256="ae9a5789e23459e59606e6714723f2d3ffc31c03174191ef0d015bdf06007450")
     version("2.40", sha256="0f8a4c272d7f17f369ded10a4aca28b8e304828e95526da482b0ccc4dfc9d8e1")

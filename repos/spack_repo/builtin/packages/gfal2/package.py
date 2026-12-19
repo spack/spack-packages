@@ -17,13 +17,13 @@ class Gfal2(CMakePackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("2.23.5", sha256="473e0711c4985b0e56fd8fac4a0c4b69bd61398949eb3d4dd1014cac6e47758c")
     version("2.23.0", sha256="e3fc9c2ccb2f54b1d0d460545e1b6c581470d2a2968928a8973045089892e509")
 
     variant("dcap", default=False, description="Enable dcap plugin")
     variant("file", default=False, description="Enable file plugin")
     variant("gridftp", default=False, description="Enable gridftp plugin")
     variant("http", default=False, description="Enable http plugin")
-    variant("sftp", default=False, description="Enable sftp plugin")
     variant("sftp", default=False, description="Enable sftp plugin")
     variant("srm", default=False, description="Enable srm plugin")
     variant("xrootd", default=False, description="Enable xrootd plugin")

@@ -35,6 +35,9 @@ class Seacas(CMakePackage):
     # ###################### Versions ##########################
     version("master", branch="master")
     version(
+        "2026-11-12", sha256="1c6157cb1df13f96a0efe4aba1ea74aaf341906eafbabc9e54b6458c5d30bfc8"
+    )
+    version(
         "2025-10-14", sha256="f9351a8f1a555a015020f249b1e5c26a282fbb6e274f9b71eb38720d61267dda"
     )
     version(
@@ -146,11 +149,8 @@ class Seacas(CMakePackage):
         default=False,
         description="Enable ADIOS2. See https://github.com/ornladios/ADIOS2",
     )
-    # enabling cgns fails builds on Windows, see seacas CI default configuration
-    # https://github.com/sandialabs/seacas/blob/master/.appveyor.yml#L71
-    for plat in ["linux", "darwin", "freebsd"]:
-        with when(f"platform={plat}"):
-            variant("cgns", default=True, description="Enable CGNS.")
+
+    variant("cgns", default=True, description="Enable CGNS.")
 
     variant(
         "aws",
@@ -223,6 +223,8 @@ class Seacas(CMakePackage):
     depends_on("hdf5+hl+mpi", when="+mpi")
 
     depends_on("fmt@10:", when="@2024-08-15:")
+    # fmt 12.2 no longer provides fmt::format through the headers these versions include
+    depends_on("fmt@:12.1", when="@2024-08-15:2025-08-28")
     depends_on("fmt@10.2.1:10", when="@2024-03-11:2024-07-10")
     depends_on("fmt@10.1.0:10", when="@2023-10-24:2023-11-27")
     depends_on("fmt@9.1.0", when="@2022-10-14:2023-05-30")
@@ -389,6 +391,11 @@ class Seacas(CMakePackage):
                 ]
             )
 
+            app_dependencies = {
+                "Exo2mat": ["+matio"],
+                "Mat2exo": ["+matio"],
+            }
+
             if "+applications" in spec:
                 # C / C++ applications
                 for app in (
@@ -408,7 +415,12 @@ class Seacas(CMakePackage):
                     "Slice",
                     "Zellij",
                 ):
-                    options.append(define(project_name_base + "_ENABLE_SEACAS" + app, True))
+                    can_enable = True
+                    deps = app_dependencies.get(app, [])
+                    for dep in deps:
+                        if not self.spec.satisfies(dep):
+                            can_enable = False
+                    options.append(define(project_name_base + "_ENABLE_SEACAS" + app, can_enable))
                 # Fortran-based applications
                 for app in ("Explore", "Grepos"):
                     options.append(

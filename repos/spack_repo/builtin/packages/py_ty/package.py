@@ -2,20 +2,30 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
+
+from spack_repo.builtin.build_systems import cargo
+from spack_repo.builtin.build_systems.cargo import CargoPackage
 from spack_repo.builtin.build_systems.python import PythonPackage
 
 from spack.package import *
 
 
-class PyTy(PythonPackage):
+class PyTy(PythonPackage, CargoPackage):
     """An extremely fast Python type checker, written in Rust."""
 
     homepage = "https://github.com/astral-sh/ty/"
     pypi = "ty/ty-0.0.1a29.tar.gz"
+    supplier = "Organization: Astral"
 
     license("MIT")
     maintainers("adamjstewart")
 
+    version("1.3.0", sha256="3d623e17951f882b279317e4b55b81b04f30b1e0a291edb1f253273e694c2179")
+    version("1.0.0", sha256="f44c2c8febc10a3ef0a6afddf694ded0d7a6ce07f5a8f586ba6989cfba9cfc40")
+    version("0.0.98", sha256="91778c8201da22ba553fb51c5b01c346b7ab37bbf0267536c86e5be4f09467ad")
+    version("0.0.85", sha256="ef442cbc2fd6dad02eb00dee4213c1e0f18e09bcbeec2cdce6aa802603c5c6bb")
+    version("0.0.72", sha256="ec2b8066b618df18cab4cb8e992f8da45d360332acb23fa34df7fa29cd1b9d3a")
     version("0.0.30", sha256="c982207640e7d75331b81031ebfb884ab858ed26ab16d7c086ac4942e2771846")
     version("0.0.29", sha256="e7936cca2f691eeda631876c92809688dbbab68687c3473f526cd83b6a9228d8")
     version("0.0.28", sha256="1fbde7bc5d154d6f047b570d95665954fa83b75a0dce50d88cf081b40a27ea32")
@@ -36,13 +46,38 @@ class PyTy(PythonPackage):
         deprecated=True,
     )
 
+    # PythonPackage builds via maturin and preserves the `python -m ty` entry
+    # point; CargoPackage builds the bare Rust binary as an alternative.
+    build_system("python_pip", "cargo", default="python_pip")
+
     with default_args(type="build"):
         depends_on("c")
         depends_on("gmake")
         # ruff/Cargo.toml
+        depends_on("rust@1.98:", when="@0.0.105:")
+        depends_on("rust@1.97:", when="@0.0.85:")
+        depends_on("rust@1.95:", when="@0.0.60:")
         depends_on("rust@1.92:", when="@0.0.25:")
         depends_on("rust@1.91:", when="@0.0.15:")
         depends_on("rust@1.90:", when="@0.0.2:")
         depends_on("rust@1.89:")
 
-        depends_on("py-maturin@1")
+    with when("build_system=python_pip"):
+        with default_args(type="build"):
+            depends_on("py-maturin@1")
+
+    def test_imports(self):
+        """import the ty module"""
+        if self.spec.satisfies("build_system=python_pip"):
+            super().test_imports()
+
+
+class CargoBuilder(cargo.CargoBuilder):
+    @property
+    def build_directory(self):
+        # ty is built as a crate of the ruff workspace (ruff/crates/ty)
+        return os.path.join(self.pkg.stage.source_path, "ruff", "crates", "ty")
+
+    @property
+    def build_args(self):
+        return ["--locked", "--bin", "ty"]

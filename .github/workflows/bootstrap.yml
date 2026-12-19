@@ -19,18 +19,18 @@ on:
       - 'repos/spack_repo/builtin/packages/gnupg/**'
       - 'repos/spack_repo/builtin/packages/libassuan/**'
       - 'repos/spack_repo/builtin/packages/libgcrypt/**'
-      - 'repos/spack_repo/builtin/packages/libgpg-error/**'
+      - 'repos/spack_repo/builtin/packages/libgpg_error/**'
       - 'repos/spack_repo/builtin/packages/libksba/**'
       - 'repos/spack_repo/builtin/packages/npth/**'
       - 'repos/spack_repo/builtin/packages/pinentry/**'
       # Dev dependencies
       - 'repos/spack_repo/builtin/packages/python/**'
-      - 'repos/spack_repo/builtin/packages/python-venv/**'
-      - 'repos/spack_repo/builtin/packages/py-mypy/**'
-      - 'repos/spack_repo/builtin/packages/py-pytest/**'
-      - 'repos/spack_repo/builtin/packages/py-ruff/**'
-      - 'repos/spack_repo/builtin/packages/py-setuptools/**'
-      - 'repos/spack_repo/builtin/packages/py-wheel/**'
+      - 'repos/spack_repo/builtin/packages/python_venv/**'
+      - 'repos/spack_repo/builtin/packages/py_mypy/**'
+      - 'repos/spack_repo/builtin/packages/py_pytest/**'
+      - 'repos/spack_repo/builtin/packages/py_ruff/**'
+      - 'repos/spack_repo/builtin/packages/py_setuptools/**'
+      - 'repos/spack_repo/builtin/packages/py_wheel/**'
 
   schedule:
     # nightly at 5:16 AM
@@ -39,6 +39,10 @@ on:
 concurrency:
   group: bootstrap-${{github.ref}}-${{github.event.pull_request.number || github.run_number}}
   cancel-in-progress: true
+
+# Default permissions for this workflow are restrictive; individual jobs can overwrite if they need additional access.
+permissions:
+  contents: read
 
 jobs:
   distros-clingo-sources:
@@ -79,14 +83,14 @@ jobs:
           spack external find cmake bison
           spack repo list
           spack -d solve zlib
-          tree ~/.spack/bootstrap/store/
+          tree $(spack bootstrap root)
 
   clingo-sources:
     if: github.repository == 'spack/spack-packages'
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
-        runner: ["macos-15", "macos-15-intel", "ubuntu-latest"]
+        runner: ["macos-15", "ubuntu-latest"]
     steps:
       - name: Setup macOS
         if: ${{ matrix.runner != 'ubuntu-latest' }}
@@ -96,7 +100,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - uses: ./.github/actions/checkout-spack
@@ -108,14 +112,14 @@ jobs:
           spack bootstrap disable github-actions-v0.6
           export PATH="$(brew --prefix bison)/bin:$(brew --prefix cmake)/bin:$PATH"
           spack -d solve zlib
-          tree $HOME/.spack/bootstrap/store/
+          tree $(spack bootstrap root)
 
   gnupg-sources:
     if: github.repository == 'spack/spack-packages'
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
-        runner: [ "macos-15", "macos-15-intel", "ubuntu-latest" ]
+        runner: [ "macos-15", "ubuntu-latest" ]
     steps:
       - name: Setup macOS
         if: ${{ matrix.runner != 'ubuntu-latest' }}
@@ -129,6 +133,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
       - uses: ./.github/actions/checkout-spack
       - name: Bootstrap GnuPG
         run: |
@@ -138,7 +145,7 @@ jobs:
           spack bootstrap disable github-actions-v2
           spack bootstrap disable github-actions-v0.6
           spack -d gpg list
-          tree ~/.spack/bootstrap/store/
+          tree $(spack bootstrap root)
 
   windows:
     if: github.repository == 'spack/spack-packages'
@@ -148,7 +155,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       # TODO: Check why this is needed here and not in spack/spack
@@ -166,15 +173,17 @@ jobs:
           spack external find --not-buildable cmake bison
           spack -d solve zlib
           ./spack-core/share/spack/qa/validate_last_exit.ps1
-          tree $env:userprofile/.spack/bootstrap/store/
+          tree $(spack bootstrap root)
       - name: Bootstrap GnuPG
         run: |
           ./spack-core/share/spack/setup-env.ps1
           spack -d gpg list
           ./spack-core/share/spack/qa/validate_last_exit.ps1
-          tree $env:userprofile/.spack/bootstrap/store/
+          tree $(spack bootstrap root)
 
   bootstrap-dev-rhel8:
+    # Disabled until the developer-tools binaries it reuses have no deprecated dependencies.
+    if: false
     runs-on: ubuntu-latest
     container: registry.access.redhat.com/ubi8/ubi
     steps:
