@@ -87,6 +87,8 @@ class Metis(CMakePackage, MakefilePackage):
             level=2,
             when="~petsc_patches platform=windows",
         )
+        # Native <stdint.h> on VS2010+; backport of KarypisLab/GKlib@4d2433d
+        patch("gklib_msvc_native_stdint.patch", when="~petsc_patches platform=windows")
 
     with when("build_system=makefile"):
         variant("debug", default=False, description="Compile in debug mode")
