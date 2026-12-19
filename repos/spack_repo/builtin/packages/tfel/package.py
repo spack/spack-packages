@@ -381,6 +381,8 @@ class Tfel(CMakePackage):
         args = []
 
         args.append("-DUSE_EXTERNAL_COMPILER_FLAGS=ON")
+        # some versions up to 3.3.0 ignore the previous option and use -march=native
+        args.append(self.define("enable-portable-build", True))
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-Denable-reference-doc=OFF")
@@ -409,6 +411,8 @@ class Tfel(CMakePackage):
         # numpy is only used by the python bindings, but since 3.4.8 it is required
         # as soon as python is enabled, unless numpy support is disabled
         args.append(self.define_from_variant("enable-numpy-support", "python_bindings"))
+        # 5.2 uses any pybind11-stubgen that it finds otherwise
+        args.append(self.define("enable-pybind11-stubgen", False))
         args.append(self.define_from_variant("enable-tdls", "tdls"))
         args.append(
             self.define_from_variant(
@@ -435,6 +439,11 @@ class Tfel(CMakePackage):
                 args.append("-DBoost_NO_SYSTEM_PATHS=ON")
 
         return args
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # TFEL would build the Cast3M interface against this installation
+        if self.spec.satisfies("~castem"):
+            env.unset("CASTEMHOME")
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("TFELHOME", self.prefix)
