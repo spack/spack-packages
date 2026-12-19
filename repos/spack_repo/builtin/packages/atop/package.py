@@ -31,7 +31,7 @@ class Atop(Package):
     depends_on("gmake", type="build")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        env.append_flags("LDFLAGS", "-ltinfow")
+        env.append_flags("LDFLAGS", self.spec["ncurses"].libs.link_flags)
 
     def install(self, spec, prefix):
         make()
