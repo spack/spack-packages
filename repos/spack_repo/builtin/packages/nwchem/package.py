@@ -250,7 +250,9 @@ class Nwchem(Package):
 
             install_tree("data", share_path)
             install_tree(join_path("basis", "libraries"), join_path(share_path, "libraries"))
-            install_tree(join_path("basis", "libraries.bse"), join_path(share_path, "libraries"))
+            install_tree(
+                join_path("basis", "libraries.bse"), join_path(share_path, "libraries.bse")
+            )
             install_tree(join_path("nwpw", "libraryps"), join_path(share_path, "libraryps"))
 
             b_path = join_path(self.stage.source_path, "bin", target, "nwchem")
