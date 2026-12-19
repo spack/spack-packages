@@ -21,7 +21,7 @@ class Mgis(CMakePackage):
     homepage = "https://thelfer.github.io/mgis/web/index.html"
     url = "https://github.com/thelfer/MFrontGenericInterfaceSupport/archive/MFrontGenericInterfaceSupport-1.2.tar.gz"
     git = "https://github.com/thelfer/MFrontGenericInterfaceSupport.git"
-    maintainers("thelfer")
+    maintainers("thelfer", "trsxvz")
 
     license("LGPL-3.0-only OR CECILL-C")
 

@@ -33,7 +33,7 @@ class Tfel(CMakePackage, CudaPackage, ROCmPackage):
     homepage = "https://thelfer.github.io/tfel/web/index.html"
     url = "https://github.com/thelfer/tfel/archive/TFEL-4.0.tar.gz"
     git = "https://github.com/thelfer/tfel.git"
-    maintainers("thelfer")
+    maintainers("thelfer", "trsxvz")
 
     license("CECILL-2.1")
 
