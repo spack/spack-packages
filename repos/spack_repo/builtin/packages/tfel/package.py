@@ -264,7 +264,7 @@ class Tfel(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="+fortran")
 
     # before 5.2, the minimum declared by TFEL is lower than what it needs
     with default_args(type="build"):
@@ -334,6 +334,11 @@ class Tfel(CMakePackage):
             f"%{_compiler}",
             when="@5:,rliv-5.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
         )
+    conflicts(
+        "+castem",
+        when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
+        msg="the Cast3M interface of this version requires +fortran",
+    )
 
     def cmake_args(self):
         args = []
