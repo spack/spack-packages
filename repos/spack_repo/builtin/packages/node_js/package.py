@@ -58,18 +58,22 @@ class NodeJs(Package):
     )
 
     # LTS (recommended for most users) - even major number
-    version("26.13.1", sha256="60c6cdf11c3e9d5932fccd0eafae77f1152661584e129047684cb8646f228d3e")
-    version("24.22.3", sha256="4690edccae352134bbe31d844b37898f2a28b2c3d67901d0112fb6c4996d556a")
-    version("22.23.5", sha256="5ae198a2ec0513ea8b7ef28f71094c9a7931a44e4db17b1734d76fe958e0ff36")
+    version("26.15.1", sha256="3808a6e303b9b02b02e559560489b21ea4e893defa0fbe2e99340ca551b928aa")
+    version("24.24.0", sha256="df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180")
+    version("22.24.0", sha256="5101757e07cb75fc6daf35acad97d46ec4358c1e04782213f75a2821a0ba809e")
 
     with default_args(deprecated=True):
         version(
-            "26.12.1",
-            sha256="717244a8d757672ec86aae5077fca31e50f84b094441ec51bdf397aab12c304e",
+            "26.13.1", sha256="60c6cdf11c3e9d5932fccd0eafae77f1152661584e129047684cb8646f228d3e"
         )
         version(
-            "26.3.0",
-            sha256="a3350c1adda81e921c1dae03cbdf0547c29b5ec43b5e00ac66f043a5c76bc74c",
+            "26.12.1", sha256="717244a8d757672ec86aae5077fca31e50f84b094441ec51bdf397aab12c304e"
+        )
+        version(
+            "26.3.0", sha256="a3350c1adda81e921c1dae03cbdf0547c29b5ec43b5e00ac66f043a5c76bc74c"
+        )
+        version(
+            "24.22.3", sha256="4690edccae352134bbe31d844b37898f2a28b2c3d67901d0112fb6c4996d556a"
         )
         version(
             "24.22.1", sha256="001773d9bd53fbd27a25efd42aa6a9693ebfe500998ca9bec635e9b6ee79bc91"
@@ -87,6 +91,9 @@ class NodeJs(Package):
             "24.2.0", sha256="da739aedc45729436587cda9f063b28c1d881a32ba149b0a2f4e8aff55a18929"
         )
         version(
+            "22.23.5", sha256="5ae198a2ec0513ea8b7ef28f71094c9a7931a44e4db17b1734d76fe958e0ff36"
+        )
+        version(
             "22.23.4", sha256="4dd79de8cdc85d65cb32f48a75aee1067bf00bf94b96ecc8e4c2f82f6f0272c2"
         )
         version(
@@ -96,8 +103,9 @@ class NodeJs(Package):
             "22.16.0", sha256="108f250ff79cc103b464b3ef41fa60f4866e4e6c962117171adaac7325ebdab2"
         )
 
-    version("20.20.2", sha256="8cb85a81f75169eb811f7b2512cf17a646826430debbe016a7461f31e286fdef")
-    with default_args(deprecated=True):
+        version(
+            "20.20.2", sha256="8cb85a81f75169eb811f7b2512cf17a646826430debbe016a7461f31e286fdef"
+        )
         version(
             "20.18.3", sha256="eba088fa562735140b283c7bb33f53e026ccd5febe68c52c5737ef6e577ec874"
         )
@@ -122,31 +130,21 @@ class NodeJs(Package):
         version(
             "20.15.0", sha256="01e2c034467a324a33e778c81f2808dff13d289eaa9307d3e9b06c171e4d932d"
         )
-    version(
-        "18.12.1",
-        sha256="ba8174dda00d5b90943f37c6a180a1d37c861d91e04a4cb38dc1c0c74981c186",
-        deprecated=True,
-    )
-    version(
-        "16.18.1",
-        sha256="3d24c9c3a953afee43edc44569045eda56cd45cd58b0539922d17da62736189c",
-        deprecated=True,
-    )
-    version(
-        "14.21.1",
-        sha256="76ba961536dc11e4dfd9b198c61ff3399e655eca959ae4b66d926f29bfcce9d3",
-        deprecated=True,
-    )
-    version(
-        "14.16.1",
-        sha256="5f5080427abddde7f22fd2ba77cd2b8a1f86253277a1eec54bc98a202728ce80",
-        deprecated=True,
-    )
-    version(
-        "14.15.1",
-        sha256="a1120472bf55aea745287693a6651e16973e1008c9d6107df350126adf9716fe",
-        deprecated=True,
-    )
+        version(
+            "18.12.1", sha256="ba8174dda00d5b90943f37c6a180a1d37c861d91e04a4cb38dc1c0c74981c186"
+        )
+        version(
+            "16.18.1", sha256="3d24c9c3a953afee43edc44569045eda56cd45cd58b0539922d17da62736189c"
+        )
+        version(
+            "14.21.1", sha256="76ba961536dc11e4dfd9b198c61ff3399e655eca959ae4b66d926f29bfcce9d3"
+        )
+        version(
+            "14.16.1", sha256="5f5080427abddde7f22fd2ba77cd2b8a1f86253277a1eec54bc98a202728ce80"
+        )
+        version(
+            "14.15.1", sha256="a1120472bf55aea745287693a6651e16973e1008c9d6107df350126adf9716fe"
+        )
 
     conflicts(
         "~openssl",
