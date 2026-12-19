@@ -23,6 +23,7 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
     license("BSD-3-Clause-Open-MPI")
 
     version("develop", branch="develop")
+    version("7.23.0", sha256="341413a8730aef8e9402917e647cd0cdfaab9f81e36db0274c650cabe3cd8736")
     version("7.22.0", sha256="c3cb0c122918b4f9a391351318a8384b8e5100621fcfa62e39112b9a8727bddb")
     version("7.21.0", sha256="f6856eca57c9286662104c82cb124edadaf93830aa672d2995caef4f7cd9b486")
     version("7.20.0", sha256="5b695f686c914dfac7cc144ffba37f24b1fb1e53058fbcb6df0ea94fe9971ea6")
@@ -61,6 +62,7 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
     variant("cuda", default=False, description="Enable Cuda/GPU support")
     variant("eospac", default=True, description="Enable EOSPAC support")
     variant("fast_fma", default=False, description="Enable fast FMA operations")
+    variant("json", default=False, description="Enable nlohmann-json support")
     variant("lapack", default=True, description="Enable LAPACK wrapper")
     variant("libquo", default=True, description="Enable Quo wrapper")
     variant("parmetis", default=True, description="Enable Parmetis support")
@@ -80,6 +82,7 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("gsl@2.6:", when="@7.11.0:")
     depends_on("mpi@3:", type=("build", "link", "run"))
     depends_on("numdiff", type="build")
+    depends_on("ports-of-call@2.0.1:", when="@7.23:")
     depends_on("random123@1.09", when="@:7.6")
     depends_on("random123", when="@7.7.0:")
     depends_on("python@2.7:", when="@:7.6", type=("build", "run", "test"))
@@ -92,6 +95,7 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("libquo@1.3.1:", when="@7.4.0:+libquo")
     depends_on("metis", when="+parmetis")
     depends_on("metis@5:+no_warning", when="@7.19:+parmetis")
+    depends_on("nlohmann-json", when="@7.23:+json")
     depends_on("parmetis", when="+parmetis")
     depends_on("qt", when="+qt", type=("build", "link", "run"))
     depends_on("superlu-dist@:5", when="@:7.6+superlu-dist")
@@ -130,21 +134,25 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
             [
                 "-Wno-dev",
                 self.define("BUILD_TESTING", self.run_tests),
-                "-DUSE_QT={0}".format("ON" if "+qt" in self.spec else "OFF"),
+                self.define("USE_QT", spec.satisfies("+qt")),
             ]
         )
         # OpenMP toggle exposed via CMake for 7.16+
         if spec.satisfies("@7.16.0:"):
-            options.extend(["-DUSE_OPENMP={0}".format("ON" if "+openmp" in self.spec else "OFF")])
-        # "rocm" variant introduced at 7.18
-        if spec.satisfies("@7.18.0:"):
+            options.extend([self.define("USE_OPENMP", spec.satisfies("+openmp"))])
+        # "rocm" variant introduced at 7.18; cmake flag changed to DRACO_USE_GPU at 7.23
+        if spec.satisfies("@7.23.0:"):
             options.extend(
-                ["-DUSE_GPU={0}".format("ON" if ("+cuda" in spec) or ("+rocm" in spec) else "OFF")]
+                [self.define("DRACO_USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))]
+            )
+        elif spec.satisfies("@7.18.0:7.22.99"):
+            options.extend(
+                [self.define("USE_GPU", spec.satisfies("+cuda") or spec.satisfies("+rocm"))]
             )
         elif spec.satisfies("@7.15.0:7.17.99"):
-            options.extend(["-DUSE_GPU={0}".format("ON" if "+cuda" in spec else "OFF")])
+            options.extend([self.define("USE_GPU", spec.satisfies("+cuda"))])
         else:
-            options.extend(["-DUSE_CUDA={0}".format("ON" if "+cuda" in spec else "OFF")])
+            options.extend([self.define("USE_CUDA", spec.satisfies("+cuda"))])
 
         # FMA option
         if "+fast_fma" in self.spec:
@@ -161,11 +169,11 @@ class Draco(CMakePackage, CudaPackage, ROCmPackage):
                     ]
                 )
         # OneAPI-specific logic
-        if spec.satisfies("%oneapi"):
+        if spec.satisfies("@:7.22.99") and spec.satisfies("%oneapi"):
             # Known issues with oneapi+IPO for packages that depend on draco.
             options.extend(["-DUSE_IPO=OFF"])
-        # "rocm" mixed-builds barf when IPO/LTO is on.
-        if spec.satisfies("@7.20.0: +rocm"):
+        # Older versions of "rocm" mixed-builds barfed when IPO/LTO was on.
+        if spec.satisfies("@7.20.0:7.22.99") and spec.satisfies("+rocm"):
             options.extend(["-DUSE_IPO=OFF"])
         return options
 
