@@ -40,6 +40,8 @@ class Kentutils(MakefilePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("findutils", type="build")
+    depends_on("rsync", type="build")
 
     with default_args(type=("build", "link", "run")):
         depends_on("libpng")
@@ -60,13 +62,14 @@ class Kentutils(MakefilePackage):
     # Does not add a link to mysql_config, which is required for compilation
     conflicts("mariadb-c-client")
 
-    # MySQL pointer/integer conversion issue (https://github.com/ucscGenomeBrowser/kent/pull/87)
-    patch("fix-mysql-options-gcc13.patch", when="%gcc@13.0:13.2 ^mysql")
+    # mysql_options takes a pointer to the SSL mode, not its value
+    patch("mysql-ssl-mode-465.patch", when="@:465")
+    patch("mysql-ssl-mode-478.patch", when="@478")
     # MySQL build flags from `mysql_config` are not compatible with Spack's method of building
     # and includes zlib when it's not needed/available, leading to a linking failure.
     patch("mysql-zlib-workaround.patch", when="%gcc ^mysql")
     # straw.cpp uses uint16_t/uint64_t without including <cstdint>, which GCC 13+ requires
-    patch("fix-straw-cstdint.patch", when="%gcc@13:")
+    patch("fix-straw-cstdint.patch", when="@478 %gcc@13:")
 
     def flag_handler(self, name, flags):
         if name == "cflags":
