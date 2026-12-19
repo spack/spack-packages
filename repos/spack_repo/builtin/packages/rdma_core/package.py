@@ -103,6 +103,11 @@ class RdmaCore(CMakePackage):
     )
     variant("pyverbs", default=True, description="Build with support for pyverbs")
     variant("man_pages", default=True, description="Build with support for man pages")
+    variant(
+        "ndd",
+        default=False,
+        description="Build rdma-ndd, the RDMA node description daemon (requires systemd)",
+    )
 
     depends_on("c", type="build")
 
@@ -114,6 +119,7 @@ class RdmaCore(CMakePackage):
     depends_on("pkgconfig", type="build")
     depends_on("py-docutils", when="+man_pages", type="build")
     depends_on("libnl")
+    depends_on("systemd", when="+ndd")
     conflicts("platform=darwin", msg="rdma-core requires FreeBSD or Linux")
     conflicts("%intel", msg="rdma-core cannot be built with intel (use gcc instead)")
 
@@ -135,6 +141,11 @@ class RdmaCore(CMakePackage):
         cmake_args = [
             "-DCMAKE_INSTALL_SYSCONFDIR={0}".format(self.spec.prefix.etc),
             "-DCMAKE_INSTALL_RUNDIR=/var/run",
+            # libudev (needed by rdma-ndd) and libsystemd come from systemd with +ndd;
+            # otherwise do not let CMake pick them up from the host: a host with
+            # libudev.so but without libudev.h fails in rdma-ndd.
+            self.define("CMAKE_DISABLE_FIND_PACKAGE_UDev", self.spec.satisfies("~ndd")),
+            self.define("CMAKE_DISABLE_FIND_PACKAGE_Systemd", self.spec.satisfies("~ndd")),
         ]
 
         cmake_args.append(self.define_from_variant("ENABLE_STATIC", "static"))
