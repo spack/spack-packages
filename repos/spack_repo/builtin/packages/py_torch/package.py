@@ -32,6 +32,7 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     tags = ["e4s"]
 
     version("main", branch="main")
+    version("2.16.0", tag="v2.16.0", commit="27e20e8715c941909a0fabc8d9efb408936a04b1")
     version("2.15.0", tag="v2.15.0", commit="31a77fc9c0a7c6fff15a1ff58c743f53b1a9d457")
     version("2.14.1", tag="v2.14.1", commit="5c4886908584029761b579af026dcfb627c84070")
     version("2.14.0", tag="v2.14.0", commit="2b3ec34829036a65cd9d1398ea72a0167dc37470")
@@ -58,7 +59,7 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
         description="Disable Kineto from 2.11 on ROCm",
         when="@2.11: +rocm",
     )
-    variant("magma", default=not is_darwin, description="Use MAGMA", when="+cuda")
+    variant("magma", default=not is_darwin, description="Use MAGMA", when="@:2.16+cuda")
     variant("metal", default=is_darwin, description="Use Metal for Caffe2 iOS build")
     variant(
         "mps",
@@ -131,21 +132,24 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("py-packaging@24.2:", when="@2.13:")
         depends_on("py-packaging")
         depends_on("py-pyyaml")
+        depends_on("py-scikit-build-core@1.1.1:", when="@2.16:")
         depends_on("py-scikit-build-core@1:", when="@2.14:")
+        depends_on("py-typing-extensions@4.15:", when="@2.16:")
         depends_on("py-typing-extensions@4.13:", when="@2.15:")
         depends_on("py-typing-extensions@4.10:")
-        depends_on("py-six")
 
         # Historical dependencies
-        depends_on("py-setuptools@77.0:81", when="@2.13")
-        depends_on("py-setuptools@70.1:81", when="@:2.12")
         depends_on("cmake@3.27:", when="@:2.13")
         depends_on("ninja", when="@:2.13")
         depends_on("py-requests", when="@:2.13")
+        depends_on("py-setuptools@77.0:81", when="@2.13")
+        depends_on("py-setuptools@70.1:81", when="@:2.12")
+        depends_on("py-six", when="@:2.15")
 
     # METADATA Requires-Dist in wheel files
     with default_args(type="run"):
         depends_on("py-filelock")
+        depends_on("py-typing-extensions@4.15:", when="@2.16:")
         depends_on("py-typing-extensions@4.13:", when="@2.15:")
         depends_on("py-typing-extensions@4.10:")
         depends_on("py-setuptools@77.0.3:", when="@2.13:")
@@ -273,6 +277,13 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
         "%clang@:15",
         when="@2.14: +nnpack target=x86_64_v4:",
         msg="py-torch@2.14+nnpack on x86_64_v4 requires Clang 16+ for AVX-512 BF16/NE-CONVERT",
+    )
+
+    # https://github.com/pytorch/pytorch/pull/207210
+    patch(
+        "https://github.com/pytorch/pytorch/commit/64cb9e7ff59fff5ef355830445d7b88e00aa79c6.patch?full_index=1",
+        sha256="e5be2fada6282cf6cf9e70e85cef7d6c6547b6c2ff3edc03bd89378e0d8db044",
+        when="@2.16",
     )
 
     # https://github.com/pytorch/pytorch/issues/172630 (GCC-14.2 ICE for aarch64)
