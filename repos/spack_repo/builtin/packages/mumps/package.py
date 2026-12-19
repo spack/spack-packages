@@ -6,13 +6,14 @@ import glob
 import os
 import sys
 
-from spack_repo.builtin.build_systems.generic import Package
 from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.generic import Package
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+
 from spack.package import *
 
 
-class Mumps(Package,CudaPackage,ROCmPackage):
+class Mumps(Package, CudaPackage, ROCmPackage):
     """MUMPS: a MUltifrontal Massively Parallel sparse direct Solver"""
 
     homepage = "https://mumps-solver.org/index.php"
