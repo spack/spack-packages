@@ -32,6 +32,7 @@ class Gexiv2(MesonPackage):
     depends_on("cmake@3.4:", type="build")
     depends_on("ninja@1.8.2:", type="build")
     depends_on("exiv2")
+    depends_on("exiv2@:0.27", when="@:0.14.1")
     depends_on("vala")
     depends_on("gobject-introspection")
     depends_on("glib")
