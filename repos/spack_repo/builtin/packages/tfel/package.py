@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
 
 # Maintainer comments:
 # 18/12/2018: fix python detection
-class Tfel(CMakePackage):
+class Tfel(CMakePackage, CudaPackage, ROCmPackage):
     """
     The TFEL project is a collaborative development of CEA
     (French Alternative Energies and Atomic Energy Commission) and
@@ -273,6 +275,99 @@ class Tfel(CMakePackage):
         description="Uses TDLS as the default linear solver in MFront",
     )
 
+    # backends of the generic-parallel interface: mfront compiles the generated
+    # sources with the compilers and the libraries that TFEL was built with
+    for _backend in ("cuda", "rocm"):
+        requires(
+            "@5.2:,rliv-5.2",
+            when=f"+{_backend}",
+            msg="the generic-parallel interface is available from TFEL 5.2",
+        )
+    with when("@5.2:,rliv-5.2"):
+        # CudaPackage checks this clang as if it were the host compiler of nvcc:
+        # ^cuda+allow-unsupported-compilers disables this check
+        variant(
+            "cuda_clang",
+            default=False,
+            when="+cuda",
+            description="Use clang (instead of nvcc) to compile CUDA code",
+        )
+        variant("sycl", default=False, description="Enables the SYCL backend (icpx)")
+        variant("stlpar", default=False, description="Enables the parallel STL backend")
+        variant("kokkos", default=False, description="Enables the Kokkos backend")
+        variant("arcane", default=False, description="Enables the Arcane backend")
+
+    with default_args(type=("build", "link", "run")):
+        depends_on("cuda", when="+cuda")
+        # minimum versions that compile the generated sources
+        depends_on("cuda@12.4:", when="+cuda~cuda_clang")
+        depends_on("llvm@17:+clang", when="+cuda_clang")
+        # first version of clang that knows each architecture
+        for _version, _archs in (
+            ("18", ("90a",)),
+            ("20", ("100", "100a", "101", "101a", "120", "120a")),
+            ("22", ("103", "103a", "121", "121a")),
+        ):
+            for _arch in _archs:
+                depends_on(f"llvm@{_version}:", when=f"+cuda_clang cuda_arch={_arch}")
+        depends_on("hip@6.1:", when="+rocm")
+        for _compiler in ("gcc", "llvm", "intel-oneapi-compilers"):
+            depends_on("tbb", when=f"+stlpar %cxx={_compiler}")
+        depends_on("intel-tbb+shared", when="+stlpar ^[virtuals=tbb] intel-tbb")
+        depends_on("kokkos@5:+shared", when="+kokkos")
+        depends_on("arcane-framework@4.2.5.0:", when="+arcane")
+        # Kokkos and Arcane give their own CUDA compiler to the generated sources
+        depends_on("kokkos+cuda+wrapper", when="+kokkos+cuda~cuda_clang")
+        depends_on("kokkos+cuda~wrapper %cxx=llvm", when="+kokkos+cuda_clang")
+        depends_on("arcane-framework+cuda~cuda_clang", when="+arcane+cuda~cuda_clang")
+        depends_on("arcane-framework+cuda+cuda_clang", when="+arcane+cuda_clang")
+        for _variant, _library in (("kokkos", "kokkos"), ("arcane", "arcane-framework")):
+            for _arch in CudaPackage.cuda_arch_values:
+                depends_on(
+                    f"{_library}+cuda cuda_arch={_arch}",
+                    when=f"+{_variant}+cuda cuda_arch={_arch}",
+                )
+            for _target in ROCmPackage.amdgpu_targets:
+                depends_on(
+                    f"{_library}+rocm amdgpu_target={_target}",
+                    when=f"+{_variant}+rocm amdgpu_target={_target}",
+                )
+    requires("%cxx=intel-oneapi-compilers", when="+sycl", msg="+sycl requires icpx")
+    # no sycl/sycl.hpp
+    conflicts("%oneapi@:2022", when="+sycl", msg="+sycl requires icpx 2023 or later")
+    requires(
+        "%cxx=gcc",
+        "%cxx=llvm",
+        "%cxx=intel-oneapi-compilers",
+        "%cxx=nvhpc",
+        policy="one_of",
+        when="+stlpar",
+        msg="+stlpar requires g++, clang++, icpx or nvc++",
+    )
+    # the rules on cuda and hip only apply with the variants of tfel
+    for _variant, _library in (("kokkos", "kokkos"), ("arcane", "arcane-framework")):
+        for _gpu in ("cuda", "rocm"):
+            conflicts(
+                f"^{_library}+{_gpu}",
+                when=f"+{_variant}~{_gpu}",
+                msg=f"{_library}+{_gpu} requires tfel+{_gpu}",
+            )
+    for _option in ("cmake_lang", "openacc", "openmptarget"):
+        conflicts(f"^kokkos+{_option}", when="+kokkos", msg=f"TFEL refuses kokkos+{_option}")
+    conflicts(
+        "%oneapi",
+        when="+cuda~cuda_clang ^cuda~allow-unsupported-compilers",
+        msg="nvcc does not support icpx as host compiler",
+    )
+    # clang@:21 includes headers that CUDA 13 no longer has
+    conflicts("^cuda@13:", when="+cuda_clang ^llvm@:21", msg="CUDA 13 requires clang 22")
+    # __float128 in the device code, from the libstdc++ of GCC 14
+    conflicts("%gcc@14:", when="+cuda_clang ^llvm@:18")
+    # std::bit_cast in the generated sources, which libstdc++ has from GCC 11
+    # (arcane-framework refuses GCC 10 itself)
+    for _backend in ("cuda", "rocm", "stlpar", "kokkos"):
+        conflicts("%gcc@:10", when=f"+{_backend}")
+
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build", when="+fortran")
@@ -420,6 +515,9 @@ class Tfel(CMakePackage):
             )
         )
 
+        if self.spec.satisfies("@5.2:,rliv-5.2"):
+            args.extend(self.generic_parallel_args())
+
         if ("+python" in self.spec) or ("+python_bindings" in self.spec):
             # Note: calls find_package(PythonLibs) before find_package(PythonInterp), so these
             # variables are required.
@@ -440,6 +538,46 @@ class Tfel(CMakePackage):
 
         return args
 
+    def generic_parallel_args(self):
+        spec = self.spec
+        # the compiler wrapper of Spack only works during the build
+        args = [self.define("TFEL_CXX_COMPILER", self["cxx"].cxx)]
+        configurations = []
+        if spec.satisfies("+cuda"):
+            if spec.satisfies("+cuda_clang"):
+                configurations.append("cuda-clang")
+                clang = join_path(spec["llvm"].prefix.bin, "clang++")
+                args.append(self.define("TFEL_CLANGXX_COMPILER", clang))
+            else:
+                configurations.append("cuda-nvcc")
+            # without cuda_arch, nvcc uses its default architectures and clang
+            # the GPU of the machine
+            if not spec.satisfies("cuda_arch=none"):
+                args.append(self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"))
+        if spec.satisfies("+rocm"):
+            configurations.append("hip-hipcc")
+            args.append(self.define("HIP_PLATFORM", "amd"))
+            args.append(self.define("TFEL_HIPCC_COMPILER", spec["hip"].prefix.bin.hipcc))
+            args.append(self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"))
+        if spec.satisfies("+sycl"):
+            configurations.append("sycl-default-icpx")
+        if spec.satisfies("+stlpar"):
+            for compiler, configuration in (
+                ("gcc", "stlpar-parunseq-gcc"),
+                ("llvm", "stlpar-parunseq-clang"),
+                ("intel-oneapi-compilers", "stlpar-parunseq-icpx"),
+                ("nvhpc", "stlpar-parunseq-nvhpc-gpu"),
+            ):
+                if spec.satisfies(f"%cxx={compiler}"):
+                    configurations.append(configuration)
+        if spec.satisfies("+kokkos"):
+            configurations.append("kokkos")
+        if spec.satisfies("+arcane"):
+            configurations.append("arcane")
+            args.append(self.define("Arccore_ROOT", spec["arcane-framework"].prefix))
+        args.append(self.define("generic-parallel-configurations", configurations))
+        return args
+
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # TFEL would build the Cast3M interface against this installation
         if self.spec.satisfies("~castem"):
@@ -448,6 +586,9 @@ class Tfel(CMakePackage):
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("TFELHOME", self.prefix)
         env.append_path("LD_LIBRARY_PATH", self.prefix.lib)
+        # mfront calls nvcc without this option
+        if self.spec.satisfies("+cuda~cuda_clang ^cuda+allow-unsupported-compilers"):
+            env.append_flags("NVCC_APPEND_FLAGS", "-allow-unsupported-compiler")
 
     def check(self):
         """Skip the target 'test' which doesn't build all test programs used by tests"""
