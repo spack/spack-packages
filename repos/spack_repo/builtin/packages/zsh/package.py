@@ -18,6 +18,7 @@ class Zsh(AutotoolsPackage):
 
     license("custom")
 
+    version("5.9.3", sha256="460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26")
     version("5.9.2", sha256="36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81")
     version("5.9", sha256="9b8d1ecedd5b5e81fbf1918e876752a7dd948e05c1a0dba10ab863842d45acd5")
     version("5.8.1", sha256="b6973520bace600b4779200269b1e5d79e5f505ac4952058c11ad5bbf0dd9919")
