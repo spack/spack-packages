@@ -23,3 +23,16 @@ class Timew(CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")  # generated
+
+    @run_after("install")
+    def install_completions(self):
+
+        mkdirp(bash_completion_path(self.prefix))
+        install("completion/timew-completion.bash", bash_completion_path(self.prefix) / "timew")
+
+        if self.spec.satisfies("@1.8.0:"):
+            mkdirp(zsh_completion_path(self.prefix))
+            install("completion/timew.zsh", zsh_completion_path(self.prefix) / "_timew")
+
+        mkdirp(fish_completion_path(self.prefix))
+        install("completion/timew.fish", fish_completion_path(self.prefix))
