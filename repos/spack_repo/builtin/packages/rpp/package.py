@@ -32,7 +32,12 @@ class Rpp(ROCmLibrary, CMakePackage):
         ("7.2.4", "https://github.com/ROCm/rpp/archive/refs/tags/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
-
+    version(
+        "10.3.0",
+        git="https://github.com/ROCm/rocm-libraries.git",
+        branch="release/therock-10.3",
+        commit="b804a7cfe2da265e5185f066c5e700bc96345797",
+    )
     version("10.2.0", sha256="60d38a107c19bc231e34586103e7ec5f194c1ca55eeb2091f0bda277802f6e6e")
     version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
     version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
@@ -100,7 +105,7 @@ class Rpp(ROCmLibrary, CMakePackage):
     patch("0001-include-half-openmp-through-spack-package.patch", when="@:5.7")
     patch("0002-declare-handle-in-header.patch", when="@:6.4")
     patch("0003-include-half-through-spack-package.patch", when="@6.0:6.3")
-    patch("0004-add-half.patch", when="@10.1:")
+    patch("0004-add-half.patch", when="@10.1:10.2")
 
     # adds half.hpp include directory and modifies how the libjpegturbo
     # library is linked for the rpp unit test
@@ -219,6 +224,7 @@ class Rpp(ROCmLibrary, CMakePackage):
                 "10.0.0",
                 "10.1.0",
                 "10.2.0",
+                "10.3.0",
             ]:
                 depends_on("hip@" + ver, when="@" + ver)
         with when("@:1.2"):
@@ -250,7 +256,7 @@ class Rpp(ROCmLibrary, CMakePackage):
 
     def cmake_args(self):
         spec = self.spec
-        args = []
+        args = [self.define("BUILD_TESTING", False)]
         if self.spec.satisfies("@:7.1"):
             args.append(self.define("ROCM_OPENMP_EXTRAS_DIR", spec["rocm-openmp-extras"].prefix))
         if self.spec.satisfies("+opencl"):

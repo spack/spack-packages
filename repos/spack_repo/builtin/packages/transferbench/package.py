@@ -13,6 +13,7 @@ class Transferbench(ROCmLibrary, CMakePackage):
     user-specified devices (CPUs/GPUs)"""
 
     homepage = "https://github.com/ROCm/TransferBench"
+    git = "https://github.com/ROCm/TransferBench.git"
     url = "https://github.com/ROCm/TransferBench/archive/refs/tags/rocm-6.4.0.tar.gz"
 
     maintainers("afzpatel", "srekolam", "renjithravindrankannath")
@@ -29,6 +30,9 @@ class Transferbench(ROCmLibrary, CMakePackage):
 
     license("MIT")
 
+    version(
+        "10.3.0", branch="candidate-1.71.03", commit="c2d5e53ab4596396049e958e30487c4fa07440d0"
+    )
     version("10.2.0", sha256="6cfe0b7beaeaa92664a8280c66b6da24c14ba11deac324b4e386915e87179c1e")
     version("10.1.0", sha256="8b6f07bad4d98484cd6985f3eba68f135f238656eae05ba4b9e58e3845ac17c3")
     version("10.0.0", sha256="3b24777b3e8600101125dedfe2ea169f6e5d3758abef4ed3db55288c1bf4fc4f")
@@ -70,6 +74,7 @@ class Transferbench(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"rocm-cmake@{ver}", when=f"@{ver}")

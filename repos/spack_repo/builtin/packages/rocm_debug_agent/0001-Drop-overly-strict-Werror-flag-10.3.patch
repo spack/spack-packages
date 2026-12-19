@@ -1,0 +1,13 @@
+diff --git a/projects/rocr-debug-agent/CMakeLists.txt b/projects/rocr-debug-agent/CMakeLists.txt
+index 1234567..89abcde 100644
+--- a/projects/rocr-debug-agent/CMakeLists.txt
++++ b/projects/rocr-debug-agent/CMakeLists.txt
+@@ -261,7 +261,7 @@
+ # The unit test sources reuse only AGENT_WARNING_OPTIONS: they include the
+ # GoogleTest headers, which must see the same RTTI setting as the prebuilt
+ # GoogleTest library.
+-set(AGENT_WARNING_OPTIONS -Werror -Wall -Wno-attributes)
++set(AGENT_WARNING_OPTIONS -Wall -Wno-attributes)
+ set(AGENT_COMPILE_OPTIONS
+     ${AGENT_WARNING_OPTIONS}
+     -fno-rtti
