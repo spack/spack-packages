@@ -402,8 +402,9 @@ class Tfel(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("tdls", when="+tdls", type=("build", "link", "run"))
     depends_on("python", when="+python", type=("build", "link", "run"))
 
+    # TFEL enables its python support as soon as the bindings are enabled
+    requires("+python", when="+python_bindings")
     with when("+python_bindings"):
-        depends_on("python", type=("build", "link", "run"))
         depends_on("py-numpy", type=("build", "link", "run"))
 
         with when("@5.1:,rliv-5.1:rliv-5.2,snapshot-for-mfemmgis-1.0.4"):
@@ -518,7 +519,7 @@ class Tfel(CMakePackage, CudaPackage, ROCmPackage):
         if self.spec.satisfies("@5.2:,rliv-5.2"):
             args.extend(self.generic_parallel_args())
 
-        if ("+python" in self.spec) or ("+python_bindings" in self.spec):
+        if self.spec.satisfies("+python"):
             # Note: calls find_package(PythonLibs) before find_package(PythonInterp), so these
             # variables are required.
             python = self.spec["python"]
