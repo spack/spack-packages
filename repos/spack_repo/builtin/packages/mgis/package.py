@@ -246,12 +246,17 @@ class Mgis(CMakePackage):
         args = []
 
         args.append("-DUSE_EXTERNAL_COMPILER_FLAGS=ON")
+        # 1.0.0 to 1.1.0 ignore the previous option and use -march=native
+        args.append(self.define("enable-portable-build", True))
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-DTFEL_DIR={0}/share/tfel/cmake".format(self.spec["tfel"].prefix))
         args.append("-Denable-parallel-stl-algorithms=OFF")
+        # MGIS uses any HDF5 and any pybind11-stubgen that it finds otherwise
+        args.append(self.define("enable-hdf5-automatic-support", False))
+        args.append(self.define("enable-pybind11-stubgen", False))
         args.append(self.define_from_variant("enable-openmp", "openmp"))
-        args.append(self.define_from_variant("enable-exception", "exception"))
+        args.append(self.define_from_variant("enable-exceptions", "exception"))
         args.append(self.define_from_variant("enable-mgis-function", "mgis-function"))
 
         for i in ["c", "fortran", "python"]:
