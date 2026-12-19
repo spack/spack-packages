@@ -29,6 +29,7 @@ class Caffeine(Package):
 
     version("main", branch="main")
 
+    version("0.9.0", sha256="1feaa6cb6d3de84aa6aa3e19ab479213fbfc14f64af634edf1f5f38501d708c9")
     version("0.8.4", sha256="34befb91dc04ec3fb5cbcb98f56711419e0c907e3b6e693549e358a34783b9f9")
     version("0.8.2", sha256="9dc8ebd8f9fda1a19426d9a419c7e3533808a011a7f44991a66972e89a19079e")
     # versions prior to 0.8.2 are unsupported due to significant installer changes
@@ -159,3 +160,10 @@ class Caffeine(Package):
             # Run native multi-image test
             os.environ.setdefault("NUM_IMAGES", "4")
             make("-C", "app", "prif")
+
+        if spec.satisfies("@0.9:"):
+            script = Executable(self.prefix.bin.caf)
+            args = ["--info"]
+            if spec.satisfies("+verbose"):
+                args.append("-v")
+            script(*args)
