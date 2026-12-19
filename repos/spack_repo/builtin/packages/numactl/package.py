@@ -69,7 +69,7 @@ class Numactl(AutotoolsPackage):
         filter_file("-std=gnu99", "-c99", "Makefile.am")
 
         # Avoid undefined reference errors
-        if self.spec.satisfies("@2.0.14"):
+        if self.spec.satisfies("@2.0.14:"):
             filter_file("numa_sched_setaffinity_v1_int", "numa_sched_setaffinity_v1", "libnuma.c")
             filter_file("numa_sched_setaffinity_v2_int", "numa_sched_setaffinity_v2", "libnuma.c")
             filter_file("numa_sched_getaffinity_v2_int", "numa_sched_getaffinity_v2", "libnuma.c")
