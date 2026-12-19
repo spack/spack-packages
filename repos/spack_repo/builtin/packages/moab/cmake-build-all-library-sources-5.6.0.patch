@@ -1,0 +1,25 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -53,6 +53,8 @@
+         DebugOutput.hpp DebugOutput.cpp
+         DenseTag.hpp    DenseTag.cpp
+         DualTool.cpp
++        DiscreteGeometry/DGMSolver.cpp
++        DiscreteGeometry/HiReconstruction.cpp
+         ElementSequence.hpp
+         EntitySequence.hpp  EntitySequence.cpp
+         ErrorHandler.cpp
+--- a/tools/mbcoupler/CMakeLists.txt
++++ b/tools/mbcoupler/CMakeLists.txt
+@@ -7,9 +7,11 @@
+ )
+ 
+ set( MBCOUPLER_SRCS Coupler.cpp
++                    DataCoupler.cpp
+                     ElemUtil.cpp )
+ 
+ set( MBCOUPLER_INCLUDE_SRCS Coupler.hpp
++                            DataCoupler.hpp
+                             ElemUtil.hpp )
+ 
+ set_source_files_properties( ${MBCOUPLER_SRCS}
