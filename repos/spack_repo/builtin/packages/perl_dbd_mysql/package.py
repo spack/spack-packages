@@ -47,6 +47,10 @@ class PerlDbdMysql(PerlPackage):
         depends_on("perl-test-deep")
         depends_on("perl-dbi")
 
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # Devel::CheckLib runs a test program built with $Config{cc}, without rpaths
+        env.prepend_path("LD_LIBRARY_PATH", self.spec["mysql-client"].prefix.lib)
+
     def configure_args(self):
         # Work around mysql_config providing incorrect linker args
         mysql = self.spec["mysql-client"].prefix
