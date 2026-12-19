@@ -132,6 +132,27 @@ class Mgis(CMakePackage):
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
 
+    # 3.10 and 3.20 are declared by MGIS, the others are what it really needs
+    with default_args(type="build"):
+        # CMake package of Boost
+        depends_on("cmake@3.3:", when="+python")
+        # C++17
+        depends_on("cmake@3.8:", when="@2.0.0:2.2.0")
+        depends_on("cmake@3.10:", when="@2.0.2:2.0,2.1.2:2.1,2.2.1:2.2,rliv-1.0:rliv-2.2")
+        # C++20
+        depends_on(
+            "cmake@3.12:",
+            when="@3:,rliv-3.0:rliv-3.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        )
+        # NumPy component of FindPython
+        depends_on(
+            "cmake@3.14:",
+            when="@2.2.1:2.2,3.0.1:,rliv-2.2:rliv-3.2,snapshot-for-mfemmgis-1.0.4 +python",
+        )
+        # CMake package of pybind11
+        depends_on("cmake@3.15:", when="+python ^py-pybind11@3.1:")
+        depends_on("cmake@3.20:", when="@3.2:,rliv-3.2")
+
     # a release works with the TFEL release it was made for and with the
     # later patch releases of the same series, except 1.2.0 and 1.0.0
     depends_on("tfel@5.2.0:5.2", when="@3.2.0")
