@@ -40,6 +40,11 @@ class Hdf5(CMakePackage):
     version("develop-1.8", branch="hdf5_1_8")
 
     version(
+        "2.3.0",
+        sha256="cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0",
+        url="https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0.tar.gz",
+    )
+    version(
         "2.2.0",
         sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16",
         url="https://github.com/HDFGroup/hdf5/releases/download/2.2.0/hdf5-2.2.0.tar.gz",

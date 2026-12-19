@@ -188,6 +188,8 @@ class Detray(CMakePackage):
     variant("smatrix", default=False, description="Enable the SMatrix math plugin")
     variant("vc", default=True, description="Enable the Vc math plugin")
 
+    depends_on("cxx", type="build")
+
     depends_on("cmake@3.11:", type="build")
     depends_on("cmake@3.21:", type="build", when="@0.95:")
     depends_on("vecmem@1.6.0:")
