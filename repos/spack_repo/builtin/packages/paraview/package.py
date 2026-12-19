@@ -600,9 +600,12 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
                     [
                         "-DMPI_CXX_COMPILER:PATH=%s" % spec["mpi"].mpicxx,
                         "-DMPI_C_COMPILER:PATH=%s" % spec["mpi"].mpicc,
-                        "-DMPI_Fortran_COMPILER:PATH=%s" % spec["mpi"].mpifc,
                     ]
                 )
+
+                if spec.satisfies("+fortran"):
+                    mpi_args.append("-DMPI_Fortran_COMPILER:PATH=%s" % spec["mpi"].mpifc)
+
             cmake_args.extend(mpi_args)
 
         # VTK-m used in ParaView in 5.x
