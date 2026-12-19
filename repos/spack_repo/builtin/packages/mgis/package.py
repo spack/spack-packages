@@ -114,8 +114,19 @@ class Mgis(CMakePackage):
 
     # variants
     variant("c", default=True, description="Enables c bindings")
-    variant("fortran", default=True, description="Enables fortran bindings")
-    variant("python", default=True, description="Enables python bindings")
+    # the fortran bindings are disabled before 1.1.0, and 1.0.0 has no python bindings
+    variant(
+        "fortran",
+        default=True,
+        when="@1.1:,rliv-1.1:rliv-3.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables fortran bindings",
+    )
+    variant(
+        "python",
+        default=True,
+        when="@1.0.1:,rliv-1.0:rliv-3.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables python bindings",
+    )
     variant("static", default=False, description="Enables static libraries")
 
     with when("@3.1:,rliv-3.1:rliv-3.2,snapshot-for-mfemmgis-1.0.4"):
@@ -130,7 +141,7 @@ class Mgis(CMakePackage):
     # dependencies
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="+fortran")
 
     # 3.10 and 3.20 are declared by MGIS, the others are what it really needs
     with default_args(type="build"):
@@ -209,6 +220,7 @@ class Mgis(CMakePackage):
 
     extends("python", when="+python")
 
+    conflicts("+fortran", when="~c", msg="the fortran bindings require the c bindings")
     # C++20 headers
     conflicts(
         "%gcc@:9",
