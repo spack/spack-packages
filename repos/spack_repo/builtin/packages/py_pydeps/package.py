@@ -13,9 +13,13 @@ class PyPydeps(PythonPackage):
 
     pypi = "pydeps/pydeps-1.7.1.tar.gz"
 
+    version("3.0.9", sha256="5b54d3854a3b40eaf19ad1dbcc273260e57e362a4396ad0a3ed6ea87a4e48649")
     version("1.9.0", sha256="ba9b8c7d72cb4dfd3f4dd6b8a250c240d15824850a415fd428f2660ed371361f")
     version("1.7.1", sha256="7eeb8d0ec2713befe81dd0d15eac540e843b1daae13613df1c572528552d6340")
 
+    depends_on("python@3.10:", type=("build", "run"), when="@3.0.9:")
+    # opens files with mode "U"
+    depends_on("python@:3.10", type=("build", "run"), when="@:1.9")
     depends_on("py-setuptools", type=("build", "run"))
     depends_on("py-stdlib-list", type=("build", "run"))
     depends_on("py-pyyaml", type=("build", "run"))
