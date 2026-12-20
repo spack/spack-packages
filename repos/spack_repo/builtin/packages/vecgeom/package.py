@@ -113,15 +113,7 @@ class Vecgeom(CMakePackage, CudaPackage):
         description="Tuple state size",
     )
 
-    depends_on("c", type="build")
-    depends_on("cxx", type="build")
-    depends_on("googletest", type="test", when="@2.1:")
-
-    depends_on("veccore@0.8.1:", when="@:2.2")
-
-    conflicts("+cuda", when="@:1.1.5")
-
-    # HIP support was added in 2.3 (upstream commit 1fb5bd65). The variants are
+    # HIP support was added in v2.3.0. The variants are
     # declared here rather than by inheriting ROCmPackage, which defines them
     # unconditionally.
     variant("rocm", default=False, description="Enable ROCm support", when="@2.3:")
@@ -132,14 +124,23 @@ class Vecgeom(CMakePackage, CudaPackage):
         sticky=True,
         when="+rocm",
     )
-    conflicts("amdgpu_target=none", when="+rocm")
-    conflicts("+rocm", when="+cuda", msg="AMD and NVIDIA accelerators are incompatible")
+
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("googletest", type="test", when="@2.1:")
+
+    depends_on("veccore@0.8.1:", when="@:2.2")
+
     with when("+rocm"):
         # The device link is performed by the C++ compiler driver, which must be ROCm's clang++
         requires("%cxx=llvm-amdgpu", msg="vecgeom+rocm requires llvm-amdgpu as the C++ compiler")
         depends_on("hip +rocm @7.0:")
         # CudaRdcUtils needs CMake 3.24; ROCm 7.0 is the oldest tested release
         depends_on("cmake@3.24:", type="build")
+
+    conflicts("+cuda", when="@:1.1.5")
+    conflicts("amdgpu_target=none", when="+rocm")
+    conflicts("+rocm", when="+cuda", msg="AMD and NVIDIA accelerators are incompatible")
 
     # Fix empty -Xcompiler= with nvcc
     patch(
