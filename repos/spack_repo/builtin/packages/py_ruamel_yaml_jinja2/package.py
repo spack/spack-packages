@@ -17,6 +17,7 @@ class PyRuamelYamlJinja2(PythonPackage):
 
     version("0.2.7", sha256="8449be29d9a157fa92d1648adc161d718e469f0d38a6b21e0eabb76fd5b3e663")
 
+    depends_on("python@:3.13", type=("build", "run"), when="@:0.2.7")
     depends_on("py-setuptools", type="build")
 
     # __init__.py
