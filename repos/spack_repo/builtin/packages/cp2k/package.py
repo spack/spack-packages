@@ -495,6 +495,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("sirius@7.6:+pugixml", when="@2024.2:")
         depends_on("sirius@:7.6", when="@:2025.1")
         depends_on("sirius@7.7:+pugixml", when="@2025.2:")
+        depends_on("sirius@7.12:+pugixml", when="@2027:")
         depends_on("sirius+vdwxc", when="+vdwxc")
         depends_on("sirius+nlcglib", when="@2025.2:+nlcg")
         depends_on("sirius+vcsqnm", when="@2025.2:+vcsqnm")

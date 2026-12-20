@@ -17,9 +17,16 @@ class PerlDbi(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("1.645", sha256="e38b7a5efee129decda12383cf894963da971ffac303f54cc1b93e40e3cf9921")
-    version("1.643", sha256="8a2b993db560a2c373c174ee976a51027dd780ec766ae17620c20393d2e836fa")
-    version("1.636", sha256="8f7ddce97c04b4b7a000e65e5d05f679c964d62c8b02c94c1a7d815bb2dd676c")
+    version("1.656", sha256="ab5f2b9aef00951ed4598723d6131a00b03e68193478dd5e5f211015520a6ef0")
+    # CVE-2026-10879, CVE-2026-108518, and CVE-2026-111879.
+    with default_args(deprecated=True):
+        version("1.645", sha256="e38b7a5efee129decda12383cf894963da971ffac303f54cc1b93e40e3cf9921")
+        version("1.643", sha256="8a2b993db560a2c373c174ee976a51027dd780ec766ae17620c20393d2e836fa")
+        version("1.636", sha256="8f7ddce97c04b4b7a000e65e5d05f679c964d62c8b02c94c1a7d815bb2dd676c")
+
+    depends_on("c", type="build")
+    # Perl 5.16 is the first stable core with Module::Load 0.22.
+    depends_on("perl@5.16:", when="@1.650:", type=("build", "link", "run", "test"))
 
     def url_for_version(self, version):
         if version <= Version("1.643"):

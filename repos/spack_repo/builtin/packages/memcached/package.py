@@ -19,7 +19,13 @@ class Memcached(AutotoolsPackage):
 
     license("BSD-3-Clause")
 
-    version("1.6.41", sha256="e097073c156eeff9e12655b054f446d57374cfba5c132dcdbe7fac64e728286a")
+    version("1.6.47", sha256="1a8ecf423b528147f8fb7a1ef36228e09e705ca58f8f8aa2efc09e7d43b5b13e")
+    # CVE-2026-151645, CVE-2026-90698
+    version(
+        "1.6.41",
+        sha256="e097073c156eeff9e12655b054f446d57374cfba5c132dcdbe7fac64e728286a",
+        deprecated=True,
+    )
 
     # CVE-2023-46853
     with default_args(deprecated=True):
@@ -56,7 +62,8 @@ class Memcached(AutotoolsPackage):
         depends_on("libtool", type="build")
         depends_on("m4", type="build")
 
-    depends_on("libevent", type="build")
+    depends_on("libevent")
+    depends_on("pkgconfig", type="build", when="@1.6.46:")
 
     def url_for_version(self, version):
         if version < Version("1.6"):

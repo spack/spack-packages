@@ -571,8 +571,8 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
             "amgx~mpi cuda_arch={0}".format(sm_), when="+amgx~mpi cuda_arch={0}".format(sm_)
         )
 
-    depends_on("cudss@0.6:0.7.1+mpi", when="+cudss+mpi")
-    depends_on("cudss@0.5:0.7.1~mpi", when="+cudss~mpi")
+    depends_on("cudss@0.6:0.8+mpi", when="+cudss+mpi")
+    depends_on("cudss@0.5:0.8~mpi", when="+cudss~mpi")
 
     depends_on("enzyme@0.0.176:", when="+enzyme")
     requires("%cxx=llvm", when="+enzyme~rocm")
@@ -629,6 +629,13 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
     # patch is applied on top of it to fix that.
     # PR: https://github.com/mfem/mfem/pull/5224
     patch("mfem-4.9.patch", when="@4.9.0")
+    # The parallel CuDSSSolver of 4.10.0 does not set the device communicator that cuDSS 0.8
+    # needs in the MGMN mode, so cuDSS crashes or hangs: mfem/mfem#5758
+    patch(
+        "https://github.com/mfem/mfem/commit/6e14f8141825ad1e26c1b65c0655d73552b49c0c.patch?full_index=1",
+        sha256="40dc11b96e7c396a1eda82830ee44a0a74b3966418249b4345bd312c389d0af6",
+        when="@4.10.0+cudss+mpi ^cudss@0.8:",
+    )
 
     @property
     def suitesparse_components(self):
@@ -755,13 +762,14 @@ class Mfem(Package, CMakePackage, CudaPackage, ROCmPackage):
                 mpi_lib_name = "libmpi_ibm_mpifh"
             if mpi_lib_name:
                 ef_libs += find_libraries(mpi_lib_name, root=mpi.prefix, recursive=True)
-        if os.path.basename(env["FC"]) == "gfortran":
-            gfortran = Executable(env["FC"])
-            libext = "dylib" if sys.platform == "darwin" else "so"
-            libfile = os.path.abspath(
-                gfortran("-print-file-name=libgfortran.%s" % libext, output=str).strip()
-            )
-            ef_libs += LibraryList(libfile)
+        # Runtime libraries that the Fortran compiler links by default
+        fortran_rt_libs = {"gfortran": ["gfortran"], "ifx": ["ifport", "ifcoremt"]}
+        fortran = Executable(env["FC"])
+        libext = "dylib" if sys.platform == "darwin" else "so"
+        for name in fortran_rt_libs.get(os.path.basename(env["FC"]), []):
+            libfile = fortran(f"-print-file-name=lib{name}.{libext}", output=str).strip()
+            if os.path.isfile(libfile):
+                ef_libs += LibraryList(os.path.abspath(libfile))
         return ef_libs
 
     examples_src_dir = "examples"

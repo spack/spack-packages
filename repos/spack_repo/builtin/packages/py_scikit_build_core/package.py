@@ -20,6 +20,7 @@ class PyScikitBuildCore(PythonPackage):
 
     license("Apache-2.0")
 
+    version("1.2.0", sha256="03ee1bc2e82c238fa175a805444f9d1587e0e36fd55243b14486c970d8601826")
     version("1.1.2", sha256="7893709119c5ab1be75cd10442383132c9433b9f104dacef5185949efbea7974")
     version("1.0.3", sha256="a4d7a05978ee37975c37743510c8991e2debce7ef83afb0a07c0c576fd4f16e8")
     version(
@@ -54,6 +55,7 @@ class PyScikitBuildCore(PythonPackage):
     depends_on("fortran", type="build")  # generated
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.10:", when="@1.2:")
         depends_on("python@3.9:", when="@1.1:")
         depends_on("python@:3.14", when="@:0.12")
         depends_on("python@3.8:", when="@0.11:")

@@ -25,7 +25,10 @@ class PyImmutabledict(PythonPackage):
 
     license("MIT")
 
+    version("4.3.1", sha256="f844a669106cfdc73f47b1a9da003782fb17dc955a54c80972e0d93d1c63c514")
     version("2.2.1", sha256="1ddb0edf1bb6c70d0197eb90ce1fe2b2d58502334f5fdfde72d7c633d723ec3a")
 
     depends_on("python@3.6:3", type=("build", "run"))
+    depends_on("python@3.8:3", type=("build", "run"), when="@3:")
     depends_on("py-poetry-core@1:", type="build")
+    depends_on("py-poetry-core@2:", type="build", when="@4.2.2:")

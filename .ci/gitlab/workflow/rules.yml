@@ -1,3 +1,15 @@
+variables:
+  SPACK_DISABLE_LOCAL_CONFIG: "1"
+  SPACK_USER_CACHE_PATH: "${CI_PROJECT_DIR}/tmp/_user_cache/"
+  SPACK_CI_CONFIG_ROOT: "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/configs"
+  SPACK_CI_SCRIPTS_ROOT: "${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts"
+  # PR_MIRROR_FETCH_DOMAIN: "https://binaries-prs.spack.io"
+  PR_MIRROR_FETCH_DOMAIN: "s3://spack-binaries-prs"
+  PR_MIRROR_PUSH_DOMAIN: "s3://spack-binaries-prs"
+  # PROTECTED_MIRROR_FETCH_DOMAIN: "https://binaries.spack.io"
+  PROTECTED_MIRROR_FETCH_DOMAIN: "s3://spack-binaries"
+  PROTECTED_MIRROR_PUSH_DOMAIN: "s3://spack-binaries"
+
 .common_pr_vars: &common_pr_vars
     SPACK_PIPELINE_TYPE: "spack_pull_request"
     SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH: "1"
@@ -26,8 +38,6 @@
 #         Configure untouched pruning (enabled for PRs)
 #     SPACK_PRUNE_UNTOUCHED_DEPENDENT_DEPTH:
 #         Set the number of levels of dependents to traverse from touched to keep
-#     SPACK_REQUIRE_SIGNING:
-#         Configure `spack ci rebuild` to fail without a signing key.
 #     SPACK_WORKFLOW_NAME:
 #         Workflow name to display in Gitlab
 #     PR_TARGET_REF_NAME:
@@ -56,7 +66,6 @@ workflow:
       variables:
         SPACK_PIPELINE_TYPE: "spack_protected_branch"
         SPACK_PRUNE_UNTOUCHED: "False"
-        SPACK_REQUIRE_SIGNING: "True"
         OIDC_TOKEN_AUDIENCE: "protected_binary_mirror"
         SPACK_WORKFLOW_NAME: "Protected ${CI_COMMIT_REF_NAME} Pipeline"
         PIPELINE_MIRROR_TEMPLATE: "single-src-protected-mirrors.yaml.in"
@@ -82,7 +91,6 @@ workflow:
         <<: *common_pr_vars
         SPACK_WORKFLOW_NAME: "Core PR Pipeline [[ ${CI_COMMIT_REF_NAME} ]]"
         SPACK_PRUNE_UNTOUCHED: "False"
-
 
 # Detect if there is a change that might require running a rebuild.
 # If none of these paths are changed, then  skip the stack/CI entirely.

@@ -15,6 +15,10 @@ class PyFixtures(PythonPackage):
 
     license("Apache-2.0")
 
+    version("4.3.2", sha256="b7db64014732513f23d12b0c49ae527ba0c0c1f2667ec97d9136d67157ebce5d")
     version("3.0.0", sha256="fcf0d60234f1544da717a9738325812de1f42c2fa085e2d9252d8fff5712b2ef")
 
-    depends_on("py-setuptools", type="build")
+    depends_on("python@3.10:", when="@4.2.7:", type=("build", "run"))
+    depends_on("py-hatchling", when="@4.2.3:", type="build")
+    depends_on("py-hatch-vcs", when="@4.2.3:", type="build")
+    depends_on("py-setuptools", when="@:4.2.2", type="build")

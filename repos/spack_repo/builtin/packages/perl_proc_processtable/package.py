@@ -17,6 +17,7 @@ class PerlProcProcesstable(PerlPackage):
 
     license("Artistic-2.0")
 
+    version("0.637", sha256="d7e688b5f0bd5d38e5bb306f16f904aac93112df8eda098fefef1c810bba6f85")
     version("0.636", sha256="944224ffb00fc1ef35069633770a0afda8623b5c7532d1e4ab48a9df394890fd")
 
     depends_on("c", type="build")  # generated
