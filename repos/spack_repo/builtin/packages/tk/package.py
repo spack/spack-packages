@@ -160,10 +160,12 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
 
     @property
     def _tk_name(self):
+        # On Windows, Tk 8.6 builds name their binaries with a 't' (threaded)
+        # suffix, and 8.7 and later drop it. A static build would need "s[t]".
         ver_suffix = self.version.up_to(2)
         win_suffix = ""
         if sys.platform == "win32":
-            if self.spec.satisfies("@:8.7"):
+            if self.spec.satisfies("@:8.6"):
                 win_suffix = "t"
             ver_suffix = ver_suffix.joined
         return f"{ver_suffix}{win_suffix}"
@@ -235,20 +237,9 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
 class AnyBuilder(BaseBuilder):
     @run_after("install")
     def symlink_wish(self):
-        # There's some logic regarding this suffix in the build system
-        # but the way Spack builds tk, the Windows suffix is always 't'
-        # unless the version is >= 8.7, in which case there is no suffix
-        # if the build is ever switched to static, this will need to change
-        # to be "s[t]"
-        win_suffix = ""
-        ver_suffix = self.pkg.version.up_to(2)
-        if sys.platform == "win32":
-            win_suffix = "t" if self.spec.satisfies("@:8.7") else ""
-            win_suffix += ".exe"
-            ver_suffix = ver_suffix.joined
-
+        exe = ".exe" if sys.platform == "win32" else ""
         with working_dir(self.prefix.bin):
-            symlink(f"wish{ver_suffix}{win_suffix}", "wish")
+            symlink(f"wish{self.pkg._tk_name}{exe}", "wish")
 
 
 class AutotoolsBuilder(AnyBuilder, autotools.AutotoolsBuilder):
