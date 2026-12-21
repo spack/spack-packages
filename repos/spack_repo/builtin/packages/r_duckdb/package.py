@@ -50,3 +50,15 @@ class RDuckdb(RPackage):
         if self.spec.satisfies("engine=shared"):
             env.set("DUCKDB_R_USE_SYSTEM_LIB", "1")
             env.set("DUCKDB_R_LIB_DIR", self.spec["duckdb"].prefix.lib)
+
+    def patch(self):
+        # configure looks for the commit only at the start of a line of
+        # "strings libduckdb". A compiler can put other printable bytes before it
+        # (seen with GCC 12.2.0), so search for the commit anywhere in the line.
+        if self.spec.satisfies("@2.0.0 engine=shared"):
+            filter_file(
+                'grep -qE "^${vendored_prefix}"',
+                'grep -qF "${vendored_prefix}"',
+                "configure",
+                string=True,
+            )
