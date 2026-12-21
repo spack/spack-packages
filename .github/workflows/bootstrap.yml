@@ -78,8 +78,7 @@ jobs:
         run: |
           source spack-core/share/spack/setup-env.sh
           spack repo list
-          spack bootstrap disable github-actions-v2
-          spack bootstrap disable github-actions-v0.6
+          spack bootstrap disable github-actions-v3
           spack external find cmake bison
           spack repo list
           spack -d solve zlib
@@ -108,8 +107,7 @@ jobs:
         run: |
           source spack-core/share/spack/setup-env.sh
           spack repo list
-          spack bootstrap disable github-actions-v2
-          spack bootstrap disable github-actions-v0.6
+          spack bootstrap disable github-actions-v3
           export PATH="$(brew --prefix bison)/bin:$(brew --prefix cmake)/bin:$PATH"
           spack -d solve zlib
           tree $(spack bootstrap root)
@@ -142,8 +140,7 @@ jobs:
           source spack-core/share/spack/setup-env.sh
           spack repo list
           spack solve zlib
-          spack bootstrap disable github-actions-v2
-          spack bootstrap disable github-actions-v0.6
+          spack bootstrap disable github-actions-v3
           spack -d gpg list
           tree $(spack bootstrap root)
 
@@ -168,8 +165,7 @@ jobs:
       - name: Bootstrap clingo
         run: |
           ./spack-core/share/spack/setup-env.ps1
-          spack bootstrap disable github-actions-v2
-          spack bootstrap disable github-actions-v0.6
+          spack bootstrap disable github-actions-v3
           spack external find --not-buildable cmake bison
           spack -d solve zlib
           ./spack-core/share/spack/qa/validate_last_exit.ps1
