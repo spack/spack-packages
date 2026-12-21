@@ -80,12 +80,10 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
 
     depends_on("tcl@8.6:8.6", type=("build", "link", "run"), when="@8.6:8.6")
     depends_on("tcl@9.0:", type=("build", "link", "run"), when="@9.0:")
-    depends_on("libx11", when="platform=linux")
-    depends_on("libx11", when="platform=darwin")
-    depends_on("libxft", when="+xft platform=linux")
-    depends_on("libxft", when="+xft platform=darwin")
-    depends_on("libxscrnsaver", when="+xss platform=linux")
-    depends_on("libxscrnsaver", when="+xss platform=darwin")
+    with when("build_system=autotools"):
+        depends_on("libx11")
+        depends_on("libxft", when="+xft")
+        depends_on("libxscrnsaver", when="+xss")
 
     build_system("autotools", "nmake", default="autotools")
 
