@@ -65,5 +65,5 @@ class Raberu(CMakePackage):
         if self.spec.satisfies("@:1"):
             return
         with working_dir(self.build_directory):
-            cmake("--build", ".", "--target", "raberu-test", "--parallel", str(make_jobs))
-            ctest("--output-on-failure", "--parallel", str(make_jobs))
+            cmake("--build", ".", "--target", "raberu-test")
+            ctest("--output-on-failure")
