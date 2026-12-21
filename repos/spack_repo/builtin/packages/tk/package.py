@@ -121,6 +121,10 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
 
     with when("platform=windows"):
         for _tk_ver, (_tcl_sha, _winport_sha256, _rules_sha256) in _TCL_WIN_FILES.items():
+            # The fetched files must match the Tcl we build against: e.g. the
+            # rules.vc of Tcl 8.6.11 and older cannot parse the version out of
+            # the tcl.h of Tcl 8.6.12 and newer.
+            depends_on(f"tcl@{_tk_ver}", type=("build", "link", "run"), when=f"@{_tk_ver}")
             resource(
                 name="tclwinport-h",
                 url=f"https://raw.githubusercontent.com/tcltk/tcl/{_tcl_sha}/win/tclWinPort.h",
