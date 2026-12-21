@@ -320,14 +320,7 @@ class NMakeBuilder(AnyBuilder, nmake.NMakeBuilder):
         # replace rules-ext.vc with a minimal version that always uses it,
         # instead of searching for and requiring Tcl's copy.
         with open(join_path(win_dir, "rules-ext.vc"), "w") as f:
-            f.write(
-                "!ifndef _RULES_EXT_VC\n"
-                '!if [$(CC) -nologo -DNDEBUG "nmakehlp.c" -link -subsystem:console > nul]\n'
-                "!endif\n"
-                "NMAKEHLPC = nmakehlp.c\n"
-                '!include "rules.vc"\n'
-                "!endif\n"
-            )
+            f.write('!ifndef _RULES_EXT_VC\nNMAKEHLPC = nmakehlp.c\n!include "rules.vc"\n!endif\n')
 
         # The vendored rules.vc hard-requires Tcl's *source* tree when
         # building Tk (DOING_TK), even though the exact same file already
