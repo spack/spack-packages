@@ -152,19 +152,25 @@ class Charmpp(Package):
         "use AOCC 5.0+ or charmpp@8: ~fortran",
     )
 
+    depends_on("gmake", type="build")
+
     # Versions 7.0.0+ use CMake by default when it's available. It's more
     # robust.
     depends_on("cmake@3.4:", when="@7:", type="build")
     depends_on("findutils", when="@7:", type="build")
 
-    depends_on("mpi", when="backend=mpi")
+    # Git versions of Charm++ require automake and autoconf
+    depends_on("automake", when="@develop", type="build")
+    depends_on("autoconf", when="@develop", type="build")
 
     depends_on("zlib-api")
     depends_on("papi", when="+papi")
     depends_on("cuda", when="+cuda")
 
+    depends_on("mpi", when="backend=mpi")
     depends_on("ucx", when="backend=ucx")
     depends_on("libfabric", when="backend=ofi")
+
     depends_on("slurm@17-11-9-2:", when="pmi=slurmpmi2")
 
     # FIXME : As of now spack's OpenMPI recipe does not have a PMIx variant
@@ -175,11 +181,6 @@ class Charmpp(Package):
     depends_on("mpi", when="pmi=simplepmi")
     depends_on("mpi", when="pmi=slurmpmi2")
     depends_on("cray-mpich", when="pmi=cray-pmi")
-
-    # Git versions of Charm++ require automake and autoconf
-    depends_on("automake", when="@develop")
-    depends_on("autoconf", when="@develop")
-    depends_on("gmake", type="build")
 
     conflicts("~tracing", "+papi")
 
