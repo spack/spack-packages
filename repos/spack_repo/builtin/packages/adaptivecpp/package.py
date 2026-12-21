@@ -16,7 +16,7 @@ class Adaptivecpp(CMakePackage, ROCmPackage):
     and GPUs from all vendors. It was previously known as hipSYCL and Open SYCL."""
 
     homepage = "https://adaptivecpp.github.io/"
-    url = "https://github.com/AdaptiveCpp/AdaptiveCpp/archive/refs/tags/v24.10.0.tar.gz"
+    url = "https://github.com/AdaptiveCpp/AdaptiveCpp/archive/refs/tags/v25.10.0.tar.gz"
     git = "https://github.com/AdaptiveCpp/AdaptiveCpp.git"
 
     provides("sycl")
@@ -24,6 +24,8 @@ class Adaptivecpp(CMakePackage, ROCmPackage):
     license("BSD-2-Clause")
 
     version("stable", branch="stable", submodules=True)
+    version("25.10.0", commit="9f842c701a599107cc6d117d3539f971036363a1", submodules=True)
+    version("25.02.0", commit="883b0e11b11fc59f37fa69e40c18446fcad03c50", submodules=True)
     version("24.10.0", commit="7677cf6eefd8ab46d66168cd07ab042109448124", submodules=True)
     version("24.06.0", commit="fc51dae9006d6858fc9c33148cc5f935bb56b075", submodules=True)
     version("24.02.0", commit="974adc33ea5a35dd8b5be68c7a744b37482b8b64", submodules=True)
@@ -43,23 +45,28 @@ class Adaptivecpp(CMakePackage, ROCmPackage):
     depends_on("cxx", type="build")
 
     depends_on("cmake@3.5:", type="build")
+    depends_on("cmake@3.10:", type="build", when="@24.10:")
     depends_on("boost +filesystem", when="@:0.8")
     depends_on("boost@1.67.0:1.69.0 +filesystem +fiber +context cxxstd=17", when="@0.9.1:0.9.4")
-    depends_on("boost@1.67.0: +filesystem +fiber +context cxxstd=17", when="@23.10.0:")
+    depends_on("boost@1.67.0: +filesystem +fiber +context cxxstd=17", when="@23.10.0:25.02")
     depends_on("python@3:")
     depends_on("llvm@8: +clang", when="~cuda")
     depends_on("llvm@9: +clang", when="+cuda")
 
     # hipSYCL 0.8.0 supported only LLVM 8-10:
     # (https://github.com/AdaptiveCpp/AdaptiveCpp/blob/v0.8.0/CMakeLists.txt#L29-L37)
-    # recent versions support only up to llvm18
+    # 24.10 and older support only up to llvm18
     # https://github.com/spack/spack/issues/46681
     # https://github.com/spack/spack/issues/49506
 
     # The following list was made based on the version tested in adaptivecpp github
-    depends_on("llvm@14:18", when="@develop")
-    depends_on("llvm@14:18", when="@stable")
+    # develop also supports llvm 21 and 22, but Spack would then choose it over the latest
+    # release in the packages that depend on sycl, to get a newer llvm
+    depends_on("llvm@15:20", when="@develop")
+    depends_on("llvm@15:20", when="@stable")
 
+    depends_on("llvm@15:20", when="@25.10.0")
+    depends_on("llvm@15:20", when="@25.02.0")
     depends_on("llvm@14:18", when="@24.10.0")
     depends_on("llvm@14:18", when="@24.06.0")
     depends_on("llvm@13:17", when="@24.02.0")
