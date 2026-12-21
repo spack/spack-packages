@@ -196,7 +196,7 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
 
     dbcsr_amdgpu_targets = (
         "gfx906",
-        "gfx910",
+        "gfx908",
         "gfx90a",
         "gfx90a:xnack-",
         "gfx90a:xnack+",
