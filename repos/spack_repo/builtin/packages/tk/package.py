@@ -222,6 +222,14 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
         # python will not be able to find Tk unless TK_LIBRARY is set.
         env.set("TK_LIBRARY", self._find_script_dir())
 
+
+class AnyBuilder(BaseBuilder):
+    @run_after("install")
+    def symlink_wish(self):
+        exe = ".exe" if sys.platform == "win32" else ""
+        with working_dir(self.prefix.bin):
+            symlink(f"wish{self.pkg._tk_name}{exe}", "wish")
+
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
@@ -231,15 +239,7 @@ class Tk(AutotoolsPackage, NMakePackage, SourceforgePackage):
 
         * https://www.tcl-lang.org/man/tcl/TkCmd/tkvars.htm
         """
-        env.set("TK_LIBRARY", self._find_script_dir())
-
-
-class AnyBuilder(BaseBuilder):
-    @run_after("install")
-    def symlink_wish(self):
-        exe = ".exe" if sys.platform == "win32" else ""
-        with working_dir(self.prefix.bin):
-            symlink(f"wish{self.pkg._tk_name}{exe}", "wish")
+        env.set("TK_LIBRARY", self.pkg._find_script_dir())
 
 
 class AutotoolsBuilder(AnyBuilder, autotools.AutotoolsBuilder):
