@@ -271,7 +271,7 @@ class PyMatplotlib(PythonPackage):
     depends_on("py-pybind11@2.6:", when="@3.7:", type=("build", "link"))
     depends_on("py-setuptools-scm@7:", when="@3.6:", type="build")
     depends_on("py-setuptools-scm@4:6", when="@3.5", type="build")
-    conflicts("py-meson-python@0.17")
+    conflicts("%py-meson-python@0.17")
 
     # Historical dependencies
     depends_on("py-certifi@2020.6.20:", when="@3.3.1:3.8", type="build")
