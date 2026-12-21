@@ -2,11 +2,15 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import sys
+
 from spack_repo.builtin.build_systems import autotools, cmake
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 
 from spack.package import *
+
+IS_WINDOWS = sys.platform == "win32"
 
 
 class Libarchive(AutotoolsPackage, CMakePackage):
@@ -48,18 +52,25 @@ class Libarchive(AutotoolsPackage, CMakePackage):
         multi=True,
         description="Supported compression",
     )
+
+    # default to win32 libraries on Windows to reduce dag size where possible
+    # retain default for other platforms
+    xar_default = "win32xmllite" if IS_WINDOWS else "libxml2"
     variant(
         "xar",
-        default="libxml2",
-        values=("libxml2", "expat", "win32xmllite"),
+        default=xar_default,
+        values=("libxml2", "expat", conditional("win32xmllite", when="@3.8: platform=windows")),
         description="What library to use for xar support",
     )
+
+    crypto_default = "cng" if IS_WINDOWS else "openssl"
     variant(
         "crypto",
-        default="openssl",
-        values=("mbedtls", "nettle", "openssl", "cng"),
+        default=crypto_default,
+        values=("mbedtls", "nettle", "openssl", conditional("cng", when="platform=windows")),
         description="What crypto library to use for mtree and xar hashes",
     )
+
     variant(
         "programs",
         values=any_combination_of("bsdtar", "bsdcpio", "bsdcat"),
@@ -89,9 +100,13 @@ class Libarchive(AutotoolsPackage, CMakePackage):
 
     depends_on("iconv", when="+iconv")
 
-    # CNG crypto and Win32 XmlLite are Windows-native APIs; no external dependency
-    requires("platform=windows", when="crypto=cng")
-    requires("platform=windows", when="xar=win32xmllite")
+    # With both, upstream's CMake installs archive.lib as the DLL's import library and
+    # the static library as archive_static.lib, a name consumers do not look for.
+    conflicts(
+        "libs=shared,static",
+        when="platform=windows",
+        msg="On Windows, build libarchive with either libs=shared or libs=static",
+    )
 
     # NOTE: `make check` is known to fail with the Intel compilers
     # The build test suite cannot be built with Intel
@@ -140,12 +155,40 @@ class AutotoolsBuilder(autotools.AutotoolsBuilder):
 
 
 class CMakeBuilder(cmake.CMakeBuilder):
+    @run_before("cmake")
+    def drop_static_library(self):
+        """Upstream always builds and installs the archive_static target, and only
+        BUILD_SHARED_LIBS adds the shared one. For libs=shared, take archive_static
+        out of the default build and install; it is still built if the programs or
+        tests link it, which cmake_args avoids."""
+        if self.spec.satisfies("libs=static"):
+            return
+        cmakelists = join_path(self.pkg.stage.source_path, "libarchive", "CMakeLists.txt")
+        filter_file(
+            r"^ADD_LIBRARY\(archive_static STATIC ",
+            "ADD_LIBRARY(archive_static STATIC EXCLUDE_FROM_ALL ",
+            cmakelists,
+        )
+        filter_file(
+            r"^(\s*)INSTALL\(TARGETS archive_static\s*$",
+            r"\1INSTALL(TARGETS archive_static EXCLUDE_FROM_ALL",
+            cmakelists,
+        )
+
     def cmake_args(self):
         spec = self.spec
+        shared = spec.satisfies("libs=shared")
 
         args = [
             self.define("ENABLE_LIBB2", False),  # TODO: libb2 not yet in Spack
-            self.define("BUILD_SHARED_LIBS", spec.satisfies("libs=shared")),
+            self.define("BUILD_SHARED_LIBS", shared),
+            # Link the programs against the library being installed
+            self.define("ENABLE_TAR_SHARED", shared),
+            self.define("ENABLE_CPIO_SHARED", shared),
+            self.define("ENABLE_CAT_SHARED", shared),
+            self.define("ENABLE_UNZIP_SHARED", shared),
+            # The test suite links archive_static
+            self.define("ENABLE_TEST", self.pkg.run_tests),
             self.define_from_variant("ENABLE_ICONV", "iconv"),
             # Compression
             self.define("ENABLE_BZip2", spec.satisfies("compression=bz2lib")),
@@ -168,9 +211,10 @@ class CMakeBuilder(cmake.CMakeBuilder):
         ]
 
         if spec.satisfies("platform=windows"):
-            args += [
-                self.define("ENABLE_CNG", spec.satisfies("crypto=cng")),
-                self.define("ENABLE_WIN32_XMLLITE", spec.satisfies("xar=win32xmllite")),
-            ]
+            args.append(self.define("ENABLE_CNG", spec.satisfies("crypto=cng")))
+            if spec.satisfies("@3.8:"):
+                args.append(
+                    self.define("ENABLE_WIN32_XMLLITE", spec.satisfies("xar=win32xmllite"))
+                )
 
         return args
