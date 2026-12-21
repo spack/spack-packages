@@ -23,6 +23,8 @@ class Nvdimmsim(MakefilePackage):
 
     depends_on("cxx", type="build")  # generated
 
+    patch("cstdint.patch")
+
     def build(self, spec, prefix):
         with working_dir("src"):
             if spec.satisfies("platform=darwin"):
