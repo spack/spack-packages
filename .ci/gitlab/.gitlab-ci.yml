@@ -214,7 +214,7 @@ sign-pkgs:
       when: always
     - when: never
   image:
-    name: ghcr.io/spack/notary@sha256:600180c9d2edf53d77f5cadaa1395c7ebe924228d947e579594995cf5cc52155
+    name: ghcr.io/spack/notary@sha256:d0dafcd3aa219604ac14c1766c406eca6b913273847b5773c38f5f53a6db214b
     entrypoint: [""]
   tags: ["spack", "aws", "notary", "protected"]
   # Sign all mirrors pushed to on protected branches.
