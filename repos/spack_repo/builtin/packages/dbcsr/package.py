@@ -25,6 +25,10 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop")
     version(
+        "2.11.1",
+        sha256="ad936ea6cb2276fbe97463d40b2424f4b0dddd1494f0c85c90657e867db50a65",
+    )
+    version(
         "2.10.0",
         sha256="3d897220fbb4498215331efad6905eb7744881b4cf04eb5c5fb4db7c48a56ef9",
     )
@@ -146,6 +150,7 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("python@3.6:", type="build", when="+cuda")
 
     depends_on("hipblas", when="+rocm")
+    depends_on("hip@6.3:", when="@2.11: +rocm")
     depends_on("libxs@1:+fortran", when="@2.10: smm=libxs")
     depends_on(
         "libxsmm@2: build_system=cmake",
@@ -163,6 +168,8 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
         # hard dependency of libxstream in that configuration. This is reflected in
         # libxstream package.py.
         depends_on("libxstream@1:", when="@2.10:")
+        # DBCSR 2.11 uses the LIBSMM sources of LIBXSTREAM 2 (libxstream_add_smm)
+        depends_on("libxstream@2:", when="@2.11:")
         requires("smm=libxs", when="@2.10:")
         requires("smm=libxsmm", when="@:2.9.1")
 
@@ -173,7 +180,7 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
     # for optimal kernels. Note that we don't override the parent class arch
     # properties, since the parent class defines constraints for different archs
     # Instead just mark all unsupported cuda archs as conflicting.
-    dbcsr_cuda_archs = ("35", "37", "60", "70", "80", "90")
+    dbcsr_cuda_archs = ("35", "37", "60", "70", "80", "90", "100")
     cuda_msg = f"dbcsr only supports cuda_arch {dbcsr_cuda_archs}"
 
     for arch in CudaPackage.cuda_arch_values:
@@ -181,6 +188,11 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
             conflicts("+cuda", when=f"cuda_arch={arch}", msg=cuda_msg)
 
     conflicts("+cuda", when="cuda_arch=none", msg=cuda_msg)
+    conflicts(
+        "cuda_arch=100",
+        when="@:2.10 +cuda",
+        msg="B200 (cuda_arch=100) requires DBCSR 2.11 or later",
+    )
 
     dbcsr_amdgpu_targets = (
         "gfx906",
@@ -283,6 +295,7 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
                 "70": "V100",
                 "80": "A100",
                 "90": "H100",
+                "100": "B200",
             }
 
             gpuver = gpu_map[cuda_arch]
