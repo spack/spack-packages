@@ -78,26 +78,98 @@ class Apptainer(SingularityBase):
         sha256="36d67d57ef959397fa4f59169cf7deb92220537160e761e0c1cff84624ad81e3",
         deprecated=True,
     )
-    version("1.4.4", sha256="eb806e22dabfb6549c398b55e50c747e4c51b57f8879da9e29813de40af54b48")
-    version("1.4.3", sha256="dfb85b8ad48bd366245c7f6a1d0b56d2ce480cfdf18d7a64397098184b4ade90")
-    version("1.4.2", sha256="6dda1dd2ca8e42ed7f498d2bc8574f01d7ad3db68494e453639d76aef4424d1d")
-    version("1.4.1", sha256="77f25c756397a0886baf462ffdde0e21fe528063505c67a51460c165094d166d")
-    version("1.4.0", sha256="204cded54046547cb3eb4c7874bdf45892fedc58b0d104195c59d2972cba51d3")
-    version("1.3.6", sha256="b5343369e7fdf67572f887d81f8d2b938f099fb39c876d96430d747935960d51")
-    version("1.3.5", sha256="fe1c977da952edf1056915b2df67ae2203ef06065d4e4901a237c902329306b2")
-    version("1.3.4", sha256="c6ccfdd7c967e5c36dde8711f369c4ac669a16632b79fa0dcaf7e772b7a47397")
-    version("1.3.3", sha256="94a274ab4898cdb131f4e3867c4e15f7e16bc2823303d2afcbafee0242f0838d")
-    version("1.3.2", sha256="483910727e1a15843b93d9f2db1fc87e27804de9c74da13cc32cd4bd0d35e079")
+    version(
+        "1.4.4",
+        sha256="eb806e22dabfb6549c398b55e50c747e4c51b57f8879da9e29813de40af54b48",
+        deprecated=True,
+    )
+    version(
+        "1.4.3",
+        sha256="dfb85b8ad48bd366245c7f6a1d0b56d2ce480cfdf18d7a64397098184b4ade90",
+        deprecated=True,
+    )
+    version(
+        "1.4.2",
+        sha256="6dda1dd2ca8e42ed7f498d2bc8574f01d7ad3db68494e453639d76aef4424d1d",
+        deprecated=True,
+    )
+    version(
+        "1.4.1",
+        sha256="77f25c756397a0886baf462ffdde0e21fe528063505c67a51460c165094d166d",
+        deprecated=True,
+    )
+    version(
+        "1.4.0",
+        sha256="204cded54046547cb3eb4c7874bdf45892fedc58b0d104195c59d2972cba51d3",
+        deprecated=True,
+    )
+    version(
+        "1.3.6",
+        sha256="b5343369e7fdf67572f887d81f8d2b938f099fb39c876d96430d747935960d51",
+        deprecated=True,
+    )
+    version(
+        "1.3.5",
+        sha256="fe1c977da952edf1056915b2df67ae2203ef06065d4e4901a237c902329306b2",
+        deprecated=True,
+    )
+    version(
+        "1.3.4",
+        sha256="c6ccfdd7c967e5c36dde8711f369c4ac669a16632b79fa0dcaf7e772b7a47397",
+        deprecated=True,
+    )
+    version(
+        "1.3.3",
+        sha256="94a274ab4898cdb131f4e3867c4e15f7e16bc2823303d2afcbafee0242f0838d",
+        deprecated=True,
+    )
+    version(
+        "1.3.2",
+        sha256="483910727e1a15843b93d9f2db1fc87e27804de9c74da13cc32cd4bd0d35e079",
+        deprecated=True,
+    )
     # version "1.3.1" has security vulnerability CVE-2024-3727
     # see also https://github.com/advisories/GHSA-6wvf-f2vw-3425
-    version("1.2.5", sha256="606b67ef97683e1420401718687d258b1034fdf2edae72eeacd0828dffbfc2c2")
-    version("1.1.9", sha256="c615777539154288542cf393d3fd44c04ccb3260bc6330dc324d4e4ebe902bfa")
-    version("1.1.7", sha256="e6d3956a26c3965703402e17f153ba07f59bf710068806462b314d2d04e825e7")
-    version("1.1.6", sha256="5f32d305279a51ce8bdbe69e733c4ac12b1efdcb77758fab8ec9463e96a8fd82")
-    version("1.1.5", sha256="3eadb26b6656a89a111abe29c7e50eab0023e9a8718f1e77e46ca871398bfa67")
-    version("1.1.4", sha256="b1ab9d5842002803e66da8f456ee00f352ea2bb43436d5b668f19ef7475ed4a5")
-    version("1.1.3", sha256="c7bf7f4d5955e1868739627928238d02f94ca9fd0caf110b0243d65548427899")
-    version("1.0.2", sha256="2d7a9d0a76d5574459d249c3415e21423980d9154ce85e8c34b0600782a7dfd3")
+    version(
+        "1.2.5",
+        sha256="606b67ef97683e1420401718687d258b1034fdf2edae72eeacd0828dffbfc2c2",
+        deprecated=True,
+    )
+    version(
+        "1.1.9",
+        sha256="c615777539154288542cf393d3fd44c04ccb3260bc6330dc324d4e4ebe902bfa",
+        deprecated=True,
+    )
+    version(
+        "1.1.7",
+        sha256="e6d3956a26c3965703402e17f153ba07f59bf710068806462b314d2d04e825e7",
+        deprecated=True,
+    )
+    version(
+        "1.1.6",
+        sha256="5f32d305279a51ce8bdbe69e733c4ac12b1efdcb77758fab8ec9463e96a8fd82",
+        deprecated=True,
+    )
+    version(
+        "1.1.5",
+        sha256="3eadb26b6656a89a111abe29c7e50eab0023e9a8718f1e77e46ca871398bfa67",
+        deprecated=True,
+    )
+    version(
+        "1.1.4",
+        sha256="b1ab9d5842002803e66da8f456ee00f352ea2bb43436d5b668f19ef7475ed4a5",
+        deprecated=True,
+    )
+    version(
+        "1.1.3",
+        sha256="c7bf7f4d5955e1868739627928238d02f94ca9fd0caf110b0243d65548427899",
+        deprecated=True,
+    )
+    version(
+        "1.0.2",
+        sha256="2d7a9d0a76d5574459d249c3415e21423980d9154ce85e8c34b0600782a7dfd3",
+        deprecated=True,
+    )
 
     variant("libsubid", default=True, when="@1.4:", description="Enable libsubid support")
 
@@ -110,6 +182,7 @@ class Apptainer(SingularityBase):
     depends_on("go@1.22.7:", when="@1.4:")
     depends_on("go@1.23.6:", when="@1.4.1:")
     depends_on("go@1.25.7:", when="@1.5:")
+    depends_on("go@1.26.10:", when="@1.6:")
     depends_on("gocryptfs@2.4:", type="run", when="@1.3:")
     depends_on("squashfuse", type="run")
     depends_on("squashfuse@0.5.1:", type="run", when="@1.3:")
