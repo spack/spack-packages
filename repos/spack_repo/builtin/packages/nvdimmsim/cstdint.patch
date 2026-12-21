@@ -1,0 +1,10 @@
+--- a/src/Util.h
++++ b/src/Util.h
+@@ -37,6 +37,7 @@
+ #include <string>
+ #include <iostream>
+ #include <sstream>
++#include <cstdint>
+ 
+ using namespace std;
+ 
