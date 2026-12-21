@@ -707,7 +707,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
 
         include_flags = spec["openblas"].headers.cpp_flags
         link_flags = spec["openblas"].libs.ld_flags
-        if self.pkg.compiler.name == "intel":
+        if spec.satisfies("%fortran=intel-oneapi-compilers-classic"):
             link_flags += " -lifcore"
         if self.spec.satisfies("threads=pthreads"):
             link_flags += " -lpthread"

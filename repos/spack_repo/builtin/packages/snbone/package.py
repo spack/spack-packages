@@ -33,7 +33,7 @@ class Snbone(MakefilePackage):
                         "COMPILER=gfortran",
                         "METISLIB={0}".format(spec["metis"].prefix + "/lib/libmetis.so"),
                     )
-                elif self.compiler.name == "intel":
+                elif spec.satisfies("%c=intel-oneapi-compilers-classic"):
                     make("COMPILER=intel", "LDFLAGS=-lm")
                 else:
                     # older gcc need link libs after objs, but
