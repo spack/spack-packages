@@ -16,7 +16,7 @@ class Ramulator(MakefilePackage):
     homepage = "https://github.com/CMU-SAFARI/ramulator"
     git = "https://github.com/CMU-SAFARI/ramulator"
 
-    maintainers("jjwilke")
+    maintainers("berquist")
 
     license("MIT")
 
