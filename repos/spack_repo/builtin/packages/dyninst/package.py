@@ -85,7 +85,6 @@ class Dyninst(CMakePackage):
 
     with when("@13.0.0:"):
         depends_on("cmake@3.14.0:", type="build")
-        conflicts("cmake@3.19.0")
 
     depends_on("cmake@3.4.0:", type="build", when="@10.1.0:")
 
