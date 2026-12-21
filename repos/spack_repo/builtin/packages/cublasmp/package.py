@@ -47,7 +47,9 @@ class Cublasmp(Package, CudaPackage):
     # NVIDIA supplies these archives only for Linux.
     skip_version_audit = ["platform=darwin", "platform=windows"]
 
-    license("UNKNOWN")
+    redistribute(source=False, binary=False)
+
+    license("NVIDIA Software License Agreement")
 
     for ver, packages in _versions.items():
         package = packages.get(f"{platform.system()}-{platform.machine()}")
@@ -56,9 +58,8 @@ class Cublasmp(Package, CudaPackage):
 
     conflicts("~cuda", msg="cuBLASMp requires CUDA")
 
-    depends_on("cuda@12:")
-    # The new redistributables use CUDA 12 and NCCL Symmetric Memory.
-    depends_on("cuda@12", when="@0.9.1:")
+    # All registered redistributables are built for CUDA 12.
+    depends_on("cuda@12")
     depends_on("nvshmem@3.1:", when="@:0.7")
     depends_on("nccl@2.18.5:")
     depends_on("nccl@2.29.2:", when="@0.9.1:")
