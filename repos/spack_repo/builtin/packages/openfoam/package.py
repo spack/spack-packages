@@ -417,6 +417,7 @@ class Openfoam(Package):
     # introduced by the restriction within scotch!
     depends_on("flex@:2.6.1,2.6.4:")
     depends_on("cmake", type="build")
+    depends_on("findutils", type="build")
     # wmake calls make directly. The dependency lets Spack select a compatible jobserver.
     depends_on("gmake", type="build")
     depends_on("m4", type="build")
