@@ -72,7 +72,8 @@ class PySlepc4py(PythonPackage):
     depends_on("python@3.6:", when="@3.23.1:", type=("build", "run"))
     depends_on("python@2.7:2.8,3.3:", when="@:3.23.0", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-numpy", type=("build", "run"))
+    depends_on("py-numpy@1.7:", when="@3.24.2:", type=("build", "run"))
+    depends_on("py-numpy", when="@3.16:3.24.1", type=("build", "run"))
 
     depends_on("py-petsc4py@main", when="@main", type=("build", "run"))
     depends_on("slepc@main", when="@main")
