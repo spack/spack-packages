@@ -20,7 +20,7 @@ class Charmpp(Package):
     (your laptop) to the largest supercomputers."""
 
     homepage = "https://charmplusplus.org"
-    url = "https://charm.cs.illinois.edu/distrib/charm-6.8.2.tar.gz"
+    url = "https://github.com/charmplusplus/charm/archive/refs/tags/v8.1.2.tar.gz"
     git = "https://github.com/charmplusplus/charm.git"
 
     maintainers("matthiasdiener")
@@ -35,21 +35,10 @@ class Charmpp(Package):
     # (8.1.0 is its final release) is reachable as charmpp@git.classic.
     version("main", branch="recharm", submodules=True)
 
-    version(
-        "8.1.1",
-        sha256="2de3232891145c7feb9a9cb9497abf043cf7d1e584ce315bbb39c895868191ad",
-        url="https://github.com/charmplusplus/charm/archive/refs/tags/v8.1.1.tar.gz",
-    )
-    version(
-        "8.1.0",
-        sha256="cc078d3c2fbffcdae04dad00b6c3fc71dce27fb359edb39739c720b8867e6f7e",
-        url="https://github.com/charmplusplus/charm/archive/refs/tags/v8.1.0.tar.gz",
-    )
-    version(
-        "8.0.0",
-        sha256="e30fc1e921e5cbf3406e792d5b0ca5f211c5d8ffbfc56e56d5501d8118abcaf6",
-        url="https://github.com/charmplusplus/charm/archive/refs/tags/v8.0.0.tar.gz",
-    )
+    version("8.1.2", sha256="7f1676d44e469a3af87df708610111e57cf72760245eebf6448200b7d863db9e")
+    version("8.1.1", sha256="2de3232891145c7feb9a9cb9497abf043cf7d1e584ce315bbb39c895868191ad")
+    version("8.1.0", sha256="cc078d3c2fbffcdae04dad00b6c3fc71dce27fb359edb39739c720b8867e6f7e")
+    version("8.0.0", sha256="e30fc1e921e5cbf3406e792d5b0ca5f211c5d8ffbfc56e56d5501d8118abcaf6")
     version("7.0.0", sha256="9c247b421bb157bdf9bc0ced3e25738c7a1dc1f7ec57b7943a7faf97f7e4fb2e")
     version("6.10.2", sha256="7abb4cace8aebdfbb8006eac03eb766897c009cfb919da0d0a33f74c3b4e6deb")
     version("6.10.1", sha256="ab96198105daabbb8c8bdf370f87b0523521ce502c656cb6cd5b89f69a2c70a8")
@@ -200,6 +189,12 @@ class Charmpp(Package):
     # on case-insensitive file systems, as typically used on macOS machines.
     conflicts("@:6", when="platform=darwin %apple-clang@7:")
     conflicts("@:6", when="platform=darwin %clang@7:")
+
+    def url_for_version(self, version):
+        if version >= Version("8.0.0"):
+            return f"https://github.com/charmplusplus/charm/archive/refs/tags/v{version}.tar.gz"
+        else:
+            return f"https://charm.cs.illinois.edu/distrib/charm-{version}.tar.gz"
 
     @property
     def charmarch(self):
