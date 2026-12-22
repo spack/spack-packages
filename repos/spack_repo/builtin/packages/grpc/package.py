@@ -69,6 +69,19 @@ class Grpc(CMakePackage):
 
     depends_on("re2+pic", when="@1.33.1:")
 
+    # Later versions require a copy of the grpc-proto library
+    for grpc_proto_args in [
+        {"when": "@1.85:", "commit": "dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f"},
+        {"when": "@1.84", "commit": "ec30f589e2519d595688b9a42f88a91bdd6b733f"}
+    ]:
+        resource(
+            name="grpc-proto",
+            git="https://github.com/grpc/grpc-proto.git",
+            destination="third_party/grpc-proto/",
+            placement={"grpc": "grpc"},
+            **grpc_proto_args
+        )
+
     def cmake_args(self):
         args = [
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
@@ -82,6 +95,8 @@ class Grpc(CMakePackage):
             "-DgRPC_SSL_PROVIDER:String=package",
             "-DgRPC_PROTOBUF_PROVIDER:String=package",
             "-DgRPC_USE_PROTO_LITE:Bool=OFF",
+            # TODO: Add systemd dependency
+            "-DgRPC_USE_SYSTEMD:Bool=OFF",
             "-DgRPC_PROTOBUF_PACKAGE_TYPE:String=CONFIG",
             # Disable tests:
             "-DgRPC_BUILD_TESTS:BOOL=OFF",
