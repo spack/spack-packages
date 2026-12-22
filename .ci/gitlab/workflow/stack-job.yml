@@ -89,7 +89,7 @@ include:
   stage: build
   variables:
     # Need this variable for .stack_rules evaluation
-    SPACK_CI_STACK_JOB_NAME: "$[[ inputs.name ]]"
+    SPACK_CI_STACK_NAME: "$[[ inputs.stack_name | default(inputs.name) ]]"
   trigger:
     include:
       - artifact: "jobs_scratch_dir/$[[ inputs.name ]]/cloud-ci-pipeline.yml"
