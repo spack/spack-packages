@@ -300,6 +300,15 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     # can lose USE_* selections when unrelated values contain semicolons.
     patch("envvar-forwarding-188242.patch", when="@2.12:2.13")
 
+    # PyTorch 2.11 copies the HIP_HIPCC_FLAGS *list* (CMake's internal ';'
+    # separated representation) straight into CMAKE_HIP_FLAGS, a plain
+    # space-separated flags string. The literal ';' characters then reach
+    # ninja/make, which invoke the compiler through a shell, so every HIP
+    # compile fails ("clang++: error: no input files" plus "/bin/sh: ...: not
+    # found" for the remaining flags). Fixed upstream in PyTorch 2.12 by
+    # joining the flags with spaces instead.
+    patch("hip-cmake-flags-semicolons-2.11.patch", when="@2.11.0 +rocm")
+
     def patch(self):
         # https://github.com/pytorch/pytorch/issues/52208
         filter_file(
@@ -419,6 +428,7 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
                 "LDFLAGS", "-L{} -lrocm_smi64".format(self.spec["rocm-smi-lib"].prefix.lib)
             )
             env.set("PYTORCH_ROCM_ARCH", ";".join(self.spec.variants["amdgpu_target"].value))
+            env.set("CMAKE_HIP_ARCHITECTURES", ";".join(self.spec.variants["amdgpu_target"].value))
             env.set("HSA_PATH", self.spec["hsa-rocr-dev"].prefix)
             env.set("ROCBLAS_PATH", self.spec["rocblas"].prefix)
             env.set("ROCFFT_PATH", self.spec["rocfft"].prefix)
