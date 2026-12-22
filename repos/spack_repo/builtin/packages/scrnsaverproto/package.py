@@ -19,7 +19,9 @@ class Scrnsaverproto(AutotoolsPackage, XorgPackage):
 
     license("X11")
 
-    version("1.2.2", sha256="d8dee19c52977f65af08fad6aa237bacee11bc5a33e1b9b064e8ac1fd99d6e79")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("1.2.2", sha256="d8dee19c52977f65af08fad6aa237bacee11bc5a33e1b9b064e8ac1fd99d6e79")
 
     depends_on("c", type="build")
 
