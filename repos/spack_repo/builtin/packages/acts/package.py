@@ -54,6 +54,8 @@ class Acts(CMakePackage, CudaPackage):
     # GitHub generates for a tag do not, and neither does a git checkout, so
     # do not add these versions by commit or the ACTS configure step will fail.
     version("main", branch="main")
+    version("49.1.0", sha256="45e28464dd1ce6426687d235c94a0697334e2b48fe82bc48fe8971efa9da6369")
+    version("49.0.0", sha256="579bc6f688dd93007bd0cc8e5b83205d077eec2f91365f6a1b620e61b2fe90bb")
     version("48.5.0", sha256="adbd1d2c1a75de23e36b0fe02b72065224ae0da58b16a719c2ed0a15b195c76f")
     version("48.4.0", sha256="b322feb813c732ca6d4702b9cadb18f23d477f5dc14d94e1b56afb3fb2265fa0")
     version("48.3.0", sha256="df50eee0789079acaa64fa8b1d8333428d77e1d9f2ab653c0c45f6e457fffa4a")
@@ -250,8 +252,10 @@ class Acts(CMakePackage, CudaPackage):
     depends_on("mille@01-00-05:", when="@47.1: +mille")
     depends_on("mille@01-01-01:", when="@48: +mille")
     depends_on("mille@01-01-02:", when="@48.2: +mille")
+    depends_on("mille@01-01-03:", when="@49.1: +mille")
     depends_on("millepede@05-01-05:", when="@47.1: +mille")
     depends_on("millepede@05-01-06:", when="@48.2: +mille")
+    depends_on("millepede@05-01-08:", when="@49.1: +mille")
     depends_on("nlohmann-json @3.10.5:", when="+json")
     depends_on("nlohmann-json @3.11.3:", when="@45: +json")
     depends_on("torch-scatter", when="+gnn")
