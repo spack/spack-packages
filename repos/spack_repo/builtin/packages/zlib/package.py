@@ -70,7 +70,7 @@ class Zlib(MakefilePackage, Package):
 
     @classmethod
     def determine_version(cls, lib):
-        # Minor releases have no patch component in
+        # Minor releases have no patch component
         version_re = r"(\d+\.\d+(?:\.\d+)?)"
         for library in cls.libraries:
             for ext in library_extensions:
