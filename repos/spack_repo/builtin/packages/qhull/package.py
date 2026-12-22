@@ -31,6 +31,10 @@ class Qhull(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    variant("shared", default=True, description="Build shared libraries")
+    variant("static", default=True, description="Build static libraries")
+    conflicts("~shared~static", msg="Nothing gets built when both shared and static libraries are disabled")
+
     patch("qhull-unused-intel-17.02.patch", when="@2015.2")
 
     depends_on("cmake@3.0:", type="build")
@@ -55,3 +59,11 @@ class Qhull(CMakePackage):
         # The shared library is not installed correctly on Darwin; fix this
         if self.spec.satisfies("platform=darwin"):
             fix_darwin_install_name(self.prefix.lib)
+
+    def cmake_args(self):
+        args = [
+            self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
+            self.define_from_variant("BUILD_STATIC_LIBS", "static"),
+        ]
+        return args
+
