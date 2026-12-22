@@ -49,10 +49,12 @@ class Qhull(CMakePackage):
     def libs(self):
         # in 2020.2 the libqhull.so library was deprecated in favor of
         # libqhull_r.so
+        shared = "+shared" in self.spec
         if self.spec.satisfies("@2020.2:"):
-            return find_libraries("libqhull_r", self.prefix, shared=True, recursive=True)
+            name = "libqhull_r" if shared else "libqhullstatic_r"
         else:
-            return find_libraries("libqhull", self.prefix, shared=True, recursive=True)
+            name = "libqhull" if shared else "libqhullstatic"
+        return find_libraries(name, self.prefix, shared=shared, recursive=True)
 
     @run_after("install")
     def darwin_fix(self):
