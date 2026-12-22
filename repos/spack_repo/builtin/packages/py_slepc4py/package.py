@@ -65,10 +65,15 @@ class PySlepc4py(PythonPackage):
     depends_on("c", type="build")
 
     depends_on("py-cython@3:", when="@3.20:", type="build")
+    depends_on("py-cython@=0.29.36", when="@3.19.2", type="build")
+    depends_on("py-cython@0.29.32:0.29", when="@3.19.0:3.19.1", type="build")
+    depends_on("py-cython@0.24:0.29", when="@:3.18", type="build")
     depends_on("py-cython@0.29.32:", when="^python@3.11:", type="build")
-    depends_on("py-cython@0.24:", type="build")
+    depends_on("python@3.6:", when="@3.23.1:", type=("build", "run"))
+    depends_on("python@2.7:2.8,3.3:", when="@:3.23.0", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-numpy", type=("build", "run"))
+    depends_on("py-numpy@1.7:", when="@3.24.2:", type=("build", "run"))
+    depends_on("py-numpy", when="@3.16:3.24.1", type=("build", "run"))
 
     depends_on("py-petsc4py@main", when="@main", type=("build", "run"))
     depends_on("slepc@main", when="@main")
