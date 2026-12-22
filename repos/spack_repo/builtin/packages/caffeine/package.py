@@ -65,6 +65,7 @@ class Caffeine(Package):
     depends_on("gmake@3.8:", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("perl", type=("build", "run"))
+    depends_on("findutils", type="build", when="@0.9:")  # for xargs
 
     depends_on("fpm@0.10:", type="build", when="+fpm")
     depends_on("cmake@3:", type="build", when="~fpm")
