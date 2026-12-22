@@ -71,6 +71,7 @@ class PyTables(PythonPackage):
 
     # blosc2 headers are directly included
     depends_on("c-blosc2")
+    depends_on("c-blosc2@:2", when="@:3.11")
 
     depends_on("zlib-api", when="+zlib")
     depends_on("bzip2", when="+bzip2")
