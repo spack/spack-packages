@@ -31,5 +31,7 @@ class Libxfixes(AutotoolsPackage, XorgPackage):
     depends_on("libx11@1.6:")
 
     depends_on("xorgproto", type=("build", "link"))
+    # fixesproto@6.0:
+    depends_on("xorgproto@2021.4:", type=("build", "link"), when="@6:")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

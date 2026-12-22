@@ -37,6 +37,8 @@ class Libxi(AutotoolsPackage, XorgPackage):
     depends_on("libxext@1.0.99.1:")
     depends_on("libxfixes@5:")
     depends_on("xorgproto", type=("build", "link"))
+    # inputproto@2.3.99.1:
+    depends_on("xorgproto@2021.5:", type=("build", "link"), when="@1.8:")
 
     @property
     def libs(self):
