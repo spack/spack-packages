@@ -33,7 +33,10 @@ class Qhull(CMakePackage):
 
     variant("shared", default=True, description="Build shared libraries")
     variant("static", default=True, description="Build static libraries")
-    conflicts("~shared~static", msg="Nothing gets built when both shared and static libraries are disabled")
+    conflicts(
+        "~shared~static",
+        msg="Nothing gets built when both shared and static libraries are disabled",
+    )
 
     patch("qhull-unused-intel-17.02.patch", when="@2015.2")
 
@@ -68,4 +71,3 @@ class Qhull(CMakePackage):
             self.define_from_variant("BUILD_STATIC_LIBS", "static"),
         ]
         return args
-
