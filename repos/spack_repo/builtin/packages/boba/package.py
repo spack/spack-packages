@@ -28,7 +28,6 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     variant("openmp", default=False, description="Enable OpenMP")
     variant("hdf5", default=True, description="Enable HDF5 tensor I/O")
     variant("zlib", default=False, description="Find zlib for package dependencies")
-    variant("raja", default=False, description="Enable RAJA reductions")
     variant("umpire", default=False, description="Enable Umpire memory management")
     variant("caliper", default=False, description="Enable Caliper instrumentation")
     variant("fft", default=False, description="Enable optional GPU FFT support")
@@ -44,12 +43,9 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("eigen@5:")
     depends_on("fmt+pic")
 
-    # BoBa links the hdf5-static CMake target.
-    depends_on("hdf5~shared~mpi build_system=cmake", when="+hdf5")
+    depends_on("hdf5 build_system=cmake", when="+hdf5")
     depends_on("zlib-api", when="+zlib")
-    depends_on("raja@2024: cxxstd=20", when="+raja")
     depends_on("umpire@2024: cxxstd=20", when="+umpire")
-    depends_on("camp", when="+raja")
     depends_on("caliper~mpi", when="+caliper")
 
     # NVCC supports C++20 starting with CUDA 12.
@@ -71,7 +67,7 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("%gcc@:9", msg="BoBa requires a C++20 compiler")
     conflicts("%clang@:9", msg="BoBa requires a C++20 compiler")
 
-    for dependency in ("raja", "umpire", "caliper"):
+    for dependency in ("umpire", "caliper"):
         for backend in ("cuda", "rocm"):
             depends_on(dependency + "+" + backend, when="+" + dependency + "+" + backend)
             depends_on(dependency + "~" + backend, when="+" + dependency + "~" + backend)
@@ -110,7 +106,9 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
             self.define("ENABLE_BENCHMARKS", False),
             self.define("BOBA_ENABLE_BENCHMARKS", False),
             self.define("ENABLE_DOCS", False),
-            self.define("BOBA_ENABLE_KOKKOS", False),
+            # Umpire discovers CAMP transitively; BoBa does not need it directly.
+            self.define("BOBA_ENABLE_CAMP", False),
+            self.define("BOBA_EXTERNAL_CAMP", True),
             self.define("BOBA_ENABLE_METAL", False),
             self.define("BOBA_EIGEN_TENSOR", True),
             self.define("BOBA_CUTENSOR", False),
@@ -127,9 +125,7 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
             ("eigen", "EIGEN", True),
             ("fmt", "FMT", True),
             ("hdf5", "HDF5", "+hdf5" in spec),
-            ("raja", "RAJA", "+raja" in spec),
             ("umpire", "UMPIRE", "+umpire" in spec),
-            ("camp", "CAMP", "+raja" in spec),
             ("caliper", "CALIPER", "+caliper" in spec),
         ):
             args.append(self.define("BOBA_ENABLE_" + option, enabled))
@@ -188,9 +184,6 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
                 args.append(self.define("HIPFFT_DIR", spec["hipfft"].prefix))
 
         return args
-
-    def setup_dependent_build_environment(self, env, dependent_spec):
-        env.append_flags("CXXFLAGS", "-std=c++" + self.spec.variants["cxxstd"].value)
 
     def setup_run_environment(self, env):
         env.set("BOBA_DIR", join_path(self.prefix, "share", "boba", "cmake"))
