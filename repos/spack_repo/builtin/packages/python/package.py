@@ -1463,7 +1463,7 @@ print(json.dumps(config))
 
         # Packages may be installed in platform-specific or platform-independent site-packages
         # directories
-        for directory in {self.platlib, self.purelib}:
+        for directory in dict.fromkeys((self.purelib, self.platlib)):
             env.prepend_path("PYTHONPATH", os.path.join(dependent_spec.prefix, directory))
 
     def setup_dependent_package(self, module, dependent_spec):
