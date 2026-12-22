@@ -27,5 +27,5 @@ class XcbUtilKeysyms(AutotoolsPackage, XorgPackage):
 
     depends_on("libxcb@1.4:")
 
-    depends_on("xproto@7.0.8:")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")

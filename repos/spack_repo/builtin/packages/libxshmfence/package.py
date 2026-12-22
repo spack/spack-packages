@@ -30,7 +30,7 @@ class Libxshmfence(AutotoolsPackage, XorgPackage):
 
     depends_on("c", type="build")
 
-    depends_on("xproto", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
 

@@ -27,6 +27,6 @@ class Listres(AutotoolsPackage, XorgPackage):
     depends_on("libxt")
     depends_on("libxmu")
 
-    depends_on("xproto")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

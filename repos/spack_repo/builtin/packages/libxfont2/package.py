@@ -33,7 +33,6 @@ class Libxfont2(AutotoolsPackage, XorgPackage):
     depends_on("freetype")
 
     depends_on("xtrans")
-    depends_on("xproto", type=("build", "link"))
-    depends_on("fontsproto@2.1.3:", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

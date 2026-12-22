@@ -31,10 +31,6 @@ class Libxpresent(AutotoolsPackage, XorgPackage):
     depends_on("libxfixes", type="link")
     depends_on("libxrandr", type="link")
 
-    depends_on("xproto", type=("build", "link"))
-    depends_on("presentproto@1.0:", type=("build", "link"))
-    depends_on("xextproto", type="build")
-    depends_on("fixesproto", type="build")
-    depends_on("randrproto", type="build")
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

@@ -39,7 +39,7 @@ class Turbovnc(CMakePackage):
         depends_on("libxcursor")
         depends_on("libxxf86vm")
         depends_on("libxxf86misc")
-        depends_on("xf86vidmodeproto")
+        depends_on("xorgproto")
         depends_on("libxi")
         depends_on("xtrans")
 
@@ -54,7 +54,6 @@ class Turbovnc(CMakePackage):
         depends_on("libdrm")
         depends_on("libxkbfile")
         depends_on("mesa+egl")
-        depends_on("kbproto")
         depends_on("xorgproto")
         depends_on("virtualgl")
         depends_on("linux-pam")

@@ -22,7 +22,7 @@ class Xscope(AutotoolsPackage, XorgPackage):
 
     depends_on("c", type="build")
 
-    depends_on("xproto@7.0.17:", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("xtrans")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

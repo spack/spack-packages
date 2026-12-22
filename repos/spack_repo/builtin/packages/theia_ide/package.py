@@ -33,7 +33,7 @@ class TheiaIde(Package):
 
     with default_args(type="build"):
         depends_on("gmake")
-        depends_on("kbproto")
+        depends_on("xorgproto")
         depends_on("libsecret")
         depends_on("libx11")
         depends_on("libxau")
@@ -41,7 +41,6 @@ class TheiaIde(Package):
         depends_on("libxdmcp")
         depends_on("libxkbfile")
         depends_on("pkgconfig")
-        depends_on("xproto")
 
         depends_on("npm@10.8.2:", when="@1.59.1")
         depends_on("npm@10.9.7:", when="@1.70.200")

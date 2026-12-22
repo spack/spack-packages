@@ -27,8 +27,6 @@ class Libxdamage(AutotoolsPackage, XorgPackage):
     depends_on("libxfixes")
     depends_on("libx11")
 
-    depends_on("damageproto@1.1:", type=("build", "link"))
-    depends_on("fixesproto", type="build")
-    depends_on("xextproto", type="build")
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

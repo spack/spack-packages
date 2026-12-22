@@ -31,9 +31,6 @@ class Xinput(AutotoolsPackage, XorgPackage):
     depends_on("libxrandr")
     depends_on("libxinerama")
 
-    depends_on("inputproto@2.1.99.1:", type="build")
-    depends_on("fixesproto", type="build")
-    depends_on("randrproto", type="build")
-    depends_on("xineramaproto", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

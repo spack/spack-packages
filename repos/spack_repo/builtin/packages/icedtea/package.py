@@ -44,7 +44,7 @@ class Icedtea(AutotoolsPackage):
     depends_on("java", type="build")
     # X11 deps required for building even when headless
     depends_on("libx11", when="~X", type="build")
-    depends_on("xproto", when="~X", type="build")
+    depends_on("xorgproto", type="build", when="~X")
     depends_on("libxext", when="~X", type="build")
     depends_on("libxtst", when="~X", type="build")
     depends_on("libxi", when="~X", type="build")
@@ -57,7 +57,7 @@ class Icedtea(AutotoolsPackage):
     depends_on("gtkplus", when="~X", type="build")
 
     depends_on("libx11", when="+X")
-    depends_on("xproto", when="+X")
+    depends_on("xorgproto", when="+X")
     depends_on("libxext", when="+X")
     depends_on("libxtst", when="+X")
     depends_on("libxi", when="+X")

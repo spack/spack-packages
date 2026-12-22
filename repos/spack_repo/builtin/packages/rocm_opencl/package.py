@@ -73,7 +73,7 @@ class RocmOpencl(ROCmLibrary, CMakePackage):
     depends_on("gl@4.5:", type="link")
     depends_on("numactl", type="link")
     depends_on("libx11", when="+asan")
-    depends_on("xproto", when="+asan")
+    depends_on("xorgproto", when="+asan")
     depends_on("opencl-icd-loader@2024.05.08", when="@6.2:")
 
     # For avx build, the start address of values_ buffer in KernelParameters is not
@@ -189,7 +189,7 @@ class RocmOpencl(ROCmLibrary, CMakePackage):
                     "CMAKE_CXX_FLAGS",
                     f"-I{self.spec['libx11'].prefix.include} "
                     f"-I{self.spec['mesa'].prefix.include} "
-                    f"-I{self.spec['xproto'].prefix.include}",
+                    f"-I{self.spec['xorgproto'].prefix.include}",
                 )
             )
         if self.spec.satisfies("@6.2:"):

@@ -20,7 +20,7 @@ class Xsetpointer(AutotoolsPackage, XorgPackage):
 
     depends_on("libxi", type="link")
     depends_on("libx11", type="link")
-    depends_on("inputproto@1.4:", type="build")
+    depends_on("xorgproto", type="build")
 
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

@@ -37,7 +37,7 @@ class Xdotool(MakefilePackage):
     depends_on("libxtst")
     depends_on("libxi")
     depends_on("libx11")
-    depends_on("inputproto")
+    depends_on("xorgproto")
     depends_on("libxinerama")
 
     depends_on("libxkbcommon")

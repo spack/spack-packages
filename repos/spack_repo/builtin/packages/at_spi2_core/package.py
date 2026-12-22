@@ -57,9 +57,7 @@ class AtSpi2Core(MesonPackage):
     depends_on("libxtst")
     # optional since 2.59.90, enables pointer monitoring in AtspiDeviceX11
     depends_on("libxres", when="@2.59.90:")
-    depends_on("recordproto")
-    depends_on("inputproto")
-    depends_on("fixesproto")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")
     depends_on("python", type="build")
     depends_on("gobject-introspection")

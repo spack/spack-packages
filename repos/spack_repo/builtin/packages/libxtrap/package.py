@@ -31,7 +31,6 @@ class Libxtrap(AutotoolsPackage, XorgPackage):
     depends_on("libxt")
     depends_on("libxext")
 
-    depends_on("trapproto", type=("build", "link"))
-    depends_on("xextproto", type="build")
+    depends_on("xorgproto+legacy", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

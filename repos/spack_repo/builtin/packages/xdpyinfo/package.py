@@ -31,9 +31,6 @@ class Xdpyinfo(AutotoolsPackage, XorgPackage):
     depends_on("libxtst")
     depends_on("libxcb")
 
-    depends_on("xproto@7.0.22:", type="build")
-    depends_on("recordproto", type="build")
-    depends_on("inputproto", type="build")
-    depends_on("fixesproto", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

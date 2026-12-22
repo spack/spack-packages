@@ -33,7 +33,6 @@ class Libxaw(AutotoolsPackage, XorgPackage):
     depends_on("libxmu")
     depends_on("libxpm")
 
-    depends_on("xproto", type=("build", "link"))
-    depends_on("xextproto", type="build")
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

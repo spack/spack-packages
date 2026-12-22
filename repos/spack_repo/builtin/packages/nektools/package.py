@@ -65,7 +65,7 @@ class Nektools(Package):
     depends_on("libx11", when="+postnek")
     # libxt is needed for X11/Intrinsic.h but not for linking
     depends_on("libxt", when="+prenek")
-    depends_on("xproto", when="+prenek")
+    depends_on("xorgproto", when="+prenek")
     depends_on("libxt", when="+postnek")
     depends_on("visit", when="+visit")
 
