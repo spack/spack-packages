@@ -114,7 +114,8 @@ class Alps(CMakePackage):
     depends_on("lapack")
     depends_on("mpi", when="+mpi")
     depends_on("llvm-openmp", when="+openmp %apple-clang")
-    # Serial HDF5: 3.1 refuses parallel HDF5 without MPI, older releases never use it
+    # Serial HDF5 for all versions, with and without MPI: ALPS does no parallel
+    # HDF5 I/O, and 3.1 ~mpi refuses to configure with a parallel HDF5
     depends_on("hdf5~mpi")
     depends_on("hdf5+hl", when="@:3.0")
     depends_on("hdf5@1.10.5:", when="@3.1:")
@@ -155,7 +156,7 @@ class Alps(CMakePackage):
     # version. It is installed into the same prefix after the SDK, so that
     # "spack install alps" keeps providing the Python package and the two
     # cannot differ in version.
-    with when("+python"):
+    with when("@3.1: +python"):
         extends("python")
         # GCC's -flto=auto (nanobind's default) runs make, which must read
         # the FIFO jobserver Spack exports (GNU make 4.4+)
