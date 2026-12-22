@@ -18,6 +18,7 @@ class PyCma(PythonPackage):
 
     maintainers("LydDeb")
 
+    version("4.6.0", sha256="0445d917d17d0a67f32564ac3f5abfe31bf52bd94cda5a54826a6f13efa83a18")
     version("3.3.0", sha256="b748b8e03f4e7ae816157d7b9bb2fc6b1fb2fee1d5fd3399329b646bb75861ec")
 
     variant("plotting", default=False, description="Build with matplotlib support.")
@@ -28,6 +29,7 @@ class PyCma(PythonPackage):
     )
 
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@79:", when="@4.4.3:", type="build")
     depends_on("py-numpy", type=("build", "run"))
     depends_on("py-matplotlib", type=("build", "run"), when="+plotting")
     depends_on("py-moarchiving", type=("build", "run"), when="+constrained_solution_tracking")
