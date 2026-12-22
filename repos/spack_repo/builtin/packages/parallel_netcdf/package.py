@@ -155,6 +155,10 @@ class ParallelNetcdf(AutotoolsPackage):
         if self.spec.satisfies("+fortran+shared%nag"):
             args.extend(["ac_cv_prog_fc_v=-Wl,-v", "ac_cv_prog_f77_v=-Wl,-v"])
 
+        # https://github.com/Parallel-NetCDF/PnetCDF/pull/244
+        if self.spec.satisfies("@1.15.0:1.15.1+fortran"):
+            args.append("ax_cv_check_fcflags___fvisibility_hidden=no")
+
         if self.spec.satisfies("+burstbuffer"):
             args.append("--enable-burst-buffering")
 
