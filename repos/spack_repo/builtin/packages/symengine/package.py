@@ -21,6 +21,7 @@ class Symengine(CMakePackage):
     license("MIT")
 
     version("master", branch="master")
+    version("0.16.1", sha256="3e7e04c0f919cb25562409618d6f8da1c7e3e5f0758e4c84a29ff0551b0da893")
     version("0.9.0", sha256="dcf174ac708ed2acea46691f6e78b9eb946d8a2ba62f75e87cf3bf4f0d651724")
     version("0.8.1", sha256="41eb6ae6901c09e53d7f61f0758f9201e81fc534bfeecd4b2bd4b4e6f6768693")
     version("0.7.0", sha256="8b865bb72b71539d9cd2488a0468c6c3ea90cc606062a7880c3ff5af6abd74b1")
@@ -51,6 +52,8 @@ class Symengine(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+
+    depends_on("cmake@3.18:", type="build", when="@0.15:")
 
     # NOTE: mpir is a drop-in replacement for gmp
     # NOTE: [mpc,mpfr,flint,piranha] could also be built against mpir
