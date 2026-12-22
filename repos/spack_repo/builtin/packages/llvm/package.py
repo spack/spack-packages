@@ -1198,12 +1198,12 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
             if sysroot:
                 # 1. Without --sysroot, Clang links against the host libc.
-                # 2. With --sysroot, it links against, e.g., Gentoo libc, but the 
+                # 2. With --sysroot, it links against, e.g., Gentoo libc, but the
                 #     executable still requests the host loader:
-                #    /lib64/ld-linux-x86-64.so.2 
-                #    That loader then selects the host libc, which lacks the 
-                #    required GLIBC_2.36 and GLIBC_2.38 interfaces.
-                # The fix needs to carry the Gentoo configuration through 
+                #    /lib64/ld-linux-x86-64.so.2
+                #    That loader then selects the host libc, which likely lacks the
+                #    required interfaces.
+                # The fix needs to carry the sysroot configuration through
                 # compilation, linking, and execution.
                 sysroot_cmake_args = [define("CMAKE_SYSROOT", sysroot)]
                 # The detected loader and library paths describe GCC's default ABI.
