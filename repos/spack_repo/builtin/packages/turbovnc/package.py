@@ -54,7 +54,7 @@ class Turbovnc(CMakePackage):
         depends_on("libdrm")
         depends_on("libxkbfile")
         depends_on("mesa+egl")
-        depends_on("xorgproto")
+        depends_on("xorgproto@2024.1:")
         depends_on("virtualgl")
         depends_on("linux-pam")
 
