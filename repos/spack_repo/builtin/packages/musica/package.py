@@ -21,10 +21,10 @@ class Musica(CMakePackage):
     """
 
     homepage = "https://github.com/NCAR/musica"
-    url = "https://github.com/NCAR/musica/archive/refs/tags/v0.17.1.tar.gz"
+    url = "https://github.com/NCAR/musica/archive/refs/tags/v0.19.0.tar.gz"
     git = "https://github.com/NCAR/musica.git"
 
-    maintainers("kshores", "boulderdaze")
+    maintainers("kshores", "mwaxmonsky")
 
     license("Apache-2.0", checked_by="kshores")
 
@@ -32,6 +32,7 @@ class Musica(CMakePackage):
     test_requires_compiler = True
 
     # Versions
+    version("0.19.0", sha256="f788041bb722870146fc6919c1c8d372eb3599c31562fea47637736719af04e7")
     version("0.17.1", sha256="1f7dd45c295dbaa27e31b3f496c9a3095bb00d9173fb341ea9cf86fda2995de1")
     version("0.16.0", sha256="aec7be3f46abfd334f1842acf88434c1d3d872703714641fc5a4730892a1d947")
     version("0.15.0", sha256="48a01c082d8db8731add80c691c7794e7069927fa17ec21e093ad1774b8cd30b")
@@ -143,7 +144,13 @@ class Musica(CMakePackage):
             self.define("TEST_MICM", self.spec.satisfies("+micm")),
             self.define("TEST_MIEM", self.spec.satisfies("+miem")),
             self.define("TEST_CONFIG", config),
+            # Build the consumer with the compilers that built musica, not
+            # with the first compiler on PATH
+            self.define("CMAKE_C_COMPILER", self["c"].cc),
+            self.define("CMAKE_CXX_COMPILER", self["cxx"].cxx),
         ]
+        if self.spec.satisfies("+fortran"):
+            args.append(self.define("CMAKE_Fortran_COMPILER", self["fortran"].fortran))
 
         with test_part(self, "test_installation_cmake", purpose="configure consumer project"):
             cmake(*args)

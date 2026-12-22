@@ -16,6 +16,7 @@ class SingularityBase(MakefilePackage):
     variant("network", default=True, description="install network plugins")
     variant("libsubid", default=True, when="@4.3:", description="Enable libsubid support")
 
+    depends_on("findutils", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("conmon", type=("build", "run"))
     depends_on("squashfs", type=("build", "run"))
@@ -93,6 +94,7 @@ class SingularityBase(MakefilePackage):
     # Hijack the edit stage to run mconfig.
     def edit(self, spec, prefix):
         with working_dir(self.build_directory):
+            filter_file(r"^\$makeit_dir/genmod\.awk ", "awk -f $makeit_dir/genmod.awk ", "mconfig")
             _config_options = ["--prefix=%s" % prefix]
             _config_options += self.config_options
             if "~suid" in spec:

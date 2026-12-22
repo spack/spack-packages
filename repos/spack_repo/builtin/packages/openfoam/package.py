@@ -277,6 +277,12 @@ class Openfoam(Package):
     version("develop", branch="develop", submodules=True)
     version("master", branch="master", submodules=True)
     version(
+        "2612",
+        tag="OpenFOAM-v2612",
+        commit="1938cc3c626c36bc6efd133634da9339e4600075",
+        submodules=submodules,
+    )
+    version(
         "2606",
         tag="OpenFOAM-v2606",
         commit="481094fdf34f11ed6d0d603ee59a858a0124236d",

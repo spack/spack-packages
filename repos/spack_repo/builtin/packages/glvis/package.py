@@ -46,6 +46,12 @@ class Glvis(MakefilePackage):
     version("develop", branch="master")
 
     version(
+        "4.5",
+        sha256="9bb15995fde03b05ff9914730fdcd503098c26e64ad42e6a8098318cc3fbb254",
+        url="https://glvis.github.io/releases/glvis-4.5.tgz",
+    )
+
+    version(
         "4.4",
         sha256="d726e6f8d72b80a42aa1a75a55f9c8b07173231d865fc13d24290245aaaf9af7",
         url="https://bit.ly/glvis-4-4",
@@ -127,6 +133,7 @@ class Glvis(MakefilePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("mfem@develop", when="@develop")
+    depends_on("mfem@4.9.0:", when="@4.5:")
     depends_on("mfem@4.7.0:", when="@4.3:4.4")
     depends_on("mfem@4.4.0:", when="@4.2")
     depends_on("mfem@4.3.0:", when="@4.1")

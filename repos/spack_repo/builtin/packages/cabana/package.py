@@ -99,7 +99,7 @@ class Cabana(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("heffte@2.1.0", when="@0.5.0+heffte")
     depends_on("heffte@2.3.0:", when="@0.6.0:+heffte")
     depends_on("silo", when="@0.5.0:+silo")
-    depends_on("hdf5", when="@0.6.0:+hdf5")
+    depends_on("hdf5+mpi", when="@0.6.0:+hdf5")
     depends_on("mpi", when="+mpi")
 
     # Hardware targets are required for GPU builds
@@ -149,7 +149,12 @@ class Cabana(CMakePackage, CudaPackage, ROCmPackage):
                 options.append(self.define("CMAKE_DISABLE_FIND_PACKAGE_" + var, "ON"))
 
         # Use hipcc for HIP.
-        if self.spec.satisfies("+rocm"):
+        if self.spec.satisfies("+rocm") and (
+            self.spec.satisfies("@:0.3")
+            or self.spec.satisfies("+testing")
+            or self.spec.satisfies("+examples")
+            or self.spec.satisfies("+performance_testing")
+        ):
             options.append(self.define("CMAKE_CXX_COMPILER", self.spec["hip"].hipcc))
 
         return options

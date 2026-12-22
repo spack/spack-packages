@@ -29,6 +29,7 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop", get_full_repo=True)
 
+    version("0.7.1", sha256="e7e3506ef024a764b3622b729c2744f84511d401c8aba582987b9a250d064224")
     version("0.7.0", sha256="e48cf616bf662afede88951306c5806c97b1d1acb2be2cce91ddccc9ef076c4f")
     version("0.6.3", sha256="c87910acd0bb9dc85c53e2e4d9958f36d3bb1e5975f0e08fe7274b332a2ccf27")
     version("0.6.2", sha256="efca5a7f4797cd29d2b4e0b2251896b9fe4253ed95ff5c18f4d0476d4c34b48d")
@@ -130,7 +131,8 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("geant4@10.5:11.2", when="@0.4.2:0.4")
 
     with when("+vecgeom"):
-        depends_on("vecgeom@1.2:1,2.2:", when="@0.7:")
+        depends_on("vecgeom@1.2.11:1,2.2", when="@0.7.1:")
+        depends_on("vecgeom@1.2:1,2.2", when="@0.7.0")
         depends_on("vecgeom@1.2:1", when="@:0.6")
 
     # Ensure consistent C++ standards
@@ -284,7 +286,7 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
         if self.spec.satisfies("+cuda"):
             args.append(CMakeBuilder.define_cuda_architectures(self))
 
-        if self.spec.satisfies("+rocm"):
+        if self.spec.satisfies("@:0.7.0 +rocm"):
             args.append(CMakeBuilder.define_hip_architectures(self))
             # TODO: this will be fixed in 0.7.1
             deps = ["hiprand", "rocprim", "rocrand", "rocthrust"]

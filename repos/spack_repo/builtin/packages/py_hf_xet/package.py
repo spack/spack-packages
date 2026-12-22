@@ -25,6 +25,5 @@ class PyHfXet(PythonPackage):
 
         # https://github.com/huggingface/xet-core/blob/v1.1.5/hf_xet/pyproject.toml
         depends_on("py-maturin@1.7:1")
+        depends_on("py-maturin@:1.12", when="@:1.1")
         depends_on("rust")
-
-    conflicts("py-maturin@1.13:", when="@:1.1")

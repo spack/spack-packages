@@ -15,6 +15,7 @@ class PyPyzmq(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("27.3.0", sha256="bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56")
     version("27.2.0", sha256="54d4259d1bfae24ecdb5ca79f7acc2eac6c286a02d6a0ae617797cb45f0726d3")
     version("27.1.0", sha256="ac0765e3d44455adb6ddbf4417dcce460fc40a05978c08efdf2948072f6db540")
     version("26.2.0", sha256="070672c258581c8e4f640b5159297580a9974b026043bd4ab0470be9ed324f1f")
@@ -35,6 +36,7 @@ class PyPyzmq(PythonPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3.9:", when="@27.2:", type=("build", "run"))
 
     depends_on("py-cython@3:", type="build", when="@26:")
     depends_on("py-cython@0.29.35:", type="build", when="@25.1.1:25 ^python@3.12:")

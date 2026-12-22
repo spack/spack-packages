@@ -17,11 +17,15 @@ class Nvdimmsim(MakefilePackage):
     git = "https://github.com/slunk/NVDIMMSim"
     url = "https://github.com/jimstevens2001/NVDIMMSim/archive/v2.0.0.tar.gz"
 
-    maintainers("jjwilke")
+    maintainers("berquist")
+
+    license("GPL-3.0-or-later", checked_by="berquist")
 
     version("2.0.0", sha256="2a621ef10be5e52a1f543985d08354a2e6ee6532b5720e5f17ad6362cfd4adef")
 
     depends_on("cxx", type="build")  # generated
+
+    patch("cstdint.patch")
 
     def build(self, spec, prefix):
         with working_dir("src"):

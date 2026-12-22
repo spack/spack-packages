@@ -19,6 +19,7 @@ class Lazygit(GoPackage):
 
     license("MIT", checked_by="mcmehrtens")
 
+    version("0.68.0", sha256="aca5ce2875c11c9933b50c3858299893848cbdb140100d26481303a6cda8822f")
     version("0.63.1", sha256="227ff262138440ff68e893f6c95c4e586e954c46913106d84fff78d220e18b6c")
     version("0.63.0", sha256="56f028ad7700cbe4474e5fb09a617649a82d0963820d38757f61a93b31832610")
     version("0.62.2", sha256="0bd1cdbaf1a584d2eb2fd14f068a8eaaeaeb80d3e2713c72005de9e4feaf6844")
@@ -36,6 +37,7 @@ class Lazygit(GoPackage):
 
     # the go version is noted at
     # https://github.com/jesseduffield/lazygit/blob/master/go.mod#L3
+    depends_on("go@1.27:", type="build", when="@0.68.0:")
     depends_on("go@1.25:", type="build", when="@0.58.1:")
     depends_on("go@1.24:", type="build", when="@0.52:")
     depends_on("go@1.22:", type="build", when="@0.42:")

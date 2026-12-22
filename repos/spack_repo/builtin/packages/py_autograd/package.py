@@ -26,6 +26,7 @@ class PyAutograd(PythonPackage):
 
     license("MIT")
 
+    version("1.9.1", sha256="7818c5c69ddf9efb7da74097bd741a4c7920133f41966f68537223a15ef798bc")
     version("1.8.0", sha256="107374ded5b09fc8643ac925348c0369e7b0e73bbed9565ffd61b8fd04425683")
     version("1.6.2", sha256="8731e08a0c4e389d8695a40072ada4512641c113b6cace8f4cfbe8eb7e9aedeb")
     version("1.6.1", sha256="dd0068f3f78fd76cf28cee94358737c3b5e8a1d2acac0b850e14d14e1bca84ac")
@@ -40,8 +41,10 @@ class PyAutograd(PythonPackage):
     with when("@1.8:"):
         with default_args(type=("build", "run")):
             depends_on("python@3.9:")
+            depends_on("python@3.10:", when="@1.9:")
             depends_on("py-numpy@2")
         depends_on("py-hatchling", type="build")
+        depends_on("py-hatchling@1.27:", when="@1.9:", type="build")
 
     with when("@:1.6"):
         with default_args(type=("build", "run")):

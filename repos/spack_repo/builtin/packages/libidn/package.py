@@ -20,6 +20,7 @@ class Libidn(AutotoolsPackage, GNUMirrorPackage):
 
     license("LGPL-2.1-or-later", checked_by="snehring")
 
+    version("1.44", sha256="499608bab3a65650a0ea52888c13a8deebe3f71408e319acd9ec52e02eb13959")
     version("1.43", sha256="bdc662c12d041b2539d0e638f3a6e741130cdb33a644ef3496963a443482d164")
     version("1.42", sha256="d6c199dcd806e4fe279360cb4b08349a0d39560ed548ffd1ccadda8cdecb4723")
     version("1.38", sha256="de00b840f757cd3bb14dd9a20d5936473235ddcba06d4bc2da804654b8bbf0f6")
