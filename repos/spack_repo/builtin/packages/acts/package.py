@@ -109,13 +109,14 @@ class Acts(CMakePackage, CudaPackage):
     variant(
         "benchmarks", default=False, description="Build the performance benchmarks", when="@0.16:"
     )
-    _cxxstd_values = (conditional("20", when="@24:"), conditional("23", when="@46:"))
+    _cxxstd_values = (conditional("20", when="@24:48"), conditional("23", when="@46:"))
     _cxxstd_common = {
         "values": _cxxstd_values,
         "multi": False,
         "description": "Use the specified C++ standard when building.",
     }
-    variant("cxxstd", default="20", when="@38:", **_cxxstd_common)
+    variant("cxxstd", default="20", when="@38:48", **_cxxstd_common)
+    variant("cxxstd", default="23", when="@49:", **_cxxstd_common)
     variant("examples", default=False, description="Build the examples", when="@0.23:")
     with when("+examples"):
         requires("+root")
