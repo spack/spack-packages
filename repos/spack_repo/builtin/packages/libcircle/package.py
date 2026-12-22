@@ -18,6 +18,7 @@ class Libcircle(AutotoolsPackage):
     )
 
     version("master", branch="master")
+    version("0.3.1", sha256="2d0a3f96f05ce2c94c61810ab5c28b781f341ec5bf2b3521348d0244b18a57b7")
     version(
         "0.3.0",
         sha256="5ce38eb5b3c2b394bca1316310758f276c893dd3f4c15d7bc14ea05d3110ce58",
@@ -37,6 +38,13 @@ class Libcircle(AutotoolsPackage):
     depends_on("libtool", when="%cce", type="build")
 
     patch("CrayPE_configure-ac.patch", when="%cce")
+
+    def url_for_version(self, version):
+        if version >= Version("0.3.1"):
+            url = "https://github.com/hpc/libcircle/releases/download/v{0}/libcircle-{0}.tar.gz"
+        else:
+            url = "https://github.com/hpc/libcircle/releases/download/{0}/libcircle-{0}.tar.gz"
+        return url.format(version)
 
     @property
     def force_autoreconf(self):
