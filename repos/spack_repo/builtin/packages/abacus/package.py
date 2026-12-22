@@ -45,6 +45,12 @@ class Abacus(CMakePackage, CudaPackage):
     variant("mpi", default=True, description="Enable MPI support")
     variant("openmp", default=True, description="Enable OpenMP support")
     variant("lcao", default=True, description="Enable LCAO algorithm")
+    variant(
+        "cusolvermp",
+        default=False,
+        description="Enable cuSOLVERMp and cuBLASMp for distributed GPU linear algebra",
+        when="@3.11: +cuda +mpi +lcao platform=linux",
+    )
     variant("elpa", default=True, description="Enable ELPA support", when="+mpi")
     variant("libxc", default=True, description="Enable LibXC support")
     variant("libri", default=False, description="Enable LibRI support", when="+mpi +lcao")
@@ -93,6 +99,8 @@ class Abacus(CMakePackage, CudaPackage):
         )
         # ABACUS uses MPI to initialize NCCL communicators.
         depends_on("nccl +cuda", when="+mpi")
+        depends_on("cusolvermp@0.9: +cuda", when="+cusolvermp")
+        depends_on("cublasmp@0.9.1: +cuda", when="+cusolvermp")
         depends_on("elpa +cuda", when="+elpa")
         depends_on("libxc@7.1: +cuda build_system=cmake", when="+libxc")
         depends_on("libri@0.3: +cuda", when="+libri")
@@ -103,6 +111,8 @@ class Abacus(CMakePackage, CudaPackage):
                 depends_on(f"libxc cuda_arch={cuda_arch}", when="+libxc")
                 depends_on(f"elpa cuda_arch={cuda_arch}", when="+elpa")
                 depends_on(f"nccl cuda_arch={cuda_arch}", when="+mpi")
+                depends_on(f"cusolvermp cuda_arch={cuda_arch}", when="+cusolvermp")
+                depends_on(f"cublasmp cuda_arch={cuda_arch}", when="+cusolvermp")
 
     # Older releases require Cereal for LCAO builds
     # Current versions use it only with LibRI
@@ -152,6 +162,13 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 args.append(self.define("DDLA_ROOT", spec["libddla"].prefix))
             if "+mpi" in spec:
                 args.append(self.define("NCCL_PATH", spec["nccl"].prefix))
+            if "+cusolvermp" in spec:
+                args += [
+                    self.define("ENABLE_CUSOLVERMP", True),
+                    self.define("ENABLE_CUBLASMP", True),
+                    self.define("CAL_CUSOLVERMP_PATH", spec["cusolvermp"].prefix),
+                    self.define("CUBLASMP_PATH", spec["cublasmp"].prefix),
+                ]
 
         if spec.satisfies("+libri"):
             args += [
