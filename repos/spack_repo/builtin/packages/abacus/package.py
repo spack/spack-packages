@@ -143,8 +143,8 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 self.define_from_variant("ENABLE_DFTD4", "dftd4"),
                 self.define_from_variant("ENABLE_PLUMED", "plumed"),
                 self.define_from_variant("ENABLE_JSON", "json"),
-                self.define("ENABLE_CUSOLVERMP", False),
-                self.define("ENABLE_CUBLASMP", False),
+                self.define("ENABLE_CUSOLVERMP", spec.satisfies("+cusolvermp")),
+                self.define("ENABLE_CUBLASMP", spec.satisfies("+cusolvermp")),
             ]
 
         if "+cuda" in spec:
@@ -164,8 +164,6 @@ class CMakeBuilder(cmake.CMakeBuilder):
                 args.append(self.define("NCCL_PATH", spec["nccl"].prefix))
             if "+cusolvermp" in spec:
                 args += [
-                    self.define("ENABLE_CUSOLVERMP", True),
-                    self.define("ENABLE_CUBLASMP", True),
                     self.define("CAL_CUSOLVERMP_PATH", spec["cusolvermp"].prefix),
                     self.define("CUBLASMP_PATH", spec["cublasmp"].prefix),
                 ]
