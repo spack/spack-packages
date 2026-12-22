@@ -124,7 +124,8 @@ class PyPetsc4py(PythonPackage):
     depends_on("python@2.7:2.8,3.3:3.11", when="@3.18.2:3.19.2", type=("build", "run"))
     depends_on("python@2.7:2.8,3.3:3.10", when="@:3.18.1", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-numpy", type=("build", "run"))
+    depends_on("py-numpy@:2", when="@3.21.5:", type=("build", "run"))
+    depends_on("py-numpy@:1.26", when="@:3.21.4", type=("build", "run"))
     depends_on("py-mpi4py", when="+mpi", type=("build", "run"))
 
     # https://gitlab.com/petsc/petsc/-/merge_requests/9016
