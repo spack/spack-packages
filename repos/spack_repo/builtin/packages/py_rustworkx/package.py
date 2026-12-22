@@ -40,6 +40,7 @@ class PyRustworkx(PythonPackage):
     depends_on("py-numpy@1.16:2", type=("build", "run"))
 
     depends_on("rust", type="build")
+    depends_on("rust@1.85:", type="build", when="@0.18:")
     depends_on("py-maturin@1.9:1", type=("build"), when="@0.18")
 
     def patch(self):
