@@ -65,6 +65,9 @@ class PySlepc4py(PythonPackage):
     depends_on("c", type="build")
 
     depends_on("py-cython@3:", when="@3.20:", type="build")
+    depends_on("py-cython@:0.29", when="@:3.19", type="build")
+    depends_on("py-cython@0.29.36", when="@3.19.2", type="build")
+    depends_on("py-cython@0.29.32:", when="@3.19:", type="build")
     depends_on("py-cython@0.29.32:", when="^python@3.11:", type="build")
     depends_on("py-cython@0.24:", type="build")
     depends_on("py-setuptools", type="build")
