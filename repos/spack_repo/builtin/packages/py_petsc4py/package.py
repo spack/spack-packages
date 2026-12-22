@@ -112,10 +112,13 @@ class PyPetsc4py(PythonPackage):
 
     depends_on("c", type="build")  # generated
 
-    conflicts("py-cython@3.1:", when="@:3.23.1")
-    depends_on("py-cython@3:", when="@3.20:", type="build")
+    depends_on("py-cython@3:", when="@3.25.5:", type="build")
+    depends_on("py-cython@3:3.2", when="@3.23.3:3.25.4", type="build")
+    depends_on("py-cython@3:3.0", when="@3.20:3.23.2", type="build")
+    depends_on("py-cython@=0.29.36", when="@3.19.4:3.19.6", type="build")
+    depends_on("py-cython@0.24:0.29", when="@3.14.3:3.19.3", type="build")
+    depends_on("py-cython@0.22:0.29", when="@:3.14.2", type="build")
     depends_on("py-cython@0.29.32:", when="^python@3.11:", type="build")
-    depends_on("py-cython@0.24:", type="build")
     depends_on("python@2.6:2.8,3.3:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
     depends_on("py-numpy", type=("build", "run"))
