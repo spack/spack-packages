@@ -108,7 +108,6 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
             when="@4.9.3:4.10.1",
         )
 
-
     # Some of the patches touch configure.ac and, therefore, require forcing the autoreconf stage:
     _force_autoreconf_when = []
     with when("build_system=autotools"):
