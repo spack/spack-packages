@@ -26,7 +26,7 @@ class HealpixCxx(AutotoolsPackage, SourceforgePackage):
     depends_on("pkgconfig", type="build")
 
     depends_on("cfitsio@3", when="@:3.60.0")
-    depends_on("cfitsio@4.5", when="@3.83.0:")
+    depends_on("cfitsio@4.5:", when="@3.83.0:")
 
     depends_on("libsharp@2024-05-31 +openmp", when="@3.60.0:")
 

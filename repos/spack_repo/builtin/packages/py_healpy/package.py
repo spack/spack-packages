@@ -47,8 +47,8 @@ class PyHealpy(PythonPackage):
     depends_on("py-six", type=("build", "run"), when="@:1.14")
     depends_on("cfitsio", type=("build", "run"))
     depends_on("cfitsio@4.5.0:", type=("build", "run"), when="@1.20:")
-    depends_on("healpix-cxx@3.60.0:", type=("build", "run"), when="@1.13:1.14")
-    depends_on("healpix-cxx@3.83:", type=("build", "run"), when="@1.20:")
+    depends_on("healpix-cxx@3.60.0:", type=("build", "link", "run"), when="@1.13:1.14")
+    depends_on("healpix-cxx@3.83:", type=("build", "link", "run"), when="@1.20:")
 
     def patch(self):
         filter_file(r'^\w+"local_source":.+healpix.+$', "", "setup.py")
