@@ -190,18 +190,31 @@ class Vtk(CMakePackage):
     depends_on("freetype @:2.10.2", when="@:9.0.1")
     depends_on("freetype")
     depends_on("glew")
+
     depends_on("hdf5+hl")
     depends_on("hdf5~mpi", when="~mpi")
     depends_on("hdf5+mpi", when="+mpi")
     depends_on("hdf5@1.8:", when="@8:9.0")
+    # vtk 9.6 and 9.7 bundle 1.14.6, but select the 1.10 API
+    # https://github.com/Kitware/VTK/blob/v9.6.2/ThirdParty/hdf5/vtk_hdf5.h.in#L9
     depends_on("hdf5@1.10:", when="@9.1:")
+
     depends_on("jpeg")
     depends_on("jsoncpp")
     depends_on("libxml2")
     depends_on("lz4")
-    depends_on("netcdf-c@:4.9.2", when="io=exodusii")
-    depends_on("netcdf-c@:4.9.2~mpi", when="io=netcdf ~mpi")
-    depends_on("netcdf-c@:4.9.2+mpi", when="io=netcdf +mpi")
+
+    with when("@:9.5"):
+        depends_on("netcdf-c@:4.9.2", when="io=exodusii")
+        depends_on("netcdf-c@:4.9.2~mpi", when="io=netcdf ~mpi")
+        depends_on("netcdf-c@:4.9.2+mpi", when="io=netcdf +mpi")
+
+    #https://github.com/Kitware/VTK/commit/59d350c5cf5be966eeb2720468b994cecc0ac55c
+    with when("@9.6:"):
+        depends_on("netcdf-c@:4.9.3", when="io=exodusii")
+        depends_on("netcdf-c@:4.9.3~mpi", when="io=netcdf ~mpi")
+        depends_on("netcdf-c@:4.9.3+mpi", when="io=netcdf +mpi")
+
     depends_on("libpng")
     depends_on("libtiff")
     depends_on("zlib-api")
