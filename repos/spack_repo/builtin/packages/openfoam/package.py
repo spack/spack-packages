@@ -433,6 +433,7 @@ class Openfoam(Package):
     depends_on("flex@:2.6.1,2.6.4:")
     depends_on("cmake", type="build")
     depends_on("m4", type="build")
+    depends_on("findutils", type=("build", "run"))
     depends_on("json-c")
     depends_on("libyaml")
     depends_on("readline")
