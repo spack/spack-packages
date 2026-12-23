@@ -29,6 +29,10 @@ class Dbcsr(CMakePackage, CudaPackage, ROCmPackage):
         sha256="ad936ea6cb2276fbe97463d40b2424f4b0dddd1494f0c85c90657e867db50a65",
     )
     version(
+        "2.11.0",
+        sha256="199fde22c6dc2745847aafd14e1f31062cf0a0a6898a29dea99370e0204661e0",
+    )
+    version(
         "2.10.0",
         sha256="3d897220fbb4498215331efad6905eb7744881b4cf04eb5c5fb4db7c48a56ef9",
     )
