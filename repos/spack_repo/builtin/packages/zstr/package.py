@@ -18,6 +18,7 @@ class Zstr(Package):
 
     license("MIT")
 
+    version("1.2.0", sha256="943113ad166906a237a4c426c48ecf2f8d0ea8f6a8f051f6e5a8710fe441de11")
     version("1.0.7", sha256="8d2ddae68ff7bd0a6fce6150a8f52ad9ce1bed2c4056c8846f4dec4f2dc60819")
     version("1.0.4", sha256="a594a3a9c192a6d9e93f9585910d41f7ee6791eb7c454d40c922656324b3058e")
     version("1.0.3", sha256="d42f1b08e4c3a26e3b42433691d32765015cf89f089ae075b1acb819ccba585f")

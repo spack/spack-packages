@@ -15,6 +15,7 @@ class PyCftime(PythonPackage):
     homepage = "https://unidata.github.io/cftime/"
     url = "https://github.com/Unidata/cftime/archive/refs/tags/v1.0.3.4rel.tar.gz"
 
+    version("1.6.7", sha256="c911d59a8b02254e9dbfdf574e493b42fa2bf74b64a4c05177e33829878a5465")
     version("1.6.5", sha256="42c383aea81c121e82c1b2e651e42ad125b09bffcbcbc263ba3a7617260a907c")
     version("1.6.4", sha256="38970aa0d0ed9ed6b1d90f2cff2301b7299ae62d38e39a540400ab00edb4d2ce")
     version("1.0.3.4", sha256="f261ff8c65ceef4799784cd999b256d608c177d4c90b083553aceec3b6c23fd3")
@@ -23,6 +24,7 @@ class PyCftime(PythonPackage):
 
     # https://github.com/Unidata/cftime/blob/v1.6.3rel/Changelog#L7
     depends_on("python@:3.11", when="@:1.6.2")
+    depends_on("python@3.11:", when="@1.6.6:", type=("build", "run"))
 
     depends_on("py-setuptools@77:", type="build", when="@1.6.5:")
     depends_on("py-setuptools@41.2:", type="build", when="@1.6.4:")
@@ -30,6 +32,7 @@ class PyCftime(PythonPackage):
 
     depends_on("py-cython@0.19:", type="build", when="@1.0.3.4")
     depends_on("py-cython@0.29.20:", type="build", when="@1.6.4:")
+    depends_on("py-cython@3.1:", type="build", when="@1.6.7: ^python+freethreading")
 
     # https://github.com/Unidata/cftime/blob/v1.6.4rel/Changelog#L6
     depends_on("py-numpy@:1.26.4", type=("build", "run"), when="@1.0.3.4")

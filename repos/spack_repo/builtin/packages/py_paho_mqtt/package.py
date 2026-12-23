@@ -24,11 +24,13 @@ class PyPahoMqtt(PythonPackage):
 
     license("EPL-2.0 OR BSD-3-Clause")
 
+    version("2.2.0", sha256="bcf706f03f1f49e0fc3ae166dc7b67ee35463496f8bdfd7c9c36181f6ba635c9")
     version("2.1.0", sha256="12d6e7511d4137555a3f6ea167ae846af2c7357b10bc6fa4f7c3968fc1723834")
     version("2.0.0", sha256="13b205f29251e4f2c66a6c923c31fc4fd780561e03b2d775cff8e4f2915cf947")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3.9:", when="@2.2:", type=("build", "run"))
     depends_on("py-hatchling", type="build")
 
     variant("proxy", default=False, description="Enable socket proxy support")

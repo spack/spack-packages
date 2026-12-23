@@ -20,10 +20,14 @@ class PyAdal(PythonPackage):
 
     license("MIT")
 
+    version("1.2.7", sha256="d74f45b81317454d96e982fd1c50e6fb5c99ac2223728aea8764433a39f566f1")
     version("1.2.4", sha256="7a15d22b1ee7ce1be92441199958748982feba6b7dec35fbf60f9b607bad1bc0")
 
     depends_on("py-setuptools", type="build")
     depends_on("py-pyjwt@1.0.0:", type=("build", "run"))
+    depends_on("py-pyjwt@1.0.0:2", when="@1.2.6:", type=("build", "run"))
     depends_on("py-requests@2.0.0:", type=("build", "run"))
+    depends_on("py-requests@2.0.0:2", when="@1.2.6:", type=("build", "run"))
     depends_on("py-python-dateutil@2.1.0:", type=("build", "run"))
+    depends_on("py-python-dateutil@2.1.0:2", when="@1.2.6:", type=("build", "run"))
     depends_on("py-cryptography@1.1.0:", type=("build", "run"))

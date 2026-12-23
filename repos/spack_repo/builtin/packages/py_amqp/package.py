@@ -14,6 +14,7 @@ class PyAmqp(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("5.4.2", sha256="9362660c4a31150cf18e78cae2ce8aa1e929fc6c6739e69f6dd5dbea9c3edc82")
     version("5.2.0", sha256="a1ecff425ad063ad42a486c902807d1482311481c8ad95a72694b2975e75f7fd")
     version("5.1.1", sha256="2c1b13fecc0893e946c65cbd5f36427861cffa4ea2201d8f6fca22e2a373b5e2")
     version("5.0.9", sha256="1e5f707424e544078ca196e72ae6a14887ce74e02bd126be54b7c03c971bef18")
@@ -31,12 +32,14 @@ class PyAmqp(PythonPackage):
 
     depends_on("python@2.7:2.8,3.5:", type=("build", "run"))
     depends_on("python@3.6:", type=("build", "run"), when="@5.0.9:")
+    depends_on("python@3.10:", when="@5.4:", type=("build", "run"))
 
     depends_on("py-setuptools", type="build")
     depends_on("py-cython", type="build")
 
     depends_on("py-vine@1.1.3:4", when="@2", type=("build", "run"))
-    depends_on("py-vine@5.0.0", when="@5.0.0:5", type=("build", "run"))
+    depends_on("py-vine@5.0.0", when="@5.0.0:5.3", type=("build", "run"))
+    depends_on("py-vine@5.0.0:5", when="@5.4:", type=("build", "run"))
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         env.set("CELERY_ENABLE_SPEEDUPS", "True")

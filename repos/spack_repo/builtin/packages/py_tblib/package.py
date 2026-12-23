@@ -16,8 +16,11 @@ class PyTblib(PythonPackage):
 
     license("BSD-2-Clause")
 
+    version("3.2.2", sha256="e9a652692d91bf4f743d4a15bc174c0b76afc750fe8c7b6d195cc1c1d6d2ccec")
     version("1.6.0", sha256="229bee3754cb5d98b4837dd5c4405e80cfab57cb9f93220410ad367f8b352344")
     version("1.4.0", sha256="bd1ad564564a158ff62c290687f3db446038f9ac11a0bf6892712e3601af3bcd")
 
     depends_on("python@2.7:2.8,3.5:", type=("build", "run"))
+    depends_on("python@3.9:", type=("build", "run"), when="@3.1:")
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@80:", type="build", when="@3.2:")

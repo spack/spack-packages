@@ -21,6 +21,7 @@ class Sdl2(CMakePackage):
 
     license("Zlib")
 
+    version("2.32.10", sha256="5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165")
     version("2.30.3", sha256="820440072f8f5b50188c1dae104f2ad25984de268785be40c41a099a510f0aec")
     version("2.26.5", sha256="ad8fea3da1be64c83c45b1d363a6b4ba8fd60f5bde3b23ec73855709ec5eabf7")
     version("2.24.1", sha256="bc121588b1105065598ce38078026a414c28ea95e66ed2adab4c44d80b309e1b")
@@ -32,6 +33,8 @@ class Sdl2(CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@2.8.5:", type="build")
+    depends_on("cmake@3.0:", when="@2.0.14:", type="build")
+    depends_on("cmake@3.24:", when="@2.32: platform=darwin", type="build")
     if sys.platform.startswith("linux"):
         depends_on("libxext", type="link")
 

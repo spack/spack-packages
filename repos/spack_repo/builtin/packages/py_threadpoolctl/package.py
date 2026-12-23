@@ -27,8 +27,12 @@ class PyThreadpoolctl(PythonPackage):
     depends_on("python@3.6:", type=("build", "run"), when="@3:3.1")
     depends_on("python@3.5:", type=("build", "run"), when="@:2")
 
-    depends_on("py-flit-core@2:3", type="build", when="@3.3:")
-    depends_on("py-flit-core", type="build", when="@3.1:3.2")
+    # backward compatibility with flit-core
+    depends_on("py-flit-core", type="build", when="@3.1:")
+    depends_on("py-flit-core@2:", type="build", when="@3.3:")
+
+    # forward compatibility with flit-core
+    depends_on("py-flit-core@:3", type="build", when="@3.1:3.6")
 
     # Historical dependencies
     depends_on("py-flit", type="build", when="@:3.0.0")
