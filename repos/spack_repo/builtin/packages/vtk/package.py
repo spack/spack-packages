@@ -209,7 +209,7 @@ class Vtk(CMakePackage):
         depends_on("netcdf-c@:4.9.2~mpi", when="io=netcdf ~mpi")
         depends_on("netcdf-c@:4.9.2+mpi", when="io=netcdf +mpi")
 
-    #https://github.com/Kitware/VTK/commit/59d350c5cf5be966eeb2720468b994cecc0ac55c
+    # https://github.com/Kitware/VTK/commit/59d350c5cf5be966eeb2720468b994cecc0ac55c
     with when("@9.6:"):
         depends_on("netcdf-c@:4.9.3", when="io=exodusii")
         depends_on("netcdf-c@:4.9.3~mpi", when="io=netcdf ~mpi")
