@@ -35,6 +35,9 @@ class Seacas(CMakePackage):
     # ###################### Versions ##########################
     version("master", branch="master")
     version(
+        "2026-11-12", sha256="1c6157cb1df13f96a0efe4aba1ea74aaf341906eafbabc9e54b6458c5d30bfc8"
+    )
+    version(
         "2025-10-14", sha256="f9351a8f1a555a015020f249b1e5c26a282fbb6e274f9b71eb38720d61267dda"
     )
     version(

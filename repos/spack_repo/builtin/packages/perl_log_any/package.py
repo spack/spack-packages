@@ -17,4 +17,5 @@ class PerlLogAny(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("1.720", sha256="1fa8a6121dce297406f67adbcb4d92db01e9dd85781cb6ef710dc333bb9cfd56")
     version("1.717", sha256="56649da0f3900230c9e3d29252cb0a74806fb2ddebd22805acd7368959a65bca")

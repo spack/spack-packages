@@ -25,6 +25,7 @@ class Ecflow(CMakePackage):
 
     maintainers("climbfuji", "AlexanderRichert-NOAA")
 
+    version("5.19.0", sha256="84c7efe001ff293498d8313440c91f57596cd404d3391c5ed8777888b32e55e7")
     version("5.18.0", sha256="f01826a442671575a5079bc8c57abaf079317e5c14fe45bdc5acbfe24b8bc4b5")
     version("5.16.0", sha256="666f804473e0bdc63f51e0b74531217c74f6e6ed40a33c11f7d2916918489741")
     version("5.11.4", sha256="4836a876277c9a65a47a3dc87cae116c3009699f8a25bab4e3afabf160bcf212")
@@ -71,6 +72,8 @@ class Ecflow(CMakePackage):
 
     # Use newer boost with v5 up to 1.84.0 - https://github.com/spack/spack/issues/44116
     conflicts("boost@1.85:", when="@:5.11.4")
+    # ecFlow 5.14+ requires the compiled Boost.Process library with Boost 1.86+
+    requires("^boost@1.86: +process", "^boost@:1.85", policy="one_of", when="@5.14:")
     depends_on(
         "boost@1.72:+chrono+date_time+exception+filesystem+program_options+python+regex+serialization+system+test+thread+timer",  # noqa
         when="@5:",

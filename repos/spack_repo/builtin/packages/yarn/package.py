@@ -21,6 +21,7 @@ class Yarn(Package):
 
     license("BSD-2-Clause")
 
+    version("4.19.0", sha256="204f32bff8cdd9553c8a59f976602a453bc54c873f28c0e8db5bcbddceb041c1")
     version("4.17.0", sha256="be9ae0ef56c4d6feb4763cd9120687790448ddec1a51fe6a7362d90a84cdf2a0")
     version("4.16.0", sha256="51a55a9e12727d359908109f28492392d9f7e3975698034c7521ebe0019e0ce7")
     version("4.13.0", sha256="7ce8fd253740ea62980bca49b32bfc044810e09362cc46a4192673be9541a772")

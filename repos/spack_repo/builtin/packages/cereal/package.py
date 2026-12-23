@@ -42,6 +42,13 @@ class Cereal(CMakePackage):
     patch("pointers.patch")
     # fixed in HEAD but not released yet
     patch("LockGuard-default-ctor.patch", when="@:1.3.0")
+    # Fix missing template argument list, an error with recent clang
+    # https://github.com/USCiLab/cereal/pull/872 (merged, not in a release yet)
+    patch(
+        "https://github.com/USCiLab/cereal/commit/d81e2f7df7b334fee057e53017388d02e555a836.patch?full_index=1",
+        sha256="79e197db5a7ed795b515b10c2dd93e7bd1042b66a58fa8edeff6745429ae770f",
+        when="@1.1.2:1.3.2",
+    )
 
     depends_on("cmake@2.6.2:", type="build")
     depends_on("cmake@3.6.0:", when="@1.3.0:", type="build")

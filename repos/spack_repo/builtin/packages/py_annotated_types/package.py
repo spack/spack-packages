@@ -15,7 +15,9 @@ class PyAnnotatedTypes(PythonPackage):
 
     license("MIT", checked_by="wdconinc")
 
+    version("0.8.0", sha256="13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7")
     version("0.7.0", sha256="aff07c09a53a08bc8cfccb9c85b05f1aa9a2a6f23728d790723543408344ce89")
 
     depends_on("py-hatchling", type="build")
+    depends_on("python@3.10:", when="@0.8:", type=("build", "run"))
     depends_on("py-typing-extensions@4.0.0:", when="^python@:3.8", type=("build", "run"))
