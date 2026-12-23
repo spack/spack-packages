@@ -162,6 +162,21 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
     # https://github.com/Unidata/netcdf-c/issues/3199
     patch("cmakelists_mpi_symbols.patch", when="@:4.10.0 build_system=cmake")
 
+    # CMake: ensure config module is generated using relocatable paths
+    # https://github.com/Unidata/netcdf-c/issues/3435
+
+    # 3435 expects this to exist, which is already in 4.10.1
+    patch(
+        "https://github.com/Unidata/netcdf-c/commit/673680350e370d92e3da80c0fc7edc92cfb17ee9.patch?full_index=1",
+        sha256="21255f329fd6afe5682a627a656290eb30a9e512f91d62e924a8cbb14ca00a84",
+        when="@4.9.3:4.10.0 build_system=cmake",
+    )
+    patch(
+        "https://github.com/Unidata/netcdf-c/commit/8f708dd81ca4138a6167247f2c4c892894e55e95.patch?full_index=1",
+        sha256="fc4c97d4fb043ae518773e6f29b00ff3ed6e70d0a272ae332090f3056387eff1",
+        when="@4.9.3:4.10.1 build_system=cmake",
+    )
+
     def patch(self):
         """Apply small in-place source fixes.
 
