@@ -39,13 +39,13 @@ class Xorgproto(MesonPackage, AutotoolsPackage, XorgPackage):
         msg="the 2018.1 tarball lacks man/Xprint.man, needed for +legacy",
     )
 
+    depends_on("c", type="build")
     depends_on("util-macros", type="build")
 
     with when("build_system=meson"):
         depends_on("meson@0.56:", type="build")
 
     with when("build_system=autotools"):
-        depends_on("c", type="build")
         depends_on("pkgconfig", type="build")
 
 
