@@ -26,6 +26,7 @@ class GftlShared(CMakePackage):
 
     version("main", branch="main")
 
+    version("1.14.1", sha256="bd71c3579984fcfd15e41ee66c1be707efab6885b24b45f4b92db090db1d472a")
     version("1.14.0", sha256="d05742bfda2ae751000c69f97fca24b30c176f468e38b09b41c90acc91c2abf1")
     version("1.13.0", sha256="2230e99d29062a7c145957f7395c3a23030ed4f18da2a39deca9e0c36786d9a2")
     version("1.12.0", sha256="38f0353c4d53d474db9d6b301223c2848ac19e5e8c83b136d4c03605ac4bd768")
@@ -63,6 +64,8 @@ class GftlShared(CMakePackage):
         when="@:1.7.0",
         msg="gftl-shared only works with the Fujitsu compiler from 1.8.0 onwards",
     )
+
+    conflicts("%fortran=gcc@:12", when="@1.13:", msg="gftl-shared requires GCC 13 or newer")
 
     # gftl-shared only works with LFortran from 1.14.0 onwards (requires LFortran >= 0.70.0)
     conflicts(

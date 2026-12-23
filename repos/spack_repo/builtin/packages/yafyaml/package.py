@@ -85,6 +85,8 @@ class Yafyaml(CMakePackage):
         "%oneapi@2025.2", when="@:1.5.0", msg="oneAPI 2025.2 only works with yafyaml 1.5.1 onwards"
     )
 
+    conflicts("%fortran=gcc@:12", when="@1.8:", msg="yaFyaml requires GCC 13 or newer")
+
     conflicts(
         "%fortran=lfortran",
         when="@:1.8",

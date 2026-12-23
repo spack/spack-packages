@@ -112,6 +112,8 @@ class Pflogger(CMakePackage):
     depends_on("cmake@3.12:3", type="build", when="@:1.16")
     depends_on("cmake@3.24:", type="build", when="@1.17:")
 
+    conflicts("%fortran=gcc@:12", when="@1.20:", msg="pFlogger requires GCC 13 or newer")
+
     # LFortran support added in 1.21.0; requires LFortran >= 0.70
     conflicts(
         "%fortran=lfortran",
