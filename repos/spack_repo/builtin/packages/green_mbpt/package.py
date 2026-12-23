@@ -73,42 +73,6 @@ class GreenMbpt(CMakePackage, CudaPackage):
             args.append(self.define("GPU_ARCHS", self.spec.variants["cuda_arch"].value[0]))
         return args
 
-    @run_after("install")
-    def install_ed_solver(self):
-        # green-seet-solvers (embedding.exe) has known bugs in green-mbpt
-        # @:1.0.0, so the SEET solvers are intentionally not built for those
-        # versions. Do not re-enable this until the issues are resolved upstream.
-        if self.spec.satisfies("@:1.0.0"):
-            tty.warn(
-                "green-seet-solvers (embedding.exe) has known bugs in "
-                "green-mbpt @:1.0.0; skipping the SEET solver build."
-            )
-            return
-
-        source_dir = join_path(self.stage.source_path, "green-seet-solvers")
-        build_dir = join_path(source_dir, "spack-build")
-        install_dir = join_path(self.prefix, "seet_solvers")
-        git = which("git", required=True)
-        git("clone", "https://github.com/Green-Phys/green-seet-solvers.git", source_dir)
-
-        mpi = self.spec["mpi"]
-        args = [
-            self.define("CMAKE_C_COMPILER", mpi.mpicc),
-            self.define("CMAKE_CXX_COMPILER", mpi.mpicxx),
-            self.define("CMAKE_INSTALL_PREFIX", install_dir),
-            self.define("CMAKE_INSTALL_RPATH_USE_LINK_PATH", True),
-            self.define("Build_Tests", False),
-        ]
-
-        with working_dir(build_dir, create=True):
-            cmake(source_dir, *args)
-            make()
-            make("install")
-
     def setup_run_environment(self, env):
         # Set environment variable for GreenMbpt
         env.set("GREENMBPT_ROOT", self.prefix)
-        # SEET solvers are only installed for versions where they are built
-        # (see install_ed_solver); skipped for @:1.0.0 due to embedding bugs.
-        if not self.spec.satisfies("@:1.0.0"):
-            env.prepend_path("PATH", join_path(self.prefix, "seet_solvers", "bin"))
