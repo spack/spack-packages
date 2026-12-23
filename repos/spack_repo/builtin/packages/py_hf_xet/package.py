@@ -15,6 +15,7 @@ class PyHfXet(PythonPackage):
 
     license("Apache-2.0")
 
+    version("1.8.2", sha256="bc5440eace7757dd6353bc93e55f8b22e3c3903f26373440fb70032758f0887f")
     version("1.6.0", sha256="2e58454a340b3556dfa4972d5451aff4fba8dd42a236600ba1a1d2b1514f0fef")
     version("1.4.3", sha256="8ddedb73c8c08928c793df2f3401ec26f95be7f7e516a7bee2fbb546f6676113")
     version("1.1.5", sha256="69ebbcfd9ec44fdc2af73441619eeb06b94ee34511bbcf57cd423820090f5694")
@@ -25,6 +26,8 @@ class PyHfXet(PythonPackage):
 
         # https://github.com/huggingface/xet-core/blob/v1.1.5/hf_xet/pyproject.toml
         depends_on("py-maturin@1.7:1")
+        depends_on("py-maturin@:1.12", when="@:1.1")
         depends_on("rust")
+        depends_on("rust@1.95:", when="@1.8:")
 
-    conflicts("py-maturin@1.13:", when="@:1.1")
+    depends_on("python@3.8:", type=("build", "run"))

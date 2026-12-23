@@ -175,7 +175,7 @@ spack:
   - veloc
   - vtk-m ~openmp                   # +openmp: https://github.com/spack/spack/issues/31830
   - wannier90
-  - xyce +mpi +shared +pymi +pymi_static_tpls
+  # - xyce +mpi +shared +pymi +pymi_static_tpls  # https://github.com/spack/spack-packages/pull/6301#issuecomment-7495205479
   - zfp
 
   # SYCL Specs

@@ -17,6 +17,7 @@ class LmSensors(MakefilePackage):
 
     license("LGPL-2.1-or-later AND GPL-2.0-or-later")
 
+    version("3-6-2", sha256="c6a0587e565778a40d88891928bf8943f27d353f382d5b745a997d635978a8f0")
     version("3-6-0", sha256="0591f9fa0339f0d15e75326d0365871c2d4e2ed8aa1ff759b3a55d3734b7d197")
     version("3-5-0", sha256="f671c1d63a4cd8581b3a4a775fd7864a740b15ad046fe92038bcff5c5134d7e0")
     version("3-4-0", sha256="e334c1c2b06f7290e3e66bdae330a5d36054701ffd47a5dde7a06f9a7402cb4e")
@@ -34,7 +35,7 @@ class LmSensors(MakefilePackage):
 
     depends_on("bison", type="build")
     depends_on("flex", type="build")
-    depends_on("which", type="build")
+    depends_on("which", when="@:3-6-0", type="build")
     depends_on("sed", type="build")
     depends_on("perl", type="run")
 

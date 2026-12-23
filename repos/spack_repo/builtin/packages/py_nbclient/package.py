@@ -19,6 +19,7 @@ class PyNbclient(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("0.11.0", sha256="04a134a5b087f2c5887f228aca155db50169b8cd9334dee6942c8e927e56081a")
     version("0.10.4", sha256="1e54091b16e6da39e297b0ece3e10f6f29f4ac4e8ee515d29f8a7099bd6553c9")
     version("0.10.2", sha256="90b7fc6b810630db87a6d0c2250b1f0ab4cf4d3c27a299b0cde78a4ed3fd9193")
     version("0.8.0", sha256="f9b179cd4b2d7bca965f900a2ebf0db4a12ebff2f36a711cb66861e4ae158e55")
@@ -36,6 +37,11 @@ class PyNbclient(PythonPackage):
     depends_on("py-hatchling@1.10:", when="@0.7.1:", type="build")
 
     with default_args(type=("build", "run")):
+        depends_on("py-jupyter-client@7:", when="@0.11:")
+        depends_on("py-jupyter-core@5.4:", when="@0.11:")
+        depends_on("py-nbformat@5.2:", when="@0.11:")
+        depends_on("py-traitlets@5.13:", when="@0.11:")
+
         depends_on("py-jupyter-client@6.1.12:", when="@0.7.1:")
         depends_on("py-jupyter-client@6.1.5:")
         depends_on("py-jupyter-core@4.12:4,5.1:", when="@0.7.1:")
