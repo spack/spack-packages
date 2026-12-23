@@ -20,6 +20,8 @@ class Fms(CMakePackage):
     license("LGPL-3.0-or-later")
 
     maintainers("AlexanderRichert-NOAA", "Hang-Lei-NOAA", "edwardhartnett", "rem1776", "climbfuji")
+    version("2026.03", sha256="ce9d2b466c378f0d158b206151d7c2a345fea79aba075210e38c69728e0d9f6e")
+    version("2026.02", sha256="65db44c961089c5e004dd8774cc4cfee75373c4684590d1146c8ff971f8480b7")
     version(
         "2026.01.01", sha256="1c8eb6d8b189342d335f785470f82b672105c85e7e3af58aaf1faf0b554d7035"
     )
@@ -183,16 +185,30 @@ class Fms(CMakePackage):
         "internal_file_nml",
         default=True,
         description="Enable compiler definition -DINTERNAL_FILE_NML.",
+        when="@:2026.01",
     )
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
+
+    depends_on("cmake@3.22:", type="build", when="@2026.02:")
 
     depends_on("netcdf-c")
     depends_on("netcdf-fortran")
     depends_on("mpi")
     depends_on("libyaml", when="+yaml")
     depends_on("llvm-openmp", when="+openmp %apple-clang", type=("build", "run"))
+
+    conflicts(
+        "%fortran=oneapi@2025.1",
+        when="@2025.04:",
+        msg="FMS does not build with oneAPI 2025.1 (internal compiler error)",
+    )
+    conflicts(
+        "%fortran=gcc@14.1.0",
+        when="@2024.01.01:",
+        msg="FMS does not support GCC 14.1.0 (compiler bug with strings)",
+    )
 
     def cmake_args(self):
         args = [
