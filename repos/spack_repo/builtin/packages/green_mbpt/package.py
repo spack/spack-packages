@@ -22,6 +22,7 @@ class GreenMbpt(CMakePackage, CudaPackage):
     license("MIT", checked_by="egull")
 
     # Versions and checksums
+    version("1.1.0", sha256="c9231682c29cd477a76b580c305249bf6a013b2819cb040cee6ed872ebf73c66")
     version("1.0.0", sha256="cad56c46a1297088f3c484605b7d1dda36b6a7d80bc401d18fe9f7a4ad51acdc")
     version(
         "0.3.2-patch1",
@@ -53,10 +54,17 @@ class GreenMbpt(CMakePackage, CudaPackage):
 
     # Other dependencies
     depends_on("mpi")
-    depends_on("eigen@3.4.0:4.9.0")
+    depends_on("eigen@3.4.0:")
+    # The eigen upper bound was a precaution for untested newer releases; it is
+    # only kept for @:1.0.0. @1.1.0: builds against newer eigen as well.
+    depends_on("eigen@:4.9.0", when="@:1.0.0")
     depends_on("hdf5@1.10.0: ~mpi+hl")
     depends_on("blas")
-    depends_on("lapack", when="@1.0.0")
+
+    # From @1.1.0 the SEET embedding workflow drives the external ed_solver,
+    # which ships in the separate green-seet-solvers package. It is a separate
+    # executable invoked at runtime (not linked), so this is a run dependency.
+    depends_on("green-seet-solvers", type="run", when="@1.1.0:")
 
     # CUDA variant dependency
     depends_on("cuda@12:12.9", when="+cuda")
