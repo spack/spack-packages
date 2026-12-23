@@ -17,11 +17,17 @@ class PyNdindex(PythonPackage):
 
     license("MIT")
 
+    version("1.10.1", sha256="0f6113c1f031248f8818cbee1aa92aa3c9472b7701debcce9fddebcd2f610f11")
     version("1.7", sha256="bf9bd0b76eeada1c8275e04091f8291869ed2b373b7af48e56faf7579fd2efd2")
 
-    depends_on("py-setuptools", type="build")
-    depends_on("py-versioneer@0.29: +toml", type="build")
+    depends_on("c", type="build", when="@1.9:")
 
-    @run_before("install")
+    depends_on("python@3.9:", type=("build", "link", "run"), when="@1.10:")
+    depends_on("py-setuptools", type="build")
+    depends_on("py-cython", type="build", when="@1.9:")
+    depends_on("py-packaging", type="build", when="@1.10:")
+    depends_on("py-versioneer@0.29: +toml", type="build", when="@:1.7")
+
+    @run_before("install", when="@:1.7")
     def no_versioner(self):
         os.remove("versioneer.py")
