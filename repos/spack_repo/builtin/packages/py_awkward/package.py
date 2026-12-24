@@ -19,6 +19,7 @@ class PyAwkward(PythonPackage):
     license("BSD-3-Clause")
 
     version("main", branch="main")
+    version("2.15.1", sha256="02c121f260fcc5965fca6ed5dd8b5e502c977ea893943265dcbbbb5ccc5bc343")
     version("2.9.0", sha256="0ebe50ca872a8790d4148c0f6f0844fb0c345a6ff3840c1611065ef27e8b6e1b")
     version("2.8.12", sha256="90ffe41d081b10ab24337c76537aa9a25920e6653d1ae562b1537dc1934223f4")
     version("2.8.5", sha256="4b9049440bb98214e05908098afd0d4f66af0b1b23c158159f9774db27447c89")
@@ -83,6 +84,7 @@ class PyAwkward(PythonPackage):
         ("@2.8.9:2.8.10", "@50"),
         ("@2.8.11:2.8.12", "@51"),
         ("@2.9.0", "@52"),
+        ("@2.15.1", "@59"),
     ]
     depends_on("py-awkward-cpp", type=("build", "run"))
     for _awkward, _awkward_cpp in _awkward_to_awkward_cpp_map:
