@@ -1,0 +1,58 @@
+--- a/TESTS/collisions.cpp
++++ b/TESTS/collisions.cpp
+@@ -14,7 +14,7 @@
+ 
+ void init_collision (long n, int logmd, int logd);
+ long collision (long n, int logmd, int logd);
+-double identity (double d);
++double sprng_identity (double d);
+ void compute_probability (double *A, int n, int m);
+ 
+ #define MIN_CHISQ_NTESTS 50
+@@ -92,7 +92,7 @@
+ 
+   if(proc_rank == 0 && NTESTS < MIN_CHISQ_NTESTS )
+   {
+-    result = KS(V,NTESTS,identity);
++    result = KS(V,NTESTS,sprng_identity);
+     printf("\nResult: KS value = %f", result);
+ 
+     /*for(i=0; i<NTESTS; i++)
+@@ -130,7 +130,7 @@
+   return 0;
+ }
+ 
+-double identity(double d)
++double sprng_identity(double d)
+ {
+   return d;
+ }
+--- a/TESTS/mpitests/collisions.cpp
++++ b/TESTS/mpitests/collisions.cpp
+@@ -14,7 +14,7 @@
+ 
+ void init_collision (long n, int logmd, int logd);
+ long collision (long n, int logmd, int logd);
+-double identity (double d);
++double sprng_identity (double d);
+ void compute_probability (double *A, int n, int m);
+ 
+ #define MIN_CHISQ_NTESTS 50
+@@ -92,7 +92,7 @@
+ 
+   if(proc_rank == 0 && NTESTS < MIN_CHISQ_NTESTS )
+   {
+-    result = KS(V,NTESTS,identity);
++    result = KS(V,NTESTS,sprng_identity);
+     printf("\nResult: KS value = %f", result);
+ 
+     /*for(i=0; i<NTESTS; i++)
+@@ -130,7 +130,7 @@
+   return 0;
+ }
+ 
+-double identity(double d)
++double sprng_identity(double d)
+ {
+   return d;
+ }
