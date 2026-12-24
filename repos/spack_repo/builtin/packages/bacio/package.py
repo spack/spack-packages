@@ -42,6 +42,9 @@ class Bacio(CMakePackage):
     def patch(self):
         if self.spec.satisfies("@2.4.1"):
             filter_file(".+", "2.4.1", "VERSION")
+        # Use the Intel flags (such as -i8 -r8 for bacio_8) for the oneAPI compilers as well
+        if self.spec.satisfies("@2.4.1 %oneapi"):
+            filter_file("^(Intel)$", "^(Intel|IntelLLVM)$", "src/CMakeLists.txt", string=True)
 
     def check(self):
         with working_dir(self.build_directory):
