@@ -259,6 +259,7 @@ class Go(Package):
         env.set("CC_FOR_TARGET", self["c"].cc)
         env.set("CXX_FOR_TARGET", self["cxx"].cxx)
         env.set("GOMAXPROCS", str(make_jobs))
+        env.set("GOCACHE", join_path(self.stage.path, "go-build"))
 
     def build(self, spec, prefix):
         # Build script depend on bash
@@ -276,6 +277,7 @@ class Go(Package):
         env.set("GOTOOLCHAIN", "local")
         env.set("GOMAXPROCS", str(make_jobs))
         env.set("GOPATH", join_path(dependent_spec.package.stage.path, "go"))
+        env.set("GOCACHE", join_path(dependent_spec.package.stage.path, "go-build"))
         self._set_certs(env)
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
