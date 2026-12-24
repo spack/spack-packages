@@ -20,6 +20,7 @@ class Strace(AutotoolsPackage):
 
     license("BSD-3-Clause")
 
+    version("7.3", sha256="529634c40910895a9a1f3c5c1e65da2ca9ed72fb158dfc4bcc89efdf05e39b72")
     version("6.15", sha256="8552dfab08abc22a0f2048c98fd9541fd4d71b6882507952780dab7c7c512f51")
     version("6.11", sha256="83262583a3529f02c3501aa8b8ac772b4cbc03dc934e98bab6e4883626e283a5")
     version("5.19", sha256="aa3dc1c8e60e4f6ff3d396514aa247f3c7bf719d8a8dc4dd4fa793be786beca3")
@@ -43,6 +44,7 @@ class Strace(AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("gawk", when="+mpers", type="build")
+    depends_on("ncurses", when="@7:", type=("build", "link"))
 
     conflicts("platform=darwin", msg="strace runs only on Linux")
     conflicts("platform=windows", msg="strace runs only on Linux")
