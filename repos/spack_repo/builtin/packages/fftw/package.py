@@ -172,11 +172,10 @@ class FftwBase(AutotoolsPackage):
                 feature_opt = "neon"
             simd_options.append(msg.format(feature_opt))
 
-        # If no features are found, enable the generic ones
-        if not any(f in spec.target for f in simd_features + float_simd_features):
-            # Workaround NVIDIA compiler bug
-            if not spec.satisfies("%nvhpc"):
-                simd_options += ["--enable-generic-simd128", "--enable-generic-simd256"]
+        # The generic SIMD codelets (--enable-generic-simd128/256) are not enabled for targets
+        # without known SIMD features like the generic target x86_64. In double precision, the
+        # generic-simd256 codelets give wrong results for strided transforms (FFTW 3.3.10, 3.3.11,
+        # see https://github.com/FFTW/fftw3/pull/421), and make check does not detect this.
 
         simd_options += ["--enable-fma" if "fma" in spec.target else "--disable-fma"]
 
