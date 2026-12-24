@@ -8,6 +8,7 @@ from spack_repo.builtin.build_systems.cmake import CMakePackage, generator
 from spack_repo.builtin.build_systems.compiler import CompilerPackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 
+from spack.compilers.libraries import CompilerPropertyDetector
 from spack.package import *
 
 
@@ -1203,13 +1204,47 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
             # When building runtimes, just-built clang has to know where GCC is.
             gcc_install_dir_flag = get_gcc_install_dir_flag(spec, self.compiler)
-            if gcc_install_dir_flag:
+            sysroot, exe_flags, shared_flags = get_gcc_sysroot_flags(spec, self.compiler)
+            runtime_compiler_flags = gcc_install_dir_flag or ""
+            if sysroot:
+                # compiler-rt's custom probes do not forward CMAKE_SYSROOT.
+                runtime_compiler_flags = f"{runtime_compiler_flags} --sysroot={sysroot}".strip()
+            if runtime_compiler_flags:
                 runtime_cmake_args.extend(
                     [
-                        define("CMAKE_C_FLAGS", gcc_install_dir_flag),
-                        define("CMAKE_CXX_FLAGS", gcc_install_dir_flag),
+                        define("CMAKE_C_FLAGS", runtime_compiler_flags),
+                        define("CMAKE_CXX_FLAGS", runtime_compiler_flags),
                     ]
                 )
+
+            if sysroot:
+                # 1. Without --sysroot, Clang links against the host libc.
+                # 2. With --sysroot, it links against, e.g., Gentoo libc, but the
+                #     executable still requests the host loader:
+                #    /lib64/ld-linux-x86-64.so.2
+                #    That loader then selects the host libc, which likely lacks the
+                #    required interfaces.
+                # The fix needs to carry the sysroot configuration through
+                # compilation, linking, and execution.
+                sysroot_cmake_args = [define("CMAKE_SYSROOT", sysroot)]
+                # The detected loader and library paths describe GCC's default ABI.
+                if exe_flags:
+                    sysroot_cmake_args.append(define("COMPILER_RT_DEFAULT_TARGET_ONLY", True))
+                for kind, flags in (
+                    ("EXE", exe_flags),
+                    ("SHARED", shared_flags),
+                    ("MODULE", shared_flags),
+                ):
+                    if flags:
+                        sysroot_cmake_args.append(
+                            define(f"CMAKE_{kind}_LINKER_FLAGS_INIT", " ".join(flags))
+                        )
+                runtime_cmake_args.extend(sysroot_cmake_args)
+                sysroot_cmake_args.extend(
+                    define(f"CMAKE_{lang}_FLAGS_INIT", runtime_compiler_flags)
+                    for lang in ("C", "CXX")
+                )
+                cmake_args.append(define("BUILTINS_CMAKE_ARGS", sysroot_cmake_args))
 
             cmake_args.extend(
                 [
@@ -1270,11 +1305,17 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             # `--gcc-install-dir` / `--gcc-toolchain` support was only added in LLVM 19.
             cfg_files.append("flang.cfg")
         gcc_install_dir_flag = get_gcc_install_dir_flag(spec, self.compiler)
-        if gcc_install_dir_flag:
+        sysroot, exe_flags, _ = get_gcc_sysroot_flags(spec, self.compiler)
+        if gcc_install_dir_flag or sysroot:
             gcc_rpath_flag = get_gcc_rpath_flag(spec) if spec.satisfies("@20:") else None
             for cfg in cfg_files:
                 with open(os.path.join(self.prefix.bin, cfg), "w") as f:
-                    print(gcc_install_dir_flag, file=f)
+                    if gcc_install_dir_flag:
+                        print(gcc_install_dir_flag, file=f)
+                    if sysroot:
+                        print(f"--sysroot={sysroot}", file=f)
+                        for flag in exe_flags:
+                            print(f"${flag}", file=f)
                     # rpath the GCC runtime libraries, like gcc's own specs file does
                     if gcc_rpath_flag:
                         print(gcc_rpath_flag, file=f)
@@ -1314,6 +1355,49 @@ def get_gcc_install_dir_flag(spec: Spec, compiler) -> Optional[str]:
         return None
     libgcc_dir = os.path.dirname(libgcc_path)
     return f"--gcc-install-dir={libgcc_dir}" if os.path.exists(libgcc_dir) else None
+
+
+def get_gcc_sysroot_flags(spec, compiler):
+    """Carry GCC's sysroot and, for native prefixes, its loader and runtime paths."""
+    # LLVM 20 added the linker-only config options used below.
+    if not spec.satisfies("@20: platform=linux %c=gcc %cxx=gcc"):
+        return None, [], []
+    if spec["c"] != spec["cxx"]:
+        return None, [], []
+
+    gcc = Executable(compiler.cc)
+    sysroot = gcc("-print-sysroot", output=str, fail_on_error=False).strip()
+    if not os.path.isabs(sysroot) or not os.path.isdir(sysroot):
+        return None, [], []
+    sysroot = os.path.normpath(sysroot)
+    real_sysroot = os.path.realpath(sysroot)
+    if real_sysroot == os.path.sep:
+        return None, [], []
+
+    loader = CompilerPropertyDetector(spec["c"]).default_dynamic_linker()
+    # A cross sysroot is a staging directory, not necessarily a runtime prefix.
+    if (
+        not loader
+        or not os.path.isabs(loader)
+        or not os.path.isfile(loader)
+        or os.path.commonpath((real_sysroot, os.path.realpath(loader))) != real_sysroot
+    ):
+        return sysroot, [], []
+
+    files = [
+        gcc(f"-print-file-name={name}", output=str, fail_on_error=False).strip()
+        for name in ("libstdc++.so.6", "libgcc_s.so.1", "libc.so", "libm.so")
+    ]
+    files.insert(2, loader)
+    rpaths = list(
+        dict.fromkeys(
+            os.path.normpath(os.path.dirname(path))
+            for path in files
+            if os.path.isabs(path) and os.path.isfile(path)
+        )
+    )
+    shared_flags = [f"-Wl,-rpath,{':'.join(rpaths)}"]
+    return sysroot, [f"-Wl,--dynamic-linker={loader}", *shared_flags], shared_flags
 
 
 def get_gcc_rpath_flag(spec: Spec) -> Optional[str]:
