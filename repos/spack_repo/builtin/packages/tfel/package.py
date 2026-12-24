@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
 
 # Maintainer comments:
 # 18/12/2018: fix python detection
-class Tfel(CMakePackage):
+class Tfel(CMakePackage, CudaPackage, ROCmPackage):
     """
     The TFEL project is a collaborative development of CEA
     (French Alternative Energies and Atomic Energy Commission) and
@@ -31,12 +33,13 @@ class Tfel(CMakePackage):
     homepage = "https://thelfer.github.io/tfel/web/index.html"
     url = "https://github.com/thelfer/tfel/archive/TFEL-4.0.tar.gz"
     git = "https://github.com/thelfer/tfel.git"
-    maintainers("thelfer")
+    maintainers("thelfer", "trsxvz")
 
     license("CECILL-2.1")
 
     # development branches
     version("master", branch="master")
+    version("rliv-5.2", branch="rliv-5.2")
     version("rliv-5.1", branch="rliv-5.1")
     version("rliv-5.0", branch="rliv-5.0")
     version("rliv-4.2", branch="rliv-4.2")
@@ -60,35 +63,46 @@ class Tfel(CMakePackage):
     version("snapshot-for-mfemmgis-1.0.0", commit="f2d62e8eae00235a2b794ff1a6c3b28b10c7b5b9")
 
     # released versions
-    version("5.1.0", sha256="1afd98200de332e97e86d109ce0e1aaa8f18cc6c6c81daec3218809509cdfad7")
-    version("5.0.2", sha256="910612fd9b76d0708a05d2b68a0d83f9f89aecd2127b097e2923083acc504c45")
-    version("4.2.4", sha256="6dfdaba314a9f6b3517895d056fa3a9b6aa107dda6f69dae21ca3a93982e15fb")
-    version("4.1.5", sha256="545fa3b91f3fe34835ea42efc7f12a384835c0964b3fa1bc739a143cfb9da206")
-    version("4.0.6", sha256="f7d843cdffd299220095782afc6aac698c7599ca582fc20a6605b2bbfce0db90")
-    version("3.4.9", sha256="cb9b337eb872f631d6bf37b20f62512f93819b39325b1ebb6840cc723a5fbbc3")
-    version("3.3.8", sha256="8a23d8c00e26fa7d7086dd5b8d83273fc9cc0a41f1be0a484ac1a4d56c1d7aad")
-    version("3.2.13", sha256="412071c243e9bcd1eeb7fb8edc209cd0fb689969af319b7553ecc7f60fa9de2e")
-    version("3.1.16", sha256="ec6d8d5280426dfcad9de174a2156b76ab9c99f52b4d1436b63ed4d042550efe")
-    version("3.0.16", sha256="3e03778ee3514304b008d40c0f7ec5c22a9ec56bc7d26d84d81ae3a32709e8e3")
+    version("5.2.0", sha256="73295289a7218df22fcbb59d75791862060e1723f3dcc8c5662395dd6b40fea0")
+    version("5.1.1", sha256="0e4531f46f2e438a729bbfe95fd466c1cabaf104cb3fe325d78f29f6bc2d1ecd")
+    version("5.0.3", sha256="23981cb2a0ca94736550bdd9f1d71f7792cb17f763e40c34767e5be82e71a39b")
+    version("4.2.6", sha256="a49f3f2116cbb69c9765a14ebacabf9ce04b51c5d9c7aa4370ea5a6160c95267")
+    version("4.1.7", sha256="725c4f6c442fc8823175c187b48e42f0b0b58a20d1e30562a769e8e35683673a")
+    version("4.0.8", sha256="838ee81f1ef117088793d1e041ea2a755e2a9a346ddaa20e8d111a1f0795ed02")
 
     with default_args(deprecated=True):
+        version("5.1.0", sha256="1afd98200de332e97e86d109ce0e1aaa8f18cc6c6c81daec3218809509cdfad7")
+        version("5.0.2", sha256="910612fd9b76d0708a05d2b68a0d83f9f89aecd2127b097e2923083acc504c45")
         version("5.0.1", sha256="820b2f9d54e237b2c2d9d6f06aaf7d4a1d3f34fb373e6549bee4fd8b55ecfad1")
         version("5.0.0", sha256="fe1ec39eba7f23571c2b0c773dab1cc274fee4512c5b2f2fc54b231da4502e87")
+        version("4.2.5", sha256="126d3592994f9ba107ea6300d2adbe474f8208ade85ceda5264b223ebcf2f901")
+        version("4.2.4", sha256="6dfdaba314a9f6b3517895d056fa3a9b6aa107dda6f69dae21ca3a93982e15fb")
         version("4.2.3", sha256="a4f636ff9aeb6146a2d4f4bfd261092d6aa6c89be1ca725cefa8c02a5ec5183a")
         version("4.2.2", sha256="021864ad5b27ffce1915bcacc8f39f3e8a72ce6bd32e80a61ea0998a060180e5")
         version("4.2.1", sha256="14f27257014a992a4e511f35390e4b9a086f6a5ed74087f891f8c00306f1758f")
         version("4.2.0", sha256="cf8a309c4d19a8e36232f8540ff28aa0d6285645f8dfb1ac57dd481ba3453e02")
+        version("4.1.6", sha256="0ee5176fa3abb5307d2e1cfdfa1f3a57c4d6c95426e090acc13378c4ba27c7ce")
+        version("4.1.5", sha256="545fa3b91f3fe34835ea42efc7f12a384835c0964b3fa1bc739a143cfb9da206")
         version("4.1.4", sha256="a7db8e997a8d8cdf0551afc0b4370c698f97def3d9afc6939fed55ff9aadcaed")
         version("4.1.3", sha256="c1d47345194fcffe98ff15b454ba721432e58b1943427362af8653ee8663875a")
         version("4.1.2", sha256="e9e7c2aeef7d19f92ffd83b2a7fc54186e648d25e42696b5cba7c4bfa194276a")
         version("4.1.1", sha256="e0f229094e88a2d6c6a78ae60fa77d2f4b8294e9d810c21fd7df61004bf29a33")
         version("4.1.0", sha256="7505c41da9df5fb3c281651ff29b58a18fd4d91b92f839322f0267269c5f1375")
+        version("4.0.7", sha256="44c1dbdb98e5540b16b8216d7c893b9b7f3df8dfdd7a7a0cee979d87c5843f52")
+        version("4.0.6", sha256="f7d843cdffd299220095782afc6aac698c7599ca582fc20a6605b2bbfce0db90")
         version("4.0.5", sha256="e0c0f937d6b826d90897ec28d1a6f03ae8dd2e2383f0ed986771e3cc49fa8921")
         version("4.0.4", sha256="cc2926387c1e948866f9e0e8f0f09b699d072cc6fd1d345631cb0038d8292817")
         version("4.0.3", sha256="c21c13fbd5ad8f52e9874a7931c619b9b7e69d69a2ab003e09628a1e9945542d")
         version("4.0.2", sha256="f5c8a285e00f334fd3e1a95f9a393fed393990ee827dae3766da1decfaa1074e")
         version("4.0.1", sha256="f54741b7e654cb12511ca68c6494a4789ba41b5ada4cd345ad2bc7da631309d1")
         version("4.0.0", sha256="7a0c32c8a9cd2fd65cbcb54fff802f303665d7cba5d46f92ff3d55f057c92845")
+        version(
+            "3.4.11", sha256="a5a3963f1a6c53bbe85223fc543c296f1bb04bf85a530e99da129c93965b3c70"
+        )
+        version(
+            "3.4.10", sha256="31774eceb34ec8ea488024913f14d20e8747e26dd019619398e96167890c351d"
+        )
+        version("3.4.9", sha256="cb9b337eb872f631d6bf37b20f62512f93819b39325b1ebb6840cc723a5fbbc3")
         version("3.4.8", sha256="cd6b1493accb251378e082b305a51601b7df48a428d03f1970fbb78a900f37fd")
         version("3.4.7", sha256="5b79b58b9f234169eb47358f9717e8ae7401533e4e645f442194fcefdb4bcb98")
         version("3.4.6", sha256="88c3d076ca360ffbadb6ffeb6cbc1267a9da0e098e7c182407501820ba2bf6e7")
@@ -98,6 +112,11 @@ class Tfel(CMakePackage):
         version("3.4.2", sha256="f39e65b2282fd3b108081388f161ba662407b192fed68fafe324c7528026a202")
         version("3.4.1", sha256="04cd4257e39e1b05e02b12ad941106fff4d439934bdfe6e950c08bab23e2a4ba")
         version("3.4.0", sha256="176feb4c1726d0f21f4c656b20620dce6f99ab7f5f09a66905aeb643a316bbc1")
+        version(
+            "3.3.10", sha256="ef2bd6096c720c500499ccc12104818d29df90ccec5b37f915c93a967b4cba38"
+        )
+        version("3.3.9", sha256="8dc49c62bb09071170f326a860f0250ae015aef49184a093b9bcb4836c1c4664")
+        version("3.3.8", sha256="8a23d8c00e26fa7d7086dd5b8d83273fc9cc0a41f1be0a484ac1a4d56c1d7aad")
         version("3.3.7", sha256="6bb99af2a218fd712693367d3dfe62f04f78ac5cc13b7f46d9176321230cf06d")
         version("3.3.6", sha256="e56e999675fe08b0efdcbdd8b4bde8ab45d249098ec8d9641104819eb930bedf")
         version("3.3.5", sha256="4319a7a6363f69f7f0c78abb0741bc90b49dc777831c2886b13aca61c79bae04")
@@ -106,6 +125,15 @@ class Tfel(CMakePackage):
         version("3.3.2", sha256="17127ffdf92367c10041258f70a88ac3dcb0a7d89c1766a6aa1ebaeb4d03d55d")
         version("3.3.1", sha256="ad07329c25874832fbacc999b5f88d9b9ab84415bc897a6f3cae5b4afcd7661f")
         version("3.3.0", sha256="884ad68b0fbbededc3a602d559433c24114ae4534dc9f0a759d31ca3589dace0")
+        version(
+            "3.2.15", sha256="5cb389f83c6cdc4f82c328c44d353914ed1dc945aad381984489437c21bf37c4"
+        )
+        version(
+            "3.2.14", sha256="f44d063fb6ad7b86f67b55b3752c8508082e76131614149ef304d6aaa56c7d26"
+        )
+        version(
+            "3.2.13", sha256="412071c243e9bcd1eeb7fb8edc209cd0fb689969af319b7553ecc7f60fa9de2e"
+        )
         version(
             "3.2.12", sha256="7c0fecbf2ee603c8415ae64282b9cd2a6739d19c73fc79ab72beca29f7072dca"
         )
@@ -125,6 +153,15 @@ class Tfel(CMakePackage):
         version("3.2.2", sha256="69b01ae0d1f9140b619aaa9135948284ff40d4654672c335e55ab4934c02eb43")
         version("3.2.1", sha256="12786480524a7fe86889120fb334fa00211dfd44ad5ec71e2279e7adf1ddc807")
         version("3.2.0", sha256="089d79745e9f267a2bd03dcd8841d484e668bd27f5cc2ff7453634cb39016848")
+        version(
+            "3.1.18", sha256="4709c31a283bcf9a09db33a1dd971b02ae120b62a2010c2b7eb2b1076d37eca4"
+        )
+        version(
+            "3.1.17", sha256="0d7d7f1de1243d5a3e93b8ca4ff5f78c272a26e02e893da483c3de1ec35ae589"
+        )
+        version(
+            "3.1.16", sha256="ec6d8d5280426dfcad9de174a2156b76ab9c99f52b4d1436b63ed4d042550efe"
+        )
         version(
             "3.1.15", sha256="5fcf7b56cbc01892c43361055575fcb3a464e4115c71252f6025363082cb6df6"
         )
@@ -153,6 +190,15 @@ class Tfel(CMakePackage):
         version("3.1.2", sha256="2eaa191f0699031786d8845ac769320a42c7e035991d82b3738289886006bfba")
         version("3.1.1", sha256="a4c0c21c6c22752cc90c82295a6bafe637b3395736c66fcdfcfe4aeccb5be7af")
         version("3.1.0", sha256="dd67b400b5f157aef503aa3615b9bf6b52333876a29e75966f94ee3f79ab37ad")
+        version(
+            "3.0.18", sha256="fedc343c22f97f8eb600fd8cf7ab6f8fc3d02ad6e707787e3b3f32dfa2f77c31"
+        )
+        version(
+            "3.0.17", sha256="4e13068c63e2e90518484c3f9f2acf1e2860142995f32a4dade78a5d0f227878"
+        )
+        version(
+            "3.0.16", sha256="3e03778ee3514304b008d40c0f7ec5c22a9ec56bc7d26d84d81ae3a32709e8e3"
+        )
         version(
             "3.0.15", sha256="ff5b51f7665ec639ed10fa1aaf3370cf21d85bc3a81439ab482a82957e94eeca"
         )
@@ -183,33 +229,43 @@ class Tfel(CMakePackage):
         version("3.0.0", sha256="b2cfaa3d7900b4f32f327565448bf9cb8e4242763f651bff8f231f378a278f9e")
         version("2.0.4", sha256="cac078435aad73d9a795516f161b320d204d2099d6a286e786359f484355a43a")
 
-    # solvers interfaces
+    # solvers interfaces, from the first version that has each of them
     variant("castem", default=True, description="Enables Cast3M interface")
     variant("aster", default=True, description="Enables Code_Aster interface")
     variant(
-        "abaqus",
+        "cyrano",
         default=True,
-        description="Enables Abaqus/Standard and " + "Abaqus/Explicit interfaces",
+        when="@2.0.4:,rliv-2.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        description="Enables Cyrano interface",
     )
-    variant("calculix", default=True, description="Enables CalculiX interfaces")
-    variant("ansys", default=True, description="Enables Ansys APDL interface")
-    variant("europlexus", default=True, description="Enables Europlexus interface")
-    variant("cyrano", default=True, description="Enables Cyrano interface")
-    variant("lsdyna", default=True, description="Enables LS-DYNA interface")
+    with when("@3.0:,rliv-3.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant(
+            "abaqus",
+            default=True,
+            description="Enables Abaqus/Standard and Abaqus/Explicit interfaces",
+        )
+        variant("java", default=False, description="Enables java interface")
+    with when(
+        "@3.0:5.0,rliv-3.0:rliv-5.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+    ):
+        variant("europlexus", default=True, description="Enables Europlexus interface")
+    with when("@3.1:,rliv-3.1:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("calculix", default=True, description="Enables CalculiX interfaces")
+        variant("ansys", default=True, description="Enables Ansys APDL interface")
+    with when("@3.2:,rliv-3.2:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("lsdyna", default=True, description="Enables LS-DYNA interface")
+    with when("@3.3:,rliv-3.3:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4"):
+        variant("comsol", default=True, description="Enables comsol interface")
+        variant("diana-fea", default=True, description="Enables DIANA-FEA interface")
+
     variant("fortran", default=True, description="Enables fortran interface")
     variant("python", default=True, description="Enables python interface")
     variant("python_bindings", default=True, description="Enables python bindings")
-    variant("java", default=False, description="Enables java interface")
 
-    # only since TFEL-3.3, no effect on version below
-    variant("comsol", default=True, description="Enables comsol interface")
-    variant("diana-fea", default=True, description="Enables DIANA-FEA interface")
-
-    # TDLS support is not part of any release yet
     variant(
         "tdls",
         default=False,
-        when="@master",
+        when="@5.2:,rliv-5.2",
         description="Makes TDLS linear solvers available in TFEL/MFront",
     )
     variant(
@@ -219,9 +275,126 @@ class Tfel(CMakePackage):
         description="Uses TDLS as the default linear solver in MFront",
     )
 
+    # backends of the generic-parallel interface: mfront compiles the generated
+    # sources with the compilers and the libraries that TFEL was built with
+    for _backend in ("cuda", "rocm"):
+        requires(
+            "@5.2:,rliv-5.2",
+            when=f"+{_backend}",
+            msg="the generic-parallel interface is available from TFEL 5.2",
+        )
+    with when("@5.2:,rliv-5.2"):
+        # CudaPackage checks this clang as if it were the host compiler of nvcc:
+        # ^cuda+allow-unsupported-compilers disables this check
+        variant(
+            "cuda_clang",
+            default=False,
+            when="+cuda",
+            description="Use clang (instead of nvcc) to compile CUDA code",
+        )
+        variant("sycl", default=False, description="Enables the SYCL backend (icpx)")
+        variant("stlpar", default=False, description="Enables the parallel STL backend")
+        variant("kokkos", default=False, description="Enables the Kokkos backend")
+        variant("arcane", default=False, description="Enables the Arcane backend")
+
+    with default_args(type=("build", "link", "run")):
+        depends_on("cuda", when="+cuda")
+        # minimum versions that compile the generated sources
+        depends_on("cuda@12.4:", when="+cuda~cuda_clang")
+        depends_on("llvm@17:+clang", when="+cuda_clang")
+        # first version of clang that knows each architecture
+        for _version, _archs in (
+            ("18", ("90a",)),
+            ("20", ("100", "100a", "101", "101a", "120", "120a")),
+            ("22", ("103", "103a", "121", "121a")),
+        ):
+            for _arch in _archs:
+                depends_on(f"llvm@{_version}:", when=f"+cuda_clang cuda_arch={_arch}")
+        depends_on("hip@6.1:", when="+rocm")
+        for _compiler in ("gcc", "llvm", "intel-oneapi-compilers"):
+            depends_on("tbb", when=f"+stlpar %cxx={_compiler}")
+        depends_on("intel-tbb+shared", when="+stlpar ^[virtuals=tbb] intel-tbb")
+        depends_on("kokkos@5:+shared", when="+kokkos")
+        depends_on("arcane-framework@4.2.5.0:", when="+arcane")
+        # Kokkos and Arcane give their own CUDA compiler to the generated sources
+        depends_on("kokkos+cuda+wrapper", when="+kokkos+cuda~cuda_clang")
+        depends_on("kokkos+cuda~wrapper %cxx=llvm", when="+kokkos+cuda_clang")
+        depends_on("arcane-framework+cuda~cuda_clang", when="+arcane+cuda~cuda_clang")
+        depends_on("arcane-framework+cuda+cuda_clang", when="+arcane+cuda_clang")
+        for _variant, _library in (("kokkos", "kokkos"), ("arcane", "arcane-framework")):
+            for _arch in CudaPackage.cuda_arch_values:
+                depends_on(
+                    f"{_library}+cuda cuda_arch={_arch}",
+                    when=f"+{_variant}+cuda cuda_arch={_arch}",
+                )
+            for _target in ROCmPackage.amdgpu_targets:
+                depends_on(
+                    f"{_library}+rocm amdgpu_target={_target}",
+                    when=f"+{_variant}+rocm amdgpu_target={_target}",
+                )
+    requires("%cxx=intel-oneapi-compilers", when="+sycl", msg="+sycl requires icpx")
+    # no sycl/sycl.hpp
+    conflicts("%oneapi@:2022", when="+sycl", msg="+sycl requires icpx 2023 or later")
+    requires(
+        "%cxx=gcc",
+        "%cxx=llvm",
+        "%cxx=intel-oneapi-compilers",
+        "%cxx=nvhpc",
+        policy="one_of",
+        when="+stlpar",
+        msg="+stlpar requires g++, clang++, icpx or nvc++",
+    )
+    # the rules on cuda and hip only apply with the variants of tfel
+    for _variant, _library in (("kokkos", "kokkos"), ("arcane", "arcane-framework")):
+        for _gpu in ("cuda", "rocm"):
+            conflicts(
+                f"^{_library}+{_gpu}",
+                when=f"+{_variant}~{_gpu}",
+                msg=f"{_library}+{_gpu} requires tfel+{_gpu}",
+            )
+    for _option in ("cmake_lang", "openacc", "openmptarget"):
+        conflicts(f"^kokkos+{_option}", when="+kokkos", msg=f"TFEL refuses kokkos+{_option}")
+    conflicts(
+        "%oneapi",
+        when="+cuda~cuda_clang ^cuda~allow-unsupported-compilers",
+        msg="nvcc does not support icpx as host compiler",
+    )
+    # clang@:21 includes headers that CUDA 13 no longer has
+    conflicts("^cuda@13:", when="+cuda_clang ^llvm@:21", msg="CUDA 13 requires clang 22")
+    # __float128 in the device code, from the libstdc++ of GCC 14
+    conflicts("%gcc@14:", when="+cuda_clang ^llvm@:18")
+    # std::bit_cast in the generated sources, which libstdc++ has from GCC 11
+    # (arcane-framework refuses GCC 10 itself)
+    for _backend in ("cuda", "rocm", "stlpar", "kokkos"):
+        conflicts("%gcc@:10", when=f"+{_backend}")
+
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
-    depends_on("fortran", type="build")  # generated
+    depends_on("fortran", type="build", when="+fortran")
+
+    # before 5.2, the minimum declared by TFEL is lower than what it needs
+    with default_args(type="build"):
+        # CMake package of Boost
+        depends_on("cmake@3.3:", when="+python_bindings")
+        # C++17
+        depends_on("cmake@3.8:", when="@4.0.0:4.0.3,4.1.0:4.1.2,4.2.0:4.2.1")
+        # C++20
+        depends_on("cmake@3.12:", when="@snapshot-for-mfemmgis-1.0.0")
+        # $<COMPILE_LANGUAGE:C,CXX>
+        depends_on(
+            "cmake@3.15:",
+            when="@3.0.14:3.0,3.1.14:3.1,3.2.11:3.2,3.3.6:3.3,3.4.7:3.4,"
+            "4.0.4:4.0,4.1.3:4.1,4.2.2:4.2,5:,rliv-3.0:rliv-5.2,"
+            "snapshot-for-mfemmgis-1.0.1:snapshot-for-mfemmgis-1.0.4",
+        )
+        depends_on("cmake@3.20:", when="@5.2:,rliv-5.2")
+        # these versions set CMake policies to OLD, which CMake 4 refuses
+        depends_on(
+            "cmake@:3",
+            when="@2.0.4,3.0.0:3.0.14,3.1.0:3.1.14,3.2.0:3.2.11,3.3.0:3.3.6,3.4.0:3.4.7,"
+            "4.0.0:4.0.4,4.1.0:4.1.3,4.2.0:4.2.2,5.0.0,rliv-1.2,rliv-2.0,"
+            "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+        )
 
     depends_on("java", when="+java")
     # header-only, but tfel-config hard-codes its include path, which mfront
@@ -229,30 +402,89 @@ class Tfel(CMakePackage):
     depends_on("tdls", when="+tdls", type=("build", "link", "run"))
     depends_on("python", when="+python", type=("build", "link", "run"))
 
+    # TFEL enables its python support as soon as the bindings are enabled
+    requires("+python", when="+python_bindings")
     with when("+python_bindings"):
-        depends_on("python", type=("build", "link", "run"))
         depends_on("py-numpy", type=("build", "link", "run"))
 
-        with when("@5.1:,snapshot-for-mfemmgis-1.0.4"):
+        with when("@5.1:,rliv-5.1:rliv-5.2,snapshot-for-mfemmgis-1.0.4"):
             depends_on("py-pybind11", type=("build", "link", "run"))
 
-        with when("@2.0.4:5.0.99,snapshot-for-mfemmgis-1.0.0,snapshot-for-mfemmgis-1.0.1"):
-            depends_on("boost+python+numpy+exception+container", type=("build", "link", "run"))
-
-        with when("@rliv1.2:rliv5.0"):
-            depends_on("boost+python+numpy+exception+container", type=("build", "link", "run"))
+        with when(
+            "@2.0.4:5.0,rliv-1.2:rliv-5.0,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1"
+        ):
+            depends_on("boost+python+numpy", type=("build", "link", "run"))
 
         extends("python", when="+python_bindings")
 
-    conflicts("%gcc@:7", when="@4:,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4")
+    # C++17
+    conflicts(
+        "%gcc@:7",
+        when="@4:,rliv-4.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # C++20 concepts
+    conflicts(
+        "%gcc@:9",
+        when="@5:,rliv-5.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+    )
+    # std::bit_cast, or its fallback for older versions of libstdc++
+    conflicts("%gcc@:10", when="@5.0.2:5.0,5.1.0,rliv-5.0")
+    # constrained templates defined out of their class
+    for _compiler in ("clang@:15", "oneapi@:2022"):
+        conflicts(
+            f"%{_compiler}",
+            when="@5.0.0:5.0.1,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+        )
+    # clang 16 and the versions of icpx close to it reject the quantities
+    for _compiler in ("clang@16", "oneapi@2023.1:2023.2"):
+        conflicts(
+            f"%{_compiler}",
+            when="@5:,rliv-5.0:rliv-5.2,snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.4",
+        )
+    conflicts(
+        "+castem",
+        when="@2.0.4,rliv-1.2,rliv-2.0 ~fortran",
+        msg="the Cast3M interface of this version requires +fortran",
+    )
+    # code that GCC 15 and clang 19 reject, fixed in later patch releases
+    patch(
+        "https://github.com/thelfer/tfel/commit/8a29e3182e84cfd87eb1b3ad68e33ab7e3694b68.patch?full_index=1",
+        sha256="43ac653b28afdc0ccf56c105f5ab55d5cbfb164638e55afbef2aca155597f311",
+        when="@4.0.0:4.0.3,4.1.0:4.1.2,4.2.0:4.2.1,"
+        "snapshot-for-mfemmgis-1.0.0:snapshot-for-mfemmgis-1.0.1",
+    )
+    # std::ostringstream used without <sstream>, fixed on master
+    patch(
+        "https://github.com/thelfer/tfel/commit/b54d1fdfbccc62c8b73fa5b2dd202a8ca240efcf.patch?full_index=1",
+        sha256="d719fc71042493e6c191f20f69ca843d32bfa2106853bde10d3d1956bd48fcba",
+        when="@snapshot-for-mfemmgis-1.0.4",
+    )
+
+    def flag_handler(self, name, flags):
+        if name == "cxxflags":
+            # TFEL only adds it to its own flags, disabled below
+            if self.spec.satisfies("@3.0.6:3.0,rliv-3.0"):
+                flags.append("-DNO_RUNTIME_CHECK_BOUNDS")
+            # headers used without being included, fixed in later patch releases
+            if self.spec.satisfies(
+                "@3.0.0:3.0.5,3.1.0:3.1.11,3.2.0:3.2.8,3.3.0:3.3.4,3.4.0:3.4.4,"
+                "4.0.0:4.0.2,4.1.0:4.1.1,4.2.0"
+            ):
+                flags.extend(["-include ostream", "-include cstdint", "-include algorithm"])
+        return (flags, None, None)
 
     def cmake_args(self):
         args = []
 
         args.append("-DUSE_EXTERNAL_COMPILER_FLAGS=ON")
+        # some versions up to 3.3.0 ignore the previous option and use -march=native
+        args.append(self.define("enable-portable-build", True))
         args.append("-Denable-website=OFF")
         args.append("-Denable-doxygen-doc=OFF")
         args.append("-Denable-reference-doc=OFF")
+        # these versions use dynamic exception specifications, removed in C++17
+        if self.spec.satisfies("@2.0.4,rliv-2.0"):
+            args.append(self.define("enable-cxx-11", True))
 
         for i in [
             "fortran",
@@ -275,6 +507,8 @@ class Tfel(CMakePackage):
         # numpy is only used by the python bindings, but since 3.4.8 it is required
         # as soon as python is enabled, unless numpy support is disabled
         args.append(self.define_from_variant("enable-numpy-support", "python_bindings"))
+        # 5.2 uses any pybind11-stubgen that it finds otherwise
+        args.append(self.define("enable-pybind11-stubgen", False))
         args.append(self.define_from_variant("enable-tdls", "tdls"))
         args.append(
             self.define_from_variant(
@@ -282,7 +516,10 @@ class Tfel(CMakePackage):
             )
         )
 
-        if ("+python" in self.spec) or ("+python_bindings" in self.spec):
+        if self.spec.satisfies("@5.2:,rliv-5.2"):
+            args.extend(self.generic_parallel_args())
+
+        if self.spec.satisfies("+python"):
             # Note: calls find_package(PythonLibs) before find_package(PythonInterp), so these
             # variables are required.
             python = self.spec["python"]
@@ -291,9 +528,6 @@ class Tfel(CMakePackage):
             args.append("-DPython_ADDITIONAL_VERSIONS={0}".format(python.version.up_to(2)))
 
         if "+python_bindings" in self.spec:
-            if "py-pybind11" in self.spec:
-                args.append("-Dpybind11_DIR={0}".format(self.spec["py-pybind11"].prefix))
-
             if "boost" in self.spec:
                 python = self.spec["python"].command
                 numpy_include = python(
@@ -302,13 +536,65 @@ class Tfel(CMakePackage):
                 args.append(self.define("NUMPY_INCLUDE_DIRS", numpy_include))
                 args.append("-DBOOST_ROOT={0}".format(self.spec["boost"].prefix))
                 args.append("-DBoost_NO_SYSTEM_PATHS=ON")
-                args.append("-DBoost_NO_BOOST_CMAKE=ON")
 
         return args
+
+    def generic_parallel_args(self):
+        spec = self.spec
+        # the compiler wrapper of Spack only works during the build
+        args = [self.define("TFEL_CXX_COMPILER", self["cxx"].cxx)]
+        configurations = []
+        if spec.satisfies("+cuda"):
+            if spec.satisfies("+cuda_clang"):
+                configurations.append("cuda-clang")
+                clang = join_path(spec["llvm"].prefix.bin, "clang++")
+                args.append(self.define("TFEL_CLANGXX_COMPILER", clang))
+            else:
+                configurations.append("cuda-nvcc")
+            # without cuda_arch, nvcc uses its default architectures and clang
+            # the GPU of the machine
+            if not spec.satisfies("cuda_arch=none"):
+                args.append(self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"))
+        if spec.satisfies("+rocm"):
+            configurations.append("hip-hipcc")
+            args.append(self.define("HIP_PLATFORM", "amd"))
+            args.append(self.define("TFEL_HIPCC_COMPILER", spec["hip"].prefix.bin.hipcc))
+            args.append(self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"))
+        if spec.satisfies("+sycl"):
+            configurations.append("sycl-default-icpx")
+        if spec.satisfies("+stlpar"):
+            for compiler, configuration in (
+                ("gcc", "stlpar-parunseq-gcc"),
+                ("llvm", "stlpar-parunseq-clang"),
+                ("intel-oneapi-compilers", "stlpar-parunseq-icpx"),
+                ("nvhpc", "stlpar-parunseq-nvhpc-gpu"),
+            ):
+                if spec.satisfies(f"%cxx={compiler}"):
+                    configurations.append(configuration)
+        if spec.satisfies("+kokkos"):
+            configurations.append("kokkos")
+        if spec.satisfies("+arcane"):
+            configurations.append("arcane")
+            args.append(self.define("Arccore_ROOT", spec["arcane-framework"].prefix))
+        args.append(self.define("generic-parallel-configurations", configurations))
+        return args
+
+    @property
+    def cmake_prefix_paths(self):
+        # the CMake packages are here, where find_package does not look
+        return [self.prefix, self.prefix.share.tfel.cmake]
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # TFEL would build the Cast3M interface against this installation
+        if self.spec.satisfies("~castem"):
+            env.unset("CASTEMHOME")
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         env.set("TFELHOME", self.prefix)
         env.append_path("LD_LIBRARY_PATH", self.prefix.lib)
+        # mfront calls nvcc without this option
+        if self.spec.satisfies("+cuda~cuda_clang ^cuda+allow-unsupported-compilers"):
+            env.append_flags("NVCC_APPEND_FLAGS", "-allow-unsupported-compiler")
 
     def check(self):
         """Skip the target 'test' which doesn't build all test programs used by tests"""
