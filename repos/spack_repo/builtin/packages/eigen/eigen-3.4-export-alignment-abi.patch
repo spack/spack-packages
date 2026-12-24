@@ -1,0 +1,41 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 405f4c6..be916b0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -594,4 +594,21 @@ set ( EIGEN_VERSION_MINOR  ${EIGEN_MAJOR_VERSION} )
+ set ( EIGEN_VERSION_PATCH  ${EIGEN_MINOR_VERSION} )
+ set ( EIGEN_DEFINITIONS "")
+ set ( EIGEN_INCLUDE_DIR "${CMAKE_INSTALL_PREFIX}/${INCLUDE_INSTALL_DIR}" )
++set ( EIGEN_MAX_ALIGN_BYTES "" CACHE STRING
++      "Maximum byte alignment exported to Eigen consumers (empty selects Eigen's default)" )
++set_property ( CACHE EIGEN_MAX_ALIGN_BYTES PROPERTY STRINGS "" 16 32 64 )
++
++if (NOT EIGEN_MAX_ALIGN_BYTES STREQUAL "")
++  if (NOT EIGEN_MAX_ALIGN_BYTES MATCHES "^(16|32|64)$")
++    message (FATAL_ERROR
++      "EIGEN_MAX_ALIGN_BYTES must be empty or one of 16, 32, or 64")
++  endif ()
++  set ( EIGEN_MAX_STATIC_ALIGN_BYTES "${EIGEN_MAX_ALIGN_BYTES}" )
++  set ( EIGEN_MALLOC_ALREADY_ALIGNED 0 )
++  list (APPEND EIGEN_DEFINITIONS
++    "EIGEN_MAX_ALIGN_BYTES=${EIGEN_MAX_ALIGN_BYTES}"
++    "EIGEN_MAX_STATIC_ALIGN_BYTES=${EIGEN_MAX_STATIC_ALIGN_BYTES}"
++    "EIGEN_MALLOC_ALREADY_ALIGNED=0"
++  )
++endif ()
+ set ( EIGEN_ROOT_DIR ${CMAKE_INSTALL_PREFIX} )
+diff --git a/cmake/Eigen3Config.cmake.in b/cmake/Eigen3Config.cmake.in
+index e9f70a8..937b246 100644
+--- a/cmake/Eigen3Config.cmake.in
++++ b/cmake/Eigen3Config.cmake.in
+@@ -13,6 +13,10 @@ set (EIGEN3_FOUND 1)
+ set (EIGEN3_USE_FILE    "${CMAKE_CURRENT_LIST_DIR}/UseEigen3.cmake")
+ 
+ set (EIGEN3_DEFINITIONS  "@EIGEN_DEFINITIONS@")
++set (EIGEN3_MAX_ALIGN_BYTES "@EIGEN_MAX_ALIGN_BYTES@")
++set (EIGEN3_MAX_STATIC_ALIGN_BYTES
++     "@EIGEN_MAX_STATIC_ALIGN_BYTES@")
++set (EIGEN3_MALLOC_ALREADY_ALIGNED "@EIGEN_MALLOC_ALREADY_ALIGNED@")
+ set (EIGEN3_INCLUDE_DIR  "@PACKAGE_EIGEN_INCLUDE_DIR@")
+ set (EIGEN3_INCLUDE_DIRS "@PACKAGE_EIGEN_INCLUDE_DIR@")
+ set (EIGEN3_ROOT_DIR     "@PACKAGE_EIGEN_ROOT_DIR@")
