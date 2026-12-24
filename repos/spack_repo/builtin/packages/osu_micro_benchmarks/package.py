@@ -60,6 +60,12 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
     variant("xccl", when="+cuda", description="Enable/Disable XCCL benchmarks", default=True)
     variant("xccl", when="+rocm", description="Enable/Disable XCCL benchmarks", default=True)
     depends_on("papi", when="+papi")
+    # OMB accepts -P (PAPI events) only in host-buffer runs: the option
+    # strings of the accelerator variants (-d cuda/rocm/...) leave it out,
+    # so a +papi build cannot count events around device-buffer transfers.
+    # The handler for -P is already shared; these add it to those strings.
+    patch("papi-accel-options-7.5.1.patch", when="@7.5.1:7.5.2 +papi")
+    patch("papi-accel-options-7.5.3.patch", when="@7.5.3 +papi")
     depends_on("gnuplot", when="+graphing")
     depends_on("imagemagick", when="+graphing")
     depends_on("nccl", when="+cuda+xccl")
