@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
+
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 from spack_repo.builtin.build_systems.gnu import GNUMirrorPackage
 
@@ -62,6 +64,34 @@ class Gdbm(AutotoolsPackage, GNUMirrorPackage):
                 flags.append("-std=gnu11")
 
         return (flags, None, None)
+
+    # The 1.26 tarball ships mismatched autotools timestamps: generated files
+    # (configure, aclocal.m4, Makefile.in) can look older than their inputs
+    # (configure.ac, Makefile.am), so make re-runs autoconf/automake and fails
+    # when the versions it was generated with are missing. autoconf and automake
+    # cannot be build dependencies: perl depends on gdbm, and they depend on perl.
+    @run_before("configure", when="@1.26")
+    def stamp_autotools_order(self):
+        """Give the generated files strictly increasing mtimes in dependency
+        order: aclocal.m4 is generated from configure.ac, configure and *.in from
+        both. Touching everything to "now" is not enough, as it leaves the order
+        of aclocal.m4 and configure to readdir()."""
+        base = os.path.getmtime(self.stage.source_path) - 100.0
+        inputs = []
+        generated = {}
+        for root, _, files in os.walk(self.stage.source_path):
+            for f in files:
+                path = os.path.join(root, f)
+                if f == "aclocal.m4":
+                    generated[path] = base + 10.0
+                elif f == "configure" or f.endswith(".in"):
+                    generated[path] = base + 20.0
+                elif f.endswith((".ac", ".am", ".m4")):
+                    inputs.append(path)
+        for path in inputs:
+            os.utime(path, (base, base))
+        for path, when in generated.items():
+            os.utime(path, (when, when))
 
     def configure_args(self):
         # GDBM uses some non-standard GNU extensions,
