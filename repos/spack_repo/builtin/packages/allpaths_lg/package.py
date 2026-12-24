@@ -18,12 +18,4 @@ class AllpathsLg(AutotoolsPackage):
 
     depends_on("cxx", type="build")  # generated
 
-    # compiles with gcc 4.7.0 to 4.9.4)
-    conflicts("%gcc@:4.6.4,5.1.0:")
-    conflicts("%cce")
-    conflicts("%apple-clang")
-    conflicts("%clang")
-    conflicts("%intel")
-    conflicts("%nag")
-    conflicts("%xl")
-    conflicts("%xl_r")
+    requires("%cxx=gcc@4.7:4.9", msg="allpaths-lg compiles only with gcc 4.7.0 to 4.9.4")

@@ -107,7 +107,7 @@ class SpectrumMpi(BundlePackage):
 
     def setup_dependent_package(self, module, dependent_spec):
         # get the compiler names
-        if "%xl" in dependent_spec or "%xl_r" in dependent_spec:
+        if "%xl" in dependent_spec:
             self.spec.mpicc = os.path.join(self.prefix.bin, "mpixlc")
             self.spec.mpicxx = os.path.join(self.prefix.bin, "mpixlC")
             self.spec.mpif77 = os.path.join(self.prefix.bin, "mpixlf")
@@ -121,7 +121,7 @@ class SpectrumMpi(BundlePackage):
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
-        if "%xl" in dependent_spec or "%xl_r" in dependent_spec:
+        if "%xl" in dependent_spec:
             env.set("MPICC", os.path.join(self.prefix.bin, "mpixlc"))
             env.set("MPICXX", os.path.join(self.prefix.bin, "mpixlC"))
             env.set("MPIF77", os.path.join(self.prefix.bin, "mpixlf"))
@@ -145,7 +145,7 @@ class SpectrumMpi(BundlePackage):
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         # Because MPI functions as a compiler we need to setup the compilers
         # in the run environment, like any compiler
-        if "%xl" in self.spec or "%xl_r" in self.spec:
+        if "%xl" in self.spec:
             env.set("MPICC", os.path.join(self.prefix.bin, "mpixlc"))
             env.set("MPICXX", os.path.join(self.prefix.bin, "mpixlC"))
             env.set("MPIF77", os.path.join(self.prefix.bin, "mpixlf"))

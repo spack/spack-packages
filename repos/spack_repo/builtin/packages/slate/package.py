@@ -125,7 +125,6 @@ class Slate(CMakePackage, CudaPackage, ROCmPackage):
     cpp_17_msg = "Requires C++17 compiler support"
     conflicts("%gcc@:5", msg=cpp_17_msg)
     conflicts("%xl", msg=cpp_17_msg)
-    conflicts("%xl_r", msg=cpp_17_msg)
     conflicts("%intel@19:", msg="Does not currently build with icpc >= 2019")
     conflicts(
         "+rocm", when="@:2020.10.00", msg="ROCm support requires SLATE 2021.05.01 or greater"
