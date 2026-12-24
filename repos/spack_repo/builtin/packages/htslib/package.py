@@ -17,10 +17,19 @@ class Htslib(AutotoolsPackage):
 
     license("MIT AND BSD-3-Clause-Modification")
 
-    version("1.24", sha256="28a8de191381c7a97a35675ceac76fa1ea95e7b678d6a2e9d600a7874e4077de")
+    version("1.25", sha256="158c271e4e2986bb2dd11283b640edc10c56695b293df77a109ce99480303730")
+    version("1.24.1", sha256="0fa28b8a5395b3ce489d24c79697d81ceb93534907e17b92bb8a5306bebcdeb5")
+    version("1.23.3", sha256="c460ffc5b79ea64d4feacd84f7e98968a66c30fbe34e5602f1384f0892f83c23")
+    version("1.22.4", sha256="f5e860a7dfb8cb4c4a06034956a39b6fa95b6d09757b872001ccc6f0c598537c")
+    version("1.21.3", sha256="e97593ecf45b941e09b292941a7e1a7a17139ebed56c642874b88075491aa8e4")
+    # samtools and bcftools 1.23.1 still require this exact release.
     version("1.23.1", sha256="f8a3f36effeec38f043c53ab1f2d9ed45064f14205c5ef8e3c815763b90803c4")
-    version("1.22.1", sha256="3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7")
-    version("1.21", sha256="84b510e735f4963641f26fd88c8abdee81ff4cb62168310ae716636aac0f1823")
+    with default_args(deprecated=True):
+        version("1.24", sha256="28a8de191381c7a97a35675ceac76fa1ea95e7b678d6a2e9d600a7874e4077de")
+        version(
+            "1.22.1", sha256="3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7"
+        )
+        version("1.21", sha256="84b510e735f4963641f26fd88c8abdee81ff4cb62168310ae716636aac0f1823")
     version("1.20", sha256="e52d95b14da68e0cfd7d27faf56fef2f88c2eaf32a2be51c72e146e3aa928544")
     version("1.19.1", sha256="222d74d3574fb67b158c6988c980eeaaba8a0656f5e4ffb76b5fa57f035933ec")
     version("1.19", sha256="8751c40c4fa7d1f23a6864c5b20a73744f8be68239535ae7729c5f7d394d0736")
