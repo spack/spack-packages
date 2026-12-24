@@ -34,6 +34,7 @@ class Git(AutotoolsPackage):
     # https://www.kernel.org/pub/software/scm/git/git-manpages-{version}.tar.gz
     # https://mirrors.edge.kernel.org/pub/software/scm/git/sha256sums.asc
     version("master", branch="master")
+    version("2.98.0", sha256="c11dc31fe699c007d646d1d109be63afceb6da1e0c33b71b6e0e7bab4b95bca7")
     version("2.56.1", sha256="fd0c0495427dc9ac445fdced8e36bb5eb6f233a14da5db3c6dfd8dcfa7f85761")
     version("2.55.0", sha256="0842dc384a23ac33ba3e570c4f3a8ded85963ee4713b1cd21153c3db41813d1e")
     version("2.53.0", sha256="429dc0f5fe5f14109930cdbbb588c5d6ef5b8528910f0d738040744bebdc6275")
@@ -59,6 +60,7 @@ class Git(AutotoolsPackage):
     depends_on("c", type="build")  # generated
 
     for _version, _sha256_manpage in {
+        "2.98.0": "f1838cbef8016729ab9327222a5e711c73de56e91f4d873bd13490c57a50b3c7",
         "2.56.1": "5cdf9bf4c83f4679f52d83f9bf19aa71918927acc3e3a9c02fe5ee271b2d62e4",
         "2.55.0": "e1d56c160c55be805d339613d6c5cdb1269d5346a50d757c39135f1449e28ed5",
         "2.53.0": "4954390466c125e82dce4a978dd1dadda13a916564d908cfdbd319f2e174a8ae",
