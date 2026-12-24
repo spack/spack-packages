@@ -169,6 +169,26 @@ class Grpc(CMakePackage):
 
     depends_on("re2+pic", when="@1.33.1:")
 
+    # Since 1.84, CMake reads .proto files from the third_party/grpc-proto submodule. The release
+    # tarballs hold it empty, so gRPC's own download fallback never runs. The commits and
+    # checksums are the ones gRPC's CMakeLists.txt names for that fallback.
+    resource(
+        name="grpc-proto",
+        url="https://github.com/grpc/grpc-proto/archive/dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f.tar.gz",
+        sha256="6aaa807572edfe307eaddc15161ce684d02d054e3fca36b38993efc85575ddfa",
+        destination="third_party/grpc-proto",
+        placement={"grpc": "grpc"},
+        when="@1.85.0",
+    )
+    resource(
+        name="grpc-proto",
+        url="https://github.com/grpc/grpc-proto/archive/ec30f589e2519d595688b9a42f88a91bdd6b733f.tar.gz",
+        sha256="5e9b520b22afbd53a662cc29017064be253c1dfa6df8958738594e7fec6ade33",
+        destination="third_party/grpc-proto",
+        placement={"grpc": "grpc"},
+        when="@1.84.1",
+    )
+
     def cmake_args(self):
         args = [
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
