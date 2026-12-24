@@ -22,7 +22,11 @@ class Hipfort(ROCmLibrary, CMakePackage):
     libraries = ["libhipfort-amdgcn.a", "libhipfort-nvptx.a"]
 
     rocm_url_map = [(None, "https://github.com/ROCm/hipfort/archive/rocm-{0}.tar.gz")]
-
+    version(
+        "10.3.0",
+        branch="docs/10.3.0",
+        commit="5b2728e4be9c0e22c3c94b9a4b1a0ae067944e93",
+    )
     version("10.2.0", sha256="a7d5d3a72106f27b33393bad34b0b7895ebd63db99cb7c6b6ce23b94017ce284")
     version("10.1.0", sha256="13ab80ea91183f36d37c16ca21a5bf685bec7bfa9912212778e5558ca8a86310")
     version("10.0.0", sha256="ba79c33ba7d22c97e39d57ef3839c0fada164d8d6dd936fd9ddb35a5909d4d81")
@@ -94,6 +98,7 @@ class Hipfort(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hip@{ver}", type="build", when=f"@{ver}")
 
