@@ -94,6 +94,9 @@ class Elpa(AutotoolsPackage, CudaPackage, ROCmPackage):
     patch("hipcc.patch", when="+rocm @2025.01.001:2025.06.001")
     # Suppress debug output to stderr for non-debug builds
     patch("elpa-2026.02.001-wantDebug.patch", when="@2026.02.001:")
+    # Propagate a failed local Cholesky / invert_trm factorization collectively
+    # instead of deadlocking in the tile MPI broadcasts on one failed rank.
+    patch("elpa-2026.02.002-cholesky-error-propagation.patch", when="@2026.02.002")
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
