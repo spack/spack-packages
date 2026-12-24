@@ -17,9 +17,6 @@ class GoblinHmcSim(MakefilePackage):
     git = "https://github.com/tactcomplabs/gc64-hmcsim"
     # The version numbers track the SST they were released with
     url = "https://github.com/tactcomplabs/gc64-hmcsim/archive/refs/tags/sst-8.0.0-release.tar.gz"
-    # This works with parallel builds outside Spack
-    # For some reason .o files get thrashed inside Spack
-    parallel = False
 
     maintainers("berquist")
 
@@ -29,7 +26,22 @@ class GoblinHmcSim(MakefilePackage):
 
     version("main", branch="main")
 
+    variant("shared", default=True, description="Build the shared library")
+    variant("static", default=True, description="Build the static library")
+
+    conflicts("~shared~static", msg="At least one of +shared or +static must be enabled")
+
     depends_on("c", type="build")
+
+    def build(self, spec, prefix):
+        """Build each requested library with its own call to make."""
+        # "make -j all" runs both shared and static targets
+        # simultaneously, each of which run "make -C ./cmc/", and the
+        # in-tree build leads to a race between the cmc object files.
+        if spec.satisfies("+shared"):
+            make(f"libhmcsim.{dso_suffix}")
+        if spec.satisfies("+static"):
+            make("libhmcsim.a")
 
     def install(self, spec, prefix):
         install_tree(".", prefix)
