@@ -30,6 +30,11 @@ class Ncio(CMakePackage):
     depends_on("mpi")
     depends_on("netcdf-fortran")
 
+    def patch(self):
+        # Use the Intel flags for the oneAPI compilers as well
+        if self.spec.satisfies("@:1.1.2 %oneapi"):
+            filter_file("^(Intel)$", "^(Intel|IntelLLVM)$", "src/CMakeLists.txt", string=True)
+
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
         lib = find_libraries("libncio", root=self.prefix, shared=False, recursive=True)
         env.set("NCIO_LIB", lib[0])
