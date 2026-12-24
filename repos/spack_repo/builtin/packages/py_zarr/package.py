@@ -17,6 +17,7 @@ class PyZarr(PythonPackage):
 
     license("MIT")
 
+    version("3.4.2", sha256="645d64f292f457120fc0ca18dbe38f665b4c21aaea38a2a88b5eead8f06f3d28")
     version("3.2.1", sha256="71565b738a0e7e8ed226f0516eba8c6bb53440ad7669a8c48ebb3534a161d035")
     version("3.1.2", sha256="688e4eb79045c110128cd16f301f2f58fa19507b1803dcbea0ea894e66e06274")
     version("3.0.6", sha256="6ef23c740e34917a2a1099471361537732942e49f0cabe95c9b7124cd0d6d84f")
@@ -34,6 +35,7 @@ class PyZarr(PythonPackage):
         depends_on("py-hatchling@1.27:", when="@3.1.1:")
         depends_on("py-hatchling", when="@3:")
         depends_on("py-hatch-vcs", when="@3:")
+        depends_on("py-setuptools-scm@9:", when="@3.4.2:")
 
         # Historical dependencies
         depends_on("py-setuptools@64:", when="@2.13.4:2")
@@ -64,6 +66,7 @@ class PyZarr(PythonPackage):
         depends_on("py-numpy@1.7:")
         # https://github.com/zarr-developers/zarr-python/issues/1818
         depends_on("py-numpy@:1", when="@:2.17")
+        depends_on("py-numcodecs@0.16.6:0.16,0.17.1:", when="@3.4.2:")
         depends_on("py-numcodecs@0.14:", when="@3.1.4:")
         depends_on("py-numcodecs@0.14:+crc32c", when="@3:3.1.3")
         depends_on("py-numcodecs@0.10:0.13,0.14.2:0.15", when="@2.18.7")
@@ -72,6 +75,8 @@ class PyZarr(PythonPackage):
         depends_on("py-numcodecs@0.6.4:", when="@2.4:")
         depends_on("py-numcodecs@0.6.2:")
         depends_on("py-google-crc32c@1.5:", when="@3.1.4:")
+        depends_on("py-msgspec@0.19:", when="@3.4.2:")
+        depends_on("py-typing-extensions@4.14:", when="@3.4.2:")
         depends_on("py-typing-extensions@4.13:", when="@3.2.0:")
         depends_on("py-typing-extensions@4.9:", when="@3:")
         depends_on("py-donfig@0.8:", when="@3:")
