@@ -15,9 +15,13 @@ class PyPyusb(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("1.3.1", sha256="3af070b607467c1c164f49d5b0caabe8ac78dbed9298d703a8dbf9df4052d17e")
     version("1.0.2", sha256="4e9b72cc4a4205ca64fbf1f3fff39a335512166c151ad103e55c8223ac147362")
 
+    depends_on("python@3.9:", when="@1.3:", type=("build", "run"))
     depends_on("py-setuptools", type=("build", "run"))
+    depends_on("py-setuptools@30.3.0:", when="@1.1:", type="build")
     depends_on("py-setuptools-scm@:1", type="build", when="^py-setuptools@:11")
     depends_on("py-setuptools-scm", type="build")
+    depends_on("py-wheel", when="@1.1:", type="build")
     depends_on("libusb")

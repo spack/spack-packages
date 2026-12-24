@@ -15,6 +15,7 @@ class PyInvoke(PythonPackage):
 
     license("BSD-2-Clause")
 
+    version("3.0.3", sha256="437b6a622223824380bfb4e64f612711a6b648c795f565efc8625af66fb57f0c")
     version("2.2.1", sha256="515bf49b4a48932b79b024590348da22f39c4942dff991ad1fb8b8baea1be707")
     version("2.2.0", sha256="ee6cbb101af1a859c7fe84f2a264c059020b0cb7fe3535f9424300ab568f6bd5")
     version("1.4.1", sha256="de3f23bfe669e3db1085789fd859eb8ca8e0c5d9c20811e2407fa042e8a5e15d")
@@ -22,4 +23,6 @@ class PyInvoke(PythonPackage):
 
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))
     depends_on("python@3.6:", type=("build", "run"), when="@2:")
+    depends_on("python@3.9:", type=("build", "run"), when="@3:")
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@77:", when="@3:", type="build")

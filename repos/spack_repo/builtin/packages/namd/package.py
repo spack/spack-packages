@@ -240,7 +240,7 @@ class Namd(MakefilePackage, CudaPackage, ROCmPackage):
             # Optimizations for skylake_avx512
             if (
                 spec.platform == "linux"
-                and self.compiler.name == "intel"
+                and spec.satisfies("%cxx=intel-oneapi-compilers-classic")
                 and "avx512" in spec.target
                 and spec.target >= "skylake_avx512"
             ):

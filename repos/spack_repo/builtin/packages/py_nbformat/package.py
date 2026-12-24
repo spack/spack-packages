@@ -16,6 +16,7 @@ class PyNbformat(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("5.11.1", sha256="32d4521c68c6e7d5b29c76defaeed9f42ea733142b9b19f88277ce10390b9c4d")
     version("5.10.4", sha256="322168b14f937a5d11362988ecac2a4952d3d8e3a2cbeb2319584631226d5b3a")
     version("5.8.0", sha256="46dac64c781f1c34dfd8acba16547024110348f9fc7eab0f31981c2a3dc48d1f")
     version("5.7.0", sha256="1d4760c15c1a04269ef5caf375be8b98dd2f696e5eb9e603ec2bf091f9b0d3f3")
@@ -27,6 +28,7 @@ class PyNbformat(PythonPackage):
     version("4.0.1", sha256="5261c957589b9dfcd387c338d59375162ba9ca82c69e378961a1f4e641285db5")
     version("4.0.0", sha256="daf9b990e96863d120aff123361156a316757757b81a8070eb6945e4a9774b2d")
 
+    depends_on("python@3.10:", when="@5.11:", type=("build", "run"))
     depends_on("python@3.8:", when="@5.9:", type="build")
     depends_on("python@3.7:", when="@5.2:", type="build")
     depends_on("py-hatchling@1.5:", when="@5.6:", type="build")
