@@ -24,6 +24,7 @@ class Mpidiff(CMakePackage):
     variant("examples", default=False, description="Build and include examples")
     variant("tests", default=False, description="Build tests")
 
+    depends_on("c", type="build")
     depends_on("cxx", type="build")
 
     depends_on("blt", type="build")
