@@ -25,6 +25,9 @@ class Sherpa(CMakePackage, AutotoolsPackage):
 
     license("GPL-3.0-only")
 
+    version("master", branch="master")
+    version("3.0.develop", branch="rel-3-0-x")
+
     version("3.0.5", sha256="6c3804d48e1955ee82f713b3d3ffd16b013a9912752f488aab0ba6c1b1634288")
     version("3.0.4", sha256="a9ddc4ee35087c5a669cf6fae151ea72bcc6882270aa7e7c7a37f9574ceea197")
     version("3.0.3", sha256="57484a09a99ff1b58a89153675230e69cab9698179291fecd67a7bd26309c4ea")
@@ -44,7 +47,8 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     conflicts("%gcc@15:", when="@:3.0.1")
 
     _cxxstd_values = (
-        conditional("11", "14", "17", when="@:"),
+        conditional("11", "14", when="@:3.0"),
+        conditional("17", when="@:"),
         conditional("20", when="@3:"),
         conditional("23", when="@3:"),
     )
@@ -54,6 +58,15 @@ class Sherpa(CMakePackage, AutotoolsPackage):
         values=_cxxstd_values,
         multi=False,
         description="Use the specified C++ standard when building",
+        when="@:3.0",
+    )
+    variant(
+        "cxxstd",
+        default="17",
+        values=_cxxstd_values,
+        multi=False,
+        description="Use the specified C++ standard when building",
+        when="@3.1:",
     )
 
     variant("analysis", default=True, description="Enable analysis components")
@@ -72,7 +85,12 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     variant("fastjet", default=True, when="@:2", description="Enable FASTJET")
     variant("openloops", default=False, description="Enable OpenLoops")
     variant("recola", default=False, description="Enable Recola")
-    variant("lhole", default=False, description="Enable Les Houches One-Loop Generator interface")
+    variant(
+        "lhole",
+        default=False,
+        description="Enable Les Houches One-Loop Generator interface",
+        when="@:3.0",
+    )
     variant("root", default=False, description="Enable ROOT support")
     variant("lhapdf", default=True, description="Enable LHAPDF support")
     variant("gzip", default=False, description="Enable gzip support")
@@ -80,6 +98,9 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     variant("blackhat", default=False, description="Enable BLACKHAT support")
     variant("ufo", default=False, description="Enable UFO support")
     variant("hztool", default=False, when="@:2", description="Enable HZTOOL support")
+    variant("hdf5", default=False, when="@3.1:", description="Enable HDF5/HighFive support")
+    # variant("nuflux", default=False, when="@3.1:", description="Enable Nuflux support")
+    # variant("pepper", default=False, when="@3.1:", description="Enable Pepper support")
     variant(
         "libs",
         default="shared,static",
@@ -130,7 +151,8 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     # sherpa builds with recola2 with the patch below,
     # but the authors have validated only recola1
     # see https://gitlab.com/sherpa-team/sherpa/-/issues/356
-    depends_on("recola@1", when="+recola")
+    depends_on("recola@1", when="@:3.0 +recola")
+    depends_on("recola@2", when="@3.1: +recola")
     depends_on("root", when="+root")
     depends_on("lhapdf", when="+lhapdf")
     depends_on("gzip", when="+gzip")
@@ -138,7 +160,13 @@ class Sherpa(CMakePackage, AutotoolsPackage):
     depends_on("pythia8", when="+pythia @3:")
     depends_on("blackhat", when="+blackhat")
     depends_on("hztool", when="+hztool")
-    # depends_on('cernlib',   when='+cernlib')
+    depends_on("hdf5", when="+hdf5")
+    depends_on("highfive", when="+hdf5")
+    # depends_on('cfitsio', when='+nuflux')
+    # depends_on('nuflux', when='+nuflux')
+    # depends_on('photospline', when='+nuflux')
+    # depends_on('pepper', when='+pepper')
+    # depends_on('cernlib', when='+cernlib')
     depends_on("libzip", when="@3:")
 
     filter_compiler_wrappers("share/SHERPA-MC/makelibs")
@@ -164,7 +192,7 @@ class Sherpa(CMakePackage, AutotoolsPackage):
                 "lhapdf-config --ldflags", "lhapdf-config --libs", "m4/acinclude.m4", string=True
             )
 
-        if self.spec.satisfies("^recola@2:"):
+        if self.spec.satisfies("@:3.0 ^recola@2:"):
             filter_file(
                 r'#include "recola.h"',
                 '#include "recola.hpp"',
@@ -204,6 +232,9 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define_from_variant("SHERPA_ENABLE_RIVET", "rivet"),
             self.define_from_variant("SHERPA_ENABLE_ROOT", "root"),
             self.define_from_variant("SHERPA_ENABLE_UFO", "ufo"),
+            self.define_from_variant("SHERPA_ENABLE_HDF5", "hdf5"),
+            # self.define_from_variant("SHERPA_ENABLE_NUFLUX", "nuflux"),
+            # self.define_from_variant("SHERPA_ENABLE_PEPPER", "pepper"),
         ]
         return args
 
