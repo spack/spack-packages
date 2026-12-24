@@ -170,9 +170,9 @@ class Binutils(AutotoolsPackage, GNUMirrorPackage):
 
         # Set -O3 -g0 by default when using gcc or clang, since it improves performance
         # a bit and significantly reduces install size
-        if name in ("cflags", "cxxflags") and self.compiler.name in ("gcc", "clang"):
-            flags.insert(0, "-g0")
-            flags.insert(0, "-O3")
+        lang = {"cflags": "c", "cxxflags": "cxx"}.get(name)
+        if lang and (spec.satisfies(f"%{lang}=gcc") or spec.satisfies(f"%{lang}=llvm")):
+            flags[:0] = ["-O3", "-g0"]
 
         # Use a separate variable for injecting flags. This way, installing
         # `binutils cflags='-O2'` will still work as expected.
@@ -180,7 +180,8 @@ class Binutils(AutotoolsPackage, GNUMirrorPackage):
         # To ignore the errors of narrowing conversions for
         # the Fujitsu compiler
         if name == "cxxflags" and (
-            spec.satisfies("@:2.31.1") and self.compiler.name in ("fj", "clang", "apple-clang")
+            spec.satisfies("@:2.31.1")
+            and any(spec.satisfies(f"%cxx={x}") for x in ("fj", "llvm", "apple-clang"))
         ):
             iflags.append("-Wno-narrowing")
         elif name == "cflags":

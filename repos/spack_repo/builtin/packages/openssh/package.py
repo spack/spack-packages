@@ -132,7 +132,8 @@ class Openssh(AutotoolsPackage):
         # https://www.mail-archive.com/openssh-bugs@mindrot.org/msg17461.html
         # Therefore, remove -fzero-call-used-regs=all for these compilers:
         spec = self.spec
-        if spec.version < Version("9.6p1") and self.compiler.name.endswith(("clang", "oneapi")):
+        clang_based = ("llvm", "apple-clang", "intel-oneapi-compilers")
+        if spec.version < Version("9.6p1") and any(spec.satisfies(f"%c={x}") for x in clang_based):
             filter_file("-fzero-call-used-regs=all", "", "configure")
 
     def configure_args(self):

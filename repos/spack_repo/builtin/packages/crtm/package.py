@@ -113,7 +113,7 @@ class Crtm(CMakePackage):
 
     def patch(self):
         if self.spec.satisfies("@2.4.0.1"):
-            if self.compiler.name in ["gcc", "clang", "apple-clang"]:
+            if self.spec.satisfies("%fortran=gcc"):
                 # Line lengths in RSS_Emissivity_Model.f90 are too long for gfortran default limit
                 filter_file(
                     "-fbacktrace", "-fbacktrace -ffree-line-length-none", "libsrc/CMakeLists.txt"

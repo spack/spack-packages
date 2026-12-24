@@ -262,9 +262,10 @@ class MakefileBuilder(makefile.MakefileBuilder):
             makefile.filter(r"^%s=.*" % makefile_option, "{}={}".format(makefile_option, value))
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        if self.spec.compiler.name in ["oneapi", "intel"]:
+        c_compiler = self.spec["c"].name
+        if c_compiler in ["intel-oneapi-compilers", "intel-oneapi-compilers-classic"]:
             comp_sys = "intel_linux"
-        elif self.spec.compiler.name in ["gcc", "clang", "apple-clang"]:
+        elif c_compiler in ["gcc", "llvm", "apple-clang"]:
             comp_sys = "gnu_linux"
 
         env.set("COMP_SYS", comp_sys)
