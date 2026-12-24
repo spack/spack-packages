@@ -5,7 +5,7 @@ variables:
   #   value: /^.*(build_systems).*$/
   #   expand: false
   SPACK_CI_DISABLE_STACKS:
-    value: /cray|developer-tools-darwin|ml-darwin-aarch64-mps/
+    value: /cray|developer-tools-darwin|ml-darwin-aarch64-mps|smoke-test/
     expand: false
 
 include:
@@ -47,6 +47,28 @@ include:
       name: developer-bootstrap-darwin
       os: darwin
       target: aarch64
+  ###############################################
+  # Smoke tests for Spack CI
+  # Test behavior of builds in CI using low cost
+  # stacks.
+  - local: /.ci/gitlab/workflow/stack-job.yml
+    inputs:
+      name: smoke-test-linux-gnu
+      stack_name: smoke-test
+      os: linux-gnu
+      target: x86_64_v3
+  - local: /.ci/gitlab/workflow/stack-job.yml
+    inputs:
+      name: smoke-test-darwin
+      stack_name: smoke-test
+      os: darwin
+      target: aarch64
+  - local: /.ci/gitlab/workflow/stack-job.yml
+    inputs:
+      name: smoke-test-win64
+      stack_name: smoke-test
+      os: win64
+      target: x86_64
   ###############################################
   # E4S
   - local: /.ci/gitlab/workflow/stack-job.yml

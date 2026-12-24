@@ -81,11 +81,13 @@
 #         Root for the spack/spack-packages clone
 #     SPACK_CI_SPACK_ROOT:
 #         Root for the spack/spack clone
+#     SPACK_CI_STACK_JOB_NAME:
+#         Name of the Spack CI job
 #     SPACK_CI_STACK_NAME:
 #         Name of the Spack CI stack (must match the directory name).
 #
 # Outputs:
-#     /jobs_scratch_dir/${SPACK_CI_STACK_NAME}
+#     /jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}
 #         Spack CI merged configs and concrete environment.
 #
 #         Forwarding variables:
@@ -110,22 +112,22 @@
       "${SPACK_CI_CONFIG_ROOT}/mirrors.yaml"
     - spack config add -f "${SPACK_CI_CONFIG_ROOT}/mirrors.yaml"
     - mkdir "${CI_PROJECT_DIR}/jobs_scratch_dir"
-    - mkdir "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}"
+    - mkdir "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}"
     - spack
-      config blame > "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/spack.yaml.blame"
+      config blame > "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/spack.yaml.blame"
     - spack -v  --color=always
       ci generate --check-index-only -j ${SPACK_CONCRETIZE_JOBS}
       --forward-variable SPACK_CHECKOUT_VERSION
       --forward-variable SPACK_CHECKOUT_REPO
       --forward-variable SPACK_CI_PACKAGES_ROOT
       --forward-variable SPACK_CI_SPACK_ROOT
-      --artifacts-root "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}"
-      --output-file "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+      --artifacts-root "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}"
+      --output-file "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/cloud-ci-pipeline.yml"
   artifacts:
     when: always
     paths:
       - "${CI_PROJECT_DIR}/jobs_scratch_dir"
-      - "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}"
+      - "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}"
       - "${CI_PROJECT_DIR}/tmp/_user_cache/cache/patches"
       - "${CI_PROJECT_DIR}/tmp/_user_cache/cache/providers"
       - "${CI_PROJECT_DIR}/tmp/_user_cache/cache/tags"
@@ -172,7 +174,7 @@
 #             ie. commit sha, develop, refs/pull/XXXX/head), etc.
 #
 # Outputs:
-#     NOOP_JOB in /jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml
+#     NOOP_JOB in /jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/cloud-ci-pipeline.yml
 #
 #     or
 #
@@ -191,7 +193,7 @@
     - |
       [ ! -z ${NOOP_JOB} ] && \
       $PY3 ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
-      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/cloud-ci-pipeline.yml"
     - |
       [ ! -z ${NOOP_JOB} ] && exit $?
     - uname -a || true
@@ -215,7 +217,7 @@
     - |
       If ( $NOOP_JOB )
       {
-          python ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+          python ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/cloud-ci-pipeline.yml"
       }
     - |
       If ( $NOOP_JOB ) { exit 0 }
@@ -239,7 +241,7 @@
     - |
       [ ! -z ${NOOP_JOB} ] && \
       python3 ${SPACK_CI_SCRIPTS_ROOT}/common/noop_job.py \
-      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_NAME}/cloud-ci-pipeline.yml"
+      "${CI_PROJECT_DIR}/jobs_scratch_dir/${SPACK_CI_STACK_JOB_NAME}/cloud-ci-pipeline.yml"
     - |
       [ ! -z ${NOOP_JOB} ] && exit $?
     - echo $PATH
