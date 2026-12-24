@@ -15,6 +15,12 @@ class Nanoflann(CMakePackage):
 
     license("BSD-2-Clause")
 
+    version(
+        "2.0.2",
+        url="https://github.com/jlblancoc/nanoflann/archive/refs/tags/2.0.2.tar.gz",
+        sha256="b1e7c95852576742ba9fd83392f19c1ba25e7ad13252f66b18c294e183feaf1a",
+    )
+
     version("1.5.5", sha256="fd28045eabaf0e7f12236092f80905a1750e0e6b580bb40eadd64dc4f75d641d")
     version("1.5.4", sha256="a7f64d0bdff42614c561e52680b16de46c0edac9719f21f935c5e1f8b0654afc")
     version("1.4.3", sha256="cbcecf22bec528a8673a113ee9b0e134f91f1f96be57e913fa1f74e98e4449fa")
