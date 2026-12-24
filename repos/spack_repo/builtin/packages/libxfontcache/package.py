@@ -23,7 +23,6 @@ class Libxfontcache(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
     depends_on("libxext")
 
-    depends_on("xextproto", type="build")
-    depends_on("fontcacheproto", type=("build", "link"))
+    depends_on("xorgproto+legacy", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

@@ -27,8 +27,7 @@ class Xfs(AutotoolsPackage, XorgPackage):
     depends_on("libxfont2@2.0.1:", when="@1.2:")
     depends_on("font-util")
 
-    depends_on("xproto@7.0.17:")
-    depends_on("fontsproto")
+    depends_on("xorgproto")
     depends_on("xtrans")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

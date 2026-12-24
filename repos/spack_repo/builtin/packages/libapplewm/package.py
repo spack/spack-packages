@@ -25,8 +25,7 @@ class Libapplewm(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
     depends_on("libxext")
 
-    depends_on("xextproto", type="build")
-    depends_on("applewmproto@1.4:", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
 

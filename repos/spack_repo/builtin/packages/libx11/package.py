@@ -63,12 +63,10 @@ class Libx11(AutotoolsPackage, XorgPackage):
     depends_on("libxcb@1.11.1:", when="@1.6.4:")
     depends_on("libxcb@1.1.92:")
 
-    depends_on("xproto@7.0.25:", when="@1.7.0:", type=("build", "link"))
-    depends_on("xproto@7.0.17:", type=("build", "link"))
-    depends_on("xextproto", type="build")
+    depends_on("xorgproto", type=("build", "link"))
+    # XKBgeom.h moved to libx11 in 1.6.9; before that only xorgproto+legacy installs it
+    depends_on("xorgproto+legacy", type=("build", "link"), when="@:1.6.8")
     depends_on("xtrans")
-    depends_on("kbproto", type=("build", "link"))
-    depends_on("inputproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
     depends_on("perl", type="build")

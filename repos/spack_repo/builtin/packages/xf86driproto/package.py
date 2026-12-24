@@ -20,7 +20,9 @@ class Xf86driproto(AutotoolsPackage, XorgPackage):
 
     license("MIT")
 
-    version("2.1.1", sha256="18ff8de129b89fa24a412a1ec1799f8687f96c186c655b44b1a714a3a5d15d6c")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("2.1.1", sha256="18ff8de129b89fa24a412a1ec1799f8687f96c186c655b44b1a714a3a5d15d6c")
 
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

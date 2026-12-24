@@ -27,6 +27,6 @@ class Xhost(AutotoolsPackage, XorgPackage):
     depends_on("libxmu")
     depends_on("libxau")
 
-    depends_on("xproto@7.0.22:")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

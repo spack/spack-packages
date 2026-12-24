@@ -25,6 +25,6 @@ class Xgamma(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
     depends_on("libxxf86vm")
 
-    depends_on("xproto@7.0.17:")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
