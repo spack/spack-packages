@@ -29,6 +29,6 @@ class Libleidenalg(CMakePackage):
     # Cherry-pick Patch for wrong includes
     patch(
         "https://github.com/vtraag/libleidenalg/commit/cfee16027c47318a849deafbead412afd265feb0.patch?full_index=1",
-        sha256="f4cb80b7e56502825981768919db8c25238552372d9f414ccaa393c437954bdf",
+        sha256="3b3bd0c49b47c448cbbc430817d3ce84927dd1a125e52a6a6cc5e3aff4e1e836",
         when="@:0.10",
     )

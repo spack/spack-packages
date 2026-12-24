@@ -15,8 +15,8 @@ class Shtools(MakefilePackage):
 
     maintainers("eschnett")
 
-    version("4.10.2", sha256="0caece67d65ddde19a79ec79bc6244f447f6fa878e5b2dc3f635cae2a3d1ee8c")
-    version("4.10.1", sha256="f4fb5c86841fe80136b520d2040149eafd4bc2d49da6b914d8a843b812f20b61")
+    version("4.10.2", sha256="e1742ad8cb6aba1319600278c8ae4c29986b03320f5202b1ac70d4c8c0e0c49a")
+    version("4.10.1", sha256="67661d79ce2fb51f25e4563bdd2c9a8f57bbf147fde5ed20deb7d8d7f30d1082")
     version("4.9.1", sha256="5c22064f9daf6e9aa08cace182146993aa6b25a6ea593d92572c59f4013d53c2")
     version("4.8", sha256="c36fc86810017e544abbfb12f8ddf6f101a1ac8b89856a76d7d9801ffc8dac44")
     version("4.5", sha256="1975a2a2bcef8c527d321be08c13c2bc479e0d6b81c468a3203f95df59be4f89")

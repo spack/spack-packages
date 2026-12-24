@@ -124,7 +124,8 @@ class Tfel(CMakePackage):
         version("3.2.3", sha256="ac429c50ad1901d9d6e518a1cf6505d7a404c21d8ad3c6e5b0acecc77f20e3f7")
         version("3.2.2", sha256="69b01ae0d1f9140b619aaa9135948284ff40d4654672c335e55ab4934c02eb43")
         version("3.2.1", sha256="12786480524a7fe86889120fb334fa00211dfd44ad5ec71e2279e7adf1ddc807")
-        version("3.2.0", sha256="089d79745e9f267a2bd03dcd8841d484e668bd27f5cc2ff7453634cb39016848")
+        # the TFEL-3.2.0 tag was moved to a 3.2.1 commit; pin the original commit
+        version("3.2.0", commit="0ab784acf0026105750135fcc92fe64f6662e2cc")
         version(
             "3.1.15", sha256="5fcf7b56cbc01892c43361055575fcb3a464e4115c71252f6025363082cb6df6"
         )

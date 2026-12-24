@@ -124,7 +124,7 @@ class PyCupy(PythonPackage, CudaPackage, ROCmPackage):
 
     patch(
         "https://patch-diff.githubusercontent.com/raw/cupy/cupy/pull/9022.patch?full_index=1",
-        sha256="bc96ea317748e42f7651d9f3b97f8db224081f627bcfcb6cc48c2ca139143441",
+        sha256="d53a54f62efa93f2a852fd079d5c474d0f5554cf74a426667795861e0ce6cb77",
         when="@13.4 ^rocm-core@6.3",
     )
 

@@ -17,9 +17,9 @@ class Bsseeker2(Package):
 
     version("2.1.8", sha256="34ebedce36a0fca9e22405d4c2c20bc978439d4a34d1d543657fbc53ff847934")
     version(
-        "2.1.7",
+        "2.1.5",
         sha256="ac90fb4ad8853ee920f1ffea2b1a8cfffcdb1508ff34be0091d5a9c90ac8c74a",
-        url="https://github.com/BSSeeker/BSseeker2/archive/v2.1.7.tar.gz",
+        url="https://github.com/BSSeeker/BSseeker2/archive/v2.1.5.tar.gz",
     )
     version(
         "2.1.2",

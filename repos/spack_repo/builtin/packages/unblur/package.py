@@ -12,7 +12,7 @@ class Unblur(AutotoolsPackage):
     microscope to reduce image blurring due to beam-induced motion."""
 
     homepage = "https://grigoriefflab.janelia.org/unblur"
-    url = "http://grigoriefflab.janelia.org/sites/default/files/unblur_1.0.2.tar.gz"
+    url = "https://grigoriefflab.umassmed.edu/sites/default/files/unblur_1.0.2.tar.gz"
 
     version("1.0.2", sha256="1aa72b1f944114987ede644e1866eaebc08e191ecc566b3461409449360931e2")
 

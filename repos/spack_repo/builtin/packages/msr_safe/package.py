@@ -36,8 +36,8 @@ class MsrSafe(MakefilePackage):
     # and the Linux kernel version 6.9.9.
     version(
         "0.0.0_linux6.9.9",
-        sha256="2b68670eda4467eaa9ddd7340522ab2000cf9d16d083607f9c481650ea1a2fc9",
-        url="https://github.com/rountree/msr-safe/archive/refs/heads/linux-6.9.9-cleanup.zip",
+        sha256="c75200c46962a069fb1c44f14f73cbfd9a5f91052e642958d36206e995cda22e",
+        url="https://github.com/rountree/msr-safe/archive/c010118580284c4c56df4521d3a738aab47545bb.tar.gz",
     )
     version("1.7.0", sha256="bdf4f96bde92a23dc3a98716611ebbe7d302005305adf6a368cb25da9c8a609a")
     version("1.6.0", sha256="defe9d12e2cdbcb1a9aa29bb09376d4156c3dbbeb7afc33315ca4b0b6859f5bb")
