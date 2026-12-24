@@ -87,6 +87,30 @@ class Mercurial(PythonPackage):
             install("zsh_completion", contrib.zsh_completion)
 
     @run_after("install")
+    def make_hg_self_sufficient(self):
+        """Add mercurial's site-packages to hg's sys.path.
+
+        Since 7.0, hg no longer locates its own libraries, and Spack clears PYTHONPATH
+        before fetching with hg, which then aborts with "couldn't find mercurial libraries".
+        """
+        if not self.spec.satisfies("@7.0:"):
+            return
+        site_packages = python_platlib
+        hg_script = self.prefix.bin.hg
+        with open(hg_script) as f:
+            lines = f.readlines()
+        # Insert after the last `from __future__ import` line (must remain
+        # the first real statement in the file) rather than after the
+        # shebang - hg's script has a multi-line copyright header first.
+        insert_at = 1
+        for i, line in enumerate(lines):
+            if line.startswith("from __future__ import"):
+                insert_at = i + 1
+        lines.insert(insert_at, f"import sys; sys.path.insert(0, {str(site_packages)!r})\n")
+        with open(hg_script, "w") as f:
+            f.writelines(lines)
+
+    @run_after("install")
     def configure_certificates(self):
         """Configuration of HTTPS certificate authorities
         https://www.mercurial-scm.org/wiki/CACertificates"""
