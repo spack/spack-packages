@@ -83,7 +83,7 @@ class SstElements(AutotoolsPackage):
     depends_on("dramsim3@master", when="+hybridsim")
     depends_on("nvdimmsim@2.0.0", when="+hybridsim")
     depends_on("nvdimmsim@2.0.0", when="+nvdimmsim")
-    depends_on("goblin-hmc-sim", when="+goblin")
+    depends_on("goblin-hmc-sim+shared", when="+goblin")
     depends_on("ramulator@sst", when="+ramulator")
     depends_on("hbm-dramsim2", when="+hbm")
     depends_on("otf", when="+otf")
