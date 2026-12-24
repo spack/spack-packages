@@ -1,0 +1,39 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -141,7 +141,8 @@ AC_PROG_F77($genesis_default_fc)
+ dnl If MPI is enabled, FC must be an MPI Fortran wrapper.
+ dnl Rationale: the build system uses $(FC) everywhere.
+ AS_IF([test x"${enable_mpi}" = x"yes"], [
+-  case "x$FC" in
++  fc_base=`AS_BASENAME(["$FC"])`
++  case "x$fc_base" in
+     xmpifort|xmpif90|xmpiifx|xmpiflang|xmpiifort|xmpifrtpx|xmpifrt) : ;;
+     *)
+       AC_MSG_ERROR([MPI is enabled but FC='$FC' is not an MPI Fortran wrapper.
+@@ -159,7 +160,7 @@ or
+ ])
+ AC_SUBST([MPIFC])
+ 
+-if test x"${FC}" = x"mpifrtpx"; then
++if test x"`AS_BASENAME(["$FC"])`" = x"mpifrtpx"; then
+   VER_OPT="-V"
+ else
+   VER_OPT="--version"
+@@ -211,7 +212,7 @@ for vtok in ${fc_ver_info} ; do
+ done
+ 
+ if test -z "${FC_ACT}"; then
+-  FC_ACT=${FC}
++  FC_ACT=`AS_BASENAME(["$FC"])`
+ fi
+ F77_ACT=${FC_ACT}
+ 
+@@ -425,7 +426,7 @@ for vtok in ${cc_ver_info} ; do
+ done
+ 
+ if test -z "${CC_ACT}"; then
+-  CC_ACT=${CC}
++  CC_ACT=`AS_BASENAME(["$CC"])`
+ fi
+ 
+ AC_MSG_RESULT([$CC_ACT])

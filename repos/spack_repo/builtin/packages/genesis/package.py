@@ -21,6 +21,8 @@ class Genesis(AutotoolsPackage, CudaPackage):
 
     license("LGPL-3.0-or-later", checked_by="chig")
 
+    version("2.2.1", sha256="9b1998fa48fb8537dcab9c6e4e733fac566195a8cb5eaf6d90ac442e4fa5e2a9")
+    version("2.2.0", sha256="3e3858077c3a0766b92950ce9fb282a7f453fcb423d0d117618b2bc9e47f6c22")
     version("2.1.6.1", sha256="fdc0e889590f198e2261105901c27718268a18a1cd32300e2232b457a7ba6761")
     version("2.1.5", sha256="622e6dc0bf9db54b2d18165f098044146abbf20837cb6209af2015856469afbf")
     version("2.1.4", sha256="8a6ae1b5a775a41e6d6c398759d78c513a87537bb6832ebda9ea7d426c2408af")
@@ -39,12 +41,17 @@ class Genesis(AutotoolsPackage, CudaPackage):
 
     # Fix NVTX include path for CUDA 12 on Arm sbsa-linux platforms
     # (e.g., GH200). nvToolsExt.h is located under
-    # targets/sbsa-linux/include/nvtx3.
-    patch("fix-nvtx-include.patch", when="+cuda")
+    # targets/sbsa-linux/include/nvtx3. Since 2.2, configure detects the header.
+    patch("fix-nvtx-include.patch", when="@:2.1 +cuda")
     # The original configure logic only supports Fujitsu cross-compilation targets.
     # This patch enables native Fujitsu compiler builds on A64FX systems.
+    # Since 2.2, configure supports native builds.
     patch("fj_compiler_2.0.0.patch", when="@2.0.0:2.1.3 %fj")
-    patch("fj_compiler_2.1.4.patch", when="@2.1.4: %fj")
+    patch("fj_compiler_2.1.4.patch", when="@2.1.4:2.1 %fj")
+
+    # Since 2.2, configure compares FC with a list of MPI wrapper names, which
+    # fails for the full paths set by Spack. Compare the basenames instead.
+    patch("mpi-wrapper-basename-2.2.patch", when="@2.2.0:2.2.1")
 
     conflicts("%apple-clang", when="+openmp")
 
@@ -54,6 +61,7 @@ class Genesis(AutotoolsPackage, CudaPackage):
     force_autoreconf = True
 
     depends_on("mpi", type=("build", "run"))
+    depends_on("blas")
     depends_on("lapack")
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
@@ -76,6 +84,11 @@ class Genesis(AutotoolsPackage, CudaPackage):
         if spec.satisfies("+cuda"):
             options.append("--enable-gpu")
             options.append(f"--with-cuda={spec['cuda'].prefix}")
+            # configure accepts a single architecture. Otherwise, it generates
+            # code for all the architectures supported by the CUDA version.
+            cuda_arch = spec.variants["cuda_arch"].value
+            if spec.satisfies("@2.1.6:") and len(cuda_arch) == 1 and cuda_arch[0] != "none":
+                options.append(f"--with-gpuarch=sm_{cuda_arch[0]}")
         else:
             options.append("--disable-gpu")
         if spec.target == "a64fx" and spec.satisfies("%fj"):
@@ -87,11 +100,8 @@ class Genesis(AutotoolsPackage, CudaPackage):
         env.set("F77", self.spec["mpi"].mpif77, force=True)
         env.set("CC", self.spec["mpi"].mpicc, force=True)
         env.set("CXX", self.spec["mpi"].mpicxx, force=True)
-        env.set("LAPACK_LIBS", self.spec["lapack"].libs.ld_flags)
-        if self.spec.satisfies("+cuda"):
-            cuda_arch = self.spec.variants["cuda_arch"].value
-            cuda_gencode = " ".join(self.cuda_flags(cuda_arch))
-            env.set("NVCCFLAGS", cuda_gencode)
+        lapack_blas = self.spec["lapack"].libs + self.spec["blas"].libs
+        env.set("LAPACK_LIBS", lapack_blas.ld_flags)
 
     def install(self, spec, prefix):
         make("install")
@@ -113,7 +123,7 @@ class Genesis(AutotoolsPackage, CudaPackage):
         if not os.path.exists(script):
             raise SkipTest("Regression test sources are not cached")
 
-        mpirun = self.spec["mpi"].mpirun
+        mpirun = self.spec["mpi"].prefix.bin.mpirun
         spdyn = join_path(self.prefix.bin, "spdyn")
 
         with working_dir(work_dir):
@@ -125,4 +135,5 @@ class Genesis(AutotoolsPackage, CudaPackage):
                 output=str,
                 error=str,
             )
-            check_outputs("Passed  61 / 61", out)
+            # The number of tests depends on the version
+            check_outputs(r"Passed\s+([1-9]\d*) / \1\b", out)
