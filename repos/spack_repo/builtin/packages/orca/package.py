@@ -11,6 +11,13 @@ from spack_repo.builtin.build_systems.generic import Package
 from spack.package import *
 
 _versions = {
+    "avx2-7.0.0": {
+        "Linux-x86_64": "e9b0d37b08662b37a185b6f3a3746783974eaebf480bdbfc9ea5c148c181eb94"
+    },
+    "7.0.0": {
+        "Linux-aarch64": "913e1ae254b1dc9f436dbdefab953f46fed04b97c06e10a53a3b8a44103eb00f",
+        "Linux-x86_64": "b3737c9aea664aff41f0bb13ce9f5f57c8d9c804ae02167fde0289ba359a4890",
+    },
     "avx2-6.1.1": {
         "Linux-x86_64": "5eaf676f9711a38835d609264321a30266b487b65477547802dedee982bc82d5"
     },
@@ -80,9 +87,11 @@ class Orca(Package):
         "6.0.0": "4.1.6",
         "6.0.1": "4.1.6",
         "6.1.1": "4.1.8",
+        "7.0.0": "4.1.8",
         "avx2-6.0.0": "4.1.6",
         "avx2-6.0.1": "4.1.6",
         "avx2-6.1.1": "4.1.8",
+        "avx2-7.0.0": "4.1.8",
     }
     for orca_version, openmpi_version in openmpi_versions.items():
         depends_on(
@@ -99,7 +108,10 @@ class Orca(Package):
         features = ver_parts[:-1]
         orca_arch = "linux_x86-64"
         if platform.system() == "Linux" and platform.machine() == "aarch64":
-            orca_arch = "linux_arm64"
+            # ORCA 7 renamed the ARM archives from arm64 to aarch64
+            orca_arch = (
+                "linux_aarch64" if Version(ver_parts[-1]) >= Version("7") else "linux_arm64"
+            )
         feat = "_avx2" if "avx2" in features else ""
         url = f"file://{os.getcwd()}/orca_{ver_underscored}_{orca_arch}_shared_openmpi{openmpi_version}{feat}.tar.xz"
 
@@ -180,5 +192,9 @@ class Orca(Package):
                     args.extend(["--add-needed", path])
             if not args:
                 continue
-            # The RPATH ($ORIGIN/lib) only holds ORCA libraries, which are bound now
-            patchelf(*args, "--remove-rpath", exe)
+            # The RPATH ($ORIGIN/lib) only holds ORCA libraries, which are bound now,
+            # unless it also points to libraries the user has to provide, e.g. libtorch
+            # for otool_skala in $ORIGIN/lib/libtorch
+            if not re.search(r"=> not found", out):
+                args.append("--remove-rpath")
+            patchelf(*args, exe)
