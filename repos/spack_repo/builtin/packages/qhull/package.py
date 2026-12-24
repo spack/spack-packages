@@ -31,6 +31,13 @@ class Qhull(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    variant("shared", default=True, description="Build shared libraries")
+    variant("static", default=True, description="Build static libraries")
+    conflicts(
+        "~shared~static",
+        msg="Nothing gets built when both shared and static libraries are disabled",
+    )
+
     patch("qhull-unused-intel-17.02.patch", when="@2015.2")
 
     depends_on("cmake@3.0:", type="build")
@@ -45,13 +52,22 @@ class Qhull(CMakePackage):
     def libs(self):
         # in 2020.2 the libqhull.so library was deprecated in favor of
         # libqhull_r.so
+        shared = "+shared" in self.spec
         if self.spec.satisfies("@2020.2:"):
-            return find_libraries("libqhull_r", self.prefix, shared=True, recursive=True)
+            name = "libqhull_r" if shared else "libqhullstatic_r"
         else:
-            return find_libraries("libqhull", self.prefix, shared=True, recursive=True)
+            name = "libqhull" if shared else "libqhullstatic"
+        return find_libraries(name, self.prefix, shared=shared, recursive=True)
 
     @run_after("install")
     def darwin_fix(self):
         # The shared library is not installed correctly on Darwin; fix this
         if self.spec.satisfies("platform=darwin"):
             fix_darwin_install_name(self.prefix.lib)
+
+    def cmake_args(self):
+        args = [
+            self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
+            self.define_from_variant("BUILD_STATIC_LIBS", "static"),
+        ]
+        return args
