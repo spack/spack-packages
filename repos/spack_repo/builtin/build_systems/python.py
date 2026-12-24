@@ -188,6 +188,15 @@ class PythonExtension(PackageBase):
         # Make sure we are importing the installed modules,
         # not the ones in the source directory
         python = self.module.python
+        # The build environment may have been set up before these directories existed.
+        # Resolve them again after installation, when the import test runs.
+        python_package = self.spec["python"].package
+        directories = dict.fromkeys((python_package.platlib, python_package.purelib))
+        paths = (os.path.join(self.prefix, directory) for directory in directories)
+        pythonpath = [path for path in paths if os.path.isdir(path)]
+        if os.environ.get("PYTHONPATH"):
+            pythonpath.append(os.environ["PYTHONPATH"])
+
         with test_part(self, "test_imports", purpose="checking imports", work_dir="spack-test"):
             python(
                 "-c",
@@ -200,6 +209,7 @@ for module in sys.argv[1:]:
     importlib.import_module(module)
 """,
                 *self.import_modules,
+                extra_env={"PYTHONPATH": os.pathsep.join(pythonpath)},
             )
 
 
