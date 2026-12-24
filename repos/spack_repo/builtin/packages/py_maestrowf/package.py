@@ -25,6 +25,7 @@ class PyMaestrowf(PythonPackage):
     version("master", branch="master")
 
     # pypi releases
+    version("1.2.1", sha256="321fbc4a6574c0ef36bf1c41ef834c52ed8d510a46d87f3e8ff2b9bf99c6af7a")
     version("1.1.9", sha256="92d964fee7c944a2b08bb6148cbab66d0b8a02893d281d395971368cc2ecf957")
     version("1.1.8", sha256="fa8f8eb8dd3adfb9646d7b0dfd498a00423d2131adbc8dbc8016c4159b2ec1d5")
     version("1.1.7", sha256="ff1b6696f30254b105fcadd297ad437c0c666ebc70124b231a713b89f47f4e94")
@@ -38,6 +39,8 @@ class PyMaestrowf(PythonPackage):
 
     depends_on("py-setuptools", type=("build"), when="@:1.1.8")
     depends_on("py-poetry-core@1.0.8:", type=("build"), when="@1.1.9:")
+    depends_on("python@3.8:3", type=("build", "run"), when="@1.2:")
+    depends_on("py-packaging@22:", type=("build", "run"), when="@1.2:")
     depends_on("py-coloredlogs", type=("build", "run"), when="@1.1.7:")
     depends_on("py-dill", type=("build", "run"), when="@1.1.7:")
     depends_on("py-filelock", type=("build", "run"), when="@1.1.0:")
