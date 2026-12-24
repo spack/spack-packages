@@ -24,6 +24,7 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
 
     tags = ["e4s"]
 
+    version("2.4.3", tag="v2.4.3", commit="b10248d6f3a3e565e0b2f4c33ebb34071033e393")
     version("2.4.2", tag="v2.4.2", commit="65b070310350f2d95d2b266145929c8d4b90a7b7")
     version("2.4.1", tag="v2.4.1", commit="f57a634e3f1f136e8932ad81f267d3b69657ae15")
     version("2.4.0", tag="v2.4.0", commit="598d518b4105ec91ee42ee50420aa46a32a0f60f")
@@ -46,7 +47,7 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
     variant("flog", default=False, description="Enable logging support")
     variant("graphviz", default=False, description="Enable GraphViz Support")
     variant("doc", default=False, description="Enable documentation")
-    variant("hdf5", default=True, description="Enable HDF5 Support")
+    variant("hdf5", default=True, description="Enable HDF5 Support", when="@:2.4")
     variant(
         "caliper_detail",
         default="none",
@@ -65,7 +66,8 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("caliper@:2.5,2.8:", when=f"caliper_detail={level}")
 
     depends_on("graphviz@:12", when="+graphviz")
-    depends_on("hdf5+hl+mpi", when="+hdf5")
+    depends_on("hdf5+hl+mpi", when="@:2.4 +hdf5")
+    depends_on("hdf5+hl+mpi", when="@2.5:")
     depends_on("metis@5.1.0:", when="@:2.3.1")
     depends_on("parmetis@4.0.3:", when="@:2.3.1")
     depends_on("boost@1.79.0: +program_options +stacktrace")
@@ -84,7 +86,8 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("legion@cr-20230307", when="backend=legion @2.2.0:2.2.1")
     depends_on("legion@24.09.0:", when="backend=legion @2.3.1:")
     depends_on("legion+shared", when="backend=legion +shared")
-    depends_on("legion+hdf5", when="backend=legion +hdf5")
+    depends_on("legion+hdf5", when="backend=legion +hdf5 @:2.4")
+    depends_on("legion+hdf5", when="backend=legion @2.5:")
     depends_on("legion+kokkos", when="backend=legion ^kokkos")
     depends_on("legion+openmp", when="backend=legion ^kokkos+openmp")
     depends_on("legion+cuda", when="backend=legion ^kokkos+cuda")
@@ -160,5 +163,7 @@ class Flecsi(CMakePackage, CudaPackage, ROCmPackage):
             if self.spec.satisfies("backend=legion"):
                 # CMake pulled in via find_package(Legion) won't work without this
                 options.append(self.define("HIP_PATH", "{0}/hip".format(spec["hip"].prefix)))
+        elif self.spec.satisfies("^kokkos +cuda+wrapper"):
+            options.append(self.define("CMAKE_CXX_COMPILER", self["kokkos"].kokkos_cxx))
 
         return options
