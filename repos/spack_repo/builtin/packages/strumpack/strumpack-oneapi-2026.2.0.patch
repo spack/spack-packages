@@ -1,0 +1,19 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -543,6 +543,16 @@
+ 
+ add_library(strumpack "")
+ 
++# Workaround for Intel oneAPI 2026.2.0 optimizer crash.
++if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM" AND
++    CMAKE_CXX_COMPILER_VERSION VERSION_EQUAL "2026.2.0")
++    set_property(
++        SOURCE src/BLR/BLRMatrixMPI.cpp
++        APPEND PROPERTY COMPILE_OPTIONS "-O0"
++    )
++endif()
++
++
+ # this is to fix a link issue for the fortran example when compiling
+ # with clang
+ set_target_properties(strumpack PROPERTIES
