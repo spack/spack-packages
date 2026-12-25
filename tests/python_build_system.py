@@ -51,9 +51,13 @@ def test_imports_use_installed_paths(tmp_path, monkeypatch, shared_directory):
         module=module,
         spec={"python": SimpleNamespace(package=python_package)},
         prefix=str(tmp_path),
-        import_modules=["installed_for_test"]
-        + ([] if shared_directory else ["platform_for_test"]),
+        skip_modules=[],
     )
+    package.import_modules = python_build_system.PythonExtension.import_modules.fget(package)
+    expected_modules = {"installed_for_test"}
+    if not shared_directory:
+        expected_modules.add("platform_for_test")
+    assert set(package.import_modules) == expected_modules
     monkeypatch.setattr(python_build_system, "test_part", ignore_test_part)
     with monkeypatch.context() as context:
         context.chdir(tmp_path)
