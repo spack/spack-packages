@@ -27,6 +27,8 @@ class Which(AutotoolsPackage, GNUMirrorPackage):
     version("2.21", sha256="f4a245b94124b377d8b49646bf421f9155d36aa7614b6ebf83705d3ffc76eaad")
 
     depends_on("c", type="build")  # generated
+    # The bundled cwm4 macros check for a C++ preprocessor even though which is written in C.
+    depends_on("cxx", type="build", when="@2.22:")
 
     # https://lists.gnu.org/archive/html/which-bugs/2025-03/msg00000.html
     patch("c23-getopt.patch", when="@2.23:2.25")
