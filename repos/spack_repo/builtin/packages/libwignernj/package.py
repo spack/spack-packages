@@ -19,10 +19,11 @@ class Libwignernj(CMakePackage):
 
     supplier = "Susi Lehtola"
 
-    maintainers("RMeli")
+    maintainers("RMeli", "mkrack")
 
     license("BSD-3-Clause", checked_by="RMeli")
 
+    version("0.9.0", sha256="0a5d1d0470ae9412669b484945efed5bdc4be2015f5d5388ea35e1e1c42cb683")
     version("0.8.0", sha256="7220cea92652040d6456aba92ff151124d9c69ce8695840490c18dd25a0da80c")
 
     variant("shared", default=True, description="Build shared library")
@@ -31,7 +32,7 @@ class Libwignernj(CMakePackage):
     variant("quadmath", default=False, description="Build libquadmath/__float128 interface")
     variant("flint", default=False, description="Use FLINT/GMP/MPFR for bigint backend")
     variant("tests", default=False, description="Build test suite")
-    variant("examples", default=False, description="Build test suite")
+    variant("examples", default=False, description="Build examples")
     variant("cxx-tests", default=False, description="Build C++ header tests")
 
     depends_on("c", type="build")
@@ -52,6 +53,6 @@ class Libwignernj(CMakePackage):
             self.define_from_variant("WIGNERNJ_BUILD_FLINT", "flint"),
             self.define_from_variant("WIGNERNJ_BUILD_TESTS", "tests"),
             self.define_from_variant("WIGNERNJ_BUILD_EXAMPLES", "examples"),
-            self.define_from_variant("WIGNERNJ_BUILD_CXX_TEST", "cxx-tests"),
+            self.define_from_variant("WIGNERNJ_BUILD_CXX_TESTS", "cxx-tests"),
         ]
         return args
