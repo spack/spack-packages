@@ -1219,7 +1219,32 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
                 ]
             )
 
+            # Since LLVM 22 the OpenMP device runtime (openmp/device: libompdevice.a,
+            # libomptarget-{amdgpu,nvptx}.bc) is no longer built by the host offload build.
+            # It has to be built as a runtime for each GPU triple, otherwise `#pragma omp
+            # target` / `!$omp target` fails to link with undefined __kmpc_* symbols.
+            # Only `openmp` is built for the GPU triples. See openmp/docs/Building.md.
+            gpu_triples = self._openmp_device_triples()
+            if gpu_triples:
+                cmake_args.append(define("LLVM_RUNTIME_TARGETS", ["default"] + gpu_triples))
+                cmake_args.extend(
+                    define(f"RUNTIMES_{triple}_LLVM_ENABLE_RUNTIMES", "openmp")
+                    for triple in gpu_triples
+                )
+
         return cmake_args
+
+    def _openmp_device_triples(self) -> list:
+        """GPU triples to build the OpenMP device runtime for (LLVM 22+, +offload)."""
+        spec = self.spec
+        if not spec.satisfies("@22: +clang +offload openmp=runtime"):
+            return []
+        triples = []
+        if spec.satisfies("targets=amdgpu") or spec.satisfies("targets=all"):
+            triples.append("amdgcn-amd-amdhsa")
+        if spec.satisfies("targets=nvptx") or spec.satisfies("targets=all"):
+            triples.append("nvptx64-nvidia-cuda")
+        return triples
 
     @run_after("install")
     def post_install(self):
