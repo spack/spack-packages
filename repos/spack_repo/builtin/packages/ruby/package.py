@@ -50,6 +50,7 @@ class Ruby(AutotoolsPackage, NMakePackage):
         with when(_platform_condition):
             variant("readline", default=False, description="Enable Readline support")
             variant("yjit", default=False, description="Enable Rust JIT", when="@3.2:")
+            variant("zjit", default=False, description="Enable ZJIT Rust JIT", when="@4:")
             depends_on("pkgconfig", type="build")
             depends_on("libffi")
             depends_on("libx11", when="@:2.3")
@@ -64,6 +65,8 @@ class Ruby(AutotoolsPackage, NMakePackage):
             depends_on("openssl@:3", when="@3.1:3.3.11,3.4.0:3.4.9,4.0.0:4.0.5")
             with when("+yjit"):
                 depends_on("rust@1.58:")
+            with when("+zjit"):
+                depends_on("rust@1.85:")
 
     extendable = True
 
@@ -136,6 +139,7 @@ class AutotoolsBuilder(autotools.AutotoolsBuilder, SetupEnvironment):
         if self.spec.satisfies("%fj"):
             args.append("--disable-dtrace")
         args.extend(self.enable_or_disable("yjit"))
+        args.extend(self.enable_or_disable("zjit"))
         return args
 
     @run_after("install")
