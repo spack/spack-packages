@@ -81,8 +81,9 @@ class PyTensorflowProbability(Package):
         "py-tensorflow@2.10:2", when="@0.18", type=("build", "run")
     )  # keep here for backwards compatibility
 
-    # TODO: Directories have changed in Bazel 7, need to update manual install logic
-    depends_on("bazel@3.2:6", type="build")
+    # Bazel 8+ disables WORKSPACE by default
+    depends_on("bazel@3.2:7", type="build", when="@0.25:")
+    depends_on("bazel@3.2:6", type="build", when="@:0.24")
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
@@ -109,8 +110,14 @@ class PyTensorflowProbability(Package):
             "PYTHONPATH={0}".format(env["PYTHONPATH"]),
             "--copt=-O3",
             "--copt=-march=native",
-            ":pip_pkg",
         ]
+
+        # TFP uses WORKSPACE. With bzlmod, enabled by default in Bazel 7, most runfiles
+        # move from tensorflow_probability to _main, and the install below misses them.
+        if spec.satisfies("%bazel@7:"):
+            args.append("--noenable_bzlmod")
+
+        args.append(":pip_pkg")
 
         bazel(*args)
 
