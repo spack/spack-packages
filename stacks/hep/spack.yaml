@@ -41,7 +41,7 @@ spack:
       - +opengl +qt +threads +x11
       - target=x86_64_v3
     hip:
-      # NOTE: *very* expensive: we should set buildable to false and install 
+      # NOTE: *very* expensive: we should set buildable to false and install
       # externally, or ensure components are shared across other stacks
       require:
       - '@5.7.1 +rocm'
@@ -162,7 +162,8 @@ spack:
   - py-uhi
   - py-uproot +lz4 +xrootd +zstd
   - py-vector
-  - py-zfit
+  # Re-enable when zfit supports non-deprecated TF
+  # - py-zfit
   - pythia8 +evtgen +fastjet +hdf5 +hepmc +hepmc3 +lhapdf ~madgraph5amc +python +rivet ~root # pythia8 and root circularly depend
   - recola
   - rivet
@@ -182,7 +183,7 @@ spack:
   - root +cuda +cudnn +tmva-gpu
   - vecgeom +cuda cuda_arch=80
 
-  # ROCm is disabled because it's so expensive to build, but celeritas 0.7.0 
+  # ROCm is disabled because it's so expensive to build, but celeritas 0.7.0
   # does work
   # TODO: share buildcache
   # - ROCm 5.7.1 is not fully compatible with C++20
