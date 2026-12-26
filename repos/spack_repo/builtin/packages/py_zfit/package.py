@@ -66,6 +66,8 @@ class PyZfit(PythonPackage):
     with default_args(type=("build", "run")):
         depends_on("py-tensorflow")
         depends_on("py-tensorflow-probability")
+        # Also required by 0.20:0.23, but there is no py-tf-keras for TensorFlow 2.16
+        depends_on("py-tensorflow-probability+tf", when="@0.24:")
 
         depends_on("py-tensorflow@2.16:2", when="@0.28:")
         depends_on("py-tensorflow-probability@0.25:0", when="@0.28:")
