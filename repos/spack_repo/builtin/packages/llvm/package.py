@@ -1235,9 +1235,9 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
         return cmake_args
 
     def _openmp_device_triples(self) -> list:
-        """GPU triples to build the OpenMP device runtime for (LLVM 22+, +offload)."""
+        """GPU triples for the OpenMP device runtime (LLVM 22+, +offload +libomptarget)."""
         spec = self.spec
-        if not spec.satisfies("@22: +clang +offload openmp=runtime"):
+        if not spec.satisfies("@22: +clang +offload +libomptarget openmp=runtime"):
             return []
         triples = []
         if spec.satisfies("targets=amdgpu") or spec.satisfies("targets=all"):
