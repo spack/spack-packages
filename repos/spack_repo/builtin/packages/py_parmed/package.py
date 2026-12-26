@@ -24,7 +24,7 @@ class PyParmed(PythonPackage):
     version("4.3.1", sha256="1f26bfcad2d9e1344fda343fe0199fd36ae9a02f64669010bf47e30f9ce0918c")
     version("3.4.3", sha256="90afb155e3ffe69230a002922b28968464126d4450059f0bd97ceca679c6627c")
 
-    depends_on("cxx", type="build")  # generated
+    depends_on("cxx", type="build")
 
     depends_on("python@3.8:", when="@4:", type=("build", "run"))
     depends_on("python@2.7:", when="@:3", type=("build", "run"))
