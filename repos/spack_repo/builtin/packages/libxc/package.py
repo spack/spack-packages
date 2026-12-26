@@ -22,11 +22,12 @@ class Libxc(AutotoolsPackage, CudaPackage, ROCmPackage, CMakePackage):
 
     maintainers("RMeli")
 
-    # Autotools is marked as deprecated in 7.1.0 and will be removed in 8.0.0
+    # Autotools is marked as deprecated in 7.1.0 and 7.2.2 is the last release supporting it
     build_system(
-        conditional("cmake", when="@7:"), conditional("autotools", when="@:7"), default="cmake"
+        conditional("cmake", when="@7:"), conditional("autotools", when="@:7.2"), default="cmake"
     )
 
+    version("7.2.2", sha256="b9adde8fd5271435eb04f5702f5932714ccde340efa7b53931da8728db02f198")
     version("7.2.1", sha256="f863ac11bdaa71146266129cd6e133b92b4a675ccba57661dd7f66073997b402")
     version("7.2.0", sha256="d7e6b3919e382d8ad723204dff9154f9e469515e1dd8c5214918c4a8c7c7fce7")
     version("7.1.2", sha256="c517ce61820ea8114664a4280b6a6bc74a4f22f1fd1ea4ddecd6df0caeeae4f4")
