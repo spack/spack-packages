@@ -150,6 +150,8 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     with default_args(type="build"):
         depends_on("c")
         depends_on("cxx")
+        # to build vendored LAPACK
+        depends_on("fortran", when="@0.12.2:")
 
         # Bazel tends to be backwards-compatible within major versions
         # .bazelversion
