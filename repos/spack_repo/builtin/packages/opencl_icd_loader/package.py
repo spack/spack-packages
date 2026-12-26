@@ -18,6 +18,9 @@ class OpenclIcdLoader(CMakePackage):
     license("Apache-2.0", checked_by="uphoffc")
 
     version(
+        "2026.12.21", sha256="0fa722b38637df38b38bb7298bdc3b23c24c78adcf7d0db2112f77d1675c84c1"
+    )
+    version(
         "2024.10.24", sha256="95f2f0cda375b13d2760290df044ebea9c6ff954a7d7faa0867422442c9174dc"
     )
     version(
@@ -53,6 +56,7 @@ class OpenclIcdLoader(CMakePackage):
 
     depends_on("c", type="build")  # generated
 
+    depends_on("opencl-c-headers@2026.05.29", when="@2026.12.21")
     depends_on("opencl-c-headers@2024.10.24", when="@2024.10.24")
     depends_on("opencl-c-headers@2024.05.08", when="@2024.05.08")
     depends_on("opencl-c-headers@2023.12.14", when="@2023.12.14")
@@ -65,7 +69,8 @@ class OpenclIcdLoader(CMakePackage):
     depends_on("opencl-c-headers@2021.06.30", when="@2021.06.30")
     depends_on("opencl-c-headers@2021.04.29", when="@2021.04.29")
 
-    provides("opencl@:3.0")
+    provides("opencl@:3.1", when="@2026.05.29:")
+    provides("opencl@:3.0", when="@:2025.07.22")
 
     def cmake_args(self):
         headers_include_dir = self.spec["opencl-c-headers"].prefix.include
