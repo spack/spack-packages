@@ -43,7 +43,7 @@ class PyKorniaRs(PythonPackage):
     # Assume Python versions aren't supported until wheels are available on PyPI
     with default_args(type=("build", "run")):
         depends_on("python@:3.15")
-        depends_on("python@:3.14", when="@:0.2.1")
+        depends_on("python@:3.14", when="@:0.2")
         depends_on("python@:3.13", when="@:0.1.9")
         depends_on("python@:3.12", when="@:0.1.7")
         depends_on("python@:3.11", when="@:0.1.0")
