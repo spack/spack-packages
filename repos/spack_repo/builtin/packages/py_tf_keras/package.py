@@ -24,8 +24,9 @@ class PyTfKeras(PythonPackage):
 
     max_minor = 22
     version("2.22.0", sha256="6f7fddb64358ddd7cdd0f68cdfdf7f0882c43fc89857169b2e4220c9ae2f8be2")
-    # needs TF 2.19: https://github.com/spack/spack/pull/49440
-    # version("2.19.0", sha256="b09a407d87a4571ce1e8ca985cfc68483e3d63b2518a5d79a97ad92cb64dbe9c")
+    version("2.21.0", sha256="f9af0f2546cd5532de0fae7a481f34a1ca2253737d4cd1000f6b713dc733f770")
+    version("2.20.1", sha256="884be5938fb0b2b53b1583c1ae2b660ef87215377c29b5b6a77fd221b472aeaf")
+    version("2.19.0", sha256="b09a407d87a4571ce1e8ca985cfc68483e3d63b2518a5d79a97ad92cb64dbe9c")
     version("2.18.0", sha256="ebf744519b322afead33086a2aba872245473294affd40973694f3eb7c7ad77d")
 
     # Supported Python versions listed in multiple places:
@@ -43,12 +44,11 @@ class PyTfKeras(PythonPackage):
     depends_on("py-pydot", type=("build", "run"))
     depends_on("py-scipy", type=("build", "run"))
 
-    # The sdist ships generated *_pb2.py files, which require a protobuf runtime that is
-    # no older than the protoc that generated them and at most one major version newer
-    depends_on("py-protobuf@6.31.1:7", type=("build", "run"), when="@2.22")
+    # The sdist ships generated *_pb2.py files, which since 2.20 require a protobuf runtime
+    # no older than the protoc that generated them
+    depends_on("py-protobuf@6.31.1:", type=("build", "run"), when="@2.21:2.22")
+    depends_on("py-protobuf@5.28.3:", type=("build", "run"), when="@2.20")
     depends_on("protobuf@3.20.3", type="build", when="@2.18")
-    # TODO: uncomment for 2.19
-    # depends_on("protobuf@23.0", type="build", when="@2.19:")
     # the tf-keras versions are following along with TF versions
     # as defined in oss_setup.py
     for minor_ver in range(18, max_minor + 1):
@@ -58,8 +58,8 @@ class PyTfKeras(PythonPackage):
     depends_on("py-portpicker", type=("build", "run"))
     depends_on("py-pyyaml", type=("build", "run"))
     depends_on("pil", type=("build", "run"))
-    depends_on("py-numpy@1.26.0:", type=("build", "run"), when="@2.22:")
-    depends_on("py-numpy@1.26.0:2.0", type=("build", "run"), when="@2.18")
+    depends_on("py-numpy@1.26.0:", type=("build", "run"), when="@2.20:")
+    depends_on("py-numpy@1.26.0:2.0", type=("build", "run"), when="@2.18:2.19")
 
     depends_on("py-six", type=("build", "run"))
     depends_on("py-absl-py", type=("build", "run"))
