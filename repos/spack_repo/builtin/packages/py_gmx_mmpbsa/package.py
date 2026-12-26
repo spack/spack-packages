@@ -12,15 +12,15 @@ class PyGmxMmpbsa(PythonPackage):
     end-state free energy calculations with GROMACS files."""
 
     homepage = "https://valdes-tresanco-ms.github.io/gmx_MMPBSA/"
-    pypi = "gmx-MMPBSA/gmx_mmpbsa-1.7.1.tar.gz"
+    url = "https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA/archive/refs/tags/1.7.1.tar.gz"
     git = "https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA.git"
 
     maintainers("CISSSCO")
 
     license("GPL-3.0-only", checked_by="CISSSCO")
 
-    version("1.7.1", sha256="2b497bd7c031c47dfc9d9de7c9744cac64350c7e28ac139bb3a81864166a3208")
-    version("1.7.0", sha256="c5fe2505ed5ecfedc41d1f36b1948173cbd5e20a266cb3d7882a7f06b331430a")
+    version("1.7.1", sha256="680a4561a8a91f074d3a879e0931d36d17678a6f5b593d3691efc192b7469c50")
+    version("1.7.0", sha256="533af8f79c23e9c17e741f43bb974a3742555ba35d447e94a2fbd5c1963cb21c")
 
     variant("gui", default=False, description="Enable PyQt6 GUI support for gmx_MMPBSA_ana")
 
