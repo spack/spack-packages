@@ -48,6 +48,7 @@ class PyTfKeras(PythonPackage):
     # no older than the protoc that generated them
     depends_on("py-protobuf@6.31.1:", type=("build", "run"), when="@2.21:2.22")
     depends_on("py-protobuf@5.28.3:", type=("build", "run"), when="@2.20")
+    depends_on("py-protobuf@3.20:", type=("build", "run"), when="@2.18:2.19")
     depends_on("protobuf@3.20.3", type="build", when="@2.18")
     # the tf-keras versions are following along with TF versions
     # as defined in oss_setup.py
