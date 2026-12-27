@@ -36,6 +36,14 @@ class Regenie(CMakePackage):
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
 
+    # external_libs/quadpack/Makefile compiles with -std=legacy, which only gfortran
+    # accepts (amdflang: "Only -std=f2018 is allowed currently"), and CMakeLists.txt
+    # links -lgfortran on Linux and macOS.
+    requires(
+        "%fortran=gcc",
+        msg="regenie needs gfortran: it builds Fortran with -std=legacy and links -lgfortran",
+    )
+
     depends_on("cmake@3.13:", type="build")
     depends_on("zlib-api")
     depends_on("openssl")
