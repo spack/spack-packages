@@ -40,6 +40,7 @@ class Rust(Package):
     version("nightly")
 
     # Stable versions.
+    version("1.101.0", sha256="cbf1722005834f9a35d2154c8030a20a948da03c5299d6aa33dbca82ea43a04a")
     version("1.99.1", sha256="6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265")
     version("1.97.1", sha256="0ed06fdaffd4722a7702e0b4eebfafc897ab8f513e8e1b247cdd7e5c6df6ded2")
     version("1.97.0", sha256="de002ee301c1b7422b0a7b09d7c4cb4924cd3224e6cfb24f065dad786dd3ed12")
@@ -103,6 +104,8 @@ class Rust(Package):
     depends_on("rust-bootstrap@nightly", type="build", when="@nightly")
 
     # Stable version dependencies
+    depends_on("rust-bootstrap@1.100:1.101", type="build", when="@1.101")
+    depends_on("rust-bootstrap@1.99:1.100", type="build", when="@1.100")
     depends_on("rust-bootstrap@1.98:1.99", type="build", when="@1.99")
     depends_on("rust-bootstrap@1.97:1.98", type="build", when="@1.98")
     depends_on("rust-bootstrap@1.96:1.97", type="build", when="@1.97")
@@ -238,7 +241,8 @@ class Rust(Package):
             tools.extend(["clippy", "rustdoc", "rustfmt", "rust-analyzer"])
 
         if spec.satisfies("+src"):
-            tools.append("src")
+            # https://github.com/rust-lang/rust/pull/162423 renamed the tool to rust-src
+            tools.append("rust-src" if spec.satisfies("@1.100:") else "src")
 
         # Compile tools into flag for configure.
         flags.append(f"--tools={','.join(tools)}")
