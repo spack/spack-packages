@@ -49,7 +49,7 @@ class Prokyon(CMakePackage):
             self.define_from_variant("BUILD_SHARED_LIB", "shared"),
             self.define("BUILD_STATIC_LIB", spec.satisfies("~shared")),
             self.define("BUILD_EXECUTABLES", False),
-            self.define("BUILD_TESTS", False),
+            self.define("BUILD_TESTS", self.run_tests),
             # The compiler wrappers of Spack add the flags for the selected target
             self.define("USE_MARCH_NATIVE", False),
             # Use only the BLAS/LAPACK provided by Spack
