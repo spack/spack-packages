@@ -437,14 +437,10 @@ spack:
       packages:
         all:
           prefer:
-            - ~cuda
-            - +rocm
-            - amdgpu_target=gfx90a
+            - ~cuda +rocm amdgpu_target=gfx90a
         trilinos:
           prefer:
-          - +rocm
-          - amdgpu_target=gfx90a
-          - ~cuda
+          - ~cuda +rocm amdgpu_target=gfx90a
           - ~superlu-dist
 
   cdash:
