@@ -62,4 +62,15 @@ class Deepmdkit(CMakePackage):
         # which DeePMD-kit sets itself starting with version 3.2.1
         if self.spec.satisfies("@:3.2.0 +pytorch ^py-torch@2.14:"):
             args.append(self.define("CMAKE_CXX_STANDARD", "20"))
+        if self.spec.satisfies("+pytorch platform=darwin"):
+            # Avoid that CMake picks up a PyTorch installed by Homebrew,
+            # if an external package like GCC adds its prefix to the search path
+            torch_lib = self.spec["py-torch"].libs.directories[0]
+            args += [
+                self.define("TORCH_LIBRARY", join_path(torch_lib, "libtorch.dylib")),
+                self.define("c10_LIBRARY", join_path(torch_lib, "libc10.dylib")),
+            ]
+            # DeePMD-kit always assumes the old C++ ABI on macOS, but GCC uses the new one
+            if self.spec.satisfies("%cxx=gcc"):
+                args.append(self.define("OP_CXX_ABI", "1"))
         return args
