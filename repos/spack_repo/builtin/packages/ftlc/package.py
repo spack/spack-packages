@@ -33,11 +33,18 @@ class Ftlc(Package):
     requires(
         "target=x86_64_v3: platform=linux",
         msg="FTLC requires Linux and an x86-64-v3 CPU "
-            "(AVX2, BMI2; Intel Haswell, AMD Excavator, or newer). "
-            "See https://github.com/rysana-os/ftlc/blob/0.4.25/docs/install.md",
+        "(AVX2, BMI2; Intel Haswell, AMD Excavator, or newer). "
+        "See https://github.com/rysana-os/ftlc/blob/0.4.25/docs/install.md",
     )
 
-    phases = ["bootstrap_stage0", "bootstrap_stage1", "train", "bootstrap_stage2", "bootstrap_stage3", "install"]
+    phases = [
+        "bootstrap_stage0",
+        "bootstrap_stage1",
+        "train",
+        "bootstrap_stage2",
+        "bootstrap_stage3",
+        "install",
+    ]
 
     def bootstrap_stage0(self, spec, prefix):
         cxx = Executable(self.compiler.cxx)
@@ -49,17 +56,27 @@ class Ftlc(Package):
         Executable("./build/mkembed")("src", "build/gen")
 
         cxx(
-            "-std=c++23", "-O3", "-Isrc", "-Ibuild/gen",
-            "src/tools/mkimage.cpp", "-o", "build/mkimage"
+            "-std=c++23",
+            "-O3",
+            "-Isrc",
+            "-Ibuild/gen",
+            "src/tools/mkimage.cpp",
+            "-o",
+            "build/mkimage",
         )
 
-        Executable("./build/mkimage")(
-            "build/gen/libimage.bin", "build/gen/libimage_embed.cpp"
-        )
+        Executable("./build/mkimage")("build/gen/libimage.bin", "build/gen/libimage_embed.cpp")
 
         cxx(
-            "-std=c++23", "-O0", "-w", "-Isrc", "-Ibuild/gen",
-            "src/unity.cpp", "-static", "-o", "build/stage0"
+            "-std=c++23",
+            "-O0",
+            "-w",
+            "-Isrc",
+            "-Ibuild/gen",
+            "src/unity.cpp",
+            "-static",
+            "-o",
+            "build/stage0",
         )
 
     def bootstrap_stage1(self, spec, prefix):
@@ -74,18 +91,18 @@ class Ftlc(Package):
         Executable("./build/mkembed")("src", "build/gen")
 
         compiler(
-            "-std=c++23", "-O3", "-Isrc", "-Ibuild/gen",
-            "src/tools/mkimage.cpp", "-o", "build/mkimage"
+            "-std=c++23",
+            "-O3",
+            "-Isrc",
+            "-Ibuild/gen",
+            "src/tools/mkimage.cpp",
+            "-o",
+            "build/mkimage",
         )
 
-        Executable("./build/mkimage")(
-            "build/gen/libimage.bin", "build/gen/libimage_embed.cpp"
-        )
+        Executable("./build/mkimage")("build/gen/libimage.bin", "build/gen/libimage_embed.cpp")
 
-        compiler(
-            *flags, "-Isrc", "-Ibuild/gen",
-            "src/unity.cpp", "-static", "-o", "build/stage1"
-        )
+        compiler(*flags, "-Isrc", "-Ibuild/gen", "src/unity.cpp", "-static", "-o", "build/stage1")
 
     def train(self, spec, prefix):
         top = os.getcwd()
@@ -111,16 +128,15 @@ class Ftlc(Package):
                     compiler(
                         optimization,
                         join_path(top, source),
-                        "-o", os.devnull,
+                        "-o",
+                        os.devnull,
                         extra_env={
                             "FTLC_RTMEMO_RECORD": record,
                             "FTLC_NOCACHE": "1",
                         },
                     )
 
-        Executable("./build/mkembed")(
-            "--rtmemo", "build/rtmemo", "build/gen"
-        )
+        Executable("./build/mkembed")("--rtmemo", "build/rtmemo", "build/gen")
 
         print(f"Training compilations: {n}")
 
@@ -137,8 +153,7 @@ class Ftlc(Package):
         print(f"Runtime cache SHA-256: {digest}")
 
         compiler(
-            *flags, memo, "-Isrc", "-Ibuild/gen",
-            "src/unity.cpp", "-static", "-o", "build/stage2"
+            *flags, memo, "-Isrc", "-Ibuild/gen", "src/unity.cpp", "-static", "-o", "build/stage2"
         )
 
     def bootstrap_stage3(self, spec, prefix):
@@ -152,8 +167,7 @@ class Ftlc(Package):
         memo = "-DFTLC_RTMEMO_IMAGE=" + digest
 
         compiler(
-            *flags, memo, "-Isrc", "-Ibuild/gen",
-            "src/unity.cpp", "-static", "-o", "build/stage3"
+            *flags, memo, "-Isrc", "-Ibuild/gen", "src/unity.cpp", "-static", "-o", "build/stage3"
         )
 
         Executable("cmp")("build/stage2", "build/stage3")
