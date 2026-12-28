@@ -24,6 +24,12 @@ class IntelOneapiDpl(IntelOneApiLibraryPackage):
     homepage = "https://github.com/oneapi-src/oneDPL"
 
     version(
+        "2022.15.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/fe29f6ab-dc2c-459d-a8cb-2920d3ec033c/intel-onedpl-2022.15.0.174_offline.sh",
+        sha256="387800377f4c7aec18eea7b345980e923aa36a46874b7f50f626bf6531f3b15e",
+        expand=False,
+    )
+    version(
         "2022.14.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/c4bb4a40-475f-4e36-9053-d7db09d85837/intel-onedpl-2022.14.0.157_offline.sh",
         sha256="98a181c4d5ecc6ec4c6bc326e85dd977e2733db1e4536183fb8a69dd71f2d337",

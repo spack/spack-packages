@@ -30,6 +30,12 @@ class IntelOneapiMkl(IntelOneApiLibraryPackage):
     )
 
     version(
+        "2026.3.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/8bb65dac-70f7-470f-aafb-2dd600a1c1b3/intel-onemkl-2026.3.0.546_offline.sh",
+        sha256="197bd416d18483c3e59eba9d47d697609d19f072b497789466a0ff447e4e9a3b",
+        expand=False,
+    )
+    version(
         "2026.2.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/97415287-271a-4d14-967f-72e2d9ceeb1e/intel-onemkl-2026.2.0.890_offline.sh",
         sha256="e4d3326c0691d861db54501f0dc10cb665d60f2f236b08bbbfa3dbe37bbaa5d8",

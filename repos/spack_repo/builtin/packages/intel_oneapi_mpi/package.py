@@ -26,6 +26,12 @@ class IntelOneapiMpi(IntelOneApiLibraryPackage):
     homepage = "https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/mpi-library.html"
 
     version(
+        "2021.20.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/9e896fe7-26f2-46cc-adf3-f850403aeafb/intel-mpi-2021.20.0.182_offline.sh",
+        sha256="9393d792406889c365694e4fa54499437cdcdc1865880b91bbc25e166ed01dfa",
+        expand=False,
+    )
+    version(
         "2021.19.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/2e543b5d-c46a-4fe1-bee9-5c9631f7fb06/intel-mpi-2021.19.0.568_offline.sh",
         sha256="522614302c6b84dd209c8f1a294b42ec4a9ef0421f51628bc461c8dbaa76dbfd",
