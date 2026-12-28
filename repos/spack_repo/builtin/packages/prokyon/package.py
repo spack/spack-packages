@@ -15,9 +15,9 @@ class Prokyon(CMakePackage):
 
     homepage = "https://prokyon-lib.org"
     git = "https://github.com/brehm-group/prokyon.git"
-    url = "https://github.com/brehm-group/prokyon/archive/refs/tags/v0.1.3.tar.gz"
+    url = "https://github.com/brehm-group/prokyon/archive/refs/tags/v0.1.1.tar.gz"
 
-    maintainers("mkrack")
+    maintainers("mkrack", "omidshy")
 
     license("MIT", checked_by="mkrack")
 
