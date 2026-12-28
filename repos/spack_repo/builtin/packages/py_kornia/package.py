@@ -24,6 +24,7 @@ class PyKornia(PythonPackage):
         "adamjstewart",
     )
 
+    version("0.10.0", sha256="c6d26c8c085f2dafd3f45790a2f48e0c770c009d2ef846a65b6c569e82ef865e")
     version("0.9.2", sha256="d94362a4f57d4d86eb4ae656c6cef4911f577bfe09b098e8c3c69da43b45445b")
     version("0.9.1", sha256="eafd7171319c28a9adca242df0f7d77853ca989bde3ba77cda9e26e89c450936")
     version("0.9.0", sha256="65e82219b10e73289fb8cb3c739879d917e6908c0a977b1d65f388cba1741f71")
@@ -62,7 +63,6 @@ class PyKornia(PythonPackage):
         depends_on("py-kornia-rs@0.2.0:", when="@0.9.0:")
         depends_on("py-kornia-rs@0.1.9:", when="@0.8.1:")
         depends_on("py-kornia-rs@0.1.0:", when="@0.7.2:")
-        depends_on("py-numpy@1.21:", when="@0.9.0:")
         depends_on("py-torch@2.5.1:", when="@0.9.0:")
         depends_on("py-torch@2.0.0:", when="@0.8.2:")
         depends_on("py-torch@1.9.1:", when="@0.6.9:")
@@ -70,4 +70,5 @@ class PyKornia(PythonPackage):
         depends_on("py-torch@1.6.0:")
 
         # Historical requirements
+        depends_on("py-numpy@1.21:", when="@0.9")
         depends_on("py-packaging", when="@0.6:0.8")
