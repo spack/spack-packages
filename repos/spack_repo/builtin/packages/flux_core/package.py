@@ -141,6 +141,7 @@ class FluxCore(AutotoolsPackage):
     depends_on("uuid", when="@0.55.0:")
     depends_on("asciidoc", type="build", when="+docs")
     depends_on("py-docutils", type="build", when="@0.32.0: +docs")
+    depends_on("py-sphinx@1.6.7:", type="build", when="+docs")
 
     # Flux security variant
     # Note that if you install with this variant, it is
