@@ -15,6 +15,7 @@ class PyExecuting(PythonPackage):
 
     license("MIT")
 
+    version("2.3.0", sha256="15919cb5d667e5cb4e099511971d00d659573fff2dd5c4e6cd8b71636c7858d2")
     version("2.2.1", sha256="3632cc370565f6648cc328b32435bd120a1e4ebb20c77e3fdde9a13cd1e533c4")
     version("2.1.0", sha256="8ea27ddd260da8150fa5a708269c4a10e76161e2496ec3e587da9e3c0fe4b9ab")
     version("1.2.0", sha256="19da64c18d2d851112f09c287f8d3dbbdf725ab0e569077efb6cdcbd3497c107")
@@ -25,4 +26,6 @@ class PyExecuting(PythonPackage):
     depends_on("python@3.8:", type=("build", "run"), when="@2.1:")
     depends_on("python@:3.12", type=("build", "run"), when="@:2.0")
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@68:", type="build", when="@2.3:")
     depends_on("py-setuptools-scm+toml", type="build")
+    depends_on("py-setuptools-scm@8:+toml", type="build", when="@2.3:")

@@ -17,6 +17,7 @@ class PyAwscrt(PythonPackage):
 
     license("Apache-2.0")
 
+    version("0.38.3", sha256="0c9ba8bcd504aec7a7fd1dadd7055e832ef5d9306896954c14ed36814a4a4e91")
     version("0.38.1", sha256="0dcebfaa70cf079133cd2352119e3d05e9b8ca1d1621736cfb54c03f3d5fef0f")
     version("0.35.0", sha256="761ae0dda17fd9dfaff4bbb2a376e28e44dfd77dc6410b7bc408297a1fd5600e")
     version("0.31.2", sha256="552555de1beff02d72a1f6d384cd49c5a7c283418310eae29d21bcb749c65792")

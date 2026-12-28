@@ -17,6 +17,7 @@ class RNnet(RPackage):
 
     license("GPL-2.0-only OR GPL-3.0-only")
 
+    version("7.3-21", sha256="c3914e2b8fd2cc2df7afb60cfa106070fc43cd5b60f877f3790303fc6513895b")
     version("7.3-20", sha256="8f33e17e0eb161cfbc1bfee4875baa23c66fcdba8215a64a63402b099db2b555")
     version("7.3-19", sha256="a9241f469270d3b03bbab7dc0d3c6a06a84010af16ba82fd3bd6660b35382ce7")
     version("7.3-18", sha256="d29aebfb5cb00071eecf754d55db5d474a6fda88860df5c9d31ba89aa8d9e3d0")

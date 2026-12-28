@@ -14,8 +14,11 @@ class Dateutils(AutotoolsPackage):
     homepage = "https://www.fresse.org/dateutils/"
     url = "https://github.com/hroptatyr/dateutils/releases/download/v0.4.6/dateutils-0.4.6.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("0.4.12", sha256="1e0593116e1a229242255cf890f210cbe120e6f05e9d877faf8d85da675ade1a")
     version("0.4.11", sha256="b8fea0b09714bbadf202b9b3434cce6b59c282e7869268d0c08b85880fdbb446")
     version("0.4.7", sha256="49725457f5bef45ea424baade8999a6e54496e357f64280474ff7134a54f599a")
     version("0.4.6", sha256="26a071317ae5710f226a3e6ba9a54d3764cd9efe3965aecc18e75372088757cd")

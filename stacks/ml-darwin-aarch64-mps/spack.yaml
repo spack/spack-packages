@@ -69,12 +69,6 @@ spack:
   # XGBoost
   - py-xgboost
 
-  ci:
-    pipeline-gen:
-    - build-job:
-        variables:
-          CI_GPG_KEY_ROOT: /etc/protected-runner
-
   cdash:
     build-group: Machine Learning MPS
     url: https://cdash.spack.io

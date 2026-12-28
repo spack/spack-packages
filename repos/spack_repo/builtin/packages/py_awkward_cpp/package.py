@@ -19,6 +19,7 @@ class PyAwkwardCpp(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("59", sha256="4fb41567fc36ac2791630a138172abc4ea2875aa109055eaf7bfc6538455f5ab")
     version("52", sha256="ef141eb20544df261b973c986cfae57be329022061be86817506add676597275")
     version("51", sha256="8c74e8f9fb2501766d1b0f9f2eb8777e384411d33534a8fa667d56599223a04b")
     version("50", sha256="264b6fb4e82acc1057b5b2ff0d33fabc361032528e233815cd2224c6dbc96d8e")
@@ -45,13 +46,16 @@ class PyAwkwardCpp(PythonPackage):
     depends_on("python@3.7:", type=("build", "run"))
     depends_on("python@3.8:", type=("build", "run"), when="@19:")
     depends_on("python@3.9:", type=("build", "run"), when="@42:")
+    depends_on("python@3.10:", type=("build", "run"), when="@52:")
     depends_on("py-scikit-build-core@0.9:", when="@36:", type="build")
     depends_on("py-scikit-build-core@0.10:", when="@38:", type="build")
     depends_on("py-scikit-build-core@0.11:", when="@48:", type="build")
+    depends_on("py-scikit-build-core@1:", when="@56:", type="build")
     depends_on("py-pybind11", type=("build", "link"))
     depends_on("py-pybind11@3:", type=("build", "link"), when="@48:")
     depends_on("py-numpy@1.17.0:", when="@12:", type=("build", "run"))
     depends_on("py-numpy@1.18.0:", when="@19:", type=("build", "run"))
+    depends_on("py-numpy@1.21.3:", when="@52:", type=("build", "run"))
 
     # older versions
     depends_on("py-numpy@1.14.5:", when="@:11", type=("build", "run"))

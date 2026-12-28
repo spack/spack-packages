@@ -219,6 +219,7 @@ class Qt(Package):
             depends_on("sqlite+column_metadata", when="+sql", type=("build", "run"))
             depends_on("inputproto", when="@:5.8")
             depends_on("gmake", type="build")
+            depends_on("which", type="build", when="@5")
 
     for plat in ["linux", "freebsd"]:
         with when(f"platform={plat} +gui"):

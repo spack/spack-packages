@@ -17,6 +17,7 @@ class JwtCpp(CMakePackage):
 
     license("MIT")
 
+    version("0.7.3", sha256="d24f49f05e18f283935f511af0f62f73a042d512123a1865a8ce929f56a52735")
     version("0.7.1", sha256="e52f247d5e62fac5da6191170998271a70ce27f747f2ce8fde9b09f96a5375a4")
     version("0.7.0", sha256="b9eb270e3ba8221e4b2bc38723c9a1cb4fa6c241a42908b9a334daff31137406")
     version("0.6.0", sha256="0227bd6e0356b211341075c7997c837f0b388c01379bd256aa525566a5553f03")

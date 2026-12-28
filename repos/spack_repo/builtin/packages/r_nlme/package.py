@@ -16,6 +16,7 @@ class RNlme(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("3.1-173", sha256="e3f1c40f28c5344c21238360ceb5fdd006253c6e95e59d1a02a244f0fd0c7827")
     version("3.1-169", sha256="51b92f1b543d2eb5915478965dab05a9094e1675a160138d49963eb3a0e7fdb8")
     version("3.1-166", sha256="237a14ee8d78755b11a7efe234b95be40b46fbdd1b4aaf463f6d532be1909762")
     version("3.1-162", sha256="ba6da2575554afa2614c4cba9971f8a9f8a07622d201284cb78899f3d6a2dc67")

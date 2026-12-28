@@ -33,15 +33,19 @@ class Remhos(MakefilePackage, CudaPackage, ROCmPackage):
     variant("metis", default=True, description="Enable/disable METIS support")
     variant("caliper", default=False, description="Enable/disable Caliper support")
     variant("gpu-aware-mpi", default=False, description="Enable GPU aware MPI")
-    variant("raja", default=True, description="Use RAJA backend for MFEM")
+    variant("raja", default=True, sticky=True, description="Use RAJA backend for MFEM")
 
     depends_on("cxx", type="build")  # generated
 
-    depends_on("raja ~examples~exercises", when="+raja")
-
     depends_on("mfem+mpi+metis", when="+metis")
     depends_on("mfem+mpi~metis", when="~metis")
+
+    # Normally, mfem should independently control whether to enable/disable raja
+    # However, we want to provide users an option to control that from Remhos directly,
+    # hence the following dependency
     depends_on("mfem+raja", when="+raja")
+    depends_on("mfem~raja", when="~raja")
+    depends_on("raja ~examples~exercises", when="+raja")
 
     depends_on("mfem@develop", when="@develop")
     depends_on("mfem@4.10", when="@2.0")
@@ -70,6 +74,7 @@ class Remhos(MakefilePackage, CudaPackage, ROCmPackage):
             )
 
     depends_on("hypre+gpu-aware-mpi", when="+gpu-aware-mpi")
+    depends_on("caliper", when="+caliper")
 
     def setup_run_environment(self, env):
         if self.spec.satisfies("+gpu-aware-mpi"):

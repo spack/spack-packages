@@ -298,7 +298,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
 
         if pkg.compiler.name == "gcc":
             cflags.append("-Drestrict=__restrict")
-        elif pkg.compiler.name == "intel":
+        elif spec.satisfies("%c=intel-oneapi-compilers-classic"):
             cflags.append("-Drestrict=")
 
         mpicc_path = self.spec["mpi"].mpicc if "+mpi" in self.spec else "mpicc"

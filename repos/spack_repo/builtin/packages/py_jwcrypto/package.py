@@ -22,11 +22,20 @@ class PyJwcrypto(PythonPackage):
 
     maintainers("jeremyfix")
 
-    license("LGPL-3.0")
+    license("LGPL-3.0-or-later")
 
-    version("1.5.4", sha256="0815fbab613db99bad85691da5f136f8860423396667728a264bcfa6e1db36b0")
+    version("1.6.4", sha256="dfa8f1dba22455603b9edda1ef3c07e0a2ac7e2059b4b8ca05b1830a29b7eb9e")
+    version(
+        "1.5.4",
+        sha256="0815fbab613db99bad85691da5f136f8860423396667728a264bcfa6e1db36b0",
+        deprecated=True,
+    )
 
-    depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools", when="@:1.5.6", type="build")
+    depends_on("py-hatchling", when="@1.5.7:", type="build")
 
+    depends_on("python@3.8:", type=("build", "run"))
+    depends_on("python@3.9:", when="@1.6:", type=("build", "run"))
     depends_on("py-cryptography@3.4:", type=("build", "run"))
+    depends_on("py-cryptography@39:", when="@1.5.8:", type=("build", "run"))
     depends_on("py-typing-extensions@4.5:", type=("build", "run"))

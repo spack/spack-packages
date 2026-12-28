@@ -75,7 +75,9 @@ class Gmgpolar(CMakePackage):
             self.define("GMGPOLAR_USE_MUMPS", False),
         ]
 
-        if self.spec.satisfies("^kokkos+rocm"):
+        if self.spec.satisfies("^kokkos+rocm") and not (
+            self.spec.satisfies("^kokkos %cxx=clang") or self.spec.satisfies("^kokkos %cxx=rocmcc")
+        ):
             args.append(self.define("CMAKE_CXX_COMPILER", self.spec["hip"].hipcc))
         else:
             args.append(self.define("CMAKE_CXX_COMPILER", self["kokkos"].kokkos_cxx))

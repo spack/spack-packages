@@ -15,6 +15,7 @@ class PyPackaging(PythonPackage):
 
     license("BSD-2-Clause")
 
+    version("26.4", sha256="c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a")
     version("26.3", sha256="94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79")
     version("26.2", sha256="ff452ff5a3e828ce110190feff1178bb1f2ea2281fa2075aadb987c2fb221661")
     version("26.1", sha256="f042152b681c4bfac5cae2742a55e103d27ab2ec0f3d88037136b6bfe7c9c5de")
@@ -41,6 +42,7 @@ class PyPackaging(PythonPackage):
     depends_on("python@3.7:", when="@22:", type=("build", "run"))
     depends_on("python@3.8:", when="@24.1", type=("build", "run"))
     depends_on("python@3.9:", when="@26.3", type=("build", "run"))
+    depends_on("python@3.10:", when="@26.4:", type=("build", "run"))
 
     # Historical dependencies
     depends_on("py-setuptools@40.8.0:", when="@20.8:21", type="build")

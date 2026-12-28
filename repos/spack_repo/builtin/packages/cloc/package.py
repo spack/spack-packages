@@ -15,8 +15,11 @@ class Cloc(Package):
     homepage = "https://github.com/AlDanial/cloc/"
     url = "https://github.com/AlDanial/cloc/archive/v1.90.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0")
 
+    version("2.12", sha256="e49b2ccad4c9c80e0c3f2a5c662c4097c73faf9867607a892f8e4c6dd1c7d861")
     version("2.00", sha256="ed2422fb5d35b65379d0e63875d78a9f6037e711de47db806d4cb204dddfcc9c")
     version("1.96.1", sha256="f0551d98dcce9ca2e78b984adf8e8cc7c6002037a1155e5294338c435e4a1af1")
     version("1.90", sha256="60b429dd2aa5cd65707b359dcbcbeb710c8e4db880886528ced0962c67e52548")

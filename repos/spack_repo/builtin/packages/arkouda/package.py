@@ -113,16 +113,8 @@ class Arkouda(MakefilePackage):
     depends_on("hdf5+hl~mpi", type=("build", "link", "run", "test"))
     depends_on("libiconv", type=("build", "link", "run", "test"))
     depends_on("libidn2", type=("build", "link", "run", "test"))
-    depends_on(
-        "arrow+brotli+bz2+lz4+parquet+snappy+zlib+zstd",
-        type=("build", "link", "run"),
-        when="@2025.12.16:",
-    )
-    depends_on(
-        "arrow@15:19+brotli+bz2+lz4+parquet+snappy+zlib+zstd",
-        type=("build", "link", "run"),
-        when="@2025.07.03:",
-    )
+    depends_on("arrow@15:+brotli+bz2+lz4+parquet+snappy+zlib+zstd", type=("build", "link", "run"))
+    depends_on("arrow@:19", when="@:2025.09.30")
 
     # force lz4 to use cmake (add as a direct dep to control its variant)
     depends_on("lz4 build_system=cmake", type="build")

@@ -38,21 +38,19 @@ class Laghos(MakefilePackage, CudaPackage, ROCmPackage):
     variant("ofast", default=False, description="Enable gcc optimization flags")
     variant("caliper", default=False, description="Enable/disable Caliper support")
     variant("gpu-aware-mpi", default=False, description="Enable GPU aware MPI")
-    variant("raja", default=True, description="Use RAJA backend for MFEM")
+    variant("raja", default=True, sticky=True, description="Use RAJA backend for MFEM")
 
     depends_on("cxx", type="build")  # generated
 
-    depends_on("mpi")
-
-    depends_on("umpire@2026.07.2:", when="@develop")
-    depends_on("raja@2026.07.1: ~examples~exercises cxxstd=20", when="@develop")
-
-    depends_on("umpire@2026.07.2", when="@3.2")
-    depends_on("raja@2026.07.1 ~examples~exercises cxxstd=20", when="@3.2")
-
     depends_on("mfem+mpi+metis", when="+metis")
     depends_on("mfem+mpi~metis", when="~metis")
+
+    # Normally, mfem should independently control whether to enable/disable raja
+    # However, we want to provide users an option to control that from Laghos directly,
+    # hence the following dependency
     depends_on("mfem+raja", when="+raja")
+    depends_on("mfem~raja", when="~raja")
+    depends_on("raja ~examples~exercises", when="+raja")
 
     depends_on("mfem@develop", when="@develop")
     depends_on("mfem@4.10", when="@3.2")
@@ -63,47 +61,30 @@ class Laghos(MakefilePackage, CudaPackage, ROCmPackage):
     # Recommended mfem version for laghos v1.x is: ^mfem@3.3.1-laghos-v1.0
     depends_on("mfem@3.3.1-laghos-v1.0", when="@1.0,1.1")
     depends_on("mfem+caliper", when="+caliper")
-    depends_on("mfem cxxstd=20", when="@develop")
-    depends_on("mfem cxxstd=20", when="@3.2")
-
-    depends_on("caliper", when="+caliper")
-    depends_on("adiak~shared", when="+caliper")
+    depends_on("mfem cxxstd=20", when="@3.2:")
 
     depends_on("mfem~zlib")
 
-    depends_on("hypre+mpi")
     depends_on("hypre+mixedint~fortran")
-    depends_on("hypre+caliper", when="+caliper")
 
-    depends_on("hypre~cuda", when="~cuda")
     depends_on("mfem~cuda", when="~cuda")
 
     with when("+cuda"):
-        depends_on("hypre+cuda+umpire")
         depends_on("mfem+cuda+umpire")
         for sm_ in CudaPackage.cuda_arch_values:
-            depends_on("hypre cuda_arch={0}".format(sm_), when="cuda_arch={0}".format(sm_))
             depends_on("mfem cuda_arch={0}".format(sm_), when="cuda_arch={0}".format(sm_))
-            depends_on("umpire cuda_arch={0}".format(sm_), when="cuda_arch={0}".format(sm_))
 
-    depends_on("hypre~rocm", when="~rocm")
     depends_on("mfem~rocm", when="~rocm")
 
     with when("+rocm"):
-        depends_on("hypre+rocm+umpire")
         depends_on("mfem+rocm+umpire")
         for arch in ROCmPackage.amdgpu_targets:
             depends_on(
-                "hypre amdgpu_target={0}".format(arch), when="amdgpu_target={0}".format(arch)
-            )
-            depends_on(
                 "mfem amdgpu_target={0}".format(arch), when="amdgpu_target={0}".format(arch)
-            )
-            depends_on(
-                "umpire amdgpu_target={0}".format(arch), when="amdgpu_target={0}".format(arch)
             )
 
     depends_on("hypre+gpu-aware-mpi", when="+gpu-aware-mpi")
+    depends_on("caliper", when="+caliper")
 
     # Replace MPI_Session
     patch(
@@ -113,7 +94,7 @@ class Laghos(MakefilePackage, CudaPackage, ROCmPackage):
     )
 
     def setup_run_environment(self, env):
-        if "+gpu-aware-mpi" in self.spec:
+        if self.spec.satisfies("+gpu-aware-mpi"):
             env.set("MFEM_GPU_AWARE_MPI", "1")
 
     @property
@@ -124,10 +105,11 @@ class Laghos(MakefilePackage, CudaPackage, ROCmPackage):
         targets.append("MFEM_DIR=%s" % spec["mfem"].prefix)
         targets.append("CONFIG_MK=%s" % spec["mfem"].package.config_mk)
         targets.append("TEST_MK=%s" % spec["mfem"].package.test_mk)
-        if "+caliper" in self.spec:
-            targets.append("LAGHOS_USE_CALIPER=ON")
-            targets.append("CALIPER_DIR=%s" % spec["caliper"].prefix)
-            targets.append("ADIAK_DIR=%s" % spec["adiak"].prefix)
+        if spec.satisfies("+caliper"):
+            caliper_spec = spec["caliper"]
+            targets.append(f"CALIPER_DIR={caliper_spec.prefix}")
+            if caliper_spec.satisfies("+adiak"):
+                targets.append(f"ADIAK_DIR={caliper_spec['adiak'].prefix}")
         # Only the legacy releases need CXX overridden.
         if spec.satisfies("@1.0,1.1,2.0"):
             targets.append("CXX=%s" % spec["mpi"].mpicxx)

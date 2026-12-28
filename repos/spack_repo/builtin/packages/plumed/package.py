@@ -36,6 +36,7 @@ class Plumed(AutotoolsPackage):
 
     version("master", branch="master")
 
+    version("2.10.3", sha256="c1ffd32372a368ec02c944de1741ef4d2dd37a341c4bc487ac229401ecf5ec96")
     version("2.10.2", sha256="74b3f35b62a338716efd3455aa488e292728b62a6cef71d9d3a9f41ff5a8733c")
     version("2.10.1", sha256="92e504371869091fe1ef1dd5a1f2996aa369ed9db6c7d2a56650231786ac7c5d")
     version("2.10.0", sha256="ca6410d47e91b4e0f953e1a8933f15b05c4681167611ab3b096ab121155f6879")
@@ -234,14 +235,20 @@ class Plumed(AutotoolsPackage):
         filter_file("-lgslcblas", "", "configure.ac")
 
     def patch(self):
-        # Ensure Spack's wrappers are used to compile the Python interface
+        # Ensure Spack's wrappers are used to compile the Python interface.
+        # On macOS, Python extension modules are linked as bundles and the Python
+        # symbols are resolved at load time by the interpreter (like Python's sysconfig)
+        if self.spec.satisfies("platform=darwin"):
+            ldflags = "-bundle -undefined dynamic_lookup"
+        else:
+            ldflags = "-pthread -shared"
         env = (
-            'CC="{0}" LDSHARED="{0} -pthread -shared" '
-            'CXX="{1}" LDCXXSHARED="{1} -pthread -shared"'.format(spack_cc, spack_cxx)
+            f'CC="{spack_cc}" LDSHARED="{spack_cc} {ldflags}" '
+            f'CXX="{spack_cxx}" LDCXXSHARED="{spack_cxx} {ldflags}"'
         )
         filter_file(
             "plumed_program_name=plumed",
-            "{0} plumed_program_name=plumed".format(env),
+            f"{env} plumed_program_name=plumed",
             "src/lib/Makefile",
             "python/Makefile",
         )

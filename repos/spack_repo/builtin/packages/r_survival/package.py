@@ -18,6 +18,7 @@ class RSurvival(RPackage):
 
     license("LGPL-2.0-or-later")
 
+    version("3.8-13", sha256="c3a3781103abd8296bea42a7295852f2f4a5a1e10819ca5096ed01797ad040de")
     version("3.8-6", sha256="9a4c0a35d86c64ec5a6e6cf179ab22dcffb5ce1d313d2880a09f1e53422699d7")
     version("3.8-3", sha256="dcab05a57d37a561c7426f6213d49852dc4f462180dd28b5325ff4b6a5e59915")
     version("3.7-0", sha256="cd96b08ec928b0028f69c942cc788e190b4543c8518d71deb6d8a712de44feef")
@@ -36,6 +37,7 @@ class RSurvival(RPackage):
     depends_on("c", type="build")
 
     with default_args(type=("build", "run")):
+        depends_on("r@4.1.0:", when="@3.8-9:")
         depends_on("r@3.5.0:", when="@3.2-13:")
         depends_on("r@3.4:", when="@3.1-12:")
         depends_on("r@2.13.0:")

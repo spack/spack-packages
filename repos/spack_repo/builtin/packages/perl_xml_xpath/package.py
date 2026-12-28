@@ -17,6 +17,7 @@ class PerlXmlXpath(PerlPackage):
 
     license("Artistic-2.0")
 
+    version("1.49", sha256="9c84a51be4cdb47bf88766ecab051fe092016472969e39f4acdba009885faabe")
     version("1.48", sha256="7bc75be36b239e5b2e700a9570d2b53b43093d467f2abe6a743f9ff9093790cd")
 
     depends_on("perl@5.10.1:", type=("build", "link", "run", "test"))

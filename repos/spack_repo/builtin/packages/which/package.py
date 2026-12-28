@@ -14,10 +14,14 @@ class Which(AutotoolsPackage, GNUMirrorPackage):
     alias or shell function) is executed when entered on the shell prompt."""
 
     homepage = "https://savannah.gnu.org/projects/which/"
+
+    maintainers("robertexternbrink")
+
     gnu_mirror_path = "which/which-2.21.tar.gz"
 
     license("GPL-3.0")
 
+    version("2.26", sha256="758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2")
     version("2.25", sha256="1cb83e4f702e60b8211ab5ec4c2afbab1b1dec80209456a7d2faf7584ed225ea")
     version("2.23", sha256="a2c558226fc4d9e4ce331bd2fd3c3f17f955115d2c00e447618a4ef9978a2a73")
     version("2.21", sha256="f4a245b94124b377d8b49646bf421f9155d36aa7614b6ebf83705d3ffc76eaad")

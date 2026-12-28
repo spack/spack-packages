@@ -17,6 +17,11 @@ class PerlDatetimeFormatIso8601(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version(
+        "0.19",
+        sha256="104fe5f79523cde5494ba7654b6b4357a2d8bb71f18ca6eb836e1475a70bcc1b",
+        url="https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/DateTime-Format-ISO8601-0.19.tar.gz",
+    )
     version("0.16", sha256="582847f6e029065334a00564f20cd7c28f4e5cd4ec21513d0f692531ed3b56e1")
 
     depends_on("perl-datetime@1.45:", type=("build", "run", "test"))

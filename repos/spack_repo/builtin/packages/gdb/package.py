@@ -111,6 +111,11 @@ class Gdb(AutotoolsPackage, GNUMirrorPackage):
 
     build_directory = "spack-build"
 
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("@8.1: +tui"):
+            # use the termcap functions of the wide curses library gdb links to
+            env.set("ac_cv_search_tgetent", self.spec["ncurses:wide"].libs.link_flags)
+
     def configure_args(self):
         args = [
             "--with-system-gdbinit={}".format(self.prefix.etc.gdbinit),

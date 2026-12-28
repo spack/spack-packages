@@ -16,6 +16,7 @@ class PyPytestAsyncio(PythonPackage):
 
     license("Apache-2.0")
 
+    version("1.5.0", sha256="92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7")
     version("1.4.1", sha256="e8266eb094e5ee9ffdb2068c9836f33e209ea77a970eb846933d416b5602669b")
     version("0.23.5", sha256="3a048872a9c4ba14c3e90cc1aa20cbc2def7d01c7c8db3777ec281ba9c057675")
     version("0.18.3", sha256="7659bdb0a9eb9c6e3ef992eef11a2b3e69697800ad02fb06374a210d85b29f91")

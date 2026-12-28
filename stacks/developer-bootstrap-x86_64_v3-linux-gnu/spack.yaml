@@ -21,9 +21,10 @@ spack:
     reuse: false
     static_analysis: true
   definitions:
+    - rust-dev:
+      - py-ruff@0.16.10 build_system=cargo
+      - py-ty@0.0.85 build_system=cargo
     - py-dev:
-      - py-ruff@0.16.10
-      - py-ty@0.0.85
       - py-pytest@9.0.3
     - python:
       - python@3.11
@@ -37,14 +38,17 @@ spack:
   - group: dev-rust
     needs: [rust]
     specs:
-    - matrix:
-      - - $py-dev
-      - - $^python
+    - $rust-dev
     override:
       packages:
         all:
           prefer:
           - rust@1.97.1
+  - group: dev-py
+    specs:
+    - matrix:
+      - - $py-dev
+      - - $^python
 
   cdash:
     build-group: Spack Development Tools x86_64_v3-linux-gnu

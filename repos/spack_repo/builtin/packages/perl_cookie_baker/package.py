@@ -17,6 +17,7 @@ class PerlCookieBaker(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("0.14", sha256="db7fb1ec4f9c997cb64fa69ad79577b3a7bea91788f9fd3d1624dcd43c0f9d25")
     version("0.12", sha256="9b04df5d47dcd45ac4299626a10ec990fb40c94ee5a6300c3a88bdfb3575ec29")
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))

@@ -18,6 +18,9 @@ class PyCertifi(PythonPackage):
     license("MPL-2.0")
 
     version(
+        "2026.11.20", sha256="af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+    )
+    version(
         "2026.10.19", sha256="035c1e85572b141bf1c3a3eff0e33a8eb74917522f2559075ff8d2fea780a1ae"
     )
     # older versions include emSign intermediate certificates with exposed private keys

@@ -29,6 +29,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop")
 
+    version("5.3.1", sha256="7b0f5499a9543ceb2d3741f5c7f07e02821bf1954499ded4d4223054953f8998")
     version("5.3.0", sha256="f1875cacec93d4d4cbd6f391a38994abb67ccffea5ecee2b4be7a8191941ef88")
     version("5.2.2", sha256="d6557aaef39302282a15f9c770433d1fcdf4e961dfd6d9ed726b9d0d0f546b9f")
     version("5.2.1", sha256="3f754c99aa6130b1dd6520d904db7b2fd44ed618cd91e0dfd921956f23f6812d")
@@ -346,6 +347,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("llvm-openmp", when="+openmp %apple-clang")
 
     # Lockstep for each minor version (ignore patch version as they may not exist in mdspan)
+    depends_on("mdspan@develop", when="@develop")
     for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
         depends_on(f"mdspan@{v}", when=f"@{v}")
 
@@ -616,24 +618,3 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
         # Remove duplicate options
         return dedupe(options)
-
-    test_script_relative_path = join_path("scripts", "spack_test")
-
-    @run_after("install")
-    def setup_build_tests(self):
-        # Skip if unsupported version
-        cmake_source_path = join_path(self.stage.source_path, self.test_script_relative_path)
-        if not os.path.exists(cmake_source_path):
-            return
-        # Copy test
-        cmake_out_path = join_path(self.test_script_relative_path, "out")
-        cmake_args = [
-            cmake_source_path,
-            self.define("SPACK_PACKAGE_SOURCE_DIR", self.stage.source_path),
-            self.define(
-                "SPACK_PACKAGE_TEST_ROOT_DIR", join_path(install_test_root(self), cmake_out_path)
-            ),
-            self.define("SPACK_PACKAGE_INSTALL_DIR", self.prefix),
-        ]
-        cmake(*cmake_args)
-        cache_extra_test_sources(self, cmake_out_path)

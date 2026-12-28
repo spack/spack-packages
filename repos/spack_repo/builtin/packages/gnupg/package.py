@@ -19,6 +19,7 @@ class Gnupg(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
+    version("2.5.25", sha256="cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091")
     version("2.5.24", sha256="bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039")
     version("2.5.21", sha256="e3af2c8caa46a66a9329fa7c6880af260451914d819595beabc2c26597b31352")
     version("2.4.9", sha256="dd17ab2e9a04fd79d39d853f599cbc852062ddb9ab52a4ddeb4176fd8b302964")
@@ -84,6 +85,8 @@ class Gnupg(AutotoolsPackage):
 
     depends_on("libksba@1.3.4:")
     depends_on("libksba@1.6.3:", when="@2.4:")
+    # https://github.com/gpg/gnupg/commit/7b9ca7997cfaaba72654460fc812c546d2cda258
+    depends_on("libksba@1.8:", when="@2.5.25:")
 
     depends_on("libassuan@:2", when="@:2.4.3")
     depends_on("libassuan@2.5:", when="@2.2.15:")

@@ -18,6 +18,7 @@ class RHttr(RPackage):
 
     license("MIT")
 
+    version("1.4.9", sha256="4adf8cea7a24012ec883da1723eaade26c69455e0a3200bdc12f2f9f8515982c")
     version("1.4.8", sha256="62acf6759814f0a2923d18904971e16e01d6147419ceb816dac02113fc3e09f8")
     version("1.4.7", sha256="1555e6c2fb67bd38ff11b479f74aa287b2d93f4add487aec53b836ff07de3a3a")
     version("1.4.5", sha256="f93bac7f882b0df099abca47dd5aae3686fb3cd2d3e9926fcd639bcddff76f6c")
