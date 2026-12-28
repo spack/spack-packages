@@ -12,7 +12,7 @@ ci:
       - py-torch
       - wrf
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         # 12h for long ROCm/ML rebuilds (maximum allowed for AWS runners)
         timeout: 720 minutes
         variables:
@@ -25,7 +25,7 @@ ci:
       - llvm-amdgpu
       - nvhpc
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -36,7 +36,7 @@ ci:
       - py-tensorflow
       - rccl
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -46,7 +46,7 @@ ci:
     - match:
       - dealii
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -56,7 +56,7 @@ ci:
     - match:
       - py-jaxlib
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -70,7 +70,7 @@ ci:
       - py-torchaudio
       - rocblas
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -81,7 +81,7 @@ ci:
       - trilinos
       - vtk-m
       build-job:
-        tags: [ "spack", "huge" ]
+        tags: [ "spack-testing", "huge" ]
         variables:
           CI_JOB_SIZE: huge
           SPACK_BUILD_JOBS: "12"
@@ -96,7 +96,7 @@ ci:
       - rust
       - salmon
       build-job:
-        tags: [ "spack", "large" ]
+        tags: [ "spack-testing", "large" ]
         variables:
           CI_JOB_SIZE: large
           SPACK_BUILD_JOBS: "8"
@@ -122,7 +122,7 @@ ci:
       - upcxx
       - vtk-h
       build-job:
-        tags: [ "spack", "large" ]
+        tags: [ "spack-testing", "large" ]
         variables:
           CI_JOB_SIZE: large
           SPACK_BUILD_JOBS: "8"
@@ -146,7 +146,7 @@ ci:
       - tau
       - umpire
       build-job:
-        tags: [ "spack", "large" ]
+        tags: [ "spack-testing", "large" ]
         variables:
           CI_JOB_SIZE: "large"
           SPACK_BUILD_JOBS: "8"
@@ -181,7 +181,7 @@ ci:
       - vtk
       - zfp
       build-job:
-        tags: [ "spack", "large" ]
+        tags: [ "spack-testing", "large" ]
         variables:
           CI_JOB_SIZE: "large"
           SPACK_BUILD_JOBS: "8"
@@ -198,7 +198,7 @@ ci:
       - rocfft
       - slepc
       build-job:
-        tags: [ "spack", "large" ]
+        tags: [ "spack-testing", "large" ]
         variables:
           CI_JOB_SIZE: "large"
           SPACK_BUILD_JOBS: "8"
@@ -210,7 +210,7 @@ ci:
       - intel-tbb
       - sherpa
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "8"
@@ -222,7 +222,7 @@ ci:
       - openblas
       - slate
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "8"
@@ -233,7 +233,7 @@ ci:
       - oce
       - parallel-netcdf
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "4"
@@ -267,7 +267,7 @@ ci:
       - warpx
       - warpx +python
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "2"
@@ -293,7 +293,7 @@ ci:
       - py-statsmodels
       - strumpack
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "2"
@@ -303,7 +303,7 @@ ci:
     - match:
       - netlib-lapack
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "8"
@@ -321,7 +321,7 @@ ci:
       - py-packaging
       - samrai
       build-job:
-        tags: [ "spack", "medium" ]
+        tags: [ "spack-testing", "medium" ]
         variables:
           CI_JOB_SIZE: "medium"
           SPACK_BUILD_JOBS: "2"
@@ -433,7 +433,7 @@ ci:
       - zlib
       - zstd
       build-job:
-        tags: [ "spack", "small" ]
+        tags: [ "spack-testing", "small" ]
         variables:
           CI_JOB_SIZE: "small"
           SPACK_BUILD_JOBS: "1"
