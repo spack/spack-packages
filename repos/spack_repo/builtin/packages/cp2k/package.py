@@ -550,6 +550,8 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     with when("@2022: +rocm"):
         depends_on("hipblas")
         depends_on("hipfft")
+    with when("@2027: +rocm"):
+        depends_on("hipcub")
 
     # The CMake build system and AOCC are not compatible as of AOCC 5
     requires("build_system=makefile", when="%aocc")
@@ -682,6 +684,8 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
 
         if self.spec.satisfies("+rocm"):
             for directory, subdirectory, files in os.walk(os.getcwd()):
+                # read-only .git pack files break filter_file (EACCES)
+                subdirectory[:] = [d for d in subdirectory if d != ".git"]
                 for i in files:
                     file_path = os.path.join(directory, i)
                     filter_file("USE ISO_C_BINDING", "USE,INTRINSIC :: ISO_C_BINDING", file_path)
