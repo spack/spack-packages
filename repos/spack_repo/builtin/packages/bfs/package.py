@@ -20,6 +20,9 @@ class Bfs(MakefilePackage):
     license("0BSD")
 
     version("main", branch="main")
+    version("4.1.7", sha256="7b17e3ff2fac9a41ca9f06f61cfa1c7bd2474ad583fcbbee6e6d72fa8572c837")
+    version("4.1.6", sha256="5b706e1b362c1f05093e1436b396fc8129c6e456a112b9e4a06fd7916f19baaf")
+    version("4.1.5", sha256="8c3dcc9a7998c7a5550fbbc792f4e090748cf57ea5d118215da2f537b78d36fd")
     version("4.1.4", sha256="0cac6849efb8a9447268fb273de3fab38f8460adb26a1770934e3f325fab8f5d")
     version("4.1.3", sha256="64ed282aa3a1e05f10c9888943857cb1b0fb783e12ffd15500249383f13ea5b6")
     version("4.1.2", sha256="4dc9846bbd23acdad4bafb279416b4a60aee98829ab6c5a1380006ab28894f3d")
