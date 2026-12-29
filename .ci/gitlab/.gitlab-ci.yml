@@ -5,7 +5,7 @@ variables:
   #   value: /^.*(build_systems).*$/
   #   expand: false
   SPACK_CI_DISABLE_STACKS:
-    value: /cray|developer-tools-darwin|ml-darwin-aarch64-mps/
+    value: /cray/
     expand: false
 
 include:
