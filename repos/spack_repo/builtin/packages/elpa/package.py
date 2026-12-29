@@ -141,6 +141,13 @@ class Elpa(AutotoolsPackage, CudaPackage, ROCmPackage):
         # https://github.com/marekandreas/elpa/pull/91
         filter_file(r"^#!/usr/bin/perl -w$", "#!/usr/bin/env perl", "fdep/fortran_dependencies.pl")
 
+        # The C API consists of private bind(C) procedures of the module elpa_impl. GCC 16 gives
+        # those hidden visibility, and the shared library doesn't export them. Make them public.
+        filter_file(
+            r"^\s*private$", "", "src/elpa_impl.F90", stop_at="public :: elpa_impl_allocate"
+        )
+        filter_file(r"^(\s*use elpa_impl)$", r"\1, only : elpa_impl_allocate", "src/elpa.F90")
+
     def url_for_version(self, version):
         return "https://elpa.mpcdf.mpg.de/software/tarball-archive/Releases/{0}/elpa-{0}.tar.gz".format(
             str(version)
