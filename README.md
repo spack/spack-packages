@@ -24,6 +24,11 @@ In Spack v1.0 and later, the repository here is automatically added to the Spack
 To contribute, make a pull request to this repository with your package changes.
 We run continuous integration to test builds of a large number of Spack packages.
 
+Read [Spack's AI usage policy](https://github.com/spack/governance/blob/main/AI-POLICY.md).
+
+Contributors are responsible for understanding and reviewing everything they submit.
+AI-assisted pull requests must be disclosed, and AI tools cannot be authors or co-authors.
+
 If you want to test your changes locally before submitting a PR, you can make
 Spack use your local clone of `spack-packages` like this:
 
