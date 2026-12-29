@@ -10,11 +10,11 @@ Make your PR easy to review:
 
 - Never use `Co-authored-by` for AI tools.
 
-## Patches
+## Patches in packages
 
-- It is strongly preferred to submit an upstream issue/PR first.
-- It is strongly preferred to use the merged commit via `patch("https://...", sha256=...)`.
-- Add a 1-line code comment linking to the upstream issue/PR.
+- We strongly prefer that you submit patches as upstreams issues/PRs first.
+- We strongly prefer that you use the merged upstream commit in your patch directive, e.g. `patch("https://...", sha256=...)`.
+- Add a 1-line code comment linking the `patch()` directive to the upstream issue/PR.
 
 ## Versions and dependency bounds
 
