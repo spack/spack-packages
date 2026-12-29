@@ -79,13 +79,29 @@ class Lhapdfsets(BundlePackage):
             for s in sets:
                 _filename = "%s.tar.gz" % s
                 curl(
+                    "--fail",
                     "-L",
                     "-o",
                     _filename,
-                    "http://lhapdfsets.web.cern.ch/lhapdfsets/current/%s" % _filename,
+                    "https://lhapdfsets.web.cern.ch/current/%s" % _filename,
                 )
                 tar("xfz", _filename)
                 os.remove(_filename)
+
+        # The lhapdf script reads pdfsets.index only from the first entry of LHAPDF_DATA_PATH,
+        # which is this directory: without it `lhapdf list`, `show` and `install` know no sets.
+        # Install the index that the sets variant was resolved against.
+        install(
+            join_path(os.path.dirname(__file__), "pdfsets.index"), self.prefix.share.lhapdfsets
+        )
+
+    def test_pdfsets_index(self):
+        """check that the installed sets are in the installed pdfsets.index"""
+        with open(join_path(self.prefix.share.lhapdfsets, "pdfsets.index")) as index:
+            indexed = [line.split()[1] for line in index]
+        for s in self.resolve_sets(self.spec.variants["sets"].value):
+            assert os.path.isfile(join_path(self.prefix.share.lhapdfsets, s, f"{s}.info"))
+            assert s in indexed, f"{s} is not in pdfsets.index"
 
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
