@@ -21,7 +21,7 @@ class PyPsijPython(PythonPackage):
     version("0.9.11", sha256="de069062d96e6a75a646594cecac67dfa090ab9a0f13a112c0efb97526286e37")
     version(
         "0.9.9",
-        sha256="79d527e43a5bb0df00818b956cc4dec064b59c38e4f8557e8533f901cb47d68f"
+        sha256="79d527e43a5bb0df00818b956cc4dec064b59c38e4f8557e8533f901cb47d68f",
         deprecated=True,
     )
 
