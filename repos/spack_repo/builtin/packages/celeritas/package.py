@@ -43,16 +43,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
     version("0.5.3", sha256="4d1fe1f34e899c3599898fb6d44686d2582a41b0872784514aa8c562597b3ee6")
     version("0.5.2", sha256="46311c096b271d0331b82c02485ac6bf650d5b0f7bd948fb01aef5058f8824e3")
     version("0.5.1", sha256="182d5466fbd98ba9400b343b55f6a06e03b77daed4de1dd16f632ac0a3620249")
-    version(
-        "0.5.0",
-        sha256="4a8834224d96fd01897e5872ac109f60d91ef0bd7b63fac05a73dcdb61a5530e",
-        deprecated=True,
-    )
-    version(
-        "0.4.4",
-        sha256="8b5ae63aa2d50c2ecf48d752424e4a33c50c07d9f0f5ca5448246de3286fd836",
-        deprecated=True,
-    )
 
     _cxxstd_values = ("17", "20", "23")
 
@@ -64,10 +54,9 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
     variant("geant4", default=True, description="Enable Geant4 integration")
     variant("hepmc3", default=True, description="Use HepMC3 I/O interfaces")
     variant("openmp", default=False, description="Use OpenMP multithreading")
-    variant("perfetto", default=False, when="@0.5:", description="Use Perfetto profiling")
+    variant("perfetto", default=False, description="Use Perfetto profiling")
     variant("root", default=False, description="Use ROOT I/O")
     variant("shared", default=True, description="Build shared libraries")
-    variant("swig", default=False, when="@:0.4", description="Generate SWIG Python bindings")
     variant("vecgeom", default=True, description="Use VecGeom geometry")
 
     # Multi-value variants
@@ -83,7 +72,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
         default="double",
         values=("double", "float"),
         multi=False,
-        when="@0.4:",
         description="Floating point precision",
     )
     variant(
@@ -91,7 +79,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
         default="clhep",  # Match Geant4 by default
         values=("cgs", "clhep", "si"),
         multi=False,
-        when="@0.5:",
         description="Native unit system",
     )
 
@@ -107,7 +94,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("g4vg@1.0.2:", when="@0.6: +geant4 +vecgeom")
     depends_on("hepmc3", when="+hepmc3")
     depends_on("root@6.28:", when="+root")
-    depends_on("swig@4.1:", when="+swig")
 
     depends_on("python", when="@:0.5", type="build")
     depends_on("googletest", type="test")
@@ -133,7 +119,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
     with when("+geant4"):
         depends_on("geant4@10.5:", when="@0.7:")
         depends_on("geant4@10.5:11.3", when="@0.5:0.6")
-        depends_on("geant4@10.5:11.2", when="@0.4.2:0.4")
 
     with when("+vecgeom"):
         depends_on("vecgeom@1.2.11:1,2.2", when="@0.7.1:")
@@ -191,12 +176,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
             when=f"@:0.7.0 ~vecgeom units={_units}",
         )
 
-    # geant4@11.3.0 now returns const G4Element::GetElementTable()
-    patch(
-        "https://github.com/celeritas-project/celeritas/commit/3c8ed9614fc695fba35e8a058bedb7bc1556f71c.patch?full_index=1",
-        sha256="1161c4f1166860d35d2a3f103236a63acd6a35aee2d2c27561cb929941d1c170",
-        when="@0.5.0 +geant4 ^geant4@11.3.0:",
-    )
     # CUDA 13 API change: removed clockRate and memoryClockRate
     patch(
         "https://github.com/celeritas-project/celeritas/commit/71221336cc3fc4232eda4b5b96fc5079a4193d86.patch?full_index=1",
@@ -225,9 +204,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
 
         if version >= Version("0.7"):
             result.add("DD4hep")
-
-        if version < Version("0.5"):
-            result.add("SWIG")
 
         return result
 
@@ -262,11 +238,10 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
             args.append(self.define("CELERITAS_" + ext, value))
 
         append_celer_arg("BUILD_TESTS", self.run_tests)
-        if self.spec.satisfies("@0.5:"):
-            # Units need special casing due to uppercase:
-            units = self.spec.variants["units"].value
-            # Set e.g., -DCELERITAS_UNITS:STRING=CLHEP
-            append_celer_arg("UNITS", units.upper())
+
+        # Units need special casing due to uppercase:
+        # Set e.g., -DCELERITAS_UNITS:STRING=CLHEP
+        append_celer_arg("UNITS", self.spec.variants["units"].value.upper())
 
         if self.spec.satisfies("@0.6:"):
             # Always build app front ends and celer-config
