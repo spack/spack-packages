@@ -17,18 +17,20 @@ class Prokyon(CMakePackage):
     git = "https://github.com/brehm-group/prokyon.git"
     url = "https://github.com/brehm-group/prokyon/archive/refs/tags/v0.1.1.tar.gz"
 
-    maintainers("mkrack")
+    maintainers("mkrack", "omidshy")
 
     license("MIT", checked_by="mkrack")
 
     version("main", branch="main")
-    version("0.1.1", sha256="8b680e84b9a8d62376517a10c2b0c2c1a3ff6a33210faa096c4aaadbcafa54ac")
+    version("0.1.3", sha256="246bd1f366eca89a2caadf4cbfa44385cc0317ea9a064893cf344c336bfdf0e2")
 
     variant("openmp", default=True, description="Build the OpenMP instead of the serial library")
     variant("shared", default=True, description="Build a shared library (otherwise static)")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    # For the Fortran module
+    depends_on("fortran", type="build")
     depends_on("cmake@3.18:", type="build")
 
     # CMake requires OpenMP even for the serial library
@@ -49,6 +51,7 @@ class Prokyon(CMakePackage):
             self.define_from_variant("BUILD_SHARED_LIB", "shared"),
             self.define("BUILD_STATIC_LIB", spec.satisfies("~shared")),
             self.define("BUILD_EXECUTABLES", False),
+            self.define("BUILD_FORTRAN", True),
             self.define("BUILD_TESTS", self.run_tests),
             # The compiler wrappers of Spack add the flags for the selected target
             self.define("USE_MARCH_NATIVE", False),
