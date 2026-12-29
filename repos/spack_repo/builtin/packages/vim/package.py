@@ -25,8 +25,12 @@ class Vim(AutotoolsPackage):
     license("Vim")
 
     version("master", branch="master")
-    version("9.2.1569", sha256="3a6c0e832c682c10023a383acc2ee48e5f38c081bea652f0e90a77b1dcfd8ed2")
+    version("9.2.1622", sha256="0f4c87665685e98665b852715be51a31cdbe10e371f8e67ab29745297ccc0a10")
     with default_args(deprecated=True):
+        # https://github.com/vim/vim/security
+        version(
+            "9.2.1569", sha256="3a6c0e832c682c10023a383acc2ee48e5f38c081bea652f0e90a77b1dcfd8ed2"
+        )
         version(
             "9.2.1541", sha256="27263b1cb875c93b34764b97deeb8ffd4e1766fff0d08800b920b4860ab9c91b"
         )
