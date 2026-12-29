@@ -10,7 +10,7 @@ from spack.package import *
 class AwsOfiNccl(AutotoolsPackage):
     """AWS OFI NCCL is a plug-in which enables EC2 developers to use
     libfabric as a network provider while running NVIDIA's NCCL based
-    applications."""
+    applications. It can also be built as a network plug-in for AMD's RCCL."""
 
     homepage = "https://github.com/aws/aws-ofi-nccl"
     url = "https://github.com/aws/aws-ofi-nccl/releases/download/v0.0.0/aws-ofi-nccl-0.0.0.tar.gz"
@@ -19,6 +19,7 @@ class AwsOfiNccl(AutotoolsPackage):
     maintainers("bvanessen", "msimberg")
 
     version("master", branch="master")
+    version("1.20.0", sha256="2f723c4af5fc1fa4b3efd2025822b31b3af0c340f75a312a37e932b77b824250")
     version("1.19.0", sha256="fd8ecd15f0de88e07b2194637938dadcf247ad3b5150651dfd0bb0c4bb32ff3c")
     version("1.18.0", sha256="12fd67f05872600c485d74b8e3c3a640d063322371170f3a9c17d67a5a2ca681")
     version("1.17.3", sha256="0b3313e9ad48226cb143c8f1dead60bcd59a8083e582558ee44a438d58cc23c1")
@@ -57,6 +58,15 @@ class AwsOfiNccl(AutotoolsPackage):
 
     conflicts("+cuda +rocm", msg="CUDA and ROCm support are mutually exclusive")
     conflicts("~cuda ~rocm", msg="Either CUDA or ROCm support must be enabled")
+    # The 1.18.0 and 1.19.0 release tarballs ship src/nccl_ofi_rocm.cpp but not
+    # include/nccl_ofi_rocm.h (fixed upstream in PR #1205, first released in 1.20.0).
+    conflicts(
+        "+rocm",
+        when="@1.18:1.19",
+        msg="The 1.18/1.19 release tarballs are missing nccl_ofi_rocm.h; use @1.20: for ROCm",
+    )
+    # configure unconditionally disables the test binaries for ROCm builds.
+    conflicts("+tests", when="+rocm", msg="Tests are not built for ROCm")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build", when="@1.15:")
@@ -64,7 +74,8 @@ class AwsOfiNccl(AutotoolsPackage):
     depends_on("libfabric")
     depends_on("cuda", when="+cuda")
     depends_on("nccl fabrics=auto", when="+cuda")
-    depends_on("hip", when="+rocm")
+    # hip+cuda is HIP-on-NVIDIA and ships no libamdhip64, which configure requires.
+    depends_on("hip +rocm", when="+rocm")
     depends_on("mpi")
     depends_on("hwloc", when="@1.7:")
     depends_on("autoconf", type="build")
@@ -78,6 +89,16 @@ class AwsOfiNccl(AutotoolsPackage):
             return f"https://github.com/aws/aws-ofi-nccl/archive/v{version}.tar.gz"
         else:
             return f"https://github.com/aws/aws-ofi-nccl/archive/v{version}-aws.tar.gz"
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        # configure only probes for hsa/hsa.h and libhsa-runtime64 under the
+        # --with-rocm prefix; if they are missing, DMA-BUF support is silently
+        # compiled out. An external ROCm keeps HSA in the same prefix as HIP, but
+        # Spack-built hip and hsa-rocr-dev live in separate prefixes.
+        if self.spec.satisfies("+rocm ^hsa-rocr-dev"):
+            hsa = self.spec["hsa-rocr-dev"].prefix
+            env.append_flags("CPPFLAGS", f"-I{hsa.include}")
+            env.append_flags("LDFLAGS", f"-L{hsa.lib}")
 
     # To enable this plug-in to work with NCCL add it to the LD_LIBRARY_PATH
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
@@ -104,6 +125,8 @@ class AwsOfiNccl(AutotoolsPackage):
             ]
         )
         if spec.satisfies("+cuda"):
+            # Do not pass --without-rocm here: configure only selects CUDA when
+            # with_rocm is empty, so --with-rocm=no would disable CUDA as well.
             args.extend(
                 [
                     "--with-cuda={0}".format(spec["cuda"].prefix),
@@ -111,7 +134,14 @@ class AwsOfiNccl(AutotoolsPackage):
                 ]
             )
         if spec.satisfies("+rocm"):
-            args.extend(["--with-rocm={0}".format(spec["hip"].prefix)])
+            args.extend(
+                [
+                    "--with-rocm={0}".format(spec["hip"].prefix),
+                    # Keep configure from picking up a CUDA install on the build
+                    # host, which would add libcudart to LIBS.
+                    "--without-cuda",
+                ]
+            )
         if spec.satisfies("@1.7:"):
             args.extend(["--with-hwloc={0}".format(spec["hwloc"].prefix)])
 
