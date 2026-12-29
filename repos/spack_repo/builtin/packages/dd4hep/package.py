@@ -36,6 +36,7 @@ class Dd4hep(CMakePackage):
     license("LGPL-3.0-or-later")
 
     version("master", branch="master")
+    version("1.39.1", sha256="2892a2e85b3e363ceab28cbc060a1659952e95464702fd555af13283f19ce3a0")
     version("1.39", sha256="e562136fa95302c88939ee779151ac9f67e85031d7564b8cf16995b0812790ab")
     version("1.38", sha256="8a11c42cfd2026faae421260bc3dea9f61c78ebacd1f9ba1b0ca3ff054425ffd")
     version("1.37", sha256="ade63b28c13d8e265ef95185326bc311fdf76cd3afe1a2bc44c7ff3f6a19409c")
@@ -237,6 +238,8 @@ class Dd4hep(CMakePackage):
             self.define("Boost_NO_BOOST_CMAKE", True),
         ]
 
+        args.extend(self._python_cmake_args(spec))
+
         packages = [
             "DDG4",
             "DDCond",
@@ -251,6 +254,23 @@ class Dd4hep(CMakePackage):
         enabled_packages = [p for p in packages if self.spec.variants[p.lower()].value]
         args.append(self.define("DD4HEP_BUILD_PACKAGES", " ".join(enabled_packages)))
         return args
+
+    def _python_cmake_args(self, spec):
+        # DD4HEP_SETUP_ROOT_TARGETS looks for the Python Development component
+        # (exact version of ROOT's Python) without the Interpreter, so FindPython
+        # doesn't use Python_EXECUTABLE. With CMake 4 it can pick up the system's
+        # Python headers instead, so point it at spack's Python directly.
+        # spec["python"].headers/.libs are those of python, not of python-venv.
+        python = spec["python"]
+        return [
+            self.define("Python_INCLUDE_DIR", python.headers.directories[0]),
+            self.define("Python_LIBRARY", python.libs[0]),
+        ]
+
+    def dependent_cmake_args(self, dependent_spec):
+        # DD4hepConfig.cmake calls DD4HEP_SETUP_ROOT_TARGETS, so find_package(DD4hep)
+        # runs the same Python lookup in every dependent
+        return self._python_cmake_args(dependent_spec)
 
     @property
     def plugin_path_var(self):

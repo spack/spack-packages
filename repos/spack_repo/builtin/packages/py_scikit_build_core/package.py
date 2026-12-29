@@ -20,6 +20,7 @@ class PyScikitBuildCore(PythonPackage):
 
     license("Apache-2.0")
 
+    version("1.2.1", sha256="551b512ec95dcaf83d9b7cbdbf75f3c48a32f957a0c276a278acbe026c1639d3")
     version("1.2.0", sha256="03ee1bc2e82c238fa175a805444f9d1587e0e36fd55243b14486c970d8601826")
     version("1.1.2", sha256="7893709119c5ab1be75cd10442383132c9433b9f104dacef5185949efbea7974")
     version("1.0.3", sha256="a4d7a05978ee37975c37743510c8991e2debce7ef83afb0a07c0c576fd4f16e8")

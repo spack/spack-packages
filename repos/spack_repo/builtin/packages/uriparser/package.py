@@ -16,9 +16,11 @@ class Uriparser(CMakePackage):
 
     license("BSD-3-Clause")
 
+    version("1.0.3", sha256="b5014a630e61e085787f760c83675a35ef8e719972b05e8f61ff2f48692b15dc")
     version(
         "1.0.2",
         sha256="963554c32d40fb6cba5644f1ba63e6dd7a182b2948bd71ee448c532f53b07f1e",
+        deprecated=True,
     )
     # deprecate all releases before 1.0.2 because of various security issues
     version(
@@ -43,7 +45,8 @@ class Uriparser(CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.15:", type="build")
-    depends_on("googletest@1.8.1", type="link")
+    depends_on("googletest@1.8.1", type="test", when="@:1.0.2")
+    depends_on("googletest@1.8.0:", type="test", when="@1.0.3:")
     depends_on("doxygen", when="+docs", type="build")
     depends_on("graphviz", when="+docs", type="build")
 

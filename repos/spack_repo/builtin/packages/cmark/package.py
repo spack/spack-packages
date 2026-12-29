@@ -16,6 +16,7 @@ class Cmark(CMakePackage):
 
     license("BSD-2-Clause")
 
+    version("0.31.2", sha256="f9bc5ca38bcb0b727f0056100fac4d743e768872e3bacec7746de28f5700d697")
     version("0.31.1", sha256="3da93db5469c30588cfeb283d9d62edfc6ded9eb0edc10a4f5bbfb7d722ea802")
     version("0.31.0", sha256="bbcb8f8c03b5af33fcfcf11a74e9499f20a9043200b8552f78a6e8ba76e04d11")
     version("0.29.0", sha256="2558ace3cbeff85610de3bda32858f722b359acdadf0c4691851865bb84924a6")
@@ -27,3 +28,4 @@ class Cmark(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.14:", type="build", when="@0.31.2:")

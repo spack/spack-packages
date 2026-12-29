@@ -24,6 +24,7 @@ class Opencascade(CMakePackage):
 
     license("LGPL-2.1-only")
 
+    version("8.0.2", sha256="4b3ecaa559cd4f772a8a763668ca692bf79a36b05c41e8871139eb8d4625de9c")
     version("8.0.0.p1", sha256="ad794cba1f377274b40050b098c106e02409def7e23b0763fae4b0aea95ac3a7")
     version("8.0.0", sha256="118398ff8a010c2cb693450d7e5e2690533c88208fc25bd2730451ec4fab0a0f")
     version(

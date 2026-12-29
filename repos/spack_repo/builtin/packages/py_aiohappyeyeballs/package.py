@@ -14,8 +14,10 @@ class PyAiohappyeyeballs(PythonPackage):
     homepage = "https://github.com/aio-libs/aiohappyeyeballs"
     pypi = "aiohappyeyeballs/aiohappyeyeballs-2.6.1.tar.gz"
 
+    version("2.7.1", sha256="065665c041c42a5938ed220bdcd7230f22527fbec085e1853d2402c8a3615d9d")
     version("2.6.1", sha256="c3f9d0113123803ccadfdf3f0faa505bc78e6a72d1cc4806cbd719826e943558")
 
     depends_on("py-poetry-core@1:", type="build")
     depends_on("py-poetry-core@2:", type="build", when="@2.4.5:")
+    depends_on("python@3.10:", when="@2.6.2:", type=("build", "run"))
     depends_on("python@3.9:", when="@2.4.5:", type=("build", "run"))

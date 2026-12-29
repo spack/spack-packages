@@ -251,7 +251,9 @@ class Icon(AutotoolsPackage):
                     ["--enable-fcgroup-OCEAN", "ICON_OCEAN_PATH=src/hamocc:src/ocean:src/sea_ice"]
                 )
 
-        elif self.compiler.name in ["intel", "oneapi"]:
+        elif self.spec.satisfies("%c=intel-oneapi-compilers") or self.spec.satisfies(
+            "%c=intel-oneapi-compilers-classic"
+        ):
             args.append("--enable-intel-consistency")
 
             flags["CFLAGS"].extend(["-g", "-ftz", "-fma", "-ip", "-qno-opt-dynamic-align"])

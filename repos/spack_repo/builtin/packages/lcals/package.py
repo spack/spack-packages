@@ -54,7 +54,7 @@ class Lcals(MakefilePackage):
         else:
             raise InstallError("unknown architecture.")
 
-        if self.compiler.name == "intel":
+        if self.spec.satisfies("%cxx=intel-oneapi-compilers-classic"):
             if arch == "MIC":
                 cxxflags += "-DLCALS_PLATFORM_X86_SSE -DLCALS_COMPILER_ICC "
                 cxx_compile += (

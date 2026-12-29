@@ -19,6 +19,7 @@ class PyPromptToolkit(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("3.0.53", sha256="9ec8a0ad96d5c56148b3f914aa79c1564c3fde5d2e6b876e7bc327e353cf8fa6")
     version("3.0.52", sha256="28cde192929c8e7321de85de1ddbe736f1375148b02f2e17edd840042b1be855")
     version("3.0.43", sha256="3527b7af26106cbc65a040bcc84839a3566ec1b051bb0bfe953631e704b0ff7d")
     version("3.0.38", sha256="23ac5d50538a9a38c8bde05fecb47d0b403ecd0662857a86f886f798563d5b9b")
@@ -33,6 +34,7 @@ class PyPromptToolkit(PythonPackage):
     version("1.0.16", sha256="c1cedd626e08b8ee830ee65897de754113ff3f3035880030c08b01674d85c5b4")
     version("1.0.9", sha256="cd6523b36adc174cc10d54b1193eb626b4268609ff6ea92c15bcf1996609599c")
 
+    depends_on("python@3.10:", when="@3.0.53:", type=("build", "run"))
     depends_on("python@3.8:", when="@3.0.49:", type=("build", "run"))
     depends_on("python@3.7:", when="@3.0.37:", type=("build", "run"))
     depends_on("python@3.6.2:", when="@3.0.24:", type=("build", "run"))
@@ -42,6 +44,7 @@ class PyPromptToolkit(PythonPackage):
     depends_on("py-setuptools@68:", when="@3.0.51:", type="build")
     depends_on("py-setuptools", type="build")
 
+    depends_on("py-wcwidth@0.1.4:", when="@3.0.53:", type=("build", "run"))
     depends_on("py-wcwidth", type=("build", "run"))
 
     # Historical dependencies

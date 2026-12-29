@@ -28,8 +28,10 @@ class PerlXmlTwig(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("3.55", sha256="69326e5edc05c759ccc78fbe05ca63759a035fe7a5337b8ddba6c3dd42f64f6c")
     version("3.52", sha256="fef75826c24f2b877d0a0d2645212fc4fb9756ed4d2711614ac15c497e8680ad")
 
+    depends_on("perl@5.10.0:", when="@3.54:", type=("build", "run"))
     depends_on("perl-xml-parser", type=("build", "run"))
 
     patch("non_interactive.patch")

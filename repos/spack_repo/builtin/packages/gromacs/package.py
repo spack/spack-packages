@@ -51,6 +51,7 @@ class Gromacs(CMakePackage, CudaPackage):
     # Exception: Otherwise, versions before 2022 will be removed when
     # 2025 is supported.
     version("main", branch="main")
+    version("2026.4", sha256="58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6")
     version("2026.3", sha256="1094b7bbc6a3960223827114626657110b40096cdf9598a727935fc84ebf8aa0")
     version("2026.2", sha256="d27e4455e8246177952366798631a0dad9f2e1f567400a6cb854a168dcc050dd")
     version("2026.1", sha256="d95a313f56db7e05ee3a21e50f582fdee5176c2f60b900bab2461fd95c5e81be")

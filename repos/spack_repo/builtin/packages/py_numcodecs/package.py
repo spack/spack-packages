@@ -23,6 +23,7 @@ class PyNumcodecs(PythonPackage):
     license("MIT")
 
     version("main", branch="main", submodules=True)
+    version("0.17.1", sha256="5069dc01b0087c6135cbb3b043707aaf927c992fcd325248d15d907c51dd3747")
     version("0.16.5", sha256="0d0fb60852f84c0bd9543cc4d2ab9eefd37fc8efcc410acd4777e62a1d300318")
     version("0.16.2", sha256="9922dae0c3b01b5bed3b4bae239f4787e891daa3262c27971298669d029d10e9")
     version("0.15.0", sha256="52fb0c20d99845ef600eb3f8c8ad3e22fe2cb4f2a53394d331210af7cc3375ca")
@@ -37,10 +38,12 @@ class PyNumcodecs(PythonPackage):
     variant("msgpack", default=False, description="Codec to encode data as msgpacked bytes")
 
     with default_args(type=("build", "link", "run")):
+        depends_on("python@3.12:", when="@0.17:")
         depends_on("python@3.11:", when="@0.14:")
         depends_on("python@3.10:", when="@0.13:")
         depends_on("python@3.8:", when="@0.11:0.12")
         depends_on("python@3.6:3", when="@0.7:0.10")
+        depends_on("py-numpy@2:", when="@0.17:")
         depends_on("py-numpy@1.24:", when="@0.14:")
         depends_on("py-numpy@1.7:")
         # https://github.com/zarr-developers/numcodecs/issues/521
@@ -48,13 +51,20 @@ class PyNumcodecs(PythonPackage):
 
     with default_args(type="build"):
         depends_on("c")
-        depends_on("py-setuptools@77:", when="@0.16.1:")
-        depends_on("py-setuptools@64:", when="@0.11:")
-        depends_on("py-setuptools@18.1:")
         depends_on("py-setuptools-scm@6.2: +toml", when="@0.11:")
         depends_on("py-setuptools-scm@1.5.5: +toml")
         depends_on("py-cython")
-        depends_on("py-py-cpuinfo", when="@0.11:")
+
+        with when("@0.17:"):
+            depends_on("py-meson-python@0.17:")
+            depends_on("meson@1.6:")
+            depends_on("py-cython@3.1:")
+
+        with when("@:0.16"):
+            depends_on("py-setuptools@77:", when="@0.16.1:")
+            depends_on("py-setuptools@64:", when="@0.11:")
+            depends_on("py-setuptools@18.1:")
+            depends_on("py-py-cpuinfo", when="@0.11:")
 
     with default_args(type=("build", "run")):
         depends_on("py-typing-extensions", when="@0.16:")

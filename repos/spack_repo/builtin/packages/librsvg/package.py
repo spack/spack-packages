@@ -77,6 +77,7 @@ class Librsvg(AutotoolsPackage, MesonPackage):
     depends_on("glib@2.12:")
     depends_on("harfbuzz@2:", when="@2.50:")
     depends_on("libxml2@2.9:")
+    depends_on("libxml2@:2.11", when="@:2.40")
     depends_on("pango@1.50:", when="@2.57.1:")
     depends_on("pango@1.46:", when="@2.51:")
     depends_on("pango@1.38:")

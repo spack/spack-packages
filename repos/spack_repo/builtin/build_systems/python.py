@@ -82,7 +82,7 @@ class PythonExtension(PackageBase):
 
         # Packages may be installed in platform-specific or platform-independent
         # site-packages directories
-        for directory in {pkg.platlib, pkg.purelib}:
+        for directory in dict.fromkeys((pkg.platlib, pkg.purelib)):
             root = os.path.join(self.prefix, directory)
 
             # Some Python libraries are packages: collections of modules

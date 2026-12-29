@@ -22,12 +22,18 @@ class Plantuml(Package):
     license("LGPL-3.0-or-later", checked_by="greenc-FNAL")
 
     version(
+        "1.2026.10",
+        sha256="2d32f904de2ff73444525fe830ffe93ba54945fca9238782283a21c912b4f763",
+        expand=False,
+    )
+    version(
         "1.2025.1",
         sha256="b08112f0c8ac2a2085c8c4a81ac9eac7bc5a3413a492c252cad4d39e473d9d6d",
         expand=False,
     )
 
-    depends_on("java@8.0:", type="run")
+    depends_on("java@11:", type="run", when="@1.2026.10:")
+    depends_on("java@8:", type="run")
     depends_on("graphviz", type="run")
 
     def install(self, spec, prefix):

@@ -15,5 +15,8 @@ class PerlDevelSize(PerlPackage):
 
     maintainers("snehring")
 
+    version("0.87", sha256="c89fe04c9d0e5ced6c1d334311d576de609f3c8a41220919d4551e9eb0191f47")
     version("0.83", sha256="757a67e0aa59ae103ea5ca092cbecc025644ebdc326731688ffab6f8823ef4b3")
     version("0.82_51", sha256="189eb7c528c1fd21ab53675f4f9f75d4651980d72dff3dd01c8b2241bfe7b086")
+
+    depends_on("c", type="build")

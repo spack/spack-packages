@@ -13,19 +13,20 @@ class NimrodAai(CMakePackage):
     enabled by modern Fortran.
     """
 
-    homepage = "https://gitlab.com/NIMRODteam/open/nimrod-abstract"
-    url = "https://gitlab.com/NIMRODteam/open/nimrod-abstract/-/archive/26.4/nimrod-abstract-26.4.tar.gz"
-    git = "https://gitlab.com/NIMRODteam/open/nimrod-abstract.git"
+    homepage = "https://gitlab.com/NIMRODteam/open/nimrod-aai"
+    url = "https://gitlab.com/NIMRODteam/open/nimrod-aai/-/archive/26.10/nimrod-aai-26.10.tar.gz"
+    git = "https://gitlab.com/NIMRODteam/open/nimrod-aai.git"
 
     maintainers("jacobrking")
     license("BSD-2-Clause")
 
     version("main", branch="main")
-    version("26.4", sha256="23f2022e42bb4f249bd05dd52bb7fd5dec8f80acd63ffe83662a56ee8209df5c")
-    version("25.7", sha256="d00562ec0942c69fc4e738b11dd537f1ca8bf1d81695e0b06fd4b62b4866fe57")
-    version("24.2", sha256="1dd4d51426f141c058e25cb29870eaf15e0edfb44d80df94e7c65c850ca78eda")
-    version("23.9", sha256="34f7ee00bbbe9a6d08304473e8893af9bd94af8dbd0bbd50b8b441057023e179")
-    version("23.6", sha256="de7e5c5cc2ad97dc0e66628d29c8153fa807821a316eb9aa8ee21a39c69df800")
+    version("26.10", sha256="9cf951139a08b715becb64aea204d40a89266e703051e08d47a66c27895a9699")
+    version("26.4", sha256="d43e7d15ce909bf16090838e10269295b4a09f45420d9d101804f024ef860ca2")
+    version("25.7", sha256="6b4cc6b2a81be33cfa82d76518ffa48575a9a4651da2b292449c3ac0d42894af")
+    version("24.2", sha256="3fdf6f54a3f0a2cb91e6217661edca6e1d96653d6947d918d330b96fca618342")
+    version("23.9", sha256="01029e578a89d85a62d925040667dfd8323db7d6aa0b1d728eeff9331af4994b")
+    version("23.6", sha256="8ee5c53f4084034c03756cd403cf18281ec81945f0a792f94417c263d38b6add")
 
     variant("cudss", default=False, description="Whether to link with the cuDSS Direct Solver")
     variant("debug", default=False, description="Whether to enable debug code")
@@ -61,6 +62,11 @@ class NimrodAai(CMakePackage):
     depends_on("cmake", type="build")
     depends_on("hdf5+fortran")
     depends_on("cudss", when="+cudss")
+    # cuDSS support (ENABLE_CUDSS) was added in 26.4
+    conflicts("+cudss", when="@:25.7")
+    # Releases through 26.10 and main use the pre-v1.0 cuDSS interface
+    depends_on("cudss@:0", when="@:26.10+cudss")
+    depends_on("cudss@:0", when="@main+cudss")
     with when("+ginkgo"):
         depends_on("ginkgo~mpi")
         depends_on("ginkgo+cuda", when="+openacc")

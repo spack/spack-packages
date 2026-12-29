@@ -32,6 +32,7 @@ class Legion(CMakePackage, CudaPackage, ROCmPackage):
 
     maintainers("pmccormick", "streichler", "elliottslaughter", "rbberger")
     tags = ["e4s"]
+    version("26.12.0", tag="legion-26.12.0", commit="8268b155a1cc778d488b92e6575b13c9e6417a47")
     version("26.09.1", tag="legion-26.09.1", commit="aea587e157abff12f7d089c81f29cd3a8b993a2b")
     version("26.09.0", tag="legion-26.09.0", commit="baf03d794b14587f800e5d65d1bcda2c6aaa3671")
     version("26.06.0", tag="legion-26.06.0", commit="c1096661a42f970904881366a94ff26c686fde61")
@@ -116,6 +117,7 @@ class Legion(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("realm+rocm", when="@25.09.0: +rocm")
     depends_on("realm+cuda_unsupported_compiler", when="@25.09.0: +cuda_unsupported_compiler")
 
+    depends_on("realm@26.12.0:", when="@26.12:")
     depends_on("realm@26.9.1:", when="@26.09:")
     depends_on("realm@26.7.1:", when="@26.06:")
     depends_on("realm@26:", when="@26:")

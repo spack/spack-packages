@@ -20,6 +20,7 @@ class ScitokensCpp(CMakePackage):
     license("Apache-2.0")
 
     version("master", branch="master")
+    version("1.4.1", sha256="08b9a31375c338001694f07d0945064900734074bb86e2300eacec9421360a5a")
     version("1.1.3", sha256="eeaeb06da74cae92bd03d6be4c407e4855db023f409c59540b3143069407be1f")
     version("1.1.2", sha256="07d33cb51a3ccd8460f2acebb15b35393aeccfc70e3554a73c9e5cffed6edb39")
     version("1.1.1", sha256="a9091b888fc778282caf2a6808c86f685d2411557673152d58fe53932a6c7212")
@@ -55,6 +56,7 @@ class ScitokensCpp(CMakePackage):
     # Some jwt-cpp releases introduce breaking API changes
     conflicts("^jwt-cpp@0.5:", when="@:0.7")
     conflicts("^jwt-cpp@0.7:", when="@:1.1")
+    conflicts("cxxstd=11", when="@1.3:", msg="std::make_unique requires C++14")
 
     # https://github.com/scitokens/scitokens-cpp/issues/72
     @when("@0.7.0 ^openssl@3:")

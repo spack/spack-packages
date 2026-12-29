@@ -99,7 +99,7 @@ class Cabana(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("heffte@2.1.0", when="@0.5.0+heffte")
     depends_on("heffte@2.3.0:", when="@0.6.0:+heffte")
     depends_on("silo", when="@0.5.0:+silo")
-    depends_on("hdf5", when="@0.6.0:+hdf5")
+    depends_on("hdf5+mpi", when="@0.6.0:+hdf5")
     depends_on("mpi", when="+mpi")
 
     # Hardware targets are required for GPU builds

@@ -15,6 +15,7 @@ class PyNarwhals(PythonPackage):
 
     license("MIT")
 
+    version("2.31.0", sha256="f41ade477d3e252841b2dc89b6085933f598560859fc32413f8b0dab636a8aec")
     version("2.24.0", sha256="b5c0f684ccd9d7475b564111e319a4964abcf2baf79d3cf6b1003d06ac9b828d")
     version("2.23.0", sha256="13e7ff5b4bb4a2f77b907c2e4d8a76e273dfc1323a3c997440a2f9fd26aed408")
     version("2.22.1", sha256="d62920805a0a43b7ff8b54b0c0d3142d796f8a9301836ada37e573d6a33cbcd9")
@@ -26,12 +27,14 @@ class PyNarwhals(PythonPackage):
     version("1.8.1", sha256="97527778e11f39a1e5e2113b8fbb9ead788be41c0337f21852e684e378f583e8")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.11:", when="@2.31.0:")
         depends_on("python@3.10:", when="@2.21.1:")
         depends_on("python@3.9:", when="@1.43:")
         depends_on("python@3.8:")
 
     with default_args(type="build"):
-        depends_on("py-uv-build@0.11", when="@2.22:")
+        depends_on("py-uv-build@0.11", when="@2.22:2.24")
+        depends_on("py-uv-build@0.11:0.12", when="@2.25:")
 
         # Historical dependencies
         depends_on("py-hatchling", when="@:2.21")

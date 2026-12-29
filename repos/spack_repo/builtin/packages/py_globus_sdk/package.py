@@ -20,6 +20,7 @@ class PyGlobusSdk(PythonPackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("4.11.0", sha256="242c3f242c237a0ec6046086ba28a84b2fba9f1c5ee8806df2fa4f502c3797a6")
     version("4.3.1", sha256="f892bf26bb0b48fb96d4a79bd820c103733abbc5068bb96db812e585ffdfe14a")
     version("4.3.0", sha256="bc815d7ee9b3e789b9c5f85cb6bafc9b01db777b638147af3c2f035226087b89")
     version("4.2.0", sha256="d72715f6feae6dd947e167df803d5c1424b69513bb01f5fb6d184936a74705b2")
@@ -76,9 +77,13 @@ class PyGlobusSdk(PythonPackage):
     depends_on("python@3.6:", type=("build", "run"))
     depends_on("python@3.7:", type=("build", "run"), when="@3.17:")
     depends_on("python@3.8:", type=("build", "run"), when="@3.42:")
+    depends_on("python@3.10:", type=("build", "run"), when="@4.11:")
     depends_on("python@3.9:", type=("build", "run"), when="@4.0.0:")
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@61.2:", when="@3.34:", type="build")
+    depends_on("py-requests@2.27:2", type=("build", "run"), when="@4.11:")
     depends_on("py-requests@2.19.1:2", type=("build", "run"))
+    depends_on("py-certifi@2026.10.19:", when="@4.10:", type=("build", "run"))
     depends_on("py-pyjwt@2.0.0:2+crypto", type=("build", "run"))
     depends_on("py-cryptography@3.3.1:3.3,3.4.1:", type=("build", "run"))
     depends_on("py-typing-extensions@4:", when="@3.46: ^python@:3.10", type=("build", "run"))

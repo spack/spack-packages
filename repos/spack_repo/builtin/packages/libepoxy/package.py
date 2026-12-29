@@ -32,7 +32,9 @@ class Libepoxy(AutotoolsPackage, MesonPackage):
     depends_on("pkgconfig", type="build")
     depends_on("gl")
     depends_on("libx11", when="+glx")
+    depends_on("mesa+egl", when="+egl", type=("build", "link", "run"))
 
+    variant("egl", default=False, when="platform=linux", description="Enable EGL support")
     variant("glx", default=True, description="enable GLX support")
 
     def url_for_version(self, version):
@@ -45,10 +47,8 @@ class Libepoxy(AutotoolsPackage, MesonPackage):
 
 class MesonBuilder(meson.MesonBuilder):
     def meson_args(self):
-        # Disable egl, otherwise configure fails with:
-        # error: Package requirements (egl) were not met
-        # Package 'egl', required by 'virtual:world', not found
-        args = ["-Degl=no"]
+        egl = "yes" if "+egl" in self.spec else "no"
+        args = [f"-Degl={egl}"]
 
         # Option glx defaults to auto and was failing on PPC64LE systems
         # because libx11 was missing from the dependences. This explicitly
@@ -63,10 +63,8 @@ class MesonBuilder(meson.MesonBuilder):
 
 class AutotoolsBuilder(autotools.AutotoolsBuilder):
     def configure_args(self):
-        # Disable egl, otherwise configure fails with:
-        # error: Package requirements (egl) were not met
-        # Package 'egl', required by 'virtual:world', not found
-        args = ["--enable-egl=no"]
+        egl = "yes" if "+egl" in self.spec else "no"
+        args = [f"--enable-egl={egl}"]
 
         # --enable-glx defaults to auto and was failing on PPC64LE systems
         # because libx11 was missing from the dependences. This explicitly

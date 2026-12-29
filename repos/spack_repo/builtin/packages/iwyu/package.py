@@ -25,6 +25,7 @@ class Iwyu(CMakePackage):
 
     sanity_check_is_file = ["bin/include-what-you-use"]
 
+    version("0.27", sha256="f6871eeea7dc9741cd00aae546d7514abe84b91ca3d1f096f15095e6ac14875f")
     version("0.26", sha256="5247c0c9a59df9d14e8aa7408ffec4134c6a4aef12f590929111fbfeac930a08")
     version("0.25", sha256="be81f9d5498881462465060ddc28b587c01254255c706d397d1a494d69eb5efd")
     version("0.24", sha256="a23421ceff601d3ea215e8fa9292bfa8ca39eb1ac2098dbbedfc6cfe65541c10")
@@ -47,6 +48,7 @@ class Iwyu(CMakePackage):
     depends_on("cxx", type="build")
 
     # Required dependencies
+    depends_on("llvm+clang@23", when="@0.27")
     depends_on("llvm+clang@22", when="@0.26")
     depends_on("llvm+clang@21", when="@0.25")
     depends_on("llvm+clang@20", when="@0.24")
