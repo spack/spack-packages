@@ -18,6 +18,7 @@ class PyMesonPython(PythonPackage):
 
     license("MIT")
 
+    version("0.22.1", sha256="52c88628b0e5671592dc2306613fb5f6f3615fd24def059b9894f143b7f9a139")
     version("0.19.0", sha256="9959d198aa69b57fcfd354a34518c6f795b781a73ed0656f4d01660160cc2553")
     version("0.18.0", sha256="c56a99ec9df669a40662fe46960321af6e4b14106c14db228709c1628e23848d")
     version("0.16.0", sha256="9068c17e36c89d6c7ff709fffb2a8a9925e8cd0b02629728e5ceaf2ec505cb5f")
@@ -33,7 +34,7 @@ class PyMesonPython(PythonPackage):
     depends_on("c", type="build")
 
     with default_args(type=("build", "run")):
-        depends_on("ninja", type=("build", "run"))
+        depends_on("ninja")
         depends_on("meson@0.64:", when="@0.18:")
         depends_on("meson@0.63.3:", when="@0.11:")
         depends_on("meson@0.63:", when="@0.9:")
