@@ -170,9 +170,12 @@ class Dd4hep(CMakePackage):
     depends_on("py-pytest", type=("build", "test"))
     with when("+edm4hep"):
         # Packages with cxxstd: note they only support 17 and onward
-        for _std in ["17", "20"]:
+        for _std in ["17", "20", "23"]:
             for _pkg in ["edm4hep", "podio"]:
                 depends_on(f"{_pkg} cxxstd={_std}", when=f"cxxstd={_std}")
+
+        # Links to the ROOT dictionaries of podio and edm4hep
+        depends_on("podio+root")
 
         # Specific version requirements
         depends_on("edm4hep@0.10.5:", when="@1.31:")
