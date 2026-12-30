@@ -17,7 +17,7 @@ class ParallelNetcdf(AutotoolsPackage):
 
     homepage = "https://parallel-netcdf.github.io/"
     git = "https://github.com/Parallel-NetCDF/PnetCDF"
-    url = "https://parallel-netcdf.github.io/Release/pnetcdf-1.11.0.tar.gz"
+    url = "https://parallel-netcdf.github.io/Release/pnetcdf-1.15.1.tar.gz"
     list_url = "https://parallel-netcdf.github.io/wiki/Download.html"
 
     maintainers("skosukhin")
