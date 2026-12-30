@@ -18,7 +18,16 @@ class PerlError(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("0.17029", sha256="1a23f7913032aed6d4b68321373a3899ca66590f4727391a091ec19c95bf7adc")
-    version("0.17028", sha256="3ad85c5e58b31c8903006298424a51bba39f1840e324f5ae612eabc8b935e960")
+    version("0.17032", sha256="66674dccea5d1eb58366112ccef2bcc2437b0210615968215c6f4de64c6b5871")
+    version(
+        "0.17029",
+        sha256="1a23f7913032aed6d4b68321373a3899ca66590f4727391a091ec19c95bf7adc",
+        deprecated=True,
+    )
+    version(
+        "0.17028",
+        sha256="3ad85c5e58b31c8903006298424a51bba39f1840e324f5ae612eabc8b935e960",
+        deprecated=True,
+    )
 
     depends_on("perl-module-build", type="build")

@@ -19,12 +19,24 @@ class Libvips(MesonPackage, AutotoolsPackage):
 
     license("LGPL-2.1-or-later", checked_by="wdconinc")
 
-    version("8.18.0", sha256="b85ab92280c30d22f5c8fe2f68b809cddb7eaac437d8c33474475dac84ddc574")
-    version("8.15.3", sha256="3e27d9f536eafad64013958fe9e8a1964c90b564c731d49db7c1a1c11b1052a0")
-    version("8.13.3", sha256="4eff5cdc8dbe1a05a926290a99014e20ba386f5dcca38d9774bef61413435d4c")
-    version("8.10.5", sha256="a4eef2f5334ab6dbf133cd3c6d6394d5bdb3e76d5ea4d578b02e1bc3d9e1cfd8")
-    version("8.9.1", sha256="45633798877839005016c9d3494e98dee065f5cb9e20f4552d3b315b8e8bce91")
-    version("8.9.0", sha256="97334a5e70aff343d2587f23cb8068fc846a58cd937c89a446142ccf00ea0349")
+    version("8.19.0", sha256="a2eb91459bd12bbe25c5a76e186efb410f56291bec4b8939a40f80228c153464")
+
+    # GHSA-9rwc-f68v-4482.
+    with default_args(deprecated=True):
+        version(
+            "8.18.0", sha256="b85ab92280c30d22f5c8fe2f68b809cddb7eaac437d8c33474475dac84ddc574"
+        )
+        version(
+            "8.15.3", sha256="3e27d9f536eafad64013958fe9e8a1964c90b564c731d49db7c1a1c11b1052a0"
+        )
+        version(
+            "8.13.3", sha256="4eff5cdc8dbe1a05a926290a99014e20ba386f5dcca38d9774bef61413435d4c"
+        )
+        version(
+            "8.10.5", sha256="a4eef2f5334ab6dbf133cd3c6d6394d5bdb3e76d5ea4d578b02e1bc3d9e1cfd8"
+        )
+        version("8.9.1", sha256="45633798877839005016c9d3494e98dee065f5cb9e20f4552d3b315b8e8bce91")
+        version("8.9.0", sha256="97334a5e70aff343d2587f23cb8068fc846a58cd937c89a446142ccf00ea0349")
 
     build_system(
         conditional("autotools", when="@:8.13"),
@@ -64,6 +76,7 @@ class Libvips(MesonPackage, AutotoolsPackage):
     depends_on("libjpeg", when="+jpeg")
     depends_on("libtiff", when="+tiff")
     depends_on("libpng", when="+png")
+    depends_on("libpng@1.4:", when="@8.19: +png")
     depends_on("poppler +glib", when="+poppler")
 
     def url_for_version(self, version):

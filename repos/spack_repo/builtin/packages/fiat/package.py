@@ -20,6 +20,7 @@ class Fiat(CMakePackage):
     license("Apache-2.0")
 
     version("main", branch="main", no_cache=True)
+    version("2.0.1", sha256="ee58d5443d29e1b1773cc297730c09d495aaa70221030568c8248d6115e1313b")
     version("2.0.0", sha256="12d3e96a6b5690557aacaba6ad45175da4c5792b19f9e1cae8a0fa792a33417b")
     version("1.6.2", sha256="772394f531fabc6965997407309074481ff2e2b1bca78da9e041acfe01d3a085")
     version("1.6.1", sha256="fec30ac572d626d8f1a8bd0d03c41aac156e6911f9f822e5f7e5991aff91ba37")

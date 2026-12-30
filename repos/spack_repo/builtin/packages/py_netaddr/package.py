@@ -17,7 +17,9 @@ class PyNetaddr(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("1.3.0", sha256="5c3c3d9895b551b763779ba7db7a03487dc1f8e3b385af819af341ae9ef6e48a")
     version("0.8.0", sha256="d6cc57c7a07b1d9d2e917aa8b36ae8ce61c35ba3fcd1b83ca31c5a0ee2b5a243")
 
+    depends_on("python@3.7:", when="@1.1:", type=("build", "run"))
     depends_on("python@2.7:2.8,3.5:", type=("build", "run"))
     depends_on("py-setuptools", type="build")

@@ -20,6 +20,9 @@ class Clinfo(MakefilePackage):
     license("CC0-1.0")
 
     version(
+        "3.1.26.09.26", sha256="e944132329c6613b686ba0fcd373b15ebb553c367a01a734af8519ddb095c01f"
+    )
+    version(
         "3.0.23.01.25", sha256="6dcdada6c115873db78c7ffc62b9fc1ee7a2d08854a3bccea396df312e7331e3"
     )
     version(

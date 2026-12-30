@@ -21,6 +21,7 @@ class PyScikitLearn(PythonPackage):
     tags = ["e4s"]
 
     version("main", branch="main")
+    version("1.10.0", sha256="e69db5781da26e02a7b626538ca35738036431239ca29b45ce7c37a9bdc2c219")
     version("1.9.1", sha256="629cada3e33e2b9bf376cdc7614a47a4140b8aedc1d836579e359736fbd82977")
     version("1.9.0", sha256="8833266989d3a5110178a9fae30783675460724d0e1efb13b14901d2c660c557")
     version("1.8.0", sha256="9bccbb3b40e3de10351f8f5068e105d0f4083b1a65fa07b6634fbc401a6287fd")
@@ -62,7 +63,8 @@ class PyScikitLearn(PythonPackage):
 
     with default_args(type=("build", "link", "run")):
         # Based on PyPI wheel availability
-        depends_on("python@3.11:3.15", when="@1.9.1:")
+        depends_on("python@3.12:3.15", when="@1.10:")
+        depends_on("python@3.11:3.15", when="@1.9.1:1.9")
         depends_on("python@3.11:3.14", when="@1.8:1.9.0")
         depends_on("python@3.10:3.14", when="@1.7.2")
         depends_on("python@3.10:3.13", when="@1.7.0:1.7.1")
@@ -73,6 +75,7 @@ class PyScikitLearn(PythonPackage):
         depends_on("python@3.8:3.10", when="@1.1.0:1.1.2")
         depends_on("python@:3.10", when="@1.0.2")
         depends_on("python@:3.9", when="@0.24:1.0.1")
+        depends_on("py-numpy@1.26.3:", when="@1.10:")
         depends_on("py-numpy@1.24.1:", when="@1.8:")
         depends_on("py-numpy@1.22:", when="@1.7:")
         depends_on("py-numpy@1.19.5:", when="@1.4:")
@@ -83,6 +86,7 @@ class PyScikitLearn(PythonPackage):
         depends_on("py-numpy@:1", when="@:1.4.1")
 
     with default_args(type=("build", "run")):
+        depends_on("py-scipy@1.12:", when="@1.10:")
         depends_on("py-scipy@1.10:", when="@1.8:")
         depends_on("py-scipy@1.8:", when="@1.7:")
         depends_on("py-scipy@1.6:", when="@1.4:")

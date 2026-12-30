@@ -24,6 +24,7 @@ class Gperftools(AutotoolsPackage, CMakePackage):
 
     build_system(conditional("cmake", when="@2.8.1:"), "autotools", default="cmake")
 
+    version("2.19.3", sha256="7c8112efa6f7afb51d3ef0f4d5f307f16e8acd670bc63a88abf8260775d3eead")
     version("2.18.1", sha256="d18d919175f9e4d740ace6b52f0f4f91284160c454e91b36ffd6456282a02206")
     version("2.18", sha256="a64c8873b63ebf631a5fc05af7f81f3ddf550c3bde37245e10311c7ae7a0c718")
     version("2.17.2", sha256="bb172a54312f623b53d8b94cab040248c559decdb87574ed873e80b516e6e8eb")
@@ -58,6 +59,7 @@ class Gperftools(AutotoolsPackage, CMakePackage):
 
     depends_on("unwind", when="+libunwind")
     depends_on("cmake@3.12:", type="build", when="build_system=cmake")
+    depends_on("findutils", type="build", when="build_system=autotools")
     # https://github.com/gperftools/gperftools/commit/9dfab2cdce5ec1ebb36e2a20e5031ef49cbe8087
     conflicts("build_system=cmake", when="@2.16:")
 

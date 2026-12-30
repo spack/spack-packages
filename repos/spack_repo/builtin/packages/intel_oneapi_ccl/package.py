@@ -19,7 +19,7 @@ class IntelOneapiCcl(IntelOneApiLibraryPackage):
 
     """
 
-    maintainers("rscohn2")
+    maintainers("lukaszstolarczuk", "rbanka1", "rscohn2")
 
     # oneAPI Collective Communications Library
     homepage = (
@@ -27,6 +27,19 @@ class IntelOneapiCcl(IntelOneApiLibraryPackage):
     )
 
     depends_on("intel-oneapi-mpi")
+
+    version(
+        "2022.3.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/02c76610-2a39-4515-8916-330fd24ef995/intel-oneccl-2022.3.0.301_offline.sh",
+        sha256="25d663864fad3f1afe0ddaa89e438c860f903fdd4b31064595bd19512cedb811",
+        expand=False,
+    )
+    version(
+        "2022.2.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/b1419e87-5a3b-4267-beb7-881f2d25ca4f/intel-oneccl-2022.2.0.438_offline.sh",
+        sha256="2eb0d8f12fddf178d4463b21a7fde5eeecef28c472a18299b34869fbd06f6611",
+        expand=False,
+    )
 
     version(
         "2022.1.0",

@@ -25,7 +25,11 @@ class Rose(AutotoolsPackage):
 
     license("BSD-3-Clause")
 
-    version("0.9.13.0", sha256="64092793dfd38d476152696721e29a410bb31dc3eeb6064c7520087aa8c904a6")
+    version(
+        "0.9.13.0",
+        sha256="64092793dfd38d476152696721e29a410bb31dc3eeb6064c7520087aa8c904a6",
+        deprecated=True,
+    )
 
     # Version for edg binary is found in src/frontend/CxxFrontend/EDG_VERSION
     # EDG_VERSION may be different from ROSE_VERSION
@@ -66,7 +70,7 @@ class Rose(AutotoolsPackage):
     )
 
     # git versions depends on internet connection at build time
-    version("develop", branch="develop")
+    version("develop", branch="develop", deprecated=True)
 
     # --------------------------------------------------------------------------
     # Dependencies

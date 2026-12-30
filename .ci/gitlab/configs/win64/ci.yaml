@@ -1,10 +1,9 @@
 ci:
   pipeline-gen:
   - build-job:
-      after_script::
-      - Write-Output "Done"
-
       before_script::
+      - - $env:SPACK_USER_CACHE_PATH="${env:CI_PROJECT_DIR}/tmp/_user_cache/"
+        - $env:SPACK_CI_SCRIPTS="${env:SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/"
       - - mkdir .ci/tmp/spack
         - cd .ci/tmp/spack
         - git init
@@ -24,7 +23,15 @@ ci:
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
       - spack.ps1 config add "config:install_tree:projections:${SPACK_JOB_SPEC_PKG_NAME}/${SPACK_JOB_SPEC_DAG_HASH}:'morepadding/{hash}'"
       - mkdir ${SPACK_ARTIFACTS_ROOT}/user_data
-      - spack.ps1 --backtrace ci rebuild | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"
+      # Record the rebuild status and reset LASTEXITCODE it so the runner does not stop the job before pushing
+      - '& ${env:SPACK_CI_SCRIPTS}/win64/run.ps1 spack.ps1 --backtrace ci rebuild --no-push | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"'
+      - 'spack.ps1 find "/${SPACK_JOB_SPEC_DAG_HASH}"; $find_status = $LASTEXITCODE; $global:LASTEXITCODE = 0'
+      # Only try to push if the spec is found
+      - 'if ($find_status -eq 0) { spack.ps1 buildcache push --only package --private buildcache-destination "/${SPACK_JOB_SPEC_DAG_HASH}"; }'
+
+      after_script::
+      - Write-Output "Done"
+
       image: {
         name: "ghcr.io/johnwparent/windows-server21h2:sha-1c12b61",
         entrypoint: [""]

@@ -19,6 +19,7 @@ class PyCtypesDlpack(PythonPackage):
 
     license("BSD-3-Clause", checked_by="RMeli")
 
+    version("0.1.1", sha256="0fd91cf7eb69a40a4ebabfd2000cc8c100dbde574273f35a841c3446cd6dbe07")
     version("0.1.0", sha256="a1f8811e761f05bc28aa60cab2674afe4f6c7242255987214776cfc04c605132")
 
     depends_on("python@3.10:", type=("build", "run"))

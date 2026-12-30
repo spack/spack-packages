@@ -19,9 +19,13 @@ class Pegtl(CMakePackage):
     url = "https://github.com/taocpp/PEGTL/tarball/2.1.4"
     git = "https://github.com/taocpp/PEGTL.git"
 
+    maintainers("robertexternbrink")
+
     license("MIT")
 
     version("master", branch="master")
+    version("4.0.2", sha256="a77532661907fca52db14924e68147f2b8d2d495e968546b0d99c577a1a41861")
+    version("3.2.9", sha256="444f8786687e239d5d789f484827284cdf5f4290ec8304535538c32112ade4dc")
     version("3.2.7", sha256="444c3c33686c6b2d8d45ad03af5041b7bc910ef44ac10216237d8e3e8d6e7025")
     version("3.2.0", sha256="91aa6529ef9e6b57368e7b5b1f04a3bd26a39419d30e35a3c5c66ef073926b56")
     version("2.8.3", sha256="370afd0fbe6d73c448a33c10fbe4a7254f92077f5a217317d0a32a9231293015")

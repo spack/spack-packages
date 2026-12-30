@@ -17,6 +17,7 @@ class Gfal2(CMakePackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("2.23.5", sha256="473e0711c4985b0e56fd8fac4a0c4b69bd61398949eb3d4dd1014cac6e47758c")
     version("2.23.0", sha256="e3fc9c2ccb2f54b1d0d460545e1b6c581470d2a2968928a8973045089892e509")
 
     variant("dcap", default=False, description="Enable dcap plugin")

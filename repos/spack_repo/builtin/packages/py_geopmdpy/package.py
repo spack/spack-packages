@@ -74,7 +74,7 @@ class PyGeopmdpy(PythonPackage):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if not self.spec.version.isdevelop():
-            env.set("SETUPTOOLS_SCM_PRETEND_VERSION", self.version)
+            env.set("SETUPTOOLS_SCM_PRETEND_VERSION", str(self.version))
         if self.version >= Version("3.2.0"):  # Required for CFFI API mode builds
             env.append_path("C_INCLUDE_PATH", self.spec["libgeopmd"].prefix.include)
             env.append_path("LIBRARY_PATH", self.spec["libgeopmd"].prefix.lib)

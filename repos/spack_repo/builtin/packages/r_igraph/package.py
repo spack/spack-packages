@@ -18,6 +18,7 @@ class RIgraph(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("2.3.4", sha256="38b114f4ebc9b61af6c29a56d72a2329cd08191e4b3612df4f184c519ee60740")
     version("2.0.3", sha256="8e8a172d4567219474562cfb1085496be3ab356483c4e88011aca1fc3b2d8f76")
     version("1.4.2", sha256="7d5300adb1a25a6470cada8630e35ef416181147ab624d5a0a8d3552048c4ae5")
     version("1.3.5", sha256="9e615d67b6b5b57dfa54ec2bbc8c29da8f7c3fe82af1e35ab27273b1035b9bd4")
@@ -39,12 +40,14 @@ class RIgraph(RPackage):
     depends_on("r-cli", type=("build", "run"), when="@1.5.0:")
     depends_on("r-cpp11@0.2.0:", type=("build", "run"), when="@1.4.2:")
     depends_on("r-cpp11@0.4.7:", type=("build", "run"), when="@1.6.0:")
+    depends_on("r-cpp11@0.5.0:", type=("build", "run"), when="@2.1.0:")
     depends_on("r-lifecycle", type=("build", "run"), when="@1.5.0.1:")
     depends_on("r-vctrs", type=("build", "run"), when="@2.0.3:")
     depends_on("r-magrittr", type=("build", "run"))
     depends_on("r-matrix", type=("build", "run"))
     depends_on("r-pkgconfig@2.0.0:", type=("build", "run"))
     depends_on("r-rlang", type=("build", "run"), when="@1.3.5:")
+    depends_on("r-rlang@1.1.0:", type=("build", "run"), when="@2.2.0:")
     depends_on("r-vctrs", type=("build", "run"), when="@2.0.2:")
     depends_on("gmp")
     depends_on("gmp@4.38:", when="@1.2.11:")

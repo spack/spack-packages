@@ -28,8 +28,3 @@ spack:
   - clingo-bootstrap@spack +optimized ^python@3.9
   - clingo-bootstrap@spack +optimized ^python@3.8
 
-  ci:
-    pipeline-gen:
-    - build-job:
-        variables:
-          CI_GPG_KEY_ROOT: /etc/protected-runner

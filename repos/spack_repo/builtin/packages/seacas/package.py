@@ -35,6 +35,9 @@ class Seacas(CMakePackage):
     # ###################### Versions ##########################
     version("master", branch="master")
     version(
+        "2026-11-12", sha256="1c6157cb1df13f96a0efe4aba1ea74aaf341906eafbabc9e54b6458c5d30bfc8"
+    )
+    version(
         "2025-10-14", sha256="f9351a8f1a555a015020f249b1e5c26a282fbb6e274f9b71eb38720d61267dda"
     )
     version(
@@ -220,6 +223,8 @@ class Seacas(CMakePackage):
     depends_on("hdf5+hl+mpi", when="+mpi")
 
     depends_on("fmt@10:", when="@2024-08-15:")
+    # fmt 12.2 no longer provides fmt::format through the headers these versions include
+    depends_on("fmt@:12.1", when="@2024-08-15:2025-08-28")
     depends_on("fmt@10.2.1:10", when="@2024-03-11:2024-07-10")
     depends_on("fmt@10.1.0:10", when="@2023-10-24:2023-11-27")
     depends_on("fmt@9.1.0", when="@2022-10-14:2023-05-30")

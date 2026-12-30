@@ -66,12 +66,11 @@ class IqTree(CMakePackage):
 
         if spec.satisfies("+openmp"):
             iqflags.append("omp")
+        else:
+            iqflags.append("single")
 
         if spec.satisfies("+mpi"):
             iqflags.append("mpi")
-
-        if not iqflags:
-            iqflags.append("single")
 
         args.append("-DIQTREE_FLAGS=" + ",".join(iqflags))
 

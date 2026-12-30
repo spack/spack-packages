@@ -94,7 +94,7 @@ class PythonVenv(Package):
         extension and any other python extensions it depends on."""
         # Packages may be installed in platform-specific or platform-independent site-packages
         # directories
-        for directory in {self.platlib, self.purelib}:
+        for directory in dict.fromkeys((self.purelib, self.platlib)):
             path = os.path.join(dependent_spec.prefix, directory)
             if os.path.isdir(path):
                 env.prepend_path("PYTHONPATH", path)

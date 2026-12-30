@@ -72,6 +72,7 @@ class Emacs(AutotoolsPackage, GNUMirrorPackage):
 
     depends_on("pkgconfig", type="build")
     depends_on("gzip", type="build")
+    depends_on("findutils", type="build")
     depends_on("texinfo", type="build", when="@29.4:")
 
     depends_on("m4", type="build", when="@master:")

@@ -17,6 +17,7 @@ class Ipopt(AutotoolsPackage):
 
     license("EPL-2.0")
 
+    version("3.14.20", sha256="43bddd6fa793b1694aa94d6129fe3e4a8d452d97a84ef5f2ff721c8047c75605")
     version("3.14.14", sha256="264d2d3291cd1cd2d0fa0ad583e0a18199e3b1378c3cb015b6c5600083f1e036")
     version("3.14.13", sha256="2afcb057e7cf8ed7e07f50ee0a4a06d2e4d39e0f964777e9dd55fe56199a5e0a")
     version("3.14.12", sha256="6b06cd6280d5ca52fc97ca95adaaddd43529e6e8637c274e21ee1072c3b4577f")

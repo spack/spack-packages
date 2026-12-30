@@ -16,6 +16,7 @@ class PerlRoleTiny(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.002005", sha256="4618ec524618c104dc28a8cc86af129a00cad282aea7f4c75060ba05d4c8f4d7")
     version("2.002004", sha256="d7bdee9e138a4f83aa52d0a981625644bda87ff16642dfa845dcb44d9a242b45")
 
     depends_on("perl-exporter-tiny", type=("build", "run"))

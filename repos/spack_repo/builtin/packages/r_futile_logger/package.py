@@ -16,6 +16,7 @@ class RFutileLogger(RPackage):
 
     cran = "futile.logger"
 
+    version("1.4.9", sha256="496bedbe2e52d06db22a4d659b8e7dd9ad0f1d1f95ead459ec02d05d0ac2b3d6")
     version("1.4.3", sha256="5e8b32d65f77a86d17d90fd8690fc085aa0612df8018e4d6d6c1a60fa65776e4")
 
     depends_on("r@3.0.0:", type=("build", "run"))

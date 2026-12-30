@@ -28,6 +28,8 @@ class Hipdnn(ROCmLibrary, CMakePackage):
         ("7.2.3", "https://github.com/ROCm/rocm-libraries/archive/refs/tags/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-libraries/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version("10.2.0", sha256="60d38a107c19bc231e34586103e7ec5f194c1ca55eeb2091f0bda277802f6e6e")
+    version("10.1.0", sha256="70e9a7e2118e44328fc2fb2d20f7d414cca6a8f7cbcefc0af245db1982129bf5")
     version("10.0.0", sha256="eb7f255d6627d3cfb312a7bcf41d701517ecaeac88382b56f2bde8d4947ea592")
     version("7.14.0", sha256="7bd30a64e1ac823861db07d9fe115256a16f02c527de49a6ecbdbbcb4018c0d8")
     version("7.13.0", sha256="ae19ac6c8a86d0e1685d937409390506fa0f80f3cb82ea3e3b76071898c25771")
@@ -54,11 +56,22 @@ class Hipdnn(ROCmLibrary, CMakePackage):
     depends_on("cmake@3.13.4:", type="build")
     depends_on("nlohmann-json")
     depends_on("flatbuffers")
-    depends_on("flatbuffers@25.9.23~shared", when="@7.13:")
+    # links to flatbuffers::flatbuffers, which is only exported by ~shared
+    depends_on("flatbuffers@25.9.23~shared", when="@7.2:")
     depends_on("spdlog")
     depends_on("googletest")
 
-    for ver in ["7.1.1", "7.2.0", "7.2.1", "7.2.3", "7.13.0", "7.14.0", "10.0.0"]:
+    for ver in [
+        "7.1.1",
+        "7.2.0",
+        "7.2.1",
+        "7.2.3",
+        "7.13.0",
+        "7.14.0",
+        "10.0.0",
+        "10.1.0",
+        "10.2.0",
+    ]:
         depends_on(f"rocm-cmake@{ver}:", type="build", when=f"@{ver}")
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"llvm-amdgpu@{ver}", when=f"@{ver}")
@@ -161,4 +174,10 @@ class Hipdnn(ROCmLibrary, CMakePackage):
             args.append(self.define("CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT", "OFF"))
             args.append(self.define("CMAKE_MAKE_PROGRAM", spec["ninja"].prefix.bin.ninja))
             args.append(self.define("ROCM_LLVM_BIN_DIR", spec["llvm-amdgpu"].prefix.bin))
+        if spec.satisfies("@7.2"):
+            # clang-tidy warnings are errors
+            args.append(self.define("ENABLE_CLANG_TIDY", False))
+            # The generated headers are part of the sources. Generating them again needs the
+            # flatc target of a flatbuffers built in-tree.
+            args.append(self.define("HIP_DNN_GENERATE_SDK_HEADERS", False))
         return args

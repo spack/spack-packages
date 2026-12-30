@@ -20,8 +20,17 @@ class Lerc(CMakePackage):
 
     license("Apache-2.0")
 
-    version("4.0.0", sha256="91431c2b16d0e3de6cbaea188603359f87caed08259a645fd5a3805784ee30a0")
-    version("3.0", sha256="8c0148f5c22d823eff7b2c999b0781f8095e49a7d3195f13c68c5541dd5740a1")
+    version("4.3.1", sha256="38daedd29f8ad4648fe7176a5a0a846b6b9472d26ada08c626dde899cece0806")
+    version(
+        "4.0.0",
+        sha256="91431c2b16d0e3de6cbaea188603359f87caed08259a645fd5a3805784ee30a0",
+        deprecated=True,
+    )
+    version(
+        "3.0",
+        sha256="8c0148f5c22d823eff7b2c999b0781f8095e49a7d3195f13c68c5541dd5740a1",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")

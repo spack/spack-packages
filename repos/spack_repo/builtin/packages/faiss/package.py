@@ -108,7 +108,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             self.define("FAISS_OPT_LEVEL", "generic"),
         ]
 
-        if spec.satisfies("+cuda"):
+        if spec.satisfies("+cuda") and "none" not in spec.variants["cuda_arch"].value:
             key = "CMAKE_CUDA_ARCHITECTURES"
             args.append(self.define_from_variant(key, "cuda_arch"))
             # args.append(self.define_from_variant(
@@ -161,7 +161,7 @@ class AutotoolsBuilder(autotools.AutotoolsBuilder):
 
         if self.spec.satisfies("+python"):
             with working_dir("python"):
-                pip(*PythonPipBuilder.std_args(pkg), f"--prefix={prefix}", ".")
+                pip(*PythonPipBuilder.std_args(), f"--prefix={prefix}", ".")
 
         if "+tests" not in self.spec:
             return

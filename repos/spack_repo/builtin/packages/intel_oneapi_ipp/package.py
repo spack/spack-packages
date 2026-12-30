@@ -22,10 +22,23 @@ class IntelOneapiIpp(IntelOneApiLibraryPackage):
 
     """
 
-    maintainers("rscohn2")
+    maintainers("lukaszstolarczuk", "rbanka1", "rscohn2")
 
     homepage = (
         "https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/ipp.html"
+    )
+
+    version(
+        "2026.2.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/a870a48a-9df7-44a4-841e-ae9287c7d82f/intel-ipp-2026.2.0.421_offline.sh",
+        sha256="c0472326c6d0744a47aa8ecf9cf49448c559a57f10847168c76370bb68c60ea0",
+        expand=False,
+    )
+    version(
+        "2026.1.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/f633ac03-a56c-4581-a968-48bac7289bbd/intel-ipp-2026.1.0.770_offline.sh",
+        sha256="718062331af8af21e2298efdde061a133ac75805894d3951d318a15b97935fdb",
+        expand=False,
     )
 
     version(

@@ -18,7 +18,14 @@ class Screen(AutotoolsPackage, GNUMirrorPackage):
 
     license("GPL-3.0-or-later")
 
-    version("5.0.1", sha256="2dae36f4db379ffcd14b691596ba6ec18ac3a9e22bc47ac239789ab58409869d")
+    version("5.0.3", sha256="941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2")
+
+    # CVE-2026-71409, CVE-2026-71410, and CVE-2026-71411
+    version(
+        "5.0.1",
+        sha256="2dae36f4db379ffcd14b691596ba6ec18ac3a9e22bc47ac239789ab58409869d",
+        deprecated=True,
+    )
 
     # Older versions deprecated because of various CVEs
     with default_args(deprecated=True):

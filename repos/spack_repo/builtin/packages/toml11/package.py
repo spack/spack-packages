@@ -19,6 +19,7 @@ class Toml11(CMakePackage):
 
     license("MIT")
 
+    version("4.4.0", sha256="815bfe6792aa11a13a133b86e7f0f45edc5d71eb78f5fb6686c49c7f792b9049")
     version("4.3.0", sha256="af95dab1bbb9b05a597e73d529a7269e13f1869e9ca9bd4779906c5cd96e282b")
     version("4.2.0", sha256="9287971cd4a1a3992ef37e7b95a3972d1ae56410e7f8e3f300727ab1d6c79c2c")
     version("4.0.2", sha256="d1bec1970d562d328065f2667b23f9745a271bf3900ca78e92b71a324b126070")

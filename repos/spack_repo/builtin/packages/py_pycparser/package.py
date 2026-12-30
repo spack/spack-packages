@@ -15,6 +15,7 @@ class PyPycparser(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("3.12", sha256="f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6")
     version("3.0", sha256="600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29")
     version("2.23", sha256="78816d4f24add8f10a06d6f05b4d424ad9e96cfebf68a4ddc99c65c0720d00c2")
     version("2.21", sha256="e644fdec12f7872f86c58ff790da456218b10f863970249516d60a5eaca77206")
@@ -26,6 +27,7 @@ class PyPycparser(PythonPackage):
 
     with default_args(type="build"):
         depends_on("c")
+        depends_on("py-setuptools@77.0.3:", when="@3.12:")
 
         # Upstream repo indicates py-setuptools@69, but a newer version
         # is required to compile this package.
@@ -34,5 +36,6 @@ class PyPycparser(PythonPackage):
         depends_on("py-setuptools")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.11:", when="@3.12:")
         depends_on("python@3.10:", when="@3:")
         depends_on("python@3.8:", when="@2.22:")

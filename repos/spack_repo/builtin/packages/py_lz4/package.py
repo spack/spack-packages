@@ -15,6 +15,7 @@ class PyLz4(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("4.4.5", sha256="5f0b9e53c1e82e88c10d7c180069363980136b9d7a8306c4dca4f760d60c39f0")
     version("4.0.2", sha256="083b7172c2938412ae37c3a090250bfdd9e4a6e855442594f86c3608ed12729b")
     version("3.1.3", sha256="081ef0a3b5941cb03127f314229a1c78bd70c9c220bb3f4dd80033e707feaa18")
     version("3.1.0", sha256="debe75513db3eb9e5cdcd82a329ff38374b6316ab65b848b571e0404746c1e05")
@@ -23,6 +24,7 @@ class PyLz4(PythonPackage):
 
     depends_on("python@3.5:", type=("build", "run"))
     depends_on("python@3.7:", when="@4.0.2:", type=("build", "run"))
+    depends_on("python@3.9:", when="@4.4:", type=("build", "run"))
     depends_on("py-setuptools@45:", when="@4.0.2:", type="build")
     depends_on("py-setuptools", type="build")
     depends_on("py-setuptools-scm@6.2:+toml", when="@4.0.2:", type="build")

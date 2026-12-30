@@ -1,0 +1,39 @@
+From 6753f2dd02ed01074980967a8e5af2b37ed4cf19 Mon Sep 17 00:00:00 2001
+From: Harmen Stoppels <me+bot@harmenstoppels.nl>
+Date: Mon, 30 Nov 2026 16:53:24 +0100
+Subject: [PATCH] bootstrap: apply llvm.build-config to LLD as well
+
+LLD is configured through configure_llvm like LLVM, but only the LLVM step
+applied llvm.build-config. So e.g. CMAKE_INSTALL_RPATH_USE_LINK_PATH, needed
+to keep the RPATH to a non-system zlib after install, did not reach rust-lld
+(rust-lang/rust#132604).
+---
+ src/bootstrap/src/core/build_steps/llvm.rs | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/bootstrap/src/core/build_steps/llvm.rs b/src/bootstrap/src/core/build_steps/llvm.rs
+index 6b9a6f8530d262f16beee30d0729f4d41c70f9ae..4df13121356443812db6af402f909acbb1adc56a 100644
+--- a/src/bootstrap/src/core/build_steps/llvm.rs
++++ b/src/bootstrap/src/core/build_steps/llvm.rs
+@@ -559,10 +559,6 @@ impl CommandLineStep for Llvm {
+         configure_cmake(builder, target, &mut cfg, true, ldflags, CcFlags::default(), &[]);
+         configure_llvm(builder, target, &mut cfg);
+ 
+-        for (key, val) in &builder.config.llvm_build_config {
+-            cfg.define(key, val);
+-        }
+-
+         if builder.config.dry_run() {
+             return output;
+         }
+@@ -942,6 +938,10 @@ fn configure_llvm(builder: &Builder<'_>, target: TargetSelection, cfg: &mut cmak
+     if builder.config.llvm_allow_old_toolchain {
+         cfg.define("LLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN", "YES");
+     }
++
++    for (key, val) in &builder.config.llvm_build_config {
++        cfg.define(key, val);
++    }
+ }
+ 
+ // Adapted from https://github.com/alexcrichton/cc-rs/blob/fba7feded71ee4f63cfe885673ead6d7b4f2f454/src/lib.rs#L2347-L2365

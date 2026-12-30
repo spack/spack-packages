@@ -15,20 +15,35 @@ class LlamaCpp(GGMLPackageBase):
     """LLM inference in C/C++"""
 
     homepage = "https://github.com/ggml-org/llama.cpp"
+    url = "https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.1.1.tar.gz"
     git = "https://github.com/ggml-org/llama.cpp.git"
 
-    maintainers("rbberger")
+    maintainers("rbberger", "alecbcs")
 
     license("MIT")
 
     version("master", branch="master")
-    version(
-        "0.3.0", tag="v0.3.0", commit="c1d0e7a004015f23bc0233470b747b596f29b264", preferred=True
-    )
-    version("7158", tag="b7158", commit="b3b03a7baf387cfeaf56641bd14c06dbd3d2fcf0")
-    version("7086", tag="b7086", commit="7aaeedc098a77e9323044187101db4f6b69988da")
+    version("1.1.1", sha256="fc070bab744397dba8bff7caf1b14346ff6305418da6a456ac5b74e293e4ed7b")
+    version("1.1.0", sha256="370603b8d973f4c02cd68ff2b815859c0f71878a57075cf2758015ceb7fc7990")
+    version("1.0.0", sha256="3f5f750e36326aea4d65c7623e7d597a33e395d65f4d76e5e0532171f252532b")
+    version("0.3.0", tag="v0.3.0", commit="c1d0e7a004015f23bc0233470b747b596f29b264")
 
-    variant("curl", default=True, description="use curl for model download")
+    # Deprecating old git build versions so they are not chosen as the highest version number
+    version(
+        "7158",
+        tag="b7158",
+        commit="b3b03a7baf387cfeaf56641bd14c06dbd3d2fcf0",
+        deprecated=True,
+    )
+    version(
+        "7086",
+        tag="b7086",
+        commit="7aaeedc098a77e9323044187101db4f6b69988da",
+        deprecated=True,
+    )
+
+    # curl was replaced with cpp-httplib within the stable releases
+    variant("curl", default=True, description="use curl for model download", when="@7000:7999")
     variant("system_ggml", default=False, description="use external GGML library")
     variant("numactl", default=True, description="use numactl core binding option")
 
@@ -37,6 +52,8 @@ class LlamaCpp(GGMLPackageBase):
     depends_on("numactl", type="run", when="+numactl")
     depends_on("openssl")
     depends_on("pkgconfig", type="build")
+    # 7158 and 7086 are build numbers, so the range must exclude them
+    depends_on("hip@6.3:", when="@1.1:1,master +rocm")
 
     for v in ("cpu", "blas", "openmp", "cuda", "rocm", "metal", "rpc"):
         depends_on(f"ggml+{v}", when=f"+system_ggml +{v}")
@@ -53,6 +70,9 @@ class LlamaCpp(GGMLPackageBase):
             self.define_from_variant("LLAMA_USE_SYSTEM_GGML", "system_ggml"),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
             self.define_from_variant("LLAMA_USE_CURL", "curl"),
+            self.define("LLAMA_OPENSSL", True),
+            # disable fetching the web UI from Hugging Face at build time
+            self.define("LLAMA_USE_PREBUILT_UI", False),
         ]
 
         if self.spec.satisfies("~system_ggml"):

@@ -40,6 +40,11 @@ class Hdf5(CMakePackage):
     version("develop-1.8", branch="hdf5_1_8")
 
     version(
+        "2.3.0",
+        sha256="cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0",
+        url="https://github.com/HDFGroup/hdf5/releases/download/2.3.0/hdf5-2.3.0.tar.gz",
+    )
+    version(
         "2.2.0",
         sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16",
         url="https://github.com/HDFGroup/hdf5/releases/download/2.2.0/hdf5-2.2.0.tar.gz",
@@ -318,6 +323,15 @@ class Hdf5(CMakePackage):
     # find_package(MPI).  This patch does that for them.  Later HDF5 versions
     # will include the patch code changes.
     patch("hdf5_1_14_0_config_find_mpi.patch", when="@1.14.0")
+
+    # Fix empty MPI_Fortran_INCLUDE_DIRS for high-level Fortran interface
+    # (hl/fortran) when building with a non-wrapper Fortran compiler.  See
+    # https://github.com/HDFGroup/hdf5/pull/6732
+    #
+    # Version 1.14.4 was when 'use mpi_f08' was introduced.  The PR
+    # https://github.com/HDFGroup/hdf5/pull/3959 landed as commit 30b0f89f869
+    # on the 1.14.x line and commit d79667eb0c5 on the 2.x line
+    patch("hl-fortran-mpi-f08-module-path.patch", when="@1.14.4:2.2.0")
 
     # The argument 'buf_size' of the C function 'h5fget_file_image_c' is
     # declared as intent(in) though it is modified by the invocation. As a

@@ -33,11 +33,16 @@ class Readline(AutotoolsPackage, GNUMirrorPackage):
 
     depends_on("ncurses")
 
-    # TODO: patches below are not managed by the GNUMirrorPackage base class
+    # Patches below are not fetched through the GNUMirrorPackage base class (it only
+    # manages the main tarball URL), so we point them at ftpmirror.gnu.org ourselves,
+    # for the same reliability reasons GNUMirrorPackage uses the mirror redirector.
     for verstr, num, checksum in [
         ("8.3", "001", "21f0a03106dbe697337cd25c70eb0edbaa2bdb6d595b45f83285cdd35bac84de"),
         ("8.3", "002", "e27364396ba9f6debf7cbaaf1a669e2b2854241ae07f7eca74ca8a8ba0c97472"),
         ("8.3", "003", "72dee13601ce38f6746eb15239999a7c56f8e1ff5eb1ec8153a1f213e4acdb29"),
+        ("8.3", "004", "1f189c4566aa35950964647b9ec3be1a821e42b86048129c63eb7f9d4d2f5a74"),
+        ("8.3", "005", "5481adbe161c9f6ba972c74db9e18c7aa351d3df3035cc4a673a1aa06247d1c6"),
+        ("8.3", "006", "4ebd261a608287796e171af0ea9af5a1e3122e46672accda2484b6698c47c1a4"),
         ("8.2", "001", "bbf97f1ec40a929edab5aa81998c1e2ef435436c597754916e6a5868f273aff7"),
         ("8.2", "002", "e06503822c62f7bc0d9f387d4c78c09e0ce56e53872011363c74786c7cd4c053"),
         ("8.2", "003", "24f587ba46b46ed2b1868ccaf9947504feba154bb8faabd4adaea63ef7e6acb0"),
@@ -73,7 +78,7 @@ class Readline(AutotoolsPackage, GNUMirrorPackage):
     ]:
         ver = Version(verstr)
         patch(
-            f"https://ftp.gnu.org/gnu/readline/readline-{ver}-patches/readline{ver.joined}-{num}",
+            f"https://ftpmirror.gnu.org/gnu/readline/readline-{ver}-patches/readline{ver.joined}-{num}",
             level=0,
             when=f"@{ver}",
             sha256=checksum,

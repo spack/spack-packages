@@ -16,6 +16,7 @@ class PyPbr(PythonPackage):
     # Skip 'pbr.tests' imports
     import_modules = ["pbr", "pbr.cmd", "pbr.hooks"]
 
+    version("7.1.3", sha256="9a4a85b84e906337708009af0b5f5cdabeeb72d4dc213c9e97974da54fd9acc5")
     version("7.0.3", sha256="b46004ec30a5324672683ec848aed9e8fc500b0d261d40a3229c2d2bbfcedc29")
     version("5.10.0", sha256="cfcc4ff8e698256fc17ea3ff796478b050852585aa5bae79ecd05b2ab7b39b9a")
     version("5.7.0", sha256="4651ca1445e80f2781827305de3d76b3ce53195f2227762684eb08f17bc473b7")
@@ -30,4 +31,4 @@ class PyPbr(PythonPackage):
 
     depends_on("python@2.6:", type=("build", "run"))
     depends_on("py-setuptools", type=("build", "run"))
-    depends_on("py-setuptools@64:", type=("build", "run"), when="@6.1.1: ^python@3.8:")
+    depends_on("py-setuptools@64:", type=("build", "run"), when="@6.1.1: ^python@3.7:")

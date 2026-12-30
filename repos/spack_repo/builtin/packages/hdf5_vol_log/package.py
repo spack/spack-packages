@@ -33,6 +33,7 @@ class Hdf5VolLog(AutotoolsPackage):
     depends_on("automake", type="build")
     depends_on("libtool", type="build")
     depends_on("m4", type="build")
+    depends_on("curl", type="build")
 
     # Adds an option to disable examples downloaded during build
     # https://github.com/HDFGroup/vol-log-based/pull/79
