@@ -123,8 +123,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     depends_on("python", type="build")
     depends_on("z3", type="link")
     depends_on("zlib-api", type="link")
-    # the zstd cmake config is only installed by the cmake build
-    depends_on("zstd build_system=cmake", type="link")
+    depends_on("zstd", type="link")
     depends_on("ncurses+termlib", type="link")
     depends_on("libxml2", type="link")
     depends_on("pkgconfig", type="build")
