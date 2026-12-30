@@ -10,7 +10,7 @@ from spack.package import *
 class PyVerdictanClient(PythonPackage):
     """Python client for the Verdictan gateway and control-plane API."""
 
-    homepage = "https://github.com/verdictan/sdk"
+    homepage = "https://verdictan.com/docs/api/"
     pypi = "verdictan-client/verdictan_client-0.1.0.tar.gz"
 
     maintainers("dennisotugo")
