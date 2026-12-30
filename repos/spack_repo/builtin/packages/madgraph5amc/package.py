@@ -66,7 +66,9 @@ class Madgraph5amc(MakefilePackage):
     )
 
     # Accept the PDF sets found through LHAPDF_DATA_PATH
-    patch("lhapdf-data-path.patch")
+    # https://github.com/mg5amcnlo/mg5amcnlo/pull/520
+    patch("lhapdf-data-path.patch", when="@3.8.1:")
+    patch("lhapdf-data-path-3.5.patch", when="@:3.5")
 
     def patch(self):
         # MadGraph links the static libLHAPDF.a into every process it builds. Since 6.5.5 LHAPDF
