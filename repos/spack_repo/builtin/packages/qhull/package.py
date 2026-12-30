@@ -31,8 +31,8 @@ class Qhull(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    variant("shared", default=True, description="Build shared libraries")
-    variant("static", default=True, description="Build static libraries")
+    variant("shared", default=True, when="@2020.2:", description="Build shared libraries")
+    variant("static", default=True, when="@2020.2:", description="Build static libraries")
     conflicts(
         "~shared~static",
         msg="Nothing gets built when both shared and static libraries are disabled",
