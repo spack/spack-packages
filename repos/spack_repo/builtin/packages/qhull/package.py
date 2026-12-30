@@ -52,7 +52,7 @@ class Qhull(CMakePackage):
     def libs(self):
         # in 2020.2 the libqhull.so library was deprecated in favor of
         # libqhull_r.so
-        shared = "+shared" in self.spec
+        shared = not self.spec.satisfies("~shared")
         if self.spec.satisfies("@2020.2:"):
             name = "libqhull_r" if shared else "libqhullstatic_r"
         else:
