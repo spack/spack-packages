@@ -27,6 +27,12 @@ class IntelOneapiDnn(IntelOneApiLibraryPackage):
         "https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onednn.html"
     )
     version(
+        "2026.1.2",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/7bb3e622-7a97-41a3-b889-dc34e7e98765/intel-onednn-2026.1.2.116_offline.sh",
+        sha256="ffbd2d78a9bf3d3eda59de24db52f72ef09bcc7e2902b5e5a4f0369e1a3808d9",
+        expand=False,
+    )
+    version(
         "2026.1.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/46452a4a-7b7f-49f2-be4c-602a900180bb/intel-onednn-2026.1.0.625_offline.sh",
         sha256="38c2585bc01b62e011cc1678e090be68ed1574c7a9fc9d775b09cb6ebd041427",
