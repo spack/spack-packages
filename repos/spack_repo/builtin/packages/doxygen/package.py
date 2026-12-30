@@ -21,6 +21,7 @@ class Doxygen(CMakePackage):
 
     license("GPL-2.0", checked_by="mcmehrtens")
 
+    version("1.19.0", sha256="ee96512bf40caac55e7e98f68caa836d4a8b60fd91734287b2f6d12b4daf00a8")
     version("1.18.0", sha256="b32a3def78b0b75a2fd74ee6a63fb4a79cb6273fe31a570362e4e1871fa446da")
     version("1.17.0", sha256="28199ea88989fc56e302c927ef979596fe9247dd231e767ba6edcdbaa49f78aa")
     version("1.16.1", sha256="cdf9d614ee8ed6a939ad12ab31a6aaa1b0c089dff2a4ce20aa008893b686d636")
@@ -113,6 +114,8 @@ class Doxygen(CMakePackage):
     # code.l just checks subminor version <=2.5.4 or >=2.5.33
     # but does not recognize 2.6.x as newer...could be patched if needed
     depends_on("flex@2.5.39", type="build", when="@1.8.10")
+    # https://github.com/doxygen/doxygen/pull/12451: scanners from flex 2.6.5-2.6.12 do not compile
+    depends_on("flex@:2.6.4,2.6.13:", type="build", when="@1.19:")
     depends_on("bison@2.7:", type="build", when="@1.8.10:")
 
     # originally bundled dependencies
