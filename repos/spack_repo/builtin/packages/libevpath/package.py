@@ -21,6 +21,7 @@ class Libevpath(CMakePackage):
     maintainers("eisenhauer", "vicentebolea")
 
     version("develop", branch="master")
+    version("5.1.7", sha256="f79d089be733b308bb21b8924f1bcaefeb6a7cf62f90b63bb802394386f3e4aa")
     version("5.1.6", sha256="d73c31adcfae1566166138055ced385eec3ba739b3a9145a6c8414d3701a5c56")
     version("5.1.5", sha256="b3974ba393bc934bca898190cfc11f66cc3f3b8ac1d9bda18879bb19ae968217")
     version("5.1.4", sha256="4ab8fbf33668f7e9fb171e3eb4b915a080ab053611ffd4c4404b4200f39fde8c")
@@ -46,6 +47,7 @@ class Libevpath(CMakePackage):
     depends_on("gtkorvo-enet", when="@4.4.0: +enet_transport")
     depends_on("gtkorvo-enet@1.3.13", when="@:4.2.4 +enet_transport")
     depends_on("libffs")
+    depends_on("gtkorvo-atl@2.4.2:", when="@5.1.7:")
     depends_on("libfabric", when="+libfabric")
     # 5.0 requires dill 3.x when FFS has code generation, so it fails to configure with dill 4
     depends_on("gtkorvo-dill@:3", when="@:5.0")

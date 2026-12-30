@@ -19,6 +19,7 @@ class GtkorvoAtl(CMakePackage):
     maintainers("eisenhauer", "vicentebolea")
 
     version("master", branch="master")
+    version("2.4.2", sha256="cde97c3e0e1a48f5e852e3f26f8bad671ac4641dcadbe1368cd8e6782a2036a8")
     version("2.4.1", sha256="1c5d5bf47abc3981547c8db553bf2b0fc1003e0e22ffa092b02ac30df2f336c9")
     version("2.3.0", sha256="8f5746bc2362fd7fe3aa1814f1704449972570f903b2391a7ae6e4efa4cd60be")
 
