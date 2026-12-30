@@ -23,6 +23,9 @@ class Fargparse(CMakePackage):
     version("develop", branch="develop")
     version("main", branch="main")
 
+    version("1.14.1", sha256="32250f452aeefaecc203cfaf553e8c991b118511af6645a39112a6c08f700ff2")
+    version("1.14.0", sha256="964f10ef092be2f77e8a85126468255390ac75ade55f87c26370946bfdf5ee0d")
+    version("1.13.1", sha256="b42d1a09ed2e66f838c862f1cb0b5c339878d124f5a2291e72ee831a177727fd")
     version("1.12.0", sha256="171abd64f42503603715721faf0e262209145450ac38edb0bfa9cdb5c06423ef")
     version("1.11.0", sha256="867854b0d312ef22ba3938f5398727973942a31d75f4e1abd3cd9d35f0159691")
     version("1.10.0", sha256="c2f2b2c2f0dc263e484f7f5f6918d93f40c5b96b8970b5f19426f0a89e14a8f9")
@@ -51,6 +54,19 @@ class Fargparse(CMakePackage):
         "%fj",
         when="@:1.6.0",
         msg="fargparse only works with the Fujitsu compiler from 1.7.0 onwards",
+    )
+    conflicts("%fortran=gcc@:12", when="@1.13:", msg="fargparse requires GCC 13 or newer")
+
+    # LFortran support added in 1.14.0
+    conflicts(
+        "%fortran=lfortran",
+        when="@:1.13",
+        msg="fargparse requires >= 1.14.0 for LFortran support",
+    )
+    conflicts(
+        "%fortran=lfortran@:0.69",
+        when="@1.14:",
+        msg="fargparse requires LFortran >= 0.70",
     )
 
     variant(
