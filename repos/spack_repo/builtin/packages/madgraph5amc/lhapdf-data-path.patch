@@ -1,0 +1,15 @@
+The PDF sets found through LHAPDF_DATA_PATH are refused at the link step ("lhaid ... not valid
+input number for the current lhapdf"), because only those in the LHAPDF prefix are listed.
+
+--- a/madgraph/interface/common_run_interface.py
++++ b/madgraph/interface/common_run_interface.py
+@@ -4896,6 +4896,9 @@
+                  stdout = subprocess.PIPE).stdout.read().decode(errors='ignore').strip()
+         
+         self.lhapdf_pdfsets = self.get_lhapdf_pdfsets_list(pdfsetsdir)
++        for path in os.environ.get('LHAPDF_DATA_PATH', '').split(':'):
++            if os.path.exists(pjoin(path, 'pdfsets.index')):
++                self.lhapdf_pdfsets.update(self.get_lhapdf_pdfsets_list(path))
+         # link the static library in lib
+         lhalib = 'libLHAPDF.a'
+ 

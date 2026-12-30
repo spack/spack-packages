@@ -26,6 +26,7 @@ class Madgraph5amc(MakefilePackage):
     timeout = {"timeout": 60}
 
     with default_args(fetch_options=timeout):
+        version("3.8.1", sha256="281b9055af99f45217dc99378c520215f3129e65a9ab2fde6636e274aa6cd692")
         version("3.5.9", sha256="1e707fcd18f5b967c3f6220b3e5538622c93472376cae6666c56d0f2c2dd4b92")
         version("3.5.6", sha256="d4f336196303df748074ac92f251db8e6592fca37b3059c2e0f2a764c7e50975")
         version(
@@ -64,6 +65,22 @@ class Madgraph5amc(MakefilePackage):
         when="@3:3.5",
     )
 
+    # Accept the PDF sets found through LHAPDF_DATA_PATH
+    patch("lhapdf-data-path.patch")
+
+    def patch(self):
+        # MadGraph links the static libLHAPDF.a into every process it builds. Since 6.5.5 LHAPDF
+        # needs an external yaml-cpp, which has to come after it; lhapdf-config puts it before.
+        if self.spec.satisfies("^lhapdf@6.5.5:"):
+            yaml_cpp = self.spec["yaml-cpp"].libs
+            rpaths = " ".join(f"-Wl,-rpath,{d}" for d in yaml_cpp.directories)
+            filter_file(
+                r"^(\s*llhapdf\s*\+?=.*\$\(lhapdf\).*--libs\).*)$",
+                rf"\1 {yaml_cpp.ld_flags} {rpaths}",
+                join_path("Template", "LO", "Source", ".make_opts"),
+                join_path("Template", "NLO", "Source", "make_opts.inc"),
+            )
+
     def edit(self, spec, prefix):
         def set_parameter(name, value):
             config_files.filter(
@@ -82,7 +99,7 @@ class Madgraph5amc(MakefilePackage):
             set_parameter("collier", spec["collier"].prefix.lib)
 
         set_parameter("output_dependencies", "internal")
-        set_parameter("lhapdf", join_path(spec["lhapdf"].prefix.bin, "lhapdf-config"))
+        set_parameter("lhapdf_py3", join_path(spec["lhapdf"].prefix.bin, "lhapdf-config"))
         set_parameter("fastjet", join_path(spec["fastjet"].prefix.bin, "fastjet-config"))
 
         set_parameter("automatic_html_opening", "False")
