@@ -18,8 +18,10 @@ class Lsd(CargoPackage):
 
     license("Apache-2.0")
 
+    version("1.2.0", sha256="dae8d43087686a4a1de0584922608e9cbab00727d0f72e4aa487860a9cbfeefa")
     version("1.0.0", sha256="ab34e9c85bc77cfa42b43bfb54414200433a37419f3b1947d0e8cfbb4b7a6325")
 
+    depends_on("rust@1.85:", type="build", when="@1.2.0:")
     depends_on("rust@1.63:")
     depends_on("c", type="build")
 
