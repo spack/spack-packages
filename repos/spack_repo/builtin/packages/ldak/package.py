@@ -66,7 +66,7 @@ class Ldak(Package):
                 libs.append("libqsopt.mac.a")
             else:
                 # bundled qsopt is not position independent
-                libs.append(["libqsopt.linux.a", "-no-pie"])
+                libs.extend(["libqsopt.linux.a", "-no-pie"])
             defines.append("-DMET=0")
         else:
             includes.append(self.spec["glpk"].headers.include_flags)
