@@ -40,11 +40,13 @@ class Hdf5(CMakePackage):
     version("develop-1.8", branch="hdf5_1_8")
 
     version("2.3.1", sha256="83775fe2e37f50d49ad4b18a60a86158fe2641b2473cb209206f8da042aa86bc")
-    version("2.3.0", sha256="cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0")
-    version("2.2.0", sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16")
-    version("2.1.1", sha256="efff93b5a904d66e8f626d7da60b5eedc9faf544be27dbabbaa87967b8ad798b")
-    version("2.1.0", sha256="ce7f5515a95d588b8606c3fb50643f8b88ac52ffbbde9c63bb1edca6a256e964")
-    version("2.0.0", sha256="f4c2edc5668fb846627182708dbe1e16c60c467e63177a75b0b9f12c19d7efed")
+    with default_args(deprecated=True):
+        # https://github.com/HDFGroup/hdf5/security/advisories/GHSA-ghc4-42fg-x58r
+        version("2.3.0", sha256="cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0")
+        version("2.2.0", sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16")
+        version("2.1.1", sha256="efff93b5a904d66e8f626d7da60b5eedc9faf544be27dbabbaa87967b8ad798b")
+        version("2.1.0", sha256="ce7f5515a95d588b8606c3fb50643f8b88ac52ffbbde9c63bb1edca6a256e964")
+        version("2.0.0", sha256="f4c2edc5668fb846627182708dbe1e16c60c467e63177a75b0b9f12c19d7efed")
 
     # Odd versions are considered experimental releases
     # Even versions are maintenance versions
