@@ -27,7 +27,7 @@ class ShrinkArray(CMakePackage):
     provided, deprecated."""
 
     homepage = "https://github.com/cea-hpc/shrink-array"
-    url = "https://github.com/cea-hpc/shrink-array/archive/refs/tags/v0.4.1.tar.gz"
+    url = "https://github.com/cea-hpc/shrink-array/archive/refs/tags/v0.5.0.tar.gz"
     git = "https://github.com/cea-hpc/shrink-array.git"
 
     maintainers("phil12692")
@@ -35,6 +35,7 @@ class ShrinkArray(CMakePackage):
     license("Apache-2.0")
 
     version("develop", branch="develop")
+    version("0.5.0", sha256="cdbc116c7788ac29c5209644493b366458c176a3f7e8c738d9623db1f482c106")
     version("0.4.1", sha256="c2131ce3a1748abef14fc27f8a5ff97932963e1d654be2f1f0b428e39ba1359d")
     version("0.4.0", sha256="3706af7f59e0f9886abacd1896cd1afe0e2a4d3ab1509cc1d5c1111e6a9c306a")
     version("0.3.0", sha256="88e69660515b27a9627c4facea67cddfa4534baa27c396f8ee74602648d69e85")
@@ -104,8 +105,8 @@ class ShrinkArray(CMakePackage):
     depends_on("bzip2", when="+examples")
     depends_on("zstd", when="@0.4.1: +examples")
     # The source checks registered as tests (scripts/check_*.py) and the scripts
-    # the validation runs.
-    depends_on("python@3.8:", type="test")
+    # the validation runs (str.removesuffix in scripts/check_docs.py).
+    depends_on("python@3.9:", type="test")
     # threads=openmp: the OpenMP runtime is the compiler's own (libgomp, libomp,
     # libiomp5), found by find_package(OpenMP). No package to depend on: a
     # Clang without libomp fails at configure, with CMake's message.
@@ -122,7 +123,9 @@ class ShrinkArray(CMakePackage):
 
     def cmake_args(self):
         spec = self.spec
-        sizes = sorted(spec.variants["sizes"].value, key=int)
+        # Spack 1.0 hands over the default of a variant checked by a function as
+        # one value, "256,1024".
+        sizes = sorted(",".join(spec.variants["sizes"].value).split(","), key=int)
         threads = spec.variants["threads"].value
         args = [
             # CHUNK_OPENMP for every backend; CHUNK_THREADS (which sets it to
@@ -147,6 +150,11 @@ class ShrinkArray(CMakePackage):
             self.define("CHUNK_USE_LIBCXX", False),
             self.define("CHUNK_USE_MOLD", "OFF"),
             self.define("SHRINK_INTEL_LIBM", False),
+            # Nothing from the caller's environment: no --gcc-toolchain= taken
+            # from $CHUNK_GCC_TOOLCHAIN_DIR (another libstdc++ than the spec's),
+            # no ccache wrapped around Spack's compiler wrapper.
+            self.define("CHUNK_GCC_TOOLCHAIN_DIR", ""),
+            self.define("CHUNK_USE_CCACHE", "OFF"),
         ]
         if threads == "std":
             args.append(self.define("CHUNK_THREADS", "std"))
