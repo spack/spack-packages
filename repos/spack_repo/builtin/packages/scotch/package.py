@@ -91,6 +91,7 @@ class Scotch(CMakePackage, MakefilePackage):
         when="@7.0.7: build_system=cmake",
     )
     variant("fortran", default=True, when="@7.0.9:", description="Enable Fortran interface")
+    variant("executables", default=True, when="@7.0.19:", description="Build executables")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -194,6 +195,9 @@ class CMakeBuilder(cmake.CMakeBuilder):
 
         if self.spec.satisfies("@7.0.9:"):
             args.append(self.define_from_variant("BUILD_FORTRAN", "fortran"))
+
+        if self.spec.satisfies("@7.0.19:"):
+            args.append(self.define_from_variant("SCOTCH_BUILD_EXECUTABLES", "executables"))
 
         if "+int64" in self.spec:
             args.append("-DINTSIZE=64")
