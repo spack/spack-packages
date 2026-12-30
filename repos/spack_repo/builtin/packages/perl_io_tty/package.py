@@ -17,6 +17,10 @@ class PerlIoTty(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("1.31", sha256="d597af221628571cbecf35b44520148c44798dfc8a9867774e60453f79d25ff7")
     version("1.20", sha256="b15309fc85623893289cb9b2b88dfa9ed1e69156b75f29938553a45be6d730af")
     version("1.17", sha256="a5f1a83020bc5b5dd6c1b570f48c7546e0a8f7fac10a068740b03925ad9e14e8")
     version("1.13_01", sha256="89798eba7c31d9c169ef2f38ff49490aa769b1d9a68033de365595cfaf9cc258")
+
+    depends_on("c", type="build")
+    depends_on("perl@5.8.8:", type=("build", "link", "run", "test"), when="@1.22:")

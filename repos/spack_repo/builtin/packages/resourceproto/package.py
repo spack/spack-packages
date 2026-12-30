@@ -19,5 +19,6 @@ class Resourceproto(AutotoolsPackage, XorgPackage):
 
     version("1.2.0", sha256="469029d14fdeeaa7eed1be585998ff4cb92cf664f872d1d69c04140815b78734")
 
+    depends_on("c", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

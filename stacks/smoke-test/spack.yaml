@@ -1,0 +1,12 @@
+spack:
+  view: false
+  include:
+    - ../../.ci/gitlab/
+
+  concretizer:
+    unify: false
+
+  specs:
+    - smoke-test +churn +pass
+    - smoke-test +pass
+    - smoke-test ~pass

@@ -33,6 +33,7 @@ class PyDistributed(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("2026.11.0", sha256="dd8579b110e4ad96347a3370aa4dcc253250e4887b49d09cdbff1c4f588a7589")
     version("2026.7.1", sha256="f7c48ab6961734874521574d75898466703bce93f22f0cff5872c7e4ac6425d4")
     version("2026.3.0", sha256="4a8fc6102fededfbaae45288501276da2297a054d74eb6589f01b087c7f95c26")
     version("2025.7.0", sha256="5f8ec20d3cdfb286452831c6f9ebee84527e9323256c20dd2938d9c6e62c5c18")

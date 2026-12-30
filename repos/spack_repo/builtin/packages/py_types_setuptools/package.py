@@ -16,6 +16,10 @@ class PyTypesSetuptools(PythonPackage):
     license("Apache-2.0")
 
     version(
+        "84.2.0.20261204",
+        sha256="3965c19fe0184d73df7f3b1852e284491233b9b091ee036f0c26b80544c51762",
+    )
+    version(
         "82.0.0.20260408",
         sha256="036c68caf7e672a699f5ebbf914708d40644c14e05298bc49f7272be91cf43d3",
     )

@@ -17,6 +17,7 @@ class PerlAlienBuild(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.88", sha256="c14346bace2b50cae62f1ee70a907f4c7383fabf90b034272ee52a5b1345fbba")
     version("2.78", sha256="9140671790a0696920b0a97acd812ab4d0b93ac69306d20679f027dd0c7caa27")
     version("1.86", sha256="f856a46aea72fe77daea5b1788b4ea0dc215f5704f5a35fa063171be8523e4e9")
 
@@ -27,3 +28,4 @@ class PerlAlienBuild(PerlPackage):
     depends_on("perl-file-which", type=("build", "run"))
     depends_on("perl-file-chdir", type=("build", "run"))
     depends_on("perl-path-tiny", type=("build", "run"))
+    depends_on("perl-path-tiny@0.130:", when="@2.87:", type=("build", "run"))

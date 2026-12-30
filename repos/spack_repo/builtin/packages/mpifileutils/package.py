@@ -44,11 +44,14 @@ class Mpifileutils(CMakePackage):
     variant("daos", default=False, description="Enable DAOS support", when="@0.11:")
 
     patch("nosys_getdents.patch", when="@:0.10.1 target=aarch64:")
+    # https://github.com/hpc/mpifileutils/pull/702
+    patch("archive-guard-xattrs.patch", when="@0.11:0.12.1 ~xattr")
 
     conflicts("platform=darwin")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3:", type="build", when="@0.12.1:")
 
     depends_on("mpi")
     depends_on("libcircle")

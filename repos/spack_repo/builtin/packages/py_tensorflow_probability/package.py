@@ -83,6 +83,8 @@ class PyTensorflowProbability(Package):
 
     # TODO: Directories have changed in Bazel 7, need to update manual install logic
     depends_on("bazel@3.2:6", type="build")
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
 
     def install(self, spec, prefix):
         self.tmp_path = tempfile.mkdtemp(prefix="spack")

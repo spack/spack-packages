@@ -15,9 +15,11 @@ class PyPhonenumbers(PythonPackage):
     homepage = "https://github.com/daviddrysdale/python-phonenumbers"
     pypi = "phonenumbers/phonenumbers-8.12.16.tar.gz"
 
+    version("9.0.45", sha256="965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794")
     version("8.12.16", sha256="a820ab08c980ef24a2d2a1ead4f8d7016fdf008e484d1aecf7ff0b32cc475e16")
     version("8.12.15", sha256="b734bfcf33e87ddae72196a40b3d1af35abd0beb263816ae18e1bff612926406")
     version("8.12.14", sha256="58817072cf2b80fcc8710e7a2c395cd32fce2b70a259e36ff81916862f578d61")
 
     depends_on("python@2.5:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@77:", when="@9.0.21:", type="build")

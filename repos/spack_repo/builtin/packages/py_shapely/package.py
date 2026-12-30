@@ -58,7 +58,7 @@ class PyShapely(PythonPackage):
         depends_on("py-setuptools@61:", when="@2.0:2.1")
         depends_on("py-setuptools@:63", when="@:1")
 
-    conflicts("py-meson-python@0.22.0")
+    conflicts("%py-meson-python@0.22.0")
 
     with default_args(type=("build", "run")):
         depends_on("python@3.11:", when="@2.2:")

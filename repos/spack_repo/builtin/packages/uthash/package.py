@@ -13,8 +13,11 @@ class Uthash(Package):
     homepage = "https://troydhanson.github.io/uthash/"
     url = "https://github.com/troydhanson/uthash/archive/refs/tags/v2.3.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version("2.4.0", sha256="387ba027946d7c64e9aa19cc53b2edcd714f8f9dca9fa8e3aaef17e0e8e3d736")
     version("2.3.0", sha256="e10382ab75518bad8319eb922ad04f907cb20cccb451a3aa980c9d005e661acc")
 
     depends_on("c", type="build")  # generated

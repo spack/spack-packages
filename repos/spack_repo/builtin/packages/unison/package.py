@@ -21,15 +21,21 @@ class Unison(MakefilePackage):
 
     license("GPL-3.0-or-later")
 
+    version("2.54.0", sha256="0f14154611a2dfebb8c229be85ceda29a750eace4fb75d06e0d43fe5b58a6e87")
     version("2.53.3", sha256="aaea04fc5bc76dcfe8627683c9659ee4c194d4f992cc8aaa15bbb2820fc8de46")
 
     depends_on("c", type="build")  # generated
 
-    depends_on("ocaml@4.10.0:~force-safe-string", type=("build", "link"))
+    depends_on("ocaml@4.10.0:", type=("build", "link"))
+    depends_on("ocaml~force-safe-string", when="@:2.53", type=("build", "link"))
 
     parallel = False
 
-    build_targets = ["UISTYLE=text", "DEBUGGING=false", "THREADS=true"]
+    @property
+    def build_targets(self):
+        if self.spec.satisfies("@2.54:"):
+            return ["tui"]
+        return ["UISTYLE=text", "DEBUGGING=false", "THREADS=true"]
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)

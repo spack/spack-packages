@@ -81,6 +81,7 @@ class SetupEnvironment:
         if self.spec.satisfies("build_system=meson"):
             env.append_flags("CPPFLAGS", "-I{0}".format(self.spec["libiconv"].prefix.include))
             env.append_flags("LDFLAGS", "-L{0} -liconv".format(self.spec["libiconv"].prefix.lib))
+            env.append_flags("LDFLAGS", self.spec["gettext"].libs.ld_flags)
 
 
 class AutotoolsBuilder(autotools.AutotoolsBuilder, SetupEnvironment):
@@ -137,6 +138,6 @@ class MesonBuilder(meson.MesonBuilder, SetupEnvironment):
             "-Dprefix={0}".format(self.prefix),
             "-Dlibdir={0}".format(self.prefix.lib),
             "-Dbashcompletiondir={0}/share/bash-completion/completions".format(self.prefix),
-            "-Dsystemduserunitdir={0}systemd/user".format(self.prefix.lib),
-            "-Dudevrulesdir={0}udev/rules.d".format(self.prefix.lib),
+            "-Dsystemduserunitdir={0}/systemd/user".format(self.prefix.lib),
+            "-Dudevrulesdir={0}/udev/rules.d".format(self.prefix.lib),
         ]

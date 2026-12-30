@@ -22,6 +22,7 @@ class Pi(Package):
 
     sanity_check_is_file = ["bin/pi"]
 
+    version("1.7.0", sha256="e563ac817144441720a91873451260509fea21769b570d5a155f71f34798267f")
     version("1.2.0", sha256="ccfa08c4ae2ab4f744bcc7b5fe0ad47960b6d3dffde65e480bce215b83624dbd")
     version("1.1.0", sha256="63b17b48b855e36e64c5013523acd48131ffcfa90ae48fe2f3e6fa9fe3d0da32")
     version("0.84.3", sha256="056f84c467450fb5700ad4df9c8cc669bf7f6046976eed7a19eadbc7553b6500")

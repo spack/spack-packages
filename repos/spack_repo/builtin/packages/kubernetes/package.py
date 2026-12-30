@@ -48,6 +48,7 @@ class Kubernetes(Package):
 
     with default_args(type="build"):
         depends_on("bash")
+        depends_on("findutils")
         depends_on("gmake")
 
         depends_on("go@1.26:", when="@1.36:")

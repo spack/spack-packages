@@ -278,7 +278,7 @@ spack:
   ci:
     pipeline-gen:
     - build-job:
-        image: ghcr.io/spack/e4s-rocm-base-x86_64:v7.2.3-1778518886
+        image: ghcr.io/spack/e4s-rocm-base-x86_64@sha256:ce363872623ce946cd4decf0c56523f6808b33cb4b0a9e7dd69507046580b419  # v7.2.3-1778518886
     broken-tests-packages:
     - paraview
 

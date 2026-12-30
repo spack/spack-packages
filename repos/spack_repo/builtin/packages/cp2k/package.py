@@ -353,6 +353,7 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     with when("+openmp"):
         depends_on("fftw+openmp", when="^[virtuals=fftw-api] fftw")
         depends_on("amdfftw+openmp", when="^[virtuals=fftw-api] amdfftw")
+        depends_on("aocl-fftw+openmp", when="^[virtuals=fftw-api] aocl-fftw")
         depends_on("cray-fftw+openmp", when="^[virtuals=fftw-api] cray-fftw")
         depends_on("armpl-gcc threads=openmp", when="^[virtuals=blas] armpl-gcc")
         depends_on("openblas threads=openmp", when="^[virtuals=blas] openblas")
@@ -494,6 +495,8 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
         depends_on("sirius@7.6:+pugixml", when="@2024.2:")
         depends_on("sirius@:7.6", when="@:2025.1")
         depends_on("sirius@7.7:+pugixml", when="@2025.2:")
+        depends_on("sirius@:7.11", when="@:2026")
+        depends_on("sirius@7.12:+pugixml", when="@2027:")
         depends_on("sirius+vdwxc", when="+vdwxc")
         depends_on("sirius+nlcglib", when="@2025.2:+nlcg")
         depends_on("sirius+vcsqnm", when="@2025.2:+vcsqnm")
@@ -521,11 +524,12 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     with when("+dftd4"):
         depends_on("dftd4@3.6.0: build_system=cmake")
         depends_on("dftd4@:3", when="@:2026.1")
+        depends_on("dftd4@4.3:", when="@2027:")
 
     with when("+tblite"):
         depends_on("tblite build_system=cmake")
         depends_on("tblite@0.6", when="@2026.2")
-        depends_on("tblite@0.7:", when="@2027.1:")
+        depends_on("tblite@0.8:", when="@2027.1:")
 
     with when("build_system=cmake"):
         depends_on("cmake@3.22:", type="build")
@@ -1240,7 +1244,9 @@ class MakefileBuilder(makefile.MakefileBuilder):
             content += " " + self.spec["fftw-api"].libs.ld_flags
 
             fftw = self.spec["fftw-api"]
-            if fftw.name in ["fftw", "amdfftw", "cray-fftw"] and fftw.satisfies("+openmp"):
+            if fftw.name in ["fftw", "amdfftw", "aocl-fftw", "cray-fftw"] and fftw.satisfies(
+                "+openmp"
+            ):
                 content += " -lfftw3_omp"
 
             content += "\n"

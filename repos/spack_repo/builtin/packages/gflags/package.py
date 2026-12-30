@@ -19,12 +19,14 @@ class Gflags(CMakePackage):
 
     license("BSD-3-Clause")
 
+    version("2.3.1", sha256="1b5e0648d7b94021895086e65479b4eaca7935eecfffd7dd9512eb576181c53d")
     version("2.2.2", sha256="34af2f15cf7367513b352bdcd2493ab14ce43692d2dcd9dfc499492966c64dcf")
     version("2.1.2", sha256="d8331bd0f7367c8afd5fcb5f5e85e96868a00fd24b7276fa5fcee1e5575c2662")
 
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@2.8.12:", type="build")
+    depends_on("cmake@3.10:", when="@2.3:", type="build")
 
     def cmake_args(self):
         return [

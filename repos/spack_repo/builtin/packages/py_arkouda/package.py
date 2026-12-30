@@ -28,6 +28,12 @@ class PyArkouda(PythonPackage):
     version("main", branch="main")
 
     version(
+        "2026.10.14", sha256="b8208f86bdedd4a55c0e43303c9e862f8dd31e98e11455893a80ac40c9503e89"
+    )
+    version(
+        "2026.07.15", sha256="483574978fd3a91c5532076cce4698170726f6717c8896f230024fd7722fc6f9"
+    )
+    version(
         "2026.02.27", sha256="10ac344937ba7c8bfa4c3a23a2fadc4d0c3a3e2051acd0c2c3db7a6d453a660b"
     )
     version(
@@ -56,14 +62,18 @@ class PyArkouda(PythonPackage):
     variant("dev", default=False, description="Include arkouda developer extras")
 
     depends_on("python@3.9:3.13", type=("build", "run"), when="@2025.07.03:2025.08.20")
-    depends_on("python@3.10:3.13", type=("build", "run"), when="@2025.09.30:")
+    depends_on("python@3.10:3.13", type=("build", "run"), when="@2025.09.30:2026.02.27")
+    depends_on("python@3.10:3.14", type=("build", "run"), when="@2026.07.15:")
+    conflicts("^python@3.14.0:3.14.4", when="@2026.07.15:")
     depends_on("py-setuptools", type="build")
     depends_on("py-numpy@2", when="@2025.07.03:", type=("build", "run"))
     depends_on("py-pandas@2.2.3:", when="@2025.07.03:")
     depends_on("py-pandas@1.4.0:", type=("build", "run"))
     conflicts("^py-pandas@2.2.0", msg="arkouda client not compatible with pandas 2.2.0")
-    depends_on("py-pyarrow", type=("build", "run"), when="@2025.12.16:")
-    depends_on("py-pyarrow@15:19", type=("build", "run"), when="@2025.07.03:")
+    conflicts("^py-pandas@3.0.4", when="@2026.07.15:")
+    depends_on("py-pyarrow@15:", type=("build", "run"))
+    depends_on("py-pyarrow@:19", type=("build", "run"), when="@:2025.09.30")
+    depends_on("py-pyarrow@:20", type=("build", "run"), when="@:2026.02.27")
     depends_on("py-pyzmq@20:", type=("build", "run"))
     depends_on("py-scipy@1.14:", when="@2025.07.03:")
     depends_on("py-tables@3.8: +lzo +bzip2", type=("build", "run"))

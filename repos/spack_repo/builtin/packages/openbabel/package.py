@@ -20,6 +20,7 @@ class Openbabel(CMakePackage):
     maintainers("RMeli")
 
     version("master", branch="master")
+    version("3.2.1", tag="openbabel-3-2-1", commit="0e94434fa75c9f61095023e3c12e0d5f2ac035ff")
     version("3.2.0", tag="openbabel-3-2-0", commit="5046ed24e1c33180537715e0204f3111125eb595")
     version("3.1.1", tag="openbabel-3-1-1", commit="cbd4db43f8908b874864280fdc03bf92569eebc1")
     version("3.1.0", tag="openbabel-3-1-0", commit="1e593abc1edf47352d5e8a0887654edf69a2f5f3")
@@ -44,6 +45,7 @@ class Openbabel(CMakePackage):
         # Pin because distutils was removed in 3.12
         depends_on("python@:3.11", type=("build", "run"), when="@:3.1.1")
     depends_on("cmake@3.1:", type="build")
+    depends_on("cmake@3.12:", type="build", when="@3.2:")
     depends_on("pkgconfig", type="build")
     depends_on("swig@2.0:", type="build", when="+python")
 
@@ -82,6 +84,8 @@ class Openbabel(CMakePackage):
 
         if "+python" in spec:
             args.extend(["-DPYTHON_BINDINGS=ON", "-DRUN_SWIG=ON"])
+            if "@3.2:" in spec and "platform=windows" not in spec:
+                args.append(self.define("PYTHON_INSTDIR", python_platlib))
         else:
             args.append("-DPYTHON_BINDINGS=OFF")
 

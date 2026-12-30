@@ -16,8 +16,17 @@ class RXml(RPackage):
 
     cran = "XML"
 
-    version("3.99-0.23", sha256="ecd13e11563ccc03196daec2b3dfc68368daab1877d540e1415e88cd31d61998")
-    version("3.99-0.17", sha256="6e233265ff69ff2f59f56fe4abc5af70e2cfa6d99aec6ad2afd2bf2c0d98a2d8")
+    version("3.99-0.25", sha256="c0fc887921d0468214c184edeea2991f31a3cbf10a5fb4458dea4046a54b3861")
+    version(
+        "3.99-0.23",
+        sha256="ecd13e11563ccc03196daec2b3dfc68368daab1877d540e1415e88cd31d61998",
+        deprecated=True,
+    )
+    version(
+        "3.99-0.17",
+        sha256="6e233265ff69ff2f59f56fe4abc5af70e2cfa6d99aec6ad2afd2bf2c0d98a2d8",
+        deprecated=True,
+    )
 
     # According to this changelog https://cran.r-project.org/web/packages/XML/ChangeLog
     # versions below need libxml2 <= 2.10, which is no longer is Spack.

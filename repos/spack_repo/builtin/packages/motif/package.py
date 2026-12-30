@@ -43,8 +43,6 @@ class Motif(AutotoolsPackage):
     depends_on("pkgconfig", type="build")
 
     patch("add_xbitmaps_dependency.patch")
-    # ensure tools/wml/wmluiltok.c has a main function
-    patch("add_wmluiltok_option_main.patch")
     # Fix build with GCC 14 and newer
     patch("fix_build_with_gcc14.patch", level=0)
 
@@ -58,13 +56,20 @@ class Motif(AutotoolsPackage):
         )
 
     def flag_handler(self, name, flags):
-        # The package does not build with C dialects newer than gnu17, so set gnu17
-        # for GCC 15 and newer which default to gnu23
-        if name == "cflags" and self.spec.satisfies("%gcc@15:"):
+        # GCC 15 defaults to C23, which the package does not support yet
+        if name == "cflags" and self.spec.satisfies("%c=gcc@15:"):
             flags.append("-std=gnu17")
         if name == "cflags" and self.spec.satisfies("%oneapi"):
             flags.append("-Wno-incompatible-function-pointer-types")
         return (flags, None, None)
+
+    def configure_args(self):
+        return [
+            # Keep autoconf 2.73 from adding -std=gnu23
+            "ac_cv_prog_cc_c23=no",
+            # tools/wml/wmluiltok takes main() from libfl
+            "LEXLIB=-lfl",
+        ]
 
     def autoreconf(self, spec, prefix):
         autoreconf = which("autoreconf", required=True)

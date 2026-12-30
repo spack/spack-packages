@@ -15,6 +15,7 @@ class PyWatchdog(PythonPackage):
 
     license("Apache-2.0")
 
+    version("7.1.1", sha256="d7dc3bf0c3417c002ee976e958479c54d8ca18cbb3532fadbe69511fa389da15")
     version("2.1.6", sha256="a36e75df6c767cbf46f61a91c70b3ba71811dfa0aca4a324d9407a06a8b7a2e7")
     version("0.10.3", sha256="4214e1379d128b0588021880ccaf40317ee156d4603ac388b9adcf29165e0c04")
     version("0.10.2", sha256="c560efb643faed5ef28784b2245cf8874f939569717a4a12826a173ac644456b")
@@ -39,6 +40,7 @@ class PyWatchdog(PythonPackage):
     depends_on("python@2.6:2,3.2:", type=("build", "run"), when="@0.9.0:")
     depends_on("python@2.7:2,3.4:", type=("build", "run"), when="@0.10.0:")
     depends_on("python@3.6:", type=("build", "run"), when="@2.1.6:")
+    depends_on("python@3.11:", type=("build", "run"), when="@7:")
 
     depends_on("py-setuptools", type="build")
 

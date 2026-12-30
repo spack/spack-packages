@@ -16,6 +16,7 @@ class PyPyqtBuilder(PythonPackage):
     license("BSD-2-Clause", when="@1.16:")
     license("GPL-2.0-or-later", when="@:1.15")
 
+    version("1.21.0", sha256="673efa27237a81ffefc7d9a6419565600a129b4f4cf4d358c89a348b39b3a454")
     version("1.20.0", sha256="267ac1ee1593c67884f3c9cb6566f72a92ca28353050fc9d087433c28c74a889")
     version("1.19.1", sha256="6af6646ba29668751b039bfdced51642cb510e300796b58a4d68b7f956a024d8")
     version("1.19.0", sha256="79540e001c476bc050180db00fffcb1e9fa74544d95c148e48ad6117e49d6ea2")

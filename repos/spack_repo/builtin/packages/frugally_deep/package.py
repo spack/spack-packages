@@ -16,6 +16,7 @@ class FrugallyDeep(CMakePackage):
 
     license("MIT")
 
+    version("0.21.1", sha256="0b3390eb07d0e832e81956a63b942259f9e2c2326d956042f86cb2f91a57152c")
     version("0.18.2", sha256="e4274735261c89fd312e5a23e16bfa540752d1a61a190037f63f4d2612495c64")
     version("0.18.1", sha256="86e54c8faf47a9c5a217d71b9f7ea902dbaa05baf6e22b0e2e1e48337550cc59")
     version("0.18.0", sha256="0d757f564e8cb6dc418e2f76191d12b8ae6c1eae3cabac5968583b8b53eda20d")
@@ -29,6 +30,7 @@ class FrugallyDeep(CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("cmake@3.10:", when="@0.19:", type="build")
     depends_on("functionalplus")
     depends_on("eigen")
     depends_on("nlohmann-json")

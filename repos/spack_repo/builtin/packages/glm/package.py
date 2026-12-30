@@ -15,11 +15,15 @@ class Glm(CMakePackage):
     homepage = "https://github.com/g-truc/glm"
     url = "https://github.com/g-truc/glm/archive/0.9.9.8.tar.gz"
     git = "https://github.com/g-truc/glm.git"
+
+    maintainers("robertexternbrink")
+
     tags = ["windows"]
 
     license("MIT")
 
     version("develop", branch="master")
+    version("1.0.3", sha256="6775e47231a446fd086d660ecc18bcd076531cfedd912fbd66e576b118607001")
     version("1.0.1", sha256="9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c")
     version("0.9.9.8", sha256="7d508ab72cb5d43227a3711420f06ff99b0a0cb63ee2f93631b162bfe1fe9592")
     version("0.9.9.3", sha256="fba9fd177073a36c5a7798c74b28e79ba6deb8f4bb0d2dbfc0e207c27da7e12c")

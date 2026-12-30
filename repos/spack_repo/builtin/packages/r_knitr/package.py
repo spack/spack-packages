@@ -18,6 +18,7 @@ class RKnitr(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("1.52", sha256="bdd66a02dfba08a4c644b38a6ae08f6ba915c16d6b6ab6a188ec193c35905ff2")
     version("1.51", sha256="bcfa3081677ff5c3881c7cef35f3305bbf6714b01320c81a523772663741ca11")
     version("1.48", sha256="501b5926da7da1e8df61958639537e4c30110a0a8de07381afd92b31b9bff197")
     version("1.42", sha256="9344f1a0089e4da101def54aee38d7cfe3b2022d75c560141d8cc22ac65130f3")

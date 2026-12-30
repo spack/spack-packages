@@ -19,6 +19,7 @@ class PyMerlin(PythonPackage):
 
     version("develop", branch="develop")
     version("master", branch="master")
+    version("1.13.0", sha256="ddfbed8446fc3108001786dbb9b466e7b19028396265a8f0e84a702424e90101")
     version("1.10.3", sha256="6edaf17b502db090cef0bc53ae0118c55f77d7a16f43c7a235e0dd1770decadb")
 
     depends_on("c", type="build")  # generated

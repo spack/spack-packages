@@ -18,6 +18,9 @@ class Libva(AutotoolsPackage):
     homepage = "https://github.com/intel/libva"
     url = "https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
+    version("2.24.1", sha256="0b4a3649ee8d683b9cce2ef094df4fb039d276c0cef7e49337c43d3b297b9f42")
     version("2.22.0", sha256="467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735")
 
     depends_on("c", type="build")

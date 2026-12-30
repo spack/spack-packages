@@ -17,6 +17,7 @@ class PerlPpixUtils(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("0.004", sha256="336918d56ac9482d248d2ca6e79ed7f2cc67403fbdecdd73a9c414a034adb3cf")
     version("0.003", sha256="2a9bccfc8ead03be01b67248fe8e152522040f798286fa4ef4432b7f2efdba11")
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))

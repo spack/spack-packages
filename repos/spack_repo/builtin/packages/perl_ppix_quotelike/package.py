@@ -17,6 +17,7 @@ class PerlPpixQuotelike(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("0.024", sha256="b71da7748be3a0ab7c19fe8a3ddf7fec480180342c8e76654d28582281152e07")
     version("0.023", sha256="3576a3149d2c53e07e9737b7892be5cfb84a499a6ef1df090b713b0544234d21")
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))

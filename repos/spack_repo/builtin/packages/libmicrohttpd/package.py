@@ -38,6 +38,7 @@ class Libmicrohttpd(AutotoolsPackage, GNUMirrorPackage):
     depends_on("c", type="build")
 
     depends_on("gettext")
+    depends_on("pkgconfig", type="build", when="@1.0.5:")
     depends_on("gnutls", when="+https")
     depends_on("libgcrypt", when="+https")
 

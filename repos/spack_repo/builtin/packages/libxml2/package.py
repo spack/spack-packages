@@ -32,6 +32,7 @@ class Libxml2(AutotoolsPackage, CMakePackage, NMakePackage):
 
     license("MIT")
 
+    version("2.15.4", sha256="98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821")
     version("2.15.3", sha256="78262a6e7ac170d6528ebfe2efccdf220191a5af6a6cd61ea4a9a9a5042c7a07")
     version("2.15.1", sha256="c008bac08fd5c7b4a87f7b8a71f283fa581d80d80ff8d2efd3b26224c39bc54c")
     version("2.13.9", sha256="a2c9ae7b770da34860050c309f903221c67830c86e4a7e760692b803df95143a")
@@ -65,6 +66,7 @@ class Libxml2(AutotoolsPackage, CMakePackage, NMakePackage):
     with when("+python"):
         extends("python")
         depends_on("python+shared~libxml2")
+        depends_on("doxygen", type="build", when="@2.15:")
 
     # XML Conformance Test Suites
     # See https://www.w3.org/XML/Test/ for information
@@ -226,18 +228,13 @@ class AutotoolsBuilder(AnyBuilder, autotools.AutotoolsBuilder):
     def configure_args(self):
         spec = self.spec
 
-        args = [
-            "--with-lzma={0}".format(spec["xz"].prefix),
-            "--with-iconv={0}".format(self._iconv_option()),
-        ]
+        args = ["--with-iconv={0}".format(self._iconv_option())]
+
+        if spec.satisfies("@:2.14"):
+            args.append("--with-lzma={0}".format(spec["xz"].prefix))
 
         if spec.satisfies("+python"):
-            args.extend(
-                [
-                    "--with-python={0}".format(spec["python"].home),
-                    "--with-python-install-dir={0}".format(python_platlib),
-                ]
-            )
+            args.extend(["--with-python", "PYTHON={0}".format(spec["python"].command.path)])
         else:
             args.append("--without-python")
 
@@ -260,6 +257,8 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             self.define("LIBXML2_WITH_ZLIB", True),
             self.define("LIBXML2_WITH_TESTS", True),
         ]
+        if self.spec.satisfies("+python"):
+            args.append(self.define("LIBXML2_PYTHON_INSTALL_DIR", python_platlib))
         return args
 
 

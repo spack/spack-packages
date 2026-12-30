@@ -27,7 +27,6 @@ class PyFrozenlist(PythonPackage):
 
     # Based on PyPI wheel availability
     with default_args(type=("build", "run")):
-        depends_on("python@:3.14")
         depends_on("python@:3.13", when="@:1.7")
         depends_on("python@:3.12", when="@:1.4.1")
         depends_on("python@:3.11", when="@:1.4.0")

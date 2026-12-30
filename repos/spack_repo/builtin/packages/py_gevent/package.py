@@ -16,6 +16,7 @@ class PyGevent(PythonPackage):
 
     license("MIT")
 
+    version("26.9.0", sha256="4dd4703d71737a456c1c9df5cd43a82934e5b10c87549caa02495f487d1ef0b1")
     version("26.8.0", sha256="96039f41bbde6dcd72559e5ffbd408a04f46774b47d991d4cf032da8fa79e5a0")
     version("26.5.0", sha256="1655eb04c1e20d71b2aa4a3c7528162dd58ff6cc46a037af1f01f534c80fefba")
     version("26.4.0", sha256="288d03addfccf0d1c67268358b6759b04392bf3bc35d26f3d9a45c82899c292d")

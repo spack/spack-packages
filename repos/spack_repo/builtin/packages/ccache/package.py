@@ -24,6 +24,7 @@ class Ccache(CMakePackage):
 
     license("GPL-3.0-or-later")
 
+    version("4.14.4", sha256="8363eae5113ba3d11671fc71ef12f80bcd4c7fa68b5caf9a3ac184f8b9c03da1")
     version("4.12.1", sha256="a3da50ab0fb0d42f60c17d1450312e6ace9b681f6221cb77c8a09a845f9d760c")
     version("4.12", sha256="e884c62cbacae2e9488b8641a671a79fb7a1221db01310dacef61c9e55c2e55b")
     version("4.11.3", sha256="28a407314f03a7bd7a008038dbaffa83448bc670e2fc119609b1d99fb33bb600")
@@ -69,6 +70,7 @@ class Ccache(CMakePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    depends_on("cmake@3.18:", when="@4.12:", type="build")
     depends_on("cmake@3.15:", when="@4.7:", type="build")
     depends_on("cmake@3.10:", when="@4.4:", type="build")
     depends_on("cmake@3.4.3:", when="@4.0:", type="build")
@@ -80,11 +82,16 @@ class Ccache(CMakePackage):
     depends_on("zstd", when="@4.0:")
     depends_on("fmt@8:", when="@4.10:")
     depends_on("xxhash@0.8:", when="@4.10:")
-    depends_on("span-lite@0.10.3:", when="@4.10:")
+    depends_on("span-lite@0.10.3:", when="@4.10:4.12")
     # NOTE: blake3, cpphttplib, tlexpected are all automatically vendored
 
     depends_on("hiredis@0.13.3:", when="@4.4: +redis")
     depends_on("pkgconfig", type="build", when="@4.4:")
+
+    with when("@4.13:"):
+        conflicts("%cxx=gcc@:9")
+        conflicts("%cxx=llvm@:11")
+        conflicts("%cxx=apple-clang@:9")
 
     conflicts("%gcc@:7", when="@4.7.1:")
     conflicts("%gcc@:5", when="@4.4:")

@@ -13,12 +13,15 @@ class Iproute2(AutotoolsPackage):
     homepage = "https://wiki.linuxfoundation.org/networking/iproute2"
     url = "https://github.com/iproute2/iproute2/archive/v5.9.0.tar.gz"
 
+    maintainers("robertexternbrink")
+
     depends_on("bison", type="build")
     depends_on("flex", type="build")
     depends_on("libmnl")
 
     license("GPL-2.0-or-later")
 
+    version("7.3.0", sha256="154088d6af9624dd0c864b029623503bb590c4901cb0a721d48a08a388ee97a5")
     version("6.11.0", sha256="e5ad1c86aa788a979ba1b68cd6ee948b37983d99efabf6a0bf556b061569cc4d")
     version("6.10.0", sha256="060ee42dfcdf8b9daf9f986eee26d16ac5bdf39c8784702957b13bebec538541")
     version("6.2.0", sha256="813d41443d4ee0b189531e0d63f955ce94367ef80b184bcd27a30be86ae715e0")

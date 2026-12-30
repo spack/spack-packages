@@ -54,6 +54,7 @@ class Kassiopeia(CMakePackage):
     depends_on("tbb", when="+tbb")
     depends_on("opencl", when="+opencl")
     depends_on("log4cxx", when="+log4cxx")
+    depends_on("log4cxx@:1", when="+log4cxx")
     depends_on("boost", when="+boost")
 
     @when("@:3.8.0")

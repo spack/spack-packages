@@ -30,6 +30,7 @@ class RColorspace(RPackage):
 
     license("BSD-3-Clause")
 
+    version("2.1-4", sha256="3bb168c19772bc3f11d15933da008d96505376eab31cb5b3106392a322e9c62c")
     version("2.1-2", sha256="ec71499d33ef5d72b7fb3359b8320639e06e413abad61a070201178a254b153e")
     version("2.1-1", sha256="e721cee5f4d6e4b0fc8eb18265e316b4f856fd3be02f0775a26032663758cd0b")
     version("2.1-0", sha256="04078abb6b54119c90dc7085d62916bf292ccb163e213f9ea70567d1be82614c")

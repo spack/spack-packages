@@ -12,10 +12,14 @@ class Units(AutotoolsPackage, GNUMirrorPackage):
     """GNU units converts between different systems of units"""
 
     homepage = "https://www.gnu.org/software/units/"
+
+    maintainers("robertexternbrink")
+
     gnu_mirror_path = "units/units-2.13.tar.gz"
 
     license("GPL-3.0-only")
 
+    version("2.27", sha256="e1bbdb09672e7c08eee986749e7a1629eb84a6bdf41f5a2a79d6804444abbe10")
     version("2.23", sha256="d957b451245925c9e614c4513397449630eaf92bd62b8495ba09bbe351a17370")
     version("2.22", sha256="5d13e1207721fe7726d906ba1d92dc0eddaa9fc26759ed22e3b8d1a793125848")
     version("2.13", sha256="0ba5403111f8e5ea22be7d51ab74c8ccb576dc30ddfbf18a46cb51f9139790ab")

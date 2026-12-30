@@ -15,17 +15,20 @@ class Cohomcalg(MakefilePackage):
     theoretical physics."""
 
     homepage = "https://github.com/BenjaminJurke/cohomCalg"
+    url = "https://github.com/BenjaminJurke/cohomCalg/archive/refs/tags/v0.50.tar.gz"
     git = "https://github.com/BenjaminJurke/cohomCalg"
 
     maintainers("d-torrance")
 
     license("GPL-3.0-or-later", checked_by="d-torrance")
 
+    version("0.50", sha256="e59f4bf69b6d10cbc1349d0e2f41bc4bc455f6f39ae865ebbc65cf4206e97a85")
     version("0.32", tag="v0.32", commit="c663c8e37cceab3cc0b2bcc57d35cb895930ab1f")
 
+    depends_on("c", type="build")
     depends_on("cxx", type="build")
 
-    patch("fix-literal-suffix.patch")
+    patch("fix-literal-suffix.patch", when="@0.32")
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)

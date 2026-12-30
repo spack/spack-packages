@@ -16,8 +16,11 @@ class Coin3d(AutotoolsPackage, CMakePackage):
     homepage = "https://github.com/coin3d/coin"
     url = "https://github.com/coin3d/coin/releases/download/Coin-4.0.0/coin-4.0.0-src.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-3-Clause")
 
+    version("4.0.10", sha256="13fe68831292e7e725e7db1c6909d2b4fe5802080474c229fcac14ddf6445188")
     version("4.0.6", sha256="e04a600809593feb2acbec4282803d1673926ddfa1d9fcd402f35ec26fc52e7e")
     version("4.0.5", sha256="0abc591cb49cbb8d97eb70251340f61cc1bd75a3ac1fa7c23907af6671c1079a")
     version("4.0.4", sha256="80efd056a445050939a265db307d106ac7524105774d4be924a71b0cff23a719")

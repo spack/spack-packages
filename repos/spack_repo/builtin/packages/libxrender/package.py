@@ -18,6 +18,7 @@ class Libxrender(AutotoolsPackage, XorgPackage):
 
     maintainers("wdconinc")
 
+    version("0.9.13", sha256="bf264b683d1e49ff9a6bc03af13baa430a556d943731a2b1ac2439dae4fea205")
     version("0.9.12", sha256="0fff64125819c02d1102b6236f3d7d861a07b5216d8eea336c3811d31494ecf7")
     version("0.9.11", sha256="6aec3ca02e4273a8cbabf811ff22106f641438eb194a12c0ae93c7e08474b667")
     version("0.9.10", sha256="770527cce42500790433df84ec3521e8bf095dfe5079454a92236494ab296adf")

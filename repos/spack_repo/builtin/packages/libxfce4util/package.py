@@ -27,6 +27,7 @@ class Libxfce4util(AutotoolsPackage):
     variant("vala", default=True, description="Build with vala support")
 
     with default_args(type="build"):
+        depends_on("c")
         depends_on("intltool@0.35.0:", when="@4.16:")
         depends_on("gettext", when="@4.18:")
 
