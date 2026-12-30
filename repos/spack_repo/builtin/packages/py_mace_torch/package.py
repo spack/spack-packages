@@ -12,15 +12,15 @@ class PyMaceTorch(PythonPackage):
     equivariant message passing."""
 
     homepage = "https://github.com/ACEsuit/mace"
-    pypi = "mace-torch/mace_torch-0.3.17.tar.gz"
+    url = "https://github.com/ACEsuit/mace/archive/refs/tags/v0.3.17.tar.gz"
     git = "https://github.com/ACEsuit/mace.git"
 
     maintainers("CISSSCO")
 
     license("MIT", checked_by="CISSSCO")
 
-    version("0.3.17", sha256="a316e299f6583f1de4f256b94bc8323954450afa6ea5f1520f13cc4953a84be3")
-    version("0.3.16", sha256="5fbc84d319a92ab15e3e686533547a0afd2632261132e31cb0705a4347508935")
+    version("0.3.17", sha256="05275866876f7d8077b315d4f660df036043abce0f4028df3ce73014bc8d3a99")
+    version("0.3.16", sha256="9bd8ba325ae641539e3c499b88e3e0cdb5e6d0611776bcb6d4abc0f15010000b")
 
     depends_on("python@3.11:", when="@0.3.17:", type=("build", "run"))
     depends_on("python@3.9:", when="@:0.3.16", type=("build", "run"))
