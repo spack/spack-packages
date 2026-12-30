@@ -358,9 +358,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         args = [
             self.define("LLVM_ENABLE_Z3_SOLVER", "OFF"),
             self.define("LLVM_ENABLE_ZLIB", "ON"),
-            # clang-offload-bundler compresses with zstd if available, and comgr needs it to read
-            # zstd-compressed code objects. The fallback to zlib gives bundles which fail to
-            # decompress: https://github.com/ROCm/rocm-libraries/issues/6085
+            # https://github.com/ROCm/rocm-libraries/issues/6085
             self.define("LLVM_ENABLE_ZSTD", "FORCE_ON"),
             self.define("LLVM_ENABLE_BINDINGS", "OFF"),  # prevent OCaml build errors
             self.define("CLANG_DEFAULT_LINKER", "lld"),
