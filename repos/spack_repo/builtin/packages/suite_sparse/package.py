@@ -283,9 +283,17 @@ class SuiteSparse(Package):
                     f"-DSUITESPARSE_USE_OPENMP={'ON' if '+openmp' in spec else 'OFF'}",
                     f"-DSUITESPARSE_USE_CUDA={'ON' if '+cuda' in spec else 'OFF'}",
                 ]
+                if spec.satisfies("%blas=openblas+ilp64") or spec.satisfies(
+                    "%blas=intel-oneapi-mkl+ilp64"
+                ):
+                    cmake_args += ["-DSUITESPARSE_USE_64BIT_BLAS=ON"]
+                    # e.g. symbol_suffix=64_ turns dgemm_ into dgemm_64_
+                    if spec.satisfies("%blas=openblas symbol_suffix=64_"):
+                        cmake_args += ["-DBLAS64_SUFFIX=_64"]
             # https://github.com/DrTimothyAldenDavis/SuiteSparse/issues/1013
+            # With OpenBLAS, it checks for functions that are renamed by symbol_suffix
             if spec.satisfies("@7.12:"):
-                if spec.satisfies("^[virtuals=blas] openblas"):
+                if spec.satisfies("%blas=openblas symbol_suffix=none"):
                     cmake_args += ["-DBLA_VENDOR=OpenBLAS"]
                 else:
                     cmake_args += ["-DBLA_VENDOR=Generic"]
