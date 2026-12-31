@@ -16,6 +16,7 @@ class CniPlugins(Package):
 
     license("Apache-2.0")
 
+    version("1.10.0", sha256="15a36f0a88e90704126d2d523a9704c4cab2439a4a19c9ac23961b31c2a311c6")
     version("1.3.0", sha256="f9871b9f6ccb51d2b264532e96521e44f926928f91434b56ce135c95becf2901")
     version("1.2.0", sha256="f3496ddda9c7770a0b695b67ae7ee80a4ee331ac2745af4830054b81627f79b7")
     version("1.1.1", sha256="c86c44877c47f69cd23611e22029ab26b613f620195b76b3ec20f589367a7962")
@@ -23,6 +24,7 @@ class CniPlugins(Package):
 
     depends_on("c", type="build")  # generated
 
+    depends_on("go@1.26.8:", type="build", when="@1.10:")
     depends_on("go", type="build")
 
     def install(self, spec, prefix):
