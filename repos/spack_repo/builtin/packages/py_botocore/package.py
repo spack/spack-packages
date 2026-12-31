@@ -15,6 +15,7 @@ class PyBotocore(PythonPackage):
 
     license("Apache-2.0")
 
+    version("1.45.11", sha256="1e685641174232f8602a3fef9154b9de1fed3c1068c0cae403449f836f46a2ea")
     version("1.43.126", sha256="96996af07d8b703c3cdf44863f69c0b4b8b2d1cb6976c641986ced3e38c072f3")
     version("1.43.40", sha256="2085a4314cfd2c8bc1d08ab8039f76c92e99278db0d2a0e2437010526d5d5d70")
     version("1.43.17", sha256="27f4ecb80cf1e5be70415fc4a4d3db3907d41ef8178c9df822364f275427d375")
@@ -56,7 +57,9 @@ class PyBotocore(PythonPackage):
     with default_args(type=("build", "run")):
         depends_on("py-jmespath@0.7.1:1", when="@1.24:")
         depends_on("py-jmespath@0.7.1:0", when="@:1.23")
-        depends_on("py-python-dateutil@2.1:2")
+        depends_on("py-python-dateutil@2.1:")
+        depends_on("py-python-dateutil@:4", when="@1.45:")
+        depends_on("py-python-dateutil@:2", when="@:1.44")
         depends_on("py-urllib3@1.25.4:2", when="@1.34.63: ^python@3.10:")
         depends_on("py-urllib3@1.25.4:1.26", when="@1.34.63: ^python@:3.9")
         depends_on("py-urllib3@1.25.4:2.0", when="@1.31.62:1.34.62")
