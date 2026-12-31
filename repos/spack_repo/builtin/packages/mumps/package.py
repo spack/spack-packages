@@ -103,6 +103,9 @@ class Mumps(Package, CudaPackage, ROCmPackage):
     depends_on("xkblas+cuda", when="+cuda")
     depends_on("xkblas+rocm", when="+rocm")
 
+    conflicts("+cuda", when="@:5.8")
+    conflicts("+rocm", when="@:5.8")
+
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
     patch("gfortran8.patch", when="@5.1.2")
     # The following patches src/Makefile to fix some dependency
