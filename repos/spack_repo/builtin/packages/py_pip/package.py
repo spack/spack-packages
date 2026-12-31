@@ -26,6 +26,7 @@ class PyPip(Package, PythonExtension):
 
     license("MIT")
 
+    version("26.3.1", sha256="5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb")
     version("26.2.2", sha256="fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70")
     # older versions include emSign intermediate certificates with exposed private keys
     # https://github.com/astral-sh/uv/security/advisories/GHSA-hq85-5cpj-mr62
