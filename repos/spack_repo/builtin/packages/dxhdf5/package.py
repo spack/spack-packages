@@ -38,6 +38,8 @@ class Dxhdf5(AutotoolsPackage):
             f"DXEXEC={dx.prefix.bin.dx}",
             f"HDF5_CPPFLAGS={hdf5.headers.cpp_flags}",
             f"HDF5_LIBS={self.spec['hdf5:cxx'].libs.ld_flags}",
+            # 4.7.0 forces a static convenience library into a loadable module.
+            "--with-pic",
             "--enable-shared",
             "--disable-static",
         ]
@@ -83,10 +85,9 @@ class Dxhdf5(AutotoolsPackage):
             script.write('pos = Extract(p, "positions");\n')
             script.write('Echo("DX_PARTICLES", pos);\nquit\n')
         output = Executable(self.prefix.bin.dxhdf5)(
-            "-script",
-            "-execonly",
             "-processors",
             "1",
+            "-script",
             input="species-smoke.net",
             output=str,
             error=str,
