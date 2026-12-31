@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cmake import CMakeBuilder, CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
@@ -15,8 +15,7 @@ class CudaMemtest(CMakePackage, CudaPackage, ROCmPackage):
     original homepage: http://sourceforge.net/projects/cudagpumemtest .
 
     This software tests GPU memory for hardware errors and soft errors
-    using CUDA or HIP. (The upstream OpenCL sources are unmaintained and
-    are not built by upstream's CMake.)
+    using CUDA or HIP.
     """
 
     homepage = "https://github.com/ComputationalRadiationPhysics/cuda_memtest"
@@ -49,18 +48,14 @@ class CudaMemtest(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("cuda", when="+cuda", type=("build", "link", "run"))
     depends_on("hip@5.2:", when="+rocm", type=("build", "link", "run"))
 
-    # NVML (GPU temperature monitoring) is not a variant: upstream's CMake
-    # enables it automatically when the CUDA toolkit provides CUDA::nvml, and
-    # silently builds without it otherwise (look for "nvml found" in the log).
-
     def cmake_args(self):
         args = [
             self.define("CUDA_MEMTEST_ENABLE_OPENCL", False),
         ]
         if self.spec.satisfies("+cuda"):
             args.append(self.define("CUDA_MEMTEST_BACKEND", "cuda"))
-            args.append(self.builder.define_cuda_architectures(self))
+            args.append(CMakeBuilder.define_cuda_architectures(self))
         else:
             args.append(self.define("CUDA_MEMTEST_BACKEND", "hip"))
-            args.append(self.builder.define_hip_architectures(self))
+            args.append(CMakeBuilder.define_hip_architectures(self))
         return args
