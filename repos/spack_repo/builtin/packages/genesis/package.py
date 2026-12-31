@@ -49,10 +49,6 @@ class Genesis(AutotoolsPackage, CudaPackage):
     patch("fj_compiler_2.0.0.patch", when="@2.0.0:2.1.3 %fj")
     patch("fj_compiler_2.1.4.patch", when="@2.1.4:2.1 %fj")
 
-    # Since 2.2, configure compares FC with a list of MPI wrapper names, which
-    # fails for the full paths set by Spack. Compare the basenames instead.
-    patch("mpi-wrapper-basename-2.2.patch", when="@2.2.0:2.2.1")
-
     conflicts("%apple-clang", when="+openmp")
 
     # GitHub-generated source archives are not produced by `make dist`.
@@ -100,6 +96,11 @@ class Genesis(AutotoolsPackage, CudaPackage):
         env.set("F77", self.spec["mpi"].mpif77, force=True)
         env.set("CC", self.spec["mpi"].mpicc, force=True)
         env.set("CXX", self.spec["mpi"].mpicxx, force=True)
+        if self.spec.satisfies("@2.2:"):
+            # configure only accepts the plain names of the MPI wrappers, which are in PATH
+            env.set("FC", os.path.basename(self.spec["mpi"].mpifc), force=True)
+            env.set("CC", os.path.basename(self.spec["mpi"].mpicc), force=True)
+            env.set("CXX", os.path.basename(self.spec["mpi"].mpicxx), force=True)
         lapack_blas = self.spec["lapack"].libs + self.spec["blas"].libs
         env.set("LAPACK_LIBS", lapack_blas.ld_flags)
 
