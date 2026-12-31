@@ -13,7 +13,7 @@ class PyRhapsody(PythonPackage):
 
     homepage = "https://radical-cybertools.github.io/rhapsody/"
     git = "https://github.com/radical-cybertools/rhapsody.git"
-    url = "https://pypi.io/packages/source/r/rhapsody-py/rhapsody_py-0.8.0.tar.gz"
+    pypi = "rhapsody-py/rhapsody_py-0.8.0.tar.gz"
 
     maintainers("andre-merzky", "AymenFJA")
 
