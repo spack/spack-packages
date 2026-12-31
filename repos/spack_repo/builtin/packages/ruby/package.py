@@ -64,9 +64,9 @@ class Ruby(AutotoolsPackage, NMakePackage):
             depends_on("openssl", when="@3.1:")
             depends_on("openssl@:3", when="@3.1:3.3.11,3.4.0:3.4.9,4.0.0:4.0.5")
             with when("+yjit"):
-                depends_on("rust@1.58:")
+                depends_on("rust@1.58:", type="build")
             with when("+zjit"):
-                depends_on("rust@1.85:")
+                depends_on("rust@1.85:", type="build")
 
     extendable = True
 
