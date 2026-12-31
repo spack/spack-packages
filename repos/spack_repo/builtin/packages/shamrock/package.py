@@ -35,9 +35,9 @@ class Shamrock(CMakePackage):
     depends_on("sycl")
     requires(
         "^[virtuals=sycl] intel-oneapi",
-        "^[virtuals=sycl] hipsycl",
+        "^[virtuals=sycl] adaptivecpp",
         policy="one_of",
-        msg="sycl provider must be one of intel-oneapi or hipsycl",
+        msg="sycl provider must be one of intel-oneapi or adaptivecpp",
     )
 
     depends_on("mpi")
@@ -62,15 +62,15 @@ class Shamrock(CMakePackage):
                 self.define("CMAKE_CXX_COMPILER", "icpx"),
                 self.define("INTEL_LLVM_PATH", self.spec["intel-oneapi"].prefix),
             ]
-        elif sycl_spec.satisfies("hipsycl"):
+        elif sycl_spec.satisfies("adaptivecpp"):
             args += [self.define("SYCL_IMPLEMENTATION", "ACPPDirect")]
 
-            if sycl_spec.satisfies("hipsycl@:0.9.4"):
+            if sycl_spec.satisfies("adaptivecpp@:0.9.4"):
                 args += [self.define("CMAKE_CXX_COMPILER", "syclcc")]
             else:
                 args += [self.define("CMAKE_CXX_COMPILER", "acpp")]
 
-            args += [self.define("ACPP_PATH", self.spec["hipsycl"].prefix)]
+            args += [self.define("ACPP_PATH", self.spec["adaptivecpp"].prefix)]
 
         if self.spec.satisfies("+pybindings"):
             py_libdir = join_path(
