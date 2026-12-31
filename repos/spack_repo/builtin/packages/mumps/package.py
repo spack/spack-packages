@@ -301,20 +301,10 @@ class Mumps(Package, CudaPackage, ROCmPackage):
         if using_intel or using_oneapi:
             optl.append("-nofor-main")
 
-        if "+cuda" in self.spec:
-            optf.append("-DUSE_GPU")
-            optc.append("-DUSE_GPU")
-            optc.append("-I{}".format(self.spec["cuda"].prefix.include))
-            optl.append("-L{}/lib64".format(self.spec["cuda"].prefix))
-            optl.append("-lcublas")
-            optl.append("-lcudart")
-        if "+cuda" in self.spec or "+rocm" in self.spec:
-            optf.append("-DUSE_XKBLAS")
-            optc.append("-DUSE_XKBLAS")
-            optc.append("-I{}".format(self.spec["xkblas"].prefix.include))
-            optl.append("-L{}/lib".format(self.spec["xkblas"].prefix))
-            optl.append("-lxkblas")
-            optl.append("-lkaapi")
+        if self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm"):
+            optf.extend(["-DUSE_GPU", "-DUSE_XKBLAS"])
+            optc.extend(["-DUSE_GPU", "-DUSE_XKBLAS", self.spec["xkblas"].headers.include_flags])
+            optl.append(self.spec["xkblas"].libs.ld_flags)
 
         # MUMPS uses MPI_IN_PLACE in some collective MPI operations. In case of
         # MPI environments where MPI_IN_PLACE is failing, it is possible to
