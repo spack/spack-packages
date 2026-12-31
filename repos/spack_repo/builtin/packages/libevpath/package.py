@@ -50,6 +50,7 @@ class Libevpath(CMakePackage):
     depends_on("libffs@:3.2", when="@:5.0")
     depends_on("gtkorvo-atl@2.4.2:", when="@5.1.7:")
     depends_on("libfabric", when="+libfabric")
+    depends_on("pkgconfig", type="build", when="+libfabric")
     # 5.0 requires dill 3.x when FFS has code generation, so it fails to configure with dill 4
     depends_on("gtkorvo-dill@:3", when="@:5.0")
 
