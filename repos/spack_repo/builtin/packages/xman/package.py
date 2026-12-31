@@ -25,6 +25,6 @@ class Xman(AutotoolsPackage, XorgPackage):
     depends_on("libxaw")
     depends_on("libxt")
 
-    depends_on("xproto@7.0.17:", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

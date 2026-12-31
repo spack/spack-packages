@@ -19,7 +19,11 @@ class Glproto(AutotoolsPackage, XorgPackage):
 
     license("SGI-B-1.1")
 
-    version("1.4.17", sha256="9d8130fec2b98bd032db7730fa092dd9dec39f3de34f4bb03ceb43b9903dbc96")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version(
+            "1.4.17", sha256="9d8130fec2b98bd032db7730fa092dd9dec39f3de34f4bb03ceb43b9903dbc96"
+        )
 
     depends_on("c", type="build")
     depends_on("pkgconfig", type="build")

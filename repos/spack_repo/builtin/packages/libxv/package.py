@@ -29,7 +29,6 @@ class Libxv(AutotoolsPackage, XorgPackage):
     depends_on("libx11@1.6:")
     depends_on("libxext")
 
-    depends_on("xextproto", type="build")
-    depends_on("videoproto", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
