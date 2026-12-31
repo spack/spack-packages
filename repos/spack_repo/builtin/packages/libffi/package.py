@@ -18,8 +18,11 @@ class Libffi(AutotoolsPackage):
 
     license("MIT")
 
-    version("3.8.2", sha256="a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92")
+    version("3.8.3", sha256="ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2")
+
     with default_args(deprecated=True):
+        # https://github.com/libffi/libffi/releases/tag/v3.8.3
+        version("3.8.2", sha256="a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92")
         version("3.8.0", sha256="7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4")
         version("3.5.2", sha256="f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc")
         version("3.4.8", sha256="bc9842a18898bfacb0ed1252c4febcc7e78fa139fd27fdc7a3e30d9d9356119b")
