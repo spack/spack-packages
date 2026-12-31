@@ -17,9 +17,14 @@ class PyUrllib3(PythonPackage):
 
     license("MIT")
 
-    version("2.8.0", sha256="63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63")
+    version("2.8.1", sha256="e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95")
 
     with default_args(deprecated=True):
+        # https://github.com/urllib3/urllib3/security/advisories/GHSA-rhw4-jf8v-p749
+        # https://github.com/urllib3/urllib3/security/advisories/GHSA-8qhf-47q9-4g2j
+        # https://github.com/urllib3/urllib3/security/advisories/GHSA-3964-798m-7ccq
+        # https://github.com/urllib3/urllib3/security/advisories/GHSA-c576-wqhc-7pm8
+        version("2.8.0", sha256="63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63")
         # https://github.com/urllib3/urllib3/security/advisories/GHSA-vxq7-64xx-v4gw
         # https://github.com/urllib3/urllib3/security/advisories/GHSA-8988-9cw3-xx77
         # https://github.com/urllib3/urllib3/security/advisories/GHSA-gh4c-6fx4-qh6g
