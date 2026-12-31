@@ -23,6 +23,7 @@ class RDuckdb(RPackage):
 
     license("MIT", checked_by="emwjacobson")
 
+    version("2.0.1", sha256="5740d9b4e039232ce0dc8d147eef1267429ad2caae3038cb3a5b9f4b4da1a73b")
     version("2.0.0", sha256="23db64ca8054c7984dba06958ae9d530579cb7430831ac4f503f33a44f013741")
     version("1.5.5", sha256="84b14fb3e1e55af6d2b6a75b0d4d18f80036894d1071cb8a9a870ba13329d3cd")
 
@@ -45,6 +46,7 @@ class RDuckdb(RPackage):
 
     # configure checks that libduckdb has the commit of the headers in the package
     depends_on("duckdb@2.0.0", type=("build", "link", "run"), when="@2.0.0 engine=shared")
+    depends_on("duckdb@2.0.1", type=("build", "link", "run"), when="@2.0.1 engine=shared")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("engine=shared"):
@@ -55,7 +57,7 @@ class RDuckdb(RPackage):
         # configure looks for the commit only at the start of a line of
         # "strings libduckdb". A compiler can put other printable bytes before it
         # (seen with GCC 12.2.0), so search for the commit anywhere in the line.
-        if self.spec.satisfies("@2.0.0 engine=shared"):
+        if self.spec.satisfies("@2.0.0:2.0.1 engine=shared"):
             filter_file(
                 'grep -qE "^${vendored_prefix}"',
                 'grep -qF "${vendored_prefix}"',
