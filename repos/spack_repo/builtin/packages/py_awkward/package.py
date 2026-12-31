@@ -19,6 +19,7 @@ class PyAwkward(PythonPackage):
     license("BSD-3-Clause")
 
     version("main", branch="main")
+    version("2.16.0", sha256="5ac94ccbae1cde411dd7fb7e5b3a910bd847330d6af32e44d9be9de408a17f0b")
     version("2.9.0", sha256="0ebe50ca872a8790d4148c0f6f0844fb0c345a6ff3840c1611065ef27e8b6e1b")
     version("2.8.12", sha256="90ffe41d081b10ab24337c76537aa9a25920e6653d1ae562b1537dc1934223f4")
     version("2.8.5", sha256="4b9049440bb98214e05908098afd0d4f66af0b1b23c158159f9774db27447c89")
@@ -83,6 +84,7 @@ class PyAwkward(PythonPackage):
         ("@2.8.9:2.8.10", "@50"),
         ("@2.8.11:2.8.12", "@51"),
         ("@2.9.0", "@52"),
+        ("@2.16.0", "@60"),
     ]
     depends_on("py-awkward-cpp", type=("build", "run"))
     for _awkward, _awkward_cpp in _awkward_to_awkward_cpp_map:
@@ -94,11 +96,13 @@ class PyAwkward(PythonPackage):
     depends_on("python@3.8:", when="@2.3:", type=("build", "run"))
     depends_on("python@3.9:", when="@2.7:", type=("build", "run"))
     depends_on("python@3.10:", when="@2.9:", type=("build", "run"))
+    depends_on("python@3.11:", when="@2.16:", type=("build", "run"))
     depends_on("py-numpy@1.13.1:", when="@:1", type=("build", "run"))
     depends_on("py-numpy@1.14.5:", when="@2.0", type=("build", "run"))
     depends_on("py-numpy@1.17.0:", when="@2.1:", type=("build", "run"))
     depends_on("py-numpy@1.18.0:", when="@2.3:", type=("build", "run"))
     depends_on("py-numpy@1.21.3:", when="@2.9:", type=("build", "run"))
+    depends_on("py-numpy@2:", when="@2.16:", type=("build", "run"))
     depends_on("py-pybind11", type=("build", "link"))
     depends_on("py-importlib-resources", when="@2:2.3 ^python@:3.8", type=("build", "run"))
     depends_on("py-typing-extensions@4.1:", when="@2: ^python@:3.10", type=("build", "run"))
@@ -107,7 +111,7 @@ class PyAwkward(PythonPackage):
     depends_on("rapidjson")
     depends_on("cmake@3.13:", type="build")
     depends_on("py-wheel@0.36.0:", when="@:1.7.0", type="build")
-    depends_on("py-importlib-metadata@4.13.0:", when="@2.4.0:", type=("build", "run"))
+    depends_on("py-importlib-metadata@4.13.0:", when="@2.4.0:2.15", type=("build", "run"))
     depends_on("py-fsspec@2022.11.0:", when="@2.6.0:", type=("build", "run"))
 
     depends_on("cxx", type="build")
