@@ -59,6 +59,9 @@ class Hipdnn(ROCmLibrary, CMakePackage):
     # links to flatbuffers::flatbuffers, which is only exported by ~shared
     depends_on("flatbuffers@25.9.23~shared", when="@7.2:")
     depends_on("spdlog")
+    # with an older one CMake downloads its own copy, and the installed
+    # hipdnn_sdkConfig.cmake lacks its find_dependency calls
+    depends_on("spdlog@1.15.3:", when="@7.2:")
     depends_on("googletest")
 
     for ver in [
