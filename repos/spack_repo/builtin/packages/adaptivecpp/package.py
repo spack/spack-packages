@@ -24,6 +24,7 @@ class Adaptivecpp(CMakePackage, ROCmPackage):
     license("BSD-2-Clause")
 
     version("stable", branch="stable", submodules=True)
+    version("26.10.0", commit="a51aad6abff50981dc4d546e14a4cb950d861f25", submodules=True)
     version("25.10.0", commit="9f842c701a599107cc6d117d3539f971036363a1", submodules=True)
     version("25.02.0", commit="883b0e11b11fc59f37fa69e40c18446fcad03c50", submodules=True)
     version("24.10.0", commit="7677cf6eefd8ab46d66168cd07ab042109448124", submodules=True)
@@ -60,11 +61,10 @@ class Adaptivecpp(CMakePackage, ROCmPackage):
     # https://github.com/spack/spack/issues/49506
 
     # The following list was made based on the version tested in adaptivecpp github
-    # develop also supports llvm 21 and 22, but Spack would then choose it over the latest
-    # release in the packages that depend on sycl, to get a newer llvm
-    depends_on("llvm@15:20", when="@develop")
-    depends_on("llvm@15:20", when="@stable")
+    depends_on("llvm@15:22", when="@develop")
+    depends_on("llvm@15:22", when="@stable")
 
+    depends_on("llvm@15:22", when="@26.10.0")
     depends_on("llvm@15:20", when="@25.10.0")
     depends_on("llvm@15:20", when="@25.02.0")
     depends_on("llvm@14:18", when="@24.10.0")
