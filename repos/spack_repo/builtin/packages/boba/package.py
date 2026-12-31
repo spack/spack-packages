@@ -23,7 +23,6 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     # Use the source fixes on main; the older 0.01 snapshots need package patches.
     version("main", branch="main", submodules=False)
 
-    variant("cxxstd", default="20", values=("20",), multi=False, description="C++ standard")
     variant("shared", default=False, description="Build shared libraries")
     variant("openmp", default=False, description="Enable OpenMP")
     variant("hdf5", default=True, description="Enable HDF5 tensor I/O")
@@ -87,8 +86,8 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
         build_tests = self.run_tests or "+tests" in spec
         args = [
             self.define("BLT_SOURCE_DIR", spec["blt"].prefix),
-            self.define("BLT_CXX_STD", "c++" + spec.variants["cxxstd"].value),
-            self.define_from_variant("CMAKE_CXX_STANDARD", "cxxstd"),
+            self.define("BLT_CXX_STD", "c++20"),
+            self.define("CMAKE_CXX_STANDARD", 20),
             self.define("CMAKE_CXX_STANDARD_REQUIRED", True),
             self.define("CMAKE_POSITION_INDEPENDENT_CODE", True),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
@@ -147,7 +146,7 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
                     self.define("CUDA_TOOLKIT_ROOT_DIR", cuda_root),
                     self.define("CMAKE_CUDA_COMPILER", join_path(cuda_root, "bin", "nvcc")),
                     self.define("CMAKE_CUDA_HOST_COMPILER", self.compiler.cxx),
-                    self.define_from_variant("CMAKE_CUDA_STANDARD", "cxxstd"),
+                    self.define("CMAKE_CUDA_STANDARD", 20),
                     self.define("CMAKE_CUDA_STANDARD_REQUIRED", True),
                     self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"),
                     self.define("CUDA_ARCH", "sm_" + spec.variants["cuda_arch"].value[0]),
@@ -171,7 +170,7 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
                         join_path(spec["llvm-amdgpu"].prefix, "bin", "amdclang++"),
                     ),
                     self.define("CMAKE_HIP_COMPILER_ROCM_ROOT", hip_root),
-                    self.define_from_variant("CMAKE_HIP_STANDARD", "cxxstd"),
+                    self.define("CMAKE_HIP_STANDARD", 20),
                     self.define("CMAKE_HIP_STANDARD_REQUIRED", True),
                     self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"),
                     self.define_from_variant("BLT_ROCM_ARCH", "amdgpu_target"),
