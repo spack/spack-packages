@@ -19,9 +19,19 @@ class Krb5(AutotoolsPackage):
 
     license("MIT", checked_by="wdconinc")
 
-    version("1.22.3", sha256="fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b")
-    version("1.22.2", sha256="3243ffbc8ea4d4ac22ddc7dd2a1dc54c57874c40648b60ff97009763554eaf13")
-    version("1.21.3", sha256="b7a4cd5ead67fb08b980b21abd150ff7217e85ea320c9ed0c6dadd304840ad35")
+    version("1.22.5", sha256="b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d")
+
+    with default_args(deprecated=True):
+        # https://web.mit.edu/kerberos/krb5-1.22/
+        version(
+            "1.22.3", sha256="fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b"
+        )
+        version(
+            "1.22.2", sha256="3243ffbc8ea4d4ac22ddc7dd2a1dc54c57874c40648b60ff97009763554eaf13"
+        )
+        version(
+            "1.21.3", sha256="b7a4cd5ead67fb08b980b21abd150ff7217e85ea320c9ed0c6dadd304840ad35"
+        )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
