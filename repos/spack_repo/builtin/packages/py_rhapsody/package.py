@@ -33,9 +33,8 @@ class PyRhapsody(PythonPackage):
         depends_on("py-pydantic@2:")
         depends_on("py-typeguard@4:")
         depends_on("py-requests@2.25:")
-        # Required by ConcurrentExecutionBackend(ProcessPoolExecutor()),
-        # omitted from [project].dependencies (transitive when +dask):
-        #   depends_on("py-cloudpickle")
+        # needed for ConcurrentExecutionBackend(ProcessPoolExecutor())
+        depends_on("py-cloudpickle")
 
         with when("+dask"):
             depends_on("py-dask@2023:+distributed")
