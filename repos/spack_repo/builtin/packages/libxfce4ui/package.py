@@ -27,6 +27,7 @@ class Libxfce4ui(AutotoolsPackage):
     variant("vala", default=True, description="Build with vala support")
     variant("notification", default=True, description="Build with startup-notification support")
 
+    depends_on("c", type="build")
     depends_on("intltool@0.35.0:", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("libxfce4util")

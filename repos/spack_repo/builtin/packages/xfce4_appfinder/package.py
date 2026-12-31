@@ -24,6 +24,7 @@ class Xfce4Appfinder(AutotoolsPackage):
     version("4.16.0", sha256="37b92aaaeeec8220ed23163cf89321168d3b49e0c48b4c10f12dc4a21fdf0954")
 
     # Base requirements
+    depends_on("c", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("libxfce4ui")
         depends_on("garcon")

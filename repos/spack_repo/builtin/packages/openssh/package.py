@@ -26,6 +26,7 @@ class Openssh(AutotoolsPackage):
 
     license("SSH-OpenSSH")
 
+    version("10.6p2", sha256="9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b")
     version("10.6p1", sha256="a9dc9565dffe8640f64d863cd29a32bc4a3dbdec0566a7fc44c5d6ee767d5f39")
     with default_args(deprecated=True):
         version(
@@ -182,7 +183,7 @@ class Openssh(AutotoolsPackage):
         tcp.bind(("", 0))
         host, port = tcp.getsockname()
         tcp.close()
-        env.set("TEST_SSH_PORT", port)
+        env.set("TEST_SSH_PORT", str(port))
         env.set(
             "SKIP_LTESTS",
             "key-options forward-control forwarding "

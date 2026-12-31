@@ -20,7 +20,7 @@
 /stacks/ml-darwin-aarch64-mps/                @adamjstewart @eugeneswalker
 /stacks/ml-linux*/                            @adamjstewart
 /stacks/tools-sdk/                            @kwryankrattiger
-/stacks/tutorial/                             @alecbcs @becker33 @tldahlgren @tgamblin
+/stacks/tutorial/                             @alecbcs @becker33 @tgamblin
 /stacks/windows-vis/                          @johnwparent @kwryankrattiger @scheibelp
 
 ###
@@ -54,5 +54,5 @@ pyproject.toml            @spack/spack-releasers
 
 ###
 # Packages tests maintainers
-/tests/      @alalazo @becker33 @haampie @johnwparent @tldahlgren
-.pytest.ini  @alalazo @becker33 @haampie @tldahlgren
+/tests/      @alalazo @becker33 @haampie @johnwparent
+.pytest.ini  @alalazo @becker33 @haampie

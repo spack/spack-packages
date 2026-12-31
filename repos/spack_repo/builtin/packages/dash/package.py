@@ -16,8 +16,19 @@ class Dash(AutotoolsPackage):
 
     license("BSD-3-Clause AND GPL-2.0-or-later")
 
-    version("0.5.12", sha256="0d632f6b945058d84809cac7805326775bd60cb4a316907d0bd4228ff7107154")
-    version("0.5.9.1", sha256="3f747013a20a3a9d2932be1a6dd1b002ca5649849b649be0af8a8da80bd8a918")
+    version("0.5.13.6", sha256="7cf031480d46e0dd45a42a7c951e482dc850ae63106dc39821350e133d9fe73e")
+
+    # CVE-2026-31323
+    version(
+        "0.5.12",
+        sha256="0d632f6b945058d84809cac7805326775bd60cb4a316907d0bd4228ff7107154",
+        deprecated=True,
+    )
+    version(
+        "0.5.9.1",
+        sha256="3f747013a20a3a9d2932be1a6dd1b002ca5649849b649be0af8a8da80bd8a918",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 

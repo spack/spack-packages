@@ -23,6 +23,7 @@ class PyCantoolz(PythonPackage):
 
     depends_on("py-setuptools", type="build")
     depends_on("py-bitstring", type=("build", "run"))
+    depends_on("py-bitstring@:4", when="@:3.7.0", type=("build", "run"))
     depends_on("py-flask", type=("build", "run"))
     depends_on("py-pyserial", type=("build", "run"))
     depends_on("py-mido", type=("build", "run"))

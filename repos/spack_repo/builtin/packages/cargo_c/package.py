@@ -27,6 +27,7 @@ class CargoC(CargoPackage):
 
     depends_on("c", type="build")
 
+    depends_on("curl+nghttp2")
     depends_on("openssl")
     depends_on("pkgconfig", type="build")
     depends_on("rust@1.95:", type="build", when="@0.10.24:")

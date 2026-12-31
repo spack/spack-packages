@@ -75,7 +75,7 @@ class PyPyproj(PythonPackage):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # https://pyproj4.github.io/pyproj/stable/installation.html#pyproj-build-environment-variables
-        env.set("PROJ_VERSION", self.spec["proj"].version)
+        env.set("PROJ_VERSION", str(self.spec["proj"].version))
         env.set("PROJ_DIR", self.spec["proj"].prefix)
         env.set("PROJ_LIBDIR", self.spec["proj"].libs.directories[0])
         env.set("PROJ_INCDIR", self.spec["proj"].headers.directories[0])

@@ -21,6 +21,7 @@ class TreeSitter(MakefilePackage):
 
     license("MIT", checked_by="mcmehrtens")
 
+    version("0.27.3", sha256="4aa0c32f52ea3088a26e96caded6c663ff8f10069a0e11011f15f320c0e0e0d7")
     version("0.26.11", sha256="1bab01ed21464f3272665b9c60e39ee79f68da1333e80b23f2c9356569d06971")
     version("0.26.10", sha256="450cb85fd1af34111eb162e931e0e9e4d4dbf23fc09b9cb56f6299a1a80483b6")
     version("0.26.9", sha256="8e14780500933f43d86662fcaa1b0ce99ebe9c220f4680bc929dce09a0e0cfc6")
@@ -66,7 +67,8 @@ class TreeSitter(MakefilePackage):
         depends_on("rust", type="build")
 
         # minimum rust versions from `rust-version` in the upstream Cargo.toml
-        depends_on("rust@1.84:", type="build", when="@0.26:")
+        depends_on("rust@1.90:", type="build", when="@0.27:")
+        depends_on("rust@1.84:", type="build", when="@0.26")
         depends_on("rust@1.82:", type="build", when="@0.25")
         depends_on("rust@1.74.1:", type="build", when="@0.22:0.24")
         depends_on("rust@1.70:", type="build", when="@0.21")

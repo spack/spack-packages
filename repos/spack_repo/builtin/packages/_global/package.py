@@ -19,14 +19,19 @@ class Global(Package):
 
     license("LGPL-3.0-only")
 
+    version("6.7", sha256="fdab590c9bda2d68d55e99c51c7e60c2c8595ae4dcebab9bbbb0795f2a5c8bf7")
     version("6.6.14", sha256="f6e7fd0b68aed292e85bb686616baf6551d5c9424adcddca11d808ba318cb320")
     version("6.6.7", sha256="69a0f77f53827c5568176c1d382166df361e74263a047f0b3058aa2f2ad58a3c")
     version("6.6.6", sha256="758078afff98d4c051c58785c7ada3ed1977fabb77f8897ff657b71cc62d4d5d")
     version("6.6.4", sha256="987e8cb956c53f8ebe4453b778a8fde2037b982613aba7f3e8e74bcd05312594")
     version("6.5", sha256="4afd12db1aa600277b39113cc2d61dc59bd6c6b4ee8033da8bb6dd0c39a4c6a9")
 
+    depends_on("c", type="build")
+    depends_on("texinfo", type="build")
     depends_on("exuberant-ctags", type=("build", "run"))
     depends_on("ncurses")
+    depends_on("diffutils", type="build")
+    depends_on("findutils", type="build")
     depends_on("gmake", type="build")
 
     patch("global-ncurse.patch")

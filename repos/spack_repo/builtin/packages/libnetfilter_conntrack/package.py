@@ -12,10 +12,13 @@ class LibnetfilterConntrack(AutotoolsPackage):
     interface (API) to the in-kernel connection tracking state table."""
 
     homepage = "https://netfilter.org/projects/libnetfilter_conntrack/"
-    url = "https://www.netfilter.org/projects/libnetfilter_conntrack/files/libnetfilter_conntrack-1.0.5.tar.bz2"
+    list_url = "https://www.netfilter.org/pub/libnetfilter_conntrack/"
+
+    maintainers("robertexternbrink")
 
     license("GPL-2.0-or-later", checked_by="wdconinc")
 
+    version("1.1.1", sha256="769d3eaf57fa4fbdb05dd12873b6cb9a5be7844d8937e222b647381d44284820")
     version("1.0.9", sha256="67bd9df49fe34e8b82144f6dfb93b320f384a8ea59727e92ff8d18b5f4b579a8")
     version("1.0.8", sha256="0cd13be008923528687af6c6b860f35392d49251c04ee0648282d36b1faec1cf")
     version("1.0.7", sha256="33685351e29dff93cc21f5344b6e628e41e32b9f9e567f4bec0478eb41f989b6")
@@ -32,3 +35,7 @@ class LibnetfilterConntrack(AutotoolsPackage):
 
     depends_on("libmnl@1.0.3:")
     depends_on("libnfnetlink@1.0.0:")
+
+    def url_for_version(self, version):
+        extension = "xz" if version >= Version("1.1.0") else "bz2"
+        return f"{self.list_url}libnetfilter_conntrack-{version}.tar.{extension}"

@@ -37,6 +37,7 @@ class Openvdb(CMakePackage):
     variant("vdb_render", default=False, description="Build the vdb_render tool.")
     # variant("ax", default=False, description="Build the AX extension.")
 
+    depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("cmake@3.18:", type="build")  # VDB 10+ needed newer cmake.
     depends_on("cmake@3.24:", type="build", when="@13:")

@@ -17,6 +17,7 @@ class PerlDatetimeTimezone(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.72", sha256="23b4b5d7e49905d2dc9c3f8a78ce668311d1e4411038695158e99c8c0f375492")
     version("2.60", sha256="f0460d379323905b579bed44e141237a337dc25dd26b6ab0c60ac2b80629323d")
 
     depends_on("perl@5.8.4:", type=("build", "link", "run", "test"))

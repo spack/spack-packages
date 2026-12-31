@@ -15,6 +15,7 @@ class PyWrapt(PythonPackage):
 
     license("BSD-2-Clause")
 
+    version("2.5.2", sha256="551cb49e88b3722faad780303833bc4fa70685fb1773270fb98b40d39d9fddbf")
     version("2.1.2", sha256="3996a67eecc2c68fd47b4e3c564405a5777367adfd9b8abb58387b63ee83b21e")
     version("1.17.3", sha256="f66eb08feaa410fe4eebd17f2a2c8e2e46d3476e9f8c783daa8e09e0faa666d0")
     version("1.15.0", sha256="d06730c6aed78cee4126234cf2d071e01b44b915e725a6cb439a879ec9754a3a")

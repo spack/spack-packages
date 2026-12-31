@@ -19,7 +19,8 @@ class Gsoap(AutotoolsPackage, SourceforgePackage):
 
     maintainers("greenc-FNAL", "gartung", "marcmengel", "vitodb")
 
-    version("2.8.135", sha256="b11757e405d55d4674dfbf88c4fa6d7e24155cf64ed8ed578ccad2f2b555e98d")
+    version("2.8.148", sha256="c3e1ff43df91f2d3915706fa6d756013010d854a751dc80f7f91719ee1e47526")
+    version("2.8.135", sha256="ad0a079456c2a81c8b11029fc938912e257c66065ce98f20ea7ca089670799b7")
 
     depends_on("openssl")
     depends_on("c", type="build")

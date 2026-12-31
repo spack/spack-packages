@@ -250,6 +250,10 @@ def submodules(package):
         submodules.append("plugins/avalanche")
     if package is not None and package.spec.satisfies("plugins=cfmesh"):
         submodules.append("plugins/cfmesh")
+    if package is not None and package.spec.satisfies("plugins=turbo-community"):
+        submodules.append("plugins/turbo-community")
+    if package is not None and package.spec.satisfies("plugins=vtk-hdf"):
+        submodules.append("plugins/bindings/vtk-hdf")
     return submodules
 
 
@@ -276,6 +280,12 @@ class Openfoam(Package):
 
     version("develop", branch="develop", submodules=True)
     version("master", branch="master", submodules=True)
+    version(
+        "2612",
+        tag="OpenFOAM-v2612",
+        commit="1938cc3c626c36bc6efd133634da9339e4600075",
+        submodules=submodules,
+    )
     version(
         "2606",
         tag="OpenFOAM-v2606",
@@ -384,7 +394,12 @@ class Openfoam(Package):
         "plugins",
         default="none",
         description="With optional plugins",
-        values=("none", conditional("avalanche", "cfmesh", when="@2512:")),
+        values=(
+            "none",
+            conditional("avalanche", "cfmesh", when="@2512:"),
+            conditional("vtk-hdf", when="@2606:"),
+            conditional("turbo-community", when="@2612:"),
+        ),
         multi=True,
     )
 
@@ -418,6 +433,7 @@ class Openfoam(Package):
     depends_on("flex@:2.6.1,2.6.4:")
     depends_on("cmake", type="build")
     depends_on("m4", type="build")
+    depends_on("findutils", type=("build", "run"))
     depends_on("json-c")
     depends_on("libyaml")
     depends_on("readline")
@@ -433,6 +449,8 @@ class Openfoam(Package):
     depends_on("zoltan", when="+zoltan")
     depends_on("vtk", when="+vtk")
     depends_on("adios2~fortran", when="@1912:")
+    # vtk-hdf uses MPI-IO unconditionally
+    depends_on("hdf5+mpi", when="plugins=vtk-hdf")
 
     # For OpenFOAM plugins and run-time post-processing this should just be
     # 'paraview+plugins' but that resolves poorly.
@@ -770,6 +788,13 @@ class Openfoam(Package):
                 ("ADIOS2_ARCH_PATH", spec["adios2"].prefix),
                 ("LD_LIBRARY_PATH", foam_add_lib(pkglib(spec["adios2"], "${ADIOS2_ARCH_PATH}"))),
                 ("PATH", foam_add_path("${ADIOS2_ARCH_PATH}/bin")),
+            ]
+
+        if spec.satisfies("plugins=vtk-hdf"):
+            self.etc_config["hdf5"] = [
+                ("HDF5_ARCH_PATH", spec["hdf5"].prefix),
+                ("LD_LIBRARY_PATH", foam_add_lib(pkglib(spec["hdf5"], "${HDF5_ARCH_PATH}"))),
+                ("PATH", foam_add_path("${HDF5_ARCH_PATH}/bin")),
             ]
 
         if "+scotch" in spec:

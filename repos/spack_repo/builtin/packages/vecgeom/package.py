@@ -33,6 +33,11 @@ class Vecgeom(CMakePackage, CudaPackage):
     version("master", branch="master", get_full_repo=True)
 
     version(
+        "2.3.0",
+        url="https://gitlab.cern.ch/-/project/981/uploads/6838af4726a9390936902000d2a38b48/VecGeom-v2.3.0.tar.gz",
+        sha256="6df051a43592ac6b50fab8aacc5a14dc8376b190877aef338ff3e46e6559d676",
+    )
+    version(
         "2.2.0",
         url="https://gitlab.cern.ch/-/project/981/uploads/d7c0dffe991bcd46ece918abc16045e3/VecGeom-v2.2.0.tar.gz",
         sha256="885b293a82cd3c80221e0aa2b8b5ca1b6c336abcd4b6756a2bad6e3ed4543493",
@@ -56,6 +61,7 @@ class Vecgeom(CMakePackage, CudaPackage):
         "1.2.11",
         url="https://gitlab.cern.ch/-/project/981/uploads/f2a483a4a073fac560714280e0e223ec/VecGeom-v1.2.11.tar.gz",
         sha256="0e251b0c6d79401e49cd2137a32b499ce3857045683d1fc8b6cd3b527247a3ef",
+        deprecated=True,
     )
     version(
         "1.2.10",
@@ -110,9 +116,7 @@ class Vecgeom(CMakePackage, CudaPackage):
     depends_on("cxx", type="build")
     depends_on("googletest", type="test", when="@2.1:")
 
-    depends_on("veccore")
-    depends_on("veccore@0.8.1:", when="+cuda")
-    depends_on("veccore@0.8.0:0.8", when="@1.1.18:")
+    depends_on("veccore@0.8.1:", when="@:2.2")
 
     conflicts("+cuda", when="@:1.1.5")
 
@@ -149,8 +153,6 @@ class Vecgeom(CMakePackage, CudaPackage):
 
         prefix = "VECGEOM_" if spec.satisfies("@1.2:") else ""
         args = [
-            define(prefix + "BACKEND", "Scalar"),
-            define(prefix + "BUILTIN_VECCORE", False),
             define(prefix + "NO_SPECIALIZATION", True),
             define("VECGEOM_VECTOR", target_instructions),
             from_variant("BUILD_SHARED_LIBS", "shared"),
@@ -160,6 +162,27 @@ class Vecgeom(CMakePackage, CudaPackage):
             define(prefix + "ROOT", False),
             from_variant("VECGEOM_USE_SURF", "surface"),
         ]
+
+        if spec.satisfies("@2.3:"):
+            # TODO: make VecGeom also a ROCm package and add HIP requirements
+            device_backend = "OFF"
+            if "+cuda" in spec:
+                device_backend = "CUDA"
+            args.append(define("VECGEOM_DEVICE_BACKEND", device_backend))
+        else:
+            # Deprecated and ignored in v2.3
+            args.extend(
+                [
+                    define(prefix + "BUILTIN_VECCORE", False),
+                    define(prefix + "BACKEND", "Scalar"),
+                ]
+            )
+            args.append(from_variant("VECGEOM_ENABLE_CUDA", "cuda"))
+
+        if "+cuda" in spec:
+            # This will add an (ignored) empty string if no values are
+            # selected, otherwise will add a CMake list of arch values
+            args.append(define("CMAKE_CUDA_ARCHITECTURES", spec.variants["cuda_arch"].value))
 
         # Set nav flags
         if spec.satisfies("@2:"):
@@ -175,20 +198,6 @@ class Vecgeom(CMakePackage, CudaPackage):
                 args.append(define("VECGEOM_NAVTUPLE_MAXDEPTH", spec.variants["maxdepth"].value))
         else:
             args.append(define(prefix + "NAVINDEX", spec.satisfies("nav=index")))
-
-        if spec.satisfies("@1.1.19:"):
-            args.append(from_variant("VECGEOM_ENABLE_CUDA", "cuda"))
-            if "+cuda" in spec:
-                # This will add an (ignored) empty string if no values are
-                # selected, otherwise will add a CMake list of arch values
-                args.append(define("CMAKE_CUDA_ARCHITECTURES", spec.variants["cuda_arch"].value))
-        else:
-            args.append(from_variant("CUDA"))
-            if "+cuda" in spec:
-                arch = spec.variants["cuda_arch"].value
-                if len(arch) != 1:
-                    raise InstallError("Exactly one cuda_arch must be specified")
-                args.append(define("CUDA_ARCH", arch[0]))
 
         # Set testing flags
         build_tests = self.run_tests

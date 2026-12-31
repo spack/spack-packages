@@ -29,6 +29,7 @@ class Xfce4Panel(AutotoolsPackage):
     patch("fix-libxfce4util-gir.patch", when="@4.16.0")  # Capitalization difference causes error
 
     # Base requirements
+    depends_on("c", type="build")
     depends_on("intltool@0.51.0:", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("libxfce4ui")

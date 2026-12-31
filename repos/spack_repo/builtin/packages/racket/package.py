@@ -16,6 +16,7 @@ class Racket(MakefilePackage):
 
     license("Apache-2.0 OR MIT")
 
+    version("9.3", sha256="3a01324d559a15e3f1f58b0c57a92bb344dce534e72e564e0d8b75e3b9c65295")
     version("8.3", sha256="3b963cd29ae119e1acc2c6dc4781bd9f25027979589caaae3fdfc021aac2324b")
 
     depends_on("c", type="build")  # generated
@@ -23,6 +24,11 @@ class Racket(MakefilePackage):
 
     depends_on("libffi", type=("build", "link", "run"))
     depends_on("patchutils")
+
+    with when("@9: +cs platform=linux"):
+        depends_on("lz4")
+        depends_on("ncurses")
+        depends_on("zlib-api")
 
     variant("cs", default=True, description="Build Racket CS (new ChezScheme VM)")
     variant("bc", default=False, description="Build Racket BC (old MZScheme VM)")
@@ -60,6 +66,8 @@ class MakefileBuilder(makefile.MakefileBuilder):
                     configure_args += ["--enable-xonx", toggle_shared]
             else:
                 configure_args += [toggle_shared]
+            if spec.satisfies("@9: +cs platform=linux"):
+                configure_args += ["--enable-libz", "--enable-liblz4", "--enable-curses"]
             configure_args += ["--prefix={0}".format(prefix)]
             configure(*configure_args)
 

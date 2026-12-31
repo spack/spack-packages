@@ -20,10 +20,13 @@ class Globalarrays(AutotoolsPackage):
     homepage = "https://hpc.pnl.gov/globalarrays/"
     url = "https://github.com/GlobalArrays/ga/releases/download/v5.7/ga-5.7.tar.gz"
 
+    maintainers("robertexternbrink")
+
     tags = ["e4s"]
 
     license("BSD-3-Clause")
 
+    version("5.9.2", sha256="cbf15764bf9c04e47e7a798271c418f76b23f1857b23feb24b6cb3891a57fbf2")
     version("5.8.2", sha256="51599e4abfe36f05cecfaffa33be19efbe9e9fa42d035fd3f866469b663c22a2")
     version("5.8", sha256="64df7d1ea4053d24d84ca361e67a6f51c7b17ed7d626cb18a9fbc759f4a078ac")
     version("5.7.2", sha256="8cd0fcfd85bc7f9c168c831616f66f1e8b9b2ca31dc7dd93cc55b27cc7fe7069")
@@ -48,6 +51,7 @@ class Globalarrays(AutotoolsPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("mpi")
     depends_on("blas")
@@ -74,6 +78,8 @@ class Globalarrays(AutotoolsPackage):
             "--with-mpi",
             "--with-blas={0}".format(blas_flags),
             "--with-lapack={0}".format(lapack_libs),
+            # armci's configure requires a remote shell for TCGMSG, but never uses it
+            "ga_cv_path_rsh=/usr/bin/ssh",
         ]
 
         if self.spec.satisfies("+cxx"):

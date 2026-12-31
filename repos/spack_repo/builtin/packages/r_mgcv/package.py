@@ -22,6 +22,7 @@ class RMgcv(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("1.9-5", sha256="d079c68e500708de4df79692e83493636004915dc6689cd7350e226291abd992")
     version("1.9-4", sha256="a98159698afb269e06a46cac1f945bf2b3427a2dd587c6f2efd67ede90089372")
     version("1.9-1", sha256="700fbc37bedd3a49505b9bc4949faee156d9cfb4f669d797d06a10a15a5bdb32")
     version("1.8-42", sha256="087fc38b64ad06f2149eafc54f2679dd8840cf6fc488e66cf131e3c1de2db6c7")

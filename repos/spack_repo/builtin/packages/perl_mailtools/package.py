@@ -15,6 +15,7 @@ class PerlMailtools(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("2.22", sha256="3bf68bb212298fa699a52749dddff35583a74f36a92ca89c843b854f29d87c77")
     version("2.21", sha256="4ad9bd6826b6f03a2727332466b1b7d29890c8d99a32b4b3b0a8d926ee1a44cb")
 
     depends_on("perl-timedate", type=("build", "run"))

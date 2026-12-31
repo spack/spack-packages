@@ -16,12 +16,13 @@ class Fairmq(CMakePackage):
 
     license("LGPL-3.0-or-later")
 
-    version("dev", branch="dev", submodules=True, get_full_repo=True)
-    with default_args(submodules=True, no_cache=True):
-        # no_cache=True is currently needed, because FairMQ's build system
-        # depends on the git metadata, see also
+    version("develop", branch="dev", submodules=True, get_full_repo=True)
+    with default_args(submodules=True, get_full_repo=True, no_cache=True):
+        # get_full_repo=True and no_cache=True are needed, because FairMQ's
+        # build system reads its version from the git tags, see also
         # https://github.com/spack/spack/issues/19972
         # https://github.com/spack/spack/issues/14344
+        version("1.12.0", tag="v1.12.0", commit="b4b2f6bc30534cb600c14935d39aeeef330e2eb3")
         version("1.11.0", tag="v1.11.0", commit="a34fa64dc1cc2bd5efd11f0946974c9ff6d75c84")
         version("1.10.1", tag="v1.10.1", commit="fa64faf3f755e9b00e0af738826718bf5117c8ea")
         version("1.9.2", tag="v1.9.2", commit="24e7a5b8d01aa30c51820f67c13a2cb7bc1ac7da")
@@ -56,14 +57,20 @@ class Fairmq(CMakePackage):
 
     with default_args(type="build"):
         depends_on("cmake@3.15:")
+        depends_on("cmake@3.25:", when="@1.12:")
         depends_on("faircmakemodules")
         depends_on("git")
 
     depends_on("boost@1.66: +container+program_options+filesystem+date_time+regex")
-    conflicts("^boost@1.88")
+    depends_on("boost@1.74:", when="@1.12:")
+    conflicts("^boost@1.88", when="@:1.11")
     conflicts("^boost@1.89:", when="@:1.10.0")
     depends_on("fairlogger@1.6: +pretty")
+    depends_on("fairlogger@2.2:", when="@1.12:")
     depends_on("libzmq@4.1.4:")
+    depends_on("libzmq@4.3.4:", when="@1.12:")
+
+    conflicts("%gcc@:10", when="@1.12:", msg="FairMQ 1.12 and later needs GCC 11 or later")
 
     def cmake_args(self):
         args = [

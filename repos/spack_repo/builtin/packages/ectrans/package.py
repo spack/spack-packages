@@ -28,6 +28,7 @@ class Ectrans(CMakePackage):
 
     version("develop", branch="develop", no_cache=True)
     version("main", branch="main", no_cache=True)
+    version("2.2.0", sha256="79a0f3db74518269db41a607332994e4611ecce0e5ee78cff5e8c89aaa2d5f47")
     version("2.0.0", sha256="dbe7875fca912a431b01defa2c6af51982c1ae1fb9f8eaa3504c40c8762e0638")
     version("1.9.0", sha256="4e42eafce3acea88d0a48007fda33b620f8468c54b238103648ace6dc82c3b59")
     version("1.8.0", sha256="9a6576215296a91b05e778b3ad3454d44437653355b37526e2f53f6b3617824c")
@@ -82,8 +83,17 @@ class Ectrans(CMakePackage):
     depends_on("mpi", when="+mpi")
     depends_on("blas")
     depends_on("lapack")
-    # ectrans distinguishes between mkl and fftw
-    depends_on("fftw-api", when="+fftw")
+    depends_on("fftw-api@3", when="+fftw")
+    for provider in ("fftw", "aocl-fftw", "amdfftw", "fujitsu-fftw", "cray-fftw"):
+        with when(f"+fftw %fftw-api={provider}"):
+            depends_on(f"{provider} precision=double")
+            depends_on(f"{provider} precision=float", when="@:1.8 +single_precision")
+            depends_on(f"{provider} precision=float", when="@1.9:")
+    # MKL lookup is disabled when the FFTW variant is enabled.
+    conflicts("%fftw-api=intel-oneapi-mkl", when="+fftw")
+    # AOCL-FFTZ 6.0.0 lacks the single-precision Fortran sfftw_* symbols.
+    conflicts("%fftw-api=aocl-fftz@6.0.0", when="+fftw +single_precision")
+
     depends_on("mkl", when="+mkl")
     conflicts("+mkl", when="+fftw")
 
@@ -117,6 +127,8 @@ class Ectrans(CMakePackage):
             # https://github.com/JCSDA/spack-stack/issues/1522
             "-DECTRANS_HAVE_CONTIGUOUS_ISSUE=ON",
         ]
+        if self.spec.satisfies("@2.2:"):
+            args.append(self.define("ENABLE_FFT992", "~fftw" in self.spec))
         if "+trust_ecbuild_flags" in self.spec:
             args.append(self.define("ECBUILD_TRUST_FLAGS", True))
         return args

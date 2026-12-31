@@ -19,10 +19,18 @@ class Neper(CMakePackage):
 
     license("GPL-3.0-only", checked_by="jcortial-safran")
 
+    version("7.0.1", sha256="af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807")
     version("5.0.0", sha256="b6bc63db2f1090b0a78117d43bc3be823960b46f04b4b8978a81b7dd1c06dccc")
     version("4.10.1", sha256="73aeb29658a73fa5fd1deec74daacc1d43fcf0f771da4157a00fb3736dbdc37e")
 
-    variant("gsl", default=True, description="Enable GNU scientific library")
+    variant(
+        "gsl",
+        default=True,
+        description="Deprecated: Compilation fails when GSL is disabled",
+        when="@:5",
+    )
+    conflicts("~gsl", msg="Compilation fails when GSL is disabled")
+
     variant("openmp", default=True, description="Enable OpenMP")
     variant(
         "nlopt",
@@ -30,6 +38,7 @@ class Neper(CMakePackage):
         description="Enable NlOpt, using either the vendored or an external package",
         values=("none", "internal", "external"),
         multi=False,
+        when="@:5",
     )
     variant(
         "scotch",
@@ -42,7 +51,11 @@ class Neper(CMakePackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
 
-    depends_on("gsl", when="+gsl")
+    depends_on("gmsh@4.9:", when="@7:")
+    depends_on("gsl")
+    depends_on(
+        "gsl+external-cblas", when="@7"
+    )  # Linking fails when GSL is built with internal CBLAS
     depends_on("nlopt", when="nlopt=external")
     depends_on("scotch", when="scotch=external")
 
@@ -52,12 +65,16 @@ class Neper(CMakePackage):
 
     def cmake_args(self):
         args = [
+            self.define("CMAKE_INSTALL_COMPLETION", True),
             self.define("CMAKE_INSTALL_COMPLETION_PREFIX", self.prefix),
-            self.define_from_variant("HAVE_GSL", "gsl"),
             self.define_from_variant("HAVE_OPENMP", "openmp"),
-            self.define("HAVE_NLOPT", not self.spec.satisfies("nlopt=none")),
-            self.define("FORCE_BUILTIN_NLOPT", self.spec.satisfies("nlopt=internal")),
             self.define("HAVE_LIBSCOTCH", not self.spec.satisfies("scotch=none")),
             self.define("FORCE_BUILTIN_LIBSCOTCH", self.spec.satisfies("scotch=internal")),
         ]
+        if self.spec.satisfies("@:5"):
+            args += [
+                self.define("HAVE_NLOPT", not self.spec.satisfies("nlopt=none")),
+                self.define("FORCE_BUILTIN_NLOPT", self.spec.satisfies("nlopt=internal")),
+            ]
+
         return args

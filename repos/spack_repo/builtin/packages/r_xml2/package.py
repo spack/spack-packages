@@ -17,6 +17,7 @@ class RXml2(RPackage):
 
     license("MIT")
 
+    version("1.6.0", sha256="b0660edab0a839866a0cccd44721c54d497000fd6577a25106a33280318bf579")
     version("1.5.2", sha256="ed87cfa478f9e4c398288963cf7b0e1a66ba08f54d909b261a4a6c35944f50ab")
     version("1.3.6", sha256="e81991ff99bff3616dde8683c1327194e3ea64fa3b8062f52d8ce32673dd308f")
     version("1.3.3", sha256="cb4e9c0d31618ed67d2bfa4c7b5e52680e11612ed356a8164b541d44163c1c8d")

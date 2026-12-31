@@ -32,6 +32,7 @@ class PyBlosc2(PythonPackage):
     depends_on("py-msgpack", type=("build", "run"))
     depends_on("py-py-cpuinfo", when="@2.2:", type=("build", "run"))
     depends_on("c-blosc2", type="link")
+    depends_on("c-blosc2@:2.21", when="@2.1:3.10", type="link")
 
     with default_args(type="build"):
         depends_on("py-setuptools")

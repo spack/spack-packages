@@ -28,6 +28,7 @@ class Xfce4Settings(AutotoolsPackage):
     variant("libnotify", default=True, description="Build with libnotify support")
 
     # Base requirements
+    depends_on("c", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("xfconf")
         depends_on("libxfce4ui")
