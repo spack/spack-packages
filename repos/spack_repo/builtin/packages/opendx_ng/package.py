@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-import os
-
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
 
 from spack.package import *
@@ -21,6 +19,8 @@ class OpendxNg(AutotoolsPackage):
     url = "https://github.com/GlazerMann/OpenDX/releases/download/4.7.0/dx-4.7.0.tar.gz"
     list_url = "https://github.com/GlazerMann/OpenDX/releases"
 
+    maintainers("GlazerMann")
+
     version("4.7.0", sha256="5c1381a6af18f7b070b073faa62571c4e973dc7aa0db24a3e682a3af600bd092")
 
     variant("x", default=True, description="Build the X11/Motif interface and GLX renderer")
@@ -30,6 +30,7 @@ class OpendxNg(AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("binutils", type=("build", "test"), when="~shared")
     depends_on("bison", type="build")
     depends_on("diffutils", type="build")
     depends_on("findutils", type="build")
@@ -102,10 +103,12 @@ class OpendxNg(AutotoolsPackage):
     def check_static_libraries(self):
         """Reject incomplete static libraries even when tests are not requested."""
         directory = join_path(self.prefix.dx, f"lib_{self._dx_arch}")
+        ar = Executable(self.spec["binutils"].prefix.bin.ar)
         for name in ("libDX.a", "libDXcallm.a"):
             archive = join_path(directory, name)
-            if not os.path.isfile(archive) or os.path.getsize(archive) <= 8:
-                raise InstallError(f"OpenDX static archive missing or empty: {archive}")
+            members = ar("t", archive, output=str).splitlines()
+            if not any(member.endswith((".o", ".obj")) for member in members):
+                raise InstallError(f"OpenDX static archive has no object files: {archive}")
 
     def test_static_libraries(self):
         """Check that libtool did not silently produce empty static archives."""
