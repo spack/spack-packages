@@ -18,6 +18,9 @@ class AutoconfArchive(AutotoolsPackage, GNUMirrorPackage):
     license("GPL-3.0-or-later")
 
     version(
+        "2026.12.26", sha256="82195c897bde411400d15addbf7c6df8c39237e3ae324b336f1beaf3b47349a9"
+    )
+    version(
         "2026.11.11", sha256="2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26"
     )
     version(
