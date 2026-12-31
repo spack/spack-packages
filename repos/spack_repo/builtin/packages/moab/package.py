@@ -87,6 +87,7 @@ class Moab(CMakePackage, AutotoolsPackage):
     )
     variant("shared", default=False, description="Enables the build of shared libraries")
     # The CMake build only uses BLAS and LAPACK when Fortran is enabled
+    # https://github.com/sigma-toolkit/MOAB/pull/997
     variant("fortran", default=False, when="@:5.5", description="Enable Fortran support")
     variant("fortran", default=True, when="@5.6:", description="Enable Fortran support")
 
@@ -94,6 +95,7 @@ class Moab(CMakePackage, AutotoolsPackage):
     conflicts("+pnetcdf", when="~mpi")
     conflicts("+parmetis", when="~mpi")
     conflicts("+coupler", when="~mpi")
+    # https://github.com/sigma-toolkit/MOAB/pull/997
     conflicts(
         "~fortran",
         when="+tempest build_system=cmake",
@@ -157,13 +159,15 @@ class Moab(CMakePackage, AutotoolsPackage):
 
     patch("tools-492.patch", when="@4.9.2")
     # Find Eigen 5 as well as Eigen 3.4
+    # https://github.com/sigma-toolkit/MOAB/pull/998
     patch("cmake-find-eigen5-5.7.0.patch", when="@5.7.0")
     # Download the meshes the tests use only when the tests are built
+    # https://github.com/sigma-toolkit/MOAB/pull/1004
     patch("cmake-download-meshes-only-for-tests-5.6.0.patch", when="@5.6.0")
     patch("cmake-download-meshes-only-for-tests-5.7.0.patch", when="@5.7.0")
     # Build DGMSolver, HiReconstruction and DataCoupler, as autotools does
-    patch("cmake-build-all-library-sources-5.6.0.patch", when="@5.6.0")
-    patch("cmake-build-all-library-sources-5.7.0.patch", when="@5.7.0")
+    # https://github.com/sigma-toolkit/MOAB/pull/998
+    patch("cmake-build-all-library-sources.patch", when="@5.6.0:5.7.0")
 
     def url_for_version(self, version):
         # The release tarballs are made by autotools and leave out files the
