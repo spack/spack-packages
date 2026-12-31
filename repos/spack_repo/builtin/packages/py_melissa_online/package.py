@@ -20,6 +20,7 @@ class PyMelissaOnline(PythonPackage):
     license("BSD-3-Clause")
 
     version("develop", branch="develop", preferred=True)
+    # version("3.2.2", sha256="")
     with default_args(deprecated=True):
         version("3.1.1", sha256="acdffb2431e4fa5456a3b4044ca1371758ea3e234038b856ad1a342a22bf111f")
         version("3.0.0", sha256="9146ac9eff2ae029a189a0fc944b1857f3fd9230000e151a693e73e10943486c")
@@ -60,6 +61,7 @@ class PyMelissaOnline(PythonPackage):
         depends_on("py-jsonschema@4.5:")
         depends_on("py-python-rapidjson@1.8:")
         depends_on("py-cloudpickle@2.2.0:")
+        depends_on("py-pyyaml@6:", when="@3.2.2:")
 
         # monitoring dependencies
         depends_on("py-requests@2.32:")
