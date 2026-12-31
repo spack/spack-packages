@@ -35,6 +35,6 @@ class Libxmu(AutotoolsPackage, XorgPackage):
     depends_on("libxext")
     depends_on("libx11")
 
-    depends_on("xextproto", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

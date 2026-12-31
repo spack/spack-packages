@@ -14,4 +14,6 @@ class Trapproto(AutotoolsPackage, XorgPackage):
     homepage = "https://cgit.freedesktop.org/xorg/proto/trapproto"
     xorg_mirror_path = "proto/trapproto-3.4.3.tar.gz"
 
-    version("3.4.3", sha256="abfb930b5703b5a6ebafe84d0246bd8c6b099ca4a4eab06d1dc0776a8a9b87c1")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("3.4.3", sha256="abfb930b5703b5a6ebafe84d0246bd8c6b099ca4a4eab06d1dc0776a8a9b87c1")

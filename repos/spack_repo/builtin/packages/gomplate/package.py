@@ -20,6 +20,7 @@ class Gomplate(GoPackage):
 
     license("MIT")
 
+    version("5.3.2", sha256="f38076957cc5f086a8a79cd595c4d4326ff6b6019c0e6de2392b987a61d4a61f")
     version("5.3.1", sha256="4f3e313a9eaaa677d5f69406a62adaf1191daf4901a92729d1a6e8b3be954a2a")
     version("5.2.0", sha256="fb08872f54f776863a30adcd58dce0437529d0e6a468839d107803bbff1d0b23")
     version("5.1.0", sha256="b6763aaf2c52a2e57a02f5e4cae199166b1ae8df8beb43ef5c927bb10ca775fc")

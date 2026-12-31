@@ -16,6 +16,7 @@ class Wcslib(AutotoolsPackage):
 
     license("LGPL-3.0-or-later", checked_by="lgarrison")
 
+    version("8.10", sha256="b394d3306da9a52410f056136911496e599b5c48f1cff2f221563697077bbd8d")
     version("8.4", sha256="960b844426d14a8b53cdeed78258aa9288cded99a7732c0667c64fa6a50126dc")
     version("7.3", sha256="4b01cf425382a26ca4f955ed6841a5f50c55952a2994367f8e067e4183992961")
     version("6.4", sha256="13c11ff70a7725563ec5fa52707a9965fce186a1766db193d08c9766ea107000")
@@ -25,16 +26,26 @@ class Wcslib(AutotoolsPackage):
 
     depends_on("c", type="build")
     depends_on("gmake", type="build")
-    depends_on("flex@2.5.9:", type="build")
+    depends_on("flex@2.5.9:", type="build", when="@6.4")
     depends_on("fortran", type="build")
     depends_on("cfitsio", when="+cfitsio")
     depends_on("libx11", when="+x")
+
+    def flag_handler(self, name, flags):
+        if name in ("cflags", "cppflags"):
+            if self.spec.satisfies("@8.10:"):
+                flags.append("-D_POSIX_C_SOURCE=200112L")
+            else:
+                flags.append("-D_POSIX_C_SOURCE=1")
+        return (None, flags, None)
 
     def configure_args(self):
         spec = self.spec
 
         # TODO: Add PGPLOT package
         args = ["--without-pgplot"]
+        if self.spec.satisfies("@7.3:"):
+            args.append("--disable-flex")
 
         if "+cfitsio" in spec:
             args.extend(

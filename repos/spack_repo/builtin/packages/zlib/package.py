@@ -29,10 +29,25 @@ class Zlib(MakefilePackage, Package):
     tags = ["core-packages"]
     libraries = ["libz", "zlib", "zlibstatic", "zlibd", "zlibstaticd"]
 
-    version("1.3.2", sha256="bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16")
-    version("1.3.1", sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23")
-    version("1.3", sha256="ff0ba4c292013dbc27530b3a81e1f9a813cd39de01ca5e0f8bf355702efa593e")
-    version("1.2.13", sha256="b3a24de97a8fdbc835b9833169501030b8977031bcb54b3b3ac13740f846ab30")
+    version("1.4", sha256="02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584")
+    # Versions below 1.4 are affected by CVE-2026-85091
+    with default_args(deprecated=True):
+        version(
+            "1.3.2",
+            sha256="bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+        )
+        version(
+            "1.3.1",
+            sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
+        )
+        version(
+            "1.3",
+            sha256="ff0ba4c292013dbc27530b3a81e1f9a813cd39de01ca5e0f8bf355702efa593e",
+        )
+        version(
+            "1.2.13",
+            sha256="b3a24de97a8fdbc835b9833169501030b8977031bcb54b3b3ac13740f846ab30",
+        )
 
     build_system("makefile", conditional("generic", when="platform=windows"), default="makefile")
 
@@ -55,12 +70,14 @@ class Zlib(MakefilePackage, Package):
 
     @classmethod
     def determine_version(cls, lib):
+        # Minor releases have no patch component
+        version_re = r"(\d+\.\d+(?:\.\d+)?)"
         for library in cls.libraries:
             for ext in library_extensions:
                 if ext == "dylib":
-                    pattern = re.compile(rf"{library}\.(\d+\.\d+\.\d+)\.{ext}")
+                    pattern = re.compile(rf"{library}\.{version_re}\.{ext}")
                 else:
-                    pattern = re.compile(rf"{library}\.{ext}\.(\d+\.\d+\.\d+)")
+                    pattern = re.compile(rf"{library}\.{ext}\.{version_re}")
                 match = re.search(pattern, lib)
                 if match:
                     return match.group(1)

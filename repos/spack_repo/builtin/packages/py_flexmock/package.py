@@ -23,6 +23,9 @@ class PyFlexmock(PythonPackage):
 
     license("BSD-2-Clause")
 
+    version("0.14.0", sha256="7877e1da8b648849d522e7a7357a883ae0fa032cbd7248e40afc2f27a0ac2bf4")
     version("0.10.4", sha256="5033ceb974d6452cf8716c2ff5059074b77e546df5c849fb44a53f98dfe0d82c")
 
-    depends_on("py-setuptools", type="build")
+    depends_on("python@3.11:3", when="@0.14:", type=("build", "run"))
+    depends_on("py-poetry-core@1:", when="@0.11:", type="build")
+    depends_on("py-setuptools", when="@:0.10", type="build")

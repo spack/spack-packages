@@ -48,10 +48,9 @@ class Kitty(Package):
     depends_on("fontconfig", when=sys.platform != "darwin")
     depends_on("xrandr", when=sys.platform != "darwin")
     depends_on("libxinerama", when=sys.platform != "darwin")
-    depends_on("xineramaproto", when=sys.platform != "darwin")
+    depends_on("xorgproto", when=sys.platform != "darwin")
     depends_on("libxi", when=sys.platform != "darwin")
     depends_on("libxcursor", when=sys.platform != "darwin")
-    depends_on("fixesproto", when=sys.platform != "darwin")
     depends_on("dbus", when=sys.platform != "darwin")
     depends_on("xkeyboard-config", when=sys.platform != "darwin")
 

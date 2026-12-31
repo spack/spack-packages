@@ -16,6 +16,7 @@ class Embree(CMakePackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
+    version("4.5.0", sha256="6692fdf2b55831ac58732459443336d709974051d7ec642b3e1fcf06271b5eea")
     version("4.4.0", sha256="acb517b0ea0f4b442235d5331b69f96192c28da6aca5d5dde0cbe40799638d5c")
     version("4.3.3", sha256="8a3bc3c3e21aa209d9861a28f8ba93b2f82ed0dc93341dddac09f1f03c36ef2d")
     version("4.3.2", sha256="dc7bb6bac095b2e7bc64321435acd07c6137d6d60e4b79ec07bb0b215ddf81cb")
@@ -42,6 +43,7 @@ class Embree(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.10:", when="@4.4.1:", type="build")
 
     variant("ispc", default=True, description="Enable ISPC support")
     depends_on("ispc", when="+ispc", type="build")
