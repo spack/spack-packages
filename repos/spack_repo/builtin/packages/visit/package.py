@@ -176,6 +176,7 @@ class Visit(CMakePackage):
     depends_on("python@3.2:", when="@3.3: +python")
     depends_on("python@3.13:", when="@3.5: +python")
     depends_on("py-pip", when="+python")
+    depends_on("py-pip@:26.2", when="@:3.5.0+python")
     extends("python", when="+python")
 
     # VisIt uses the hdf5 1.8 api
