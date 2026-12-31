@@ -12,7 +12,7 @@ from spack.package import *
 class Boba(CMakePackage, CudaPackage, ROCmPackage):
     """A C++20 library for matrix and tensor algebra on CPUs and GPUs.
     Provides tensor train, Tucker, hierarchical Tucker, and canonical polyadic
-    decompositions, plus tensor solvers and uilities."""
+    decompositions, plus tensor solvers and utilities."""
 
     homepage = "https://github.com/LLNL/BoBa"
     git = "https://github.com/LLNL/BoBa.git"
