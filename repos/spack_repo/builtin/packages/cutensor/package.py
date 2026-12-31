@@ -9,6 +9,14 @@ from spack_repo.builtin.build_systems.generic import Package
 from spack.package import *
 
 _versions = {
+    "2.9.0.5-13": {
+        "Linux-x86_64": "599abc0813f6df370142afab548bb221700b5556af43a5acaca54a7a6e9fcde3",
+        "Linux-aarch64": "91c8931e6cc4caf0990f5f7a91fd50277bafa5288463074376c05eaa78622e48",
+    },
+    "2.9.0.5-12": {
+        "Linux-x86_64": "f2beabafdbc4e7a62d5aeaad959224d26c410d4c43ddc85c08dbaeac3e4437b7",
+        "Linux-aarch64": "ae2d91ac86092a4f12414de5acbf662d850a1cfed6a478ed00ac4a32b682bf3c",
+    },
     "2.8.0.6-13": {
         "Linux-x86_64": "2a1a37e4c030b779748ea2f4cda3c283ea5613f7ed9f24d03adf524c7455f98e",
         "Linux-aarch64": "cbe3069e9776c2b4421f5d13c01011352a16929caad3b1eaf74839ee91e6768e",
