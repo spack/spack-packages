@@ -764,8 +764,9 @@ class Petsc(Package, CudaPackage, ROCmPackage):
 
     def install(self, spec, prefix):
         self.revert_kokkos_nvcc_wrapper()
-        # PETSc provides a lighter target that omits docs/examples.
-        target = "install" if "+examples" in spec else "install-lib"
+        target = "install"
+        if spec.satisfies("@3.19: ~examples"):
+            target = "install-lib"
         make(target, parallel=False)
 
         if self.run_tests:
