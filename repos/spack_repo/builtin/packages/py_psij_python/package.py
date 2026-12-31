@@ -19,13 +19,17 @@ class PyPsijPython(PythonPackage):
 
     license("MIT")
 
+    version("0.9.11", sha256="de069062d96e6a75a646594cecac67dfa090ab9a0f13a112c0efb97526286e37")
     version("0.9.9", sha256="79d527e43a5bb0df00818b956cc4dec064b59c38e4f8557e8533f901cb47d68f")
 
     # Build dependencies (in order listed in pyproject.toml)
+    depends_on("python@3.8:", when="@0.9.9:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
 
     # Install dependencies (in order listed in pyproject.toml or setup.cfg/py)
-    depends_on("py-psutil@5.9:6.1.1", type=("build", "run"), when="@0.9.9:")
+    depends_on("py-psutil@5.9:6.1.1", type=("build", "run"), when="@0.9.9")
+    depends_on("py-psutil@5.9:7.0.0", type=("build", "run"), when="@0.9.10:")
     depends_on("py-pystache@0.6.0:", type=("build", "run"))
     depends_on("py-typeguard@3.0.1:", type=("build", "run"), when="@0.9.8:")
-    depends_on("py-packaging@24.0:24.2", type=("build", "run"), when="@0.9.9:")
+    depends_on("py-packaging@24.0:24.2", type=("build", "run"), when="@0.9.9:0.9.10")
+    depends_on("py-packaging@24.0:25.0", type=("build", "run"), when="@0.9.11:")

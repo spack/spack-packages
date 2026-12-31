@@ -298,6 +298,7 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("libpng")
     depends_on("libtheora")
     depends_on("libtiff")
+    depends_on("nanoflann@2.0.1:", when="@6.3:")
     depends_on("netcdf-c")
     depends_on("netcdf-c+parallel-netcdf", when="+mpi platform=darwin")
     depends_on("netcdf-c+parallel-netcdf", when="+mpi platform=freebsd")
@@ -570,9 +571,12 @@ class Paraview(CMakePackage, CudaPackage, ROCmPackage):
                     [
                         "-DMPI_CXX_COMPILER:PATH=%s" % spec["mpi"].mpicxx,
                         "-DMPI_C_COMPILER:PATH=%s" % spec["mpi"].mpicc,
-                        "-DMPI_Fortran_COMPILER:PATH=%s" % spec["mpi"].mpifc,
                     ]
                 )
+
+                if spec.satisfies("+fortran"):
+                    mpi_args.append("-DMPI_Fortran_COMPILER:PATH=%s" % spec["mpi"].mpifc)
+
             cmake_args.extend(mpi_args)
 
         # VTK-m used in ParaView in 5.x

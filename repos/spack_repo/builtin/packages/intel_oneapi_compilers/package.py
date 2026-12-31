@@ -14,6 +14,17 @@ from spack.package import *
 
 versions = [
     {
+        "version": "2026.3.0",
+        "cpp": {
+            "url": "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/c28f1ad6-eaf1-433f-b885-8a29af4fe2fe/intel-dpcpp-cpp-compiler-2026.3.0.349_offline.sh",
+            "sha256": "da39bd11d165b1526f681fc8065b98412c79ac3213a008476ac98cf560e7aa5f",
+        },
+        "ftn": {
+            "url": "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/4c48bcba-b306-46a5-a65c-7823a3bfc759/intel-fortran-compiler-2026.3.0.377_offline.sh",
+            "sha256": "e4d6f45f070502bead9860a9ea505795c479de1770c513e6b68facdbabc07096",
+        },
+    },
+    {
         "version": "2026.2.0",
         "cpp": {
             "url": "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/7f238c79-537b-428e-94ce-c42a2802709d/intel-dpcpp-cpp-compiler-2026.2.0.612_offline.sh",

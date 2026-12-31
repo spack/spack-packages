@@ -30,6 +30,12 @@ class IntelOneapiVtune(IntelOneApiLibraryPackageWithSdk):
     homepage = "https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/vtune-profiler.html"
 
     version(
+        "2026.8.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/9897b16f-4d8c-41e3-9ba0-3b2f2f74ae99/intel-vtune-2026.8.0.562_offline.sh",
+        sha256="6a5f371a89c4d8f3f904ccdb62c547325e96dabad0a28804f7171961ad88d2e1",
+        expand=False,
+    )
+    version(
         "2026.6.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/378a1602-42a5-46eb-8a8b-8de2e183a3b1/intel-vtune-2026.6.0.144_offline.sh",
         sha256="abe0d53ef3f983dc8be3b2f7c43d23a5cf06f7f253ceed2d5e32adf98fbbc016",

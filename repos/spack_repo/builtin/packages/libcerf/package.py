@@ -21,6 +21,7 @@ class Libcerf(AutotoolsPackage, CMakePackage):
 
     maintainers("white238")
 
+    version("3.10", sha256="bc26b9678d15e8d18a348ca00f77be95ec2c74b3f22f411df36e577020f1767b")
     version("2.4", sha256="080b30ae564c3dabe3b89264522adaf5647ec754021572bee54929697b276cdc")
     version("2.3", sha256="cceefee46e84ce88d075103390b4f9d04c34e4bc3b96d733292c36836d4f7065")
     version(
@@ -29,7 +30,7 @@ class Libcerf(AutotoolsPackage, CMakePackage):
         url="https://sourceforge.net/projects/libcerf/files/libcerf-1.3.tgz",
     )
 
-    variant("cpp", default=False, when="@2:", description="Compile source as C++")
+    variant("cpp", default=False, when="@2", description="Compile source as C++")
 
     # Build system
     build_system(
@@ -37,6 +38,9 @@ class Libcerf(AutotoolsPackage, CMakePackage):
     )
 
     depends_on("c", type="build")
+    depends_on("cxx", type="build", when="+cpp")
+    depends_on("cxx", type="build", when="@3:")
+    depends_on("cmake@3.23:", type="build", when="@3.5:")
     depends_on("fortran", type="build")
 
     depends_on("perl", type="build")
@@ -46,7 +50,8 @@ class CMakeBuilder(CMakeBuilder):
     def cmake_args(self):
         args = []
 
-        args.append(self.define_from_variant("CERF_CPP", "cpp"))
+        if self.spec.satisfies("@2"):
+            args.append(self.define_from_variant("CERF_CPP", "cpp"))
 
         return args
 

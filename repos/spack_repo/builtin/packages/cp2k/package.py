@@ -524,11 +524,12 @@ class Cp2k(MakefilePackage, CMakePackage, CudaPackage, ROCmPackage):
     with when("+dftd4"):
         depends_on("dftd4@3.6.0: build_system=cmake")
         depends_on("dftd4@:3", when="@:2026.1")
+        depends_on("dftd4@4.3:", when="@2027:")
 
     with when("+tblite"):
         depends_on("tblite build_system=cmake")
         depends_on("tblite@0.6", when="@2026.2")
-        depends_on("tblite@0.7:", when="@2027.1:")
+        depends_on("tblite@0.8:", when="@2027.1:")
 
     with when("build_system=cmake"):
         depends_on("cmake@3.22:", type="build")

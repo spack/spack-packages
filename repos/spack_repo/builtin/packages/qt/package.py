@@ -217,7 +217,7 @@ class Qt(Package):
             depends_on("libmng")
             depends_on("assimp@5.0.0:5", when="@5.5:+opengl")
             depends_on("sqlite+column_metadata", when="+sql", type=("build", "run"))
-            depends_on("inputproto", when="@:5.8")
+            depends_on("xorgproto", when="@:5.8")
             depends_on("gmake", type="build")
             depends_on("which", type="build", when="@5")
 
@@ -826,7 +826,7 @@ class Qt(Package):
                 config_args.append("-xcb")
             if "+opengl" in spec:
                 config_args.append("-I{0}/include".format(spec["libx11"].prefix))
-                config_args.append("-I{0}/include".format(spec["xproto"].prefix))
+                config_args.append("-I{0}/include".format(spec["xorgproto"].prefix))
 
         # If the version of glibc is new enough Qt will configure features that
         # may not be supported by the kernel version on the system. This will

@@ -61,11 +61,12 @@ class Rdc(ROCmLibrary, CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.15:", type="build")
-    depends_on("grpc@1.55.0+shared", when="@:6.0")
-    depends_on("grpc@1.59.1+shared", when="@6.1")
-    depends_on("grpc@1.61.2+shared", when="@6.2:6.4")
-    depends_on("grpc@1.67.1 cxxstd=17 +shared", when="@7.0:7.13")
-    depends_on("grpc@1.78.1+shared", when="@7.14:")
+    depends_on("grpc+shared")
+    depends_on("grpc@1.55.0:", when="@:6.0")
+    depends_on("grpc@1.59.1:", when="@6.1")
+    depends_on("grpc@1.61.2:", when="@6.2:6.4")
+    depends_on("grpc@1.67.1: cxxstd=17", when="@7.0:7.13")
+    depends_on("grpc@1.78.1:", when="@7.14:")
     depends_on("protobuf")
     depends_on("libcap")
     for ver in ["5.7.0", "5.7.1", "6.0.0", "6.0.2", "6.1.0", "6.1.1", "6.1.2"]:

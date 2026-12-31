@@ -380,8 +380,7 @@ class Root(CMakePackage):
     depends_on("libxpm", when="+x")
     depends_on("libsm", when="+x")
     depends_on("fontconfig", when="+x", type="build")
-    depends_on("xproto", when="+x", type="build")
-    depends_on("xextproto", when="+x", type="build")
+    depends_on("xorgproto", type="build", when="+x")
 
     # OpenGL
     depends_on("ftgl@2.4.0:", when="+opengl")
@@ -863,10 +862,9 @@ class Root(CMakePackage):
 
         # With that done, let's go fixing those deps
         if "+x" in spec:
-            add_include_path("xextproto")
             add_include_path("fontconfig")
             add_include_path("libx11")
-            add_include_path("xproto")
+            add_include_path("xorgproto")
         if "+opengl" in spec and "platform=darwin" not in spec:
             add_include_path("glew")
             add_include_path("glu")
