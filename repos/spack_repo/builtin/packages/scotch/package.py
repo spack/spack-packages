@@ -21,6 +21,7 @@ class Scotch(CMakePackage, MakefilePackage):
 
     maintainers("AlexanderRichert-NOAA", "jcortial-safran")
 
+    version("7.1.0", sha256="92312db57bdf507ec1bfd1b57a938f955c22f249c3fb0036fe604b39b33b1dec")
     version("7.0.19", sha256="1b01ec0e698af9acf48e444e5a24d139c9c5ddda7f774352fb258a76bd4d452b")
     version("7.0.18", sha256="2cbdcf6da5a08ca31437d7c967b243b3c96d621409ecb710768de2aa2e09802d")
     version("7.0.17", sha256="d8bc97540e83520f5218ebc6ed44ee370e0faa1e9c68d5e3c4cd8db0c683d48b")
@@ -90,8 +91,19 @@ class Scotch(CMakePackage, MakefilePackage):
         description="Determinism configuration",
         when="@7.0.7: build_system=cmake",
     )
-    variant("fortran", default=True, when="@7.0.9:", description="Enable Fortran interface")
-    variant("executables", default=True, when="@7.0.19:", description="Build executables")
+    variant(
+        "fortran",
+        default=True,
+        when="@7.0.9: build_system=cmake",
+        description="Enable Fortran interface",
+    )
+    variant(
+        "executables",
+        default=True,
+        when="@7.0.19: build_system=cmake",
+        description="Build executables",
+    )
+    variant("memory", default=False, when="@7.1:", description="Favor memory saving over speed")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -135,21 +147,21 @@ class Scotch(CMakePackage, MakefilePackage):
 
     @property
     def libs(self):
-        shared = "+shared" in self.spec
+        shared = self.spec.satisfies("+shared")
         libraries = ["libscotch", "libscotcherr"]
         zlibs = []
 
-        if "+mpi" in self.spec:
+        if self.spec.satisfies("+mpi"):
             libraries = ["libptscotch", "libptscotcherr"] + libraries
 
-        if "+esmumps" in self.spec:
-            if "~mpi" in self.spec or self.spec.version >= Version("7.0.0"):
+        if self.spec.satisfies("+esmumps"):
+            if self.spec.satisfies("~mpi") or self.spec.satisfies("@7.0.0:"):
                 libraries = ["libesmumps"] + libraries
             else:
                 libraries = ["libptesmumps"] + libraries
 
         scotchlibs = find_libraries(libraries, root=self.prefix, recursive=True, shared=shared)
-        if "+compression" in self.spec:
+        if self.spec.satisfies("+compression"):
             zlibs = self.spec["zlib-api"].libs
 
         return scotchlibs + zlibs
@@ -199,7 +211,10 @@ class CMakeBuilder(cmake.CMakeBuilder):
         if self.spec.satisfies("@7.0.19:"):
             args.append(self.define_from_variant("SCOTCH_BUILD_EXECUTABLES", "executables"))
 
-        if "+int64" in self.spec:
+        if self.spec.satisfies("@7.1:"):
+            args.append(self.define_from_variant("SCOTCH_MEMORY", "memory"))
+
+        if self.spec.satisfies("+int64"):
             args.append("-DINTSIZE=64")
         elif self.is_64bit():
             c_flags = []
@@ -224,16 +239,19 @@ class MakefileBuilder(makefile.MakefileBuilder):
         makefile_inc = []
         cflags = ["-O3", "-DSCOTCH_RENAME"]
 
-        if "determinism=FIXED_SEED" in self.spec:
+        if self.spec.satisfies("+memory"):
+            cflags.append("-DSCOTCH_MEMORY")
+
+        if self.spec.satisfies("determinism=FIXED_SEED"):
             cflags.append("-DCOMMON_RANDOM_FIXED_SEED")
 
-        if "determinism=FULL" in self.spec:
+        if self.spec.satisfies("determinism=FULL"):
             cflags.append("-DCOMMON_RANDOM_FIXED_SEED")
             cflags.append("-DSCOTCH_DETERMINISTIC")
 
         # SCOTCH_Num typedef: size of integers in arguments
         # SCOTCH_Idx typedef: indices for addressing
-        if "+int64" in self.spec:
+        if self.spec.satisfies("+int64"):
             cflags.append("-DINTSIZE64")
             cflags.append("-DIDXSIZE64")
         elif self.is_64bit():
@@ -246,22 +264,26 @@ class MakefileBuilder(makefile.MakefileBuilder):
         if self.spec.satisfies("platform=darwin"):
             cflags.extend(["-Drestrict=__restrict"])
 
-        if "~metis" in self.spec:
+        if self.spec.satisfies("+threads"):
+            cflags.extend(["-DCOMMON_PTHREAD", "-DSCOTCH_PTHREAD"])
+
+        if self.spec.satisfies("+mpi +mpi_thread"):
+            cflags.append("-DSCOTCH_PTHREAD_MPI")
+
+        if self.spec.satisfies("~metis"):
             # Scotch requires METIS to build, but includes its own patched,
             # vendored dependency. Prefix its internal symbols so they won't
             # conflict with another installation.
             cflags.append("-DSCOTCH_METIS_PREFIX")
 
-        if self.spec.satisfies("+mpi"):
-            cflags.append("-DSCOTCH_PTHREAD_MPI")
-            if self.spec.satisfies("@7.0:"):
-                cflags.append("-DSCOTCH_MPI_ASYNC_COLL")
+        if self.spec.satisfies("@7.0: +mpi"):
+            cflags.append("-DSCOTCH_MPI_ASYNC_COLL")
 
-        if self.spec.satisfies("platform=linux"):
+        if self.spec.satisfies("+threads platform=linux"):
             cflags.append("-DCOMMON_PTHREAD_AFFINITY_LINUX")
 
         # Library Build Type #
-        if "+shared" in self.spec:
+        if self.spec.satisfies("+shared"):
             if self.spec.satisfies("platform=darwin"):
                 makefile_inc.extend(
                     [
@@ -306,7 +328,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
         elif spec.satisfies("%c=intel-oneapi-compilers-classic"):
             cflags.append("-Drestrict=")
 
-        mpicc_path = self.spec["mpi"].mpicc if "+mpi" in self.spec else "mpicc"
+        mpicc_path = self.spec["mpi"].mpicc if self.spec.satisfies("+mpi") else "mpicc"
         makefile_inc.append("CCS       = $(CC)")
         makefile_inc.append("CCP       = %s" % mpicc_path)
         makefile_inc.append("CCD       = $(CCS)")
@@ -315,19 +337,22 @@ class MakefileBuilder(makefile.MakefileBuilder):
 
         ldflags = []
 
-        if "+compression" in self.spec:
+        if self.spec.satisfies("+compression"):
             cflags.append("-DCOMMON_FILE_COMPRESS_GZ")
             ldflags.append(" {0} ".format(self.spec["zlib-api"].libs.joined()))
-
-        cflags.append("-DCOMMON_PTHREAD")
 
         # NOTE: bg-q platform needs -lpthread (and not -pthread)
         # otherwise we get illegal instruction error during runtime
         if self.spec.satisfies("platform=darwin"):
-            cflags.append("-DCOMMON_PTHREAD_BARRIER")
-            ldflags.append("-lm -pthread")
+            if self.spec.satisfies("+threads"):
+                cflags.append("-DCOMMON_PTHREAD_BARRIER")
+            ldflags.append("-lm")
+            if self.spec.satisfies("+threads") or self.spec.satisfies("+mpi +mpi_thread"):
+                ldflags.append("-pthread")
         else:
-            ldflags.append("-lm -lrt -pthread")
+            ldflags.append("-lm -lrt")
+            if self.spec.satisfies("+threads") or self.spec.satisfies("+mpi +mpi_thread"):
+                ldflags.append("-pthread")
 
         makefile_inc.append("LDFLAGS   = %s" % " ".join(ldflags))
 
@@ -369,12 +394,11 @@ class MakefileBuilder(makefile.MakefileBuilder):
     @property
     def build_targets(self):
         targets = ["scotch"]
-        if "+mpi" in self.spec:
+        if self.spec.satisfies("+mpi"):
             targets.append("ptscotch")
 
-        if self.spec.version >= Version("6.0.0"):
-            if "+esmumps" in self.spec:
-                targets.append("esmumps")
-                if "+mpi" in self.spec:
-                    targets.append("ptesmumps")
+        if self.spec.satisfies("@6.0.0: +esmumps"):
+            targets.append("esmumps")
+            if self.spec.satisfies("+mpi"):
+                targets.append("ptesmumps")
         return targets
