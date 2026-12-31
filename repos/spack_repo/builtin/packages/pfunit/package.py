@@ -23,6 +23,8 @@ class Pfunit(CMakePackage):
     license("NASA-1.3", checked_by="mathomp4", when="@:4.16")
     license("Apache-2.0", checked_by="mathomp4", when="@4.17:")
 
+    version("4.25.0", sha256="2d886d450f83b6636a467d014cba62d273dc82e55051fbfd99d6d42c5cee89b9")
+    version("4.24.2", sha256="08d960dc9d19a6b1697511e2892e95db7f93691d7ab8088df77134d1a1464777")
     version("4.24.1", sha256="c0537503c907cf055068a8c74aafb391231837395caddb005700298bda081058")
     version("4.24.0", sha256="99b2600590c471dc78122b718eb59dba3da5346e62f58f6484faae50662a7e4b")
     version("4.23.0", sha256="0c0b33d8a006b6efd9b213961fe3bd4b3e2288c8d17055c064e552205f78f7af")
