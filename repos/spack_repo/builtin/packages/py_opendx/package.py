@@ -10,10 +10,12 @@ from spack.package import *
 class PyOpendx(PythonPackage):
     """Python 3 bindings for the OpenDX DXLink interface."""
 
-    homepage = "https://github.com/GlazerMann/OpenDX/tree/master/py-opendx"
+    homepage = "https://github.com/GlazerMann/OpenDX/tree/main/py-opendx"
     url = "https://github.com/GlazerMann/OpenDX/releases/download/4.7.0/py_opendx-1.12.0.tar.gz"
 
     license("MIT")
+
+    maintainers("GlazerMann")
 
     version("1.12.0", sha256="0b74f8ffbad0716c9da6c93648e2f9ef1ab35d80ad6c4326c57d8a1343162046")
 
@@ -33,3 +35,22 @@ class PyOpendx(PythonPackage):
         ).strip()
         env.set("DXROOT", dxroot)
         env.set("DXLIBDIR", join_path(dxroot, f"lib_{arch}"))
+
+    def test_dxlink_connection(self):
+        """Start a headless executive and synchronize a DXLink command."""
+        dx = self.spec["opendx-ng"].prefix
+        python = self.spec["python"].command
+        python(
+            "-s",
+            "-c",
+            "import sys\n"
+            "from DX.DXServer import DXServer\n"
+            "server = DXServer()\n"
+            "server.SetDXCommand(sys.argv[1])\n"
+            "with server:\n"
+            "    server.Send('Echo(42);')\n"
+            "    server.Sync()\n",
+            str(dx.bin.dx),
+            extra_env={"DXROOT": str(dx.dx)},
+            timeout=90,
+        )
