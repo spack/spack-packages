@@ -33,6 +33,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     license("Apache-2.0")
 
     version("master", branch="master")
+    version("2023.3.0", sha256="f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20")
     version("2023.2.0", sha256="80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c")
     version("2023.1.0", sha256="191288b52e1e6b17198000b64d77d194bb65e791be46ebc606e9b091781e2070")
     version("2023.0.0", sha256="f8767b971ec6aea25dde58ae0f593e94e7aa75a739a86f67967012f69e2199b1")
@@ -141,6 +142,7 @@ class IntelTbb(CMakePackage, MakefilePackage):
     # Build and install CMake config files if we're new enough.
     # CMake support started in 2017.7.
     depends_on("cmake@3.1.0:", type="build", when="@2017.7:")
+    depends_on("cmake@3.5:", type="build", when="@2021.12:")
 
     depends_on("hwloc", when="@2021.1.1:")
     depends_on("hwloc@2.5:", when="+tcm")

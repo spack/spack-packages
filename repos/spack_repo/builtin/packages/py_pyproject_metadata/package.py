@@ -15,6 +15,7 @@ class PyPyprojectMetadata(PythonPackage):
 
     license("MIT")
 
+    version("0.12.1", sha256="8809a4df6fe08279b39a8890669506ed3158e0617855ac9aff098fcbe772ae4c")
     version("0.11.0", sha256="c72fa49418bb7c5a10f25e050c418009898d1c051721d19f98a6fb6da59a66cf")
     version("0.10.0", sha256="7f5bd0ef398b60169556cb17ea261d715caf7f8561238151f51b2305084ba8d4")
     version("0.9.1", sha256="b8b2253dd1b7062b78cf949a115f02ba7fa4114aabe63fa10528e9e1a954a816")
@@ -27,6 +28,7 @@ class PyPyprojectMetadata(PythonPackage):
         depends_on("py-setuptools@42:", when="@:0.7.1")
 
     with default_args(type=("build", "run")):
+        depends_on("python@3.8:", when="@0.12:")
         depends_on("py-packaging@23.2:", when="@0.10:")
         depends_on("py-packaging@19:")
 

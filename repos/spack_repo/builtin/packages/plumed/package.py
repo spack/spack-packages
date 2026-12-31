@@ -36,6 +36,7 @@ class Plumed(AutotoolsPackage):
 
     version("master", branch="master")
 
+    version("2.10.3", sha256="c1ffd32372a368ec02c944de1741ef4d2dd37a341c4bc487ac229401ecf5ec96")
     version("2.10.2", sha256="74b3f35b62a338716efd3455aa488e292728b62a6cef71d9d3a9f41ff5a8733c")
     version("2.10.1", sha256="92e504371869091fe1ef1dd5a1f2996aa369ed9db6c7d2a56650231786ac7c5d")
     version("2.10.0", sha256="ca6410d47e91b4e0f953e1a8933f15b05c4681167611ab3b096ab121155f6879")

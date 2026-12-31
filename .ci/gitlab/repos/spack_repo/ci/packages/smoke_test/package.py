@@ -9,7 +9,7 @@ from spack.package import *
 
 
 class SmokeTest(BundlePackage):
-    """This is a smoke-test package for use in CI to force pipelines to run re-build jobs.
+    """This is a smoke-test package for use in CI to test different types of workflows.
 
     Note: This package requires that the builtin repo is also in the python path
     """
@@ -24,6 +24,11 @@ class SmokeTest(BundlePackage):
     version("0.1.0")
 
     variant("pass", default=False, description="The smoke test package should pass the build.")
+    variant(
+        "churn", default=False, description="A variant that churns everytime the package is run."
+    )
+
+    depends_on("churn", when="+churn")
 
     def install(self, *args):
         """This install method always fails. This ensures there is never a binary cache

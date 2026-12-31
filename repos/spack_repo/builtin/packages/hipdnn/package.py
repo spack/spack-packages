@@ -56,7 +56,8 @@ class Hipdnn(ROCmLibrary, CMakePackage):
     depends_on("cmake@3.13.4:", type="build")
     depends_on("nlohmann-json")
     depends_on("flatbuffers")
-    depends_on("flatbuffers@25.9.23~shared", when="@7.13:")
+    # links to flatbuffers::flatbuffers, which is only exported by ~shared
+    depends_on("flatbuffers@25.9.23~shared", when="@7.2:")
     depends_on("spdlog")
     depends_on("googletest")
 
@@ -173,4 +174,10 @@ class Hipdnn(ROCmLibrary, CMakePackage):
             args.append(self.define("CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT", "OFF"))
             args.append(self.define("CMAKE_MAKE_PROGRAM", spec["ninja"].prefix.bin.ninja))
             args.append(self.define("ROCM_LLVM_BIN_DIR", spec["llvm-amdgpu"].prefix.bin))
+        if spec.satisfies("@7.2"):
+            # clang-tidy warnings are errors
+            args.append(self.define("ENABLE_CLANG_TIDY", False))
+            # The generated headers are part of the sources. Generating them again needs the
+            # flatc target of a flatbuffers built in-tree.
+            args.append(self.define("HIP_DNN_GENERATE_SDK_HEADERS", False))
         return args

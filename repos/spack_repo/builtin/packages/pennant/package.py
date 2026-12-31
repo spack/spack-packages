@@ -39,7 +39,7 @@ class Pennant(MakefilePackage):
         debug = "-g"
         opt = "-O3"
 
-        if self.compiler.name == "intel":
+        if spec.satisfies("%cxx=intel-oneapi-compilers-classic"):
             opt += " -fast -fno-alias"
 
         makefile.filter("CXXFLAGS_DEBUG .*", "CXXFLAGS_DEBUG := {0}".format(debug))

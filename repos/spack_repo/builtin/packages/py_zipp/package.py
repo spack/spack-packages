@@ -15,6 +15,7 @@ class PyZipp(PythonPackage):
 
     license("MIT")
 
+    version("4.1.2", sha256="cf474b90b07ea932637e17c6b9479de2b2882900b0d311bdaf4f5c000a15a97f")
     version("3.23.1", sha256="32120e378d32cd9714ad503c1d024619063ec28aad2248dc6672ad13edfa5110")
     version("3.23.0", sha256="a07157588a12518c9d4034df3fbbee09c814741a33ff63c05fa29d26a2404166")
     version("3.17.0", sha256="84e64a1c28cf7e91ed2078bb8cc8c259cb19b76942096c8d7b84947690cabaf0")
@@ -23,6 +24,7 @@ class PyZipp(PythonPackage):
     version("0.6.0", sha256="3718b1cbcd963c7d4c5511a8240812904164b7f381b647143a89d3b98f9bcd8e")
     version("0.5.1", sha256="ca943a7e809cc12257001ccfb99e3563da9af99d52f261725e96dfe0f9275bc3")
 
+    depends_on("python@3.10:", when="@4:", type=("build", "run"))
     depends_on("python@3.9:", when="@3.21:", type=("build", "run"))
     depends_on("python@3.8:", when="@3.16:", type=("build", "run"))
     # needed for spack bootstrap as spack itself supports python 3.6

@@ -79,6 +79,7 @@ class Mpich(MpichEnvironmentModifications, AutotoolsPackage, CudaPackage, ROCmPa
     license("mpich2")
 
     version("develop", submodules=True)
+    version("5.0.3", sha256="918238f0f68360f4b101138fe83f458a2b10851403de45f330b384acdfc6630d")
     version("5.0.2", sha256="928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d")
     version("5.0.1", sha256="8c1832a13ddacf071685069f5fadfd1f2877a29e1a628652892c65211b1f3327")
     version("5.0.0", sha256="e9350e32224283e95311f22134f36c98e3cd1c665d17fae20a6cc92ed3cffe11")
