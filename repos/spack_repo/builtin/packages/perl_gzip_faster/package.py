@@ -22,3 +22,11 @@ class PerlGzipFaster(PerlPackage):
     depends_on("c", type="build")  # generated
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))
+    depends_on("zlib-api")
+
+    @run_before("configure")
+    def use_compiler_wrapper(self):
+        filter_file("$Config{cc}", spack_cc, "Makefile.PL", string=True)
+
+    def configure_args(self):
+        return [f"LIBS={self.spec['zlib-api'].libs.ld_flags}"]

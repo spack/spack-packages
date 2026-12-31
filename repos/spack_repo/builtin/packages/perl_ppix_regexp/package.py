@@ -17,6 +17,7 @@ class PerlPpixRegexp(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("0.092", sha256="e9c669c01d7c951f9bfee899c147fc8c8ddd98d3f32329f94000c7b02f53366b")
     version("0.088", sha256="885433f9b102fad4fd36b21c7320bb036036111caf998131bf416f7cd5ee9764")
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))

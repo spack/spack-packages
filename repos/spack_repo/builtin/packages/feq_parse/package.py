@@ -15,7 +15,7 @@ class FeqParse(CMakePackage):
     homepage = "https://feqparse.fluidnumerics.com"
     url = "https://github.com/FluidNumerics/feq-parse/archive/v2.0.1.tar.gz"
 
-    maintainers("fluidnumerics-joe")
+    maintainers("fluidnumericsJoe")
 
     license("3-Clause BSD")
 
@@ -29,6 +29,7 @@ class FeqParse(CMakePackage):
     version("1.0.2", sha256="1cd1db7562908ea16fc65dc5268b654405d0b3d9dcfe11f409949c431b48a3e8")
 
     depends_on("fortran", type="build")  # generated
+    depends_on("c", type="build")  # CMakeLists.txt requires a C compiler
 
     depends_on("cmake@3.0.2:", type="build")
 

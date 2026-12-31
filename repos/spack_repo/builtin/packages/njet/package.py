@@ -26,6 +26,7 @@ class Njet(AutotoolsPackage):
     depends_on("fortran", type="build")  # generated
 
     depends_on("qd")
+    depends_on("findutils", type="build")
 
     patch("njet-2.0.0.patch", when="@2.0.0", level=0)
 

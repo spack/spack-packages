@@ -14,7 +14,7 @@ class DarshanUtil(AutotoolsPackage):
     log files produced by Darshan (runtime)."""
 
     homepage = "https://www.mcs.anl.gov/research/projects/darshan/"
-    url = "https://github.com/darshan-hpc/darshan/archive/refs/tags/3.5.0.tar.gz"
+    url = "https://github.com/darshan-hpc/darshan/archive/refs/tags/3.6.0.tar.gz"
     git = "https://github.com/darshan-hpc/darshan.git"
 
     maintainers("carns", "wkliao")
@@ -22,6 +22,7 @@ class DarshanUtil(AutotoolsPackage):
     tags = ["e4s"]
 
     version("main", branch="main", submodules="True")
+    version("3.6.0", sha256="8a06f5f033d410ee4f845e70038a78bdd69a38dbd6ae622e87b7a719d7b0aaa6")
     version("3.5.0", sha256="76eac5a3ff556476ef8df53aa61851756bf6dcab59f5b92bb307abfdcbcd7f36")
     version("3.4.7", sha256="115a6d840b3bdb30751c271c0dec098b25bed2f8c77175125c133564d76afe5b")
     version("3.4.6", sha256="092b35e7af859af903dce0c51bcb5d3901dd0d9ad79d1b2f3282692407f032ee")
@@ -65,6 +66,7 @@ class DarshanUtil(AutotoolsPackage):
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
 
+    depends_on("python", type="build", when="@3.3:")
     depends_on("zlib-api")
     depends_on("bzip2", when="+bzip2", type=("build", "link", "run"))
     depends_on("autoconf", type="build", when="@main")

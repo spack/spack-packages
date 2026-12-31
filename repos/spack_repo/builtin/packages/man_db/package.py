@@ -17,8 +17,11 @@ class ManDb(AutotoolsPackage):
     git = "https://gitlab.com/cjwatson/man-db"
     url = "https://download.savannah.nongnu.org/releases/man-db/man-db-2.10.1.tar.xz"
 
+    maintainers("robertexternbrink")
+
     license("GPL-2.0-or-later")
 
+    version("2.13.3", sha256="7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb")
     version("2.12.1", sha256="ddee249daeb78cf92bab794ccd069cc8b575992265ea20e239e887156e880265")
     version("2.12.0", sha256="415a6284a22764ad22ff0f66710d853be7790dd451cd71436e3d25c74d996a95")
     version("2.11.2", sha256="cffa1ee4e974be78646c46508e6dd2f37e7c589aaab2938cc1064f058fef9f8d")

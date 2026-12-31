@@ -17,6 +17,11 @@ class PerlTestFile(PerlPackage):
 
     license("Artistic-2.0")
 
+    version(
+        "1.995",
+        sha256="8f1cc36b871493dfdac29bda459763711b5fd828895c0f326b6c8654babd5f09",
+        url="https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Test-File-1.995.tar.gz",
+    )
     version("1.993", sha256="ef2ffe1aaec7b42d874ad411ec647547b9b9bc2f5fb93e49e3399488456afc7a")
 
     depends_on("perl@5.8.0:", type=("build", "link", "run", "test"))

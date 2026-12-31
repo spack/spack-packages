@@ -40,6 +40,7 @@ class Rust(Package):
     version("nightly")
 
     # Stable versions.
+    version("1.99.1", sha256="6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265")
     version("1.97.1", sha256="0ed06fdaffd4722a7702e0b4eebfafc897ab8f513e8e1b247cdd7e5c6df6ded2")
     version("1.97.0", sha256="de002ee301c1b7422b0a7b09d7c4cb4924cd3224e6cfb24f065dad786dd3ed12")
     version("1.96.1", sha256="77a6ff3003a4ad0cb00697b043c879e3e1a15d945b1a1f63818903bfc3fa8b98")
@@ -83,6 +84,10 @@ class Rust(Package):
     depends_on("python", type="build")
     depends_on("zlib-api")
 
+    # Apply llvm.build-config to LLD too, for CMAKE_INSTALL_RPATH_USE_LINK_PATH
+    # https://github.com/rust-lang/rust/pull/166819
+    patch("llvm-build-config-lld.patch", when="@1.75:1.101")
+
     # cmake dependency comes from LLVM. Rust has their own fork of LLVM, with tags corresponding
     # to each Rust release, so it's easy to loop through tags and grep for "cmake_minimum_required"
     depends_on("cmake@3.4.3:", type="build", when="@:1.51")
@@ -98,6 +103,8 @@ class Rust(Package):
     depends_on("rust-bootstrap@nightly", type="build", when="@nightly")
 
     # Stable version dependencies
+    depends_on("rust-bootstrap@1.98:1.99", type="build", when="@1.99")
+    depends_on("rust-bootstrap@1.97:1.98", type="build", when="@1.98")
     depends_on("rust-bootstrap@1.96:1.97", type="build", when="@1.97")
     depends_on("rust-bootstrap@1.95:1.96", type="build", when="@1.96")
     depends_on("rust-bootstrap@1.91:1.92", type="build", when="@1.92")
@@ -174,34 +181,6 @@ class Rust(Package):
         ar = which("ar", required=True)
         env.set("AR", ar.path)
 
-        # Manually inject the path of openssl's certs for build
-        # if certs are present on system via Spack or via external
-        # openssl.
-        def get_test_path(p):
-            certs = join_path(p, "cert.pem")
-            if os.path.exists(certs):
-                return certs
-            return None
-
-        # find certs, don't set if no file is found in case
-        # ca-certificates isn't installed
-        certs = None
-        openssl = self.spec["openssl"]
-        if openssl.external:
-            try:
-                output = which("openssl", required=True)("version", "-d", output=str, error=str)
-                openssl_dir = re.match('OPENSSLDIR: "([^"]+)"', output)
-                if openssl_dir:
-                    certs = get_test_path(openssl_dir.group(1))
-            except ProcessError:
-                pass
-
-        if certs is None:
-            certs = get_test_path(join_path(openssl.prefix, "etc/openssl"))
-
-        if certs is not None:
-            env.set("CARGO_HTTP_CAINFO", certs)
-
     def setup_dependent_build_environment(
         self, env: EnvironmentModifications, dependent_spec: Spec
     ) -> None:
@@ -243,6 +222,8 @@ class Rust(Package):
         # Disable bootstrap LLVM download.
         opts.append("llvm.download-ci-llvm=false")
 
+        opts.append("llvm.build-config.CMAKE_INSTALL_RPATH_USE_LINK_PATH=ON")
+
         # Use vendored resources to perform offline build.
         opts.append("build.vendor=true")
 
@@ -274,6 +255,3 @@ class Rust(Package):
 
     def install(self, spec, prefix):
         python("./x.py", "install", "-j", str(make_jobs))
-
-    # known issue: https://github.com/rust-lang/rust/issues/132604
-    unresolved_libraries = ["libz.so.*"]

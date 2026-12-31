@@ -10,6 +10,12 @@ from spack_repo.builtin.build_systems.generic import Package
 from spack.package import *
 
 _versions = {
+    "26.9.4": {
+        "Linux-x86_64": (
+            "76cf791877078e74410f64e5c2ef7da4e217fd7a433c2c3674c9d9695225c3bb",
+            "https://repo.anaconda.com/miniconda/Miniconda3-py314_26.9.4-1-Linux-x86_64.sh",
+        )
+    },
     "25.5.1": {
         "Linux-x86_64": (
             "612af113b49db0368e2be41ac4d51b7088eebd5f31daeeb89f23fff8f920db58",

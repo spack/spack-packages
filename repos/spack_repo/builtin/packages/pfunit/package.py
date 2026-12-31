@@ -23,6 +23,12 @@ class Pfunit(CMakePackage):
     license("NASA-1.3", checked_by="mathomp4", when="@:4.16")
     license("Apache-2.0", checked_by="mathomp4", when="@4.17:")
 
+    version("4.24.1", sha256="c0537503c907cf055068a8c74aafb391231837395caddb005700298bda081058")
+    version("4.24.0", sha256="99b2600590c471dc78122b718eb59dba3da5346e62f58f6484faae50662a7e4b")
+    version("4.23.0", sha256="0c0b33d8a006b6efd9b213961fe3bd4b3e2288c8d17055c064e552205f78f7af")
+    version("4.22.0", sha256="8ef0d95690a2d4f376a2c6e741ae5f833adceb49093ed54dcaa9917d427bfc44")
+    version("4.21.0", sha256="8e4f9d55289cc0cf01a49a948131106ecbf2c4c94c419de29d3b9fe02f081553")
+    version("4.20.2", sha256="cbcce26ffc0574447b4740728943ae380db70c591230d32e12d087805114d802")
     version("4.20.1", sha256="3d1789f08c71748e9c5cd4822217e7cbe8a3c7df81d166b3a862b536a281fcb9")
     version("4.19.0", sha256="ec84e2e17d79598d782edc5468e7ebfe392ccf5aff9170a15c10f0b52f9f62b4")
     version("4.18.2", sha256="d2bdc52372e42d8f0e27d06325c73ce0133b886d207cb5efb6d7fc6f0b536f48")
@@ -110,12 +116,12 @@ class Pfunit(CMakePackage):
     depends_on("mpi", when="+mpi")
     depends_on("esmf", when="+esmf")
     depends_on("m4", type="build")
+    depends_on("fargparse@1.14.0:", when="@4.24.0:")
     depends_on("fargparse@1.8.0:", when="@4.10.0:")
     depends_on("fargparse")
 
-    depends_on("cmake@3.12:3", type="build", when="@:4.11")
-    depends_on("cmake@3.12:", type="build", when="@4.12")
-    depends_on("cmake@3.24:", type="build", when="@4.13:")
+    depends_on("cmake@3.24:", type="build")
+    depends_on("cmake@:3", type="build", when="@:4.11")
 
     # CMake 3.25.0 has an issue with pFUnit
     # https://gitlab.kitware.com/cmake/cmake/-/issues/24203
@@ -130,6 +136,24 @@ class Pfunit(CMakePackage):
         "%fj", when="@:4.8.0", msg="pfunit only works with the Fujitsu compiler from 4.9.0 onwards"
     )
 
+    conflicts("%fortran=gcc@:12", when="@4.23:", msg="pFUnit requires GCC 13 or newer")
+
+    conflicts(
+        "%fortran=lfortran",
+        when="@:4.23",
+        msg="pFUnit LFortran support requires 4.24.0 or newer",
+    )
+    conflicts(
+        "%fortran=lfortran@:0.69",
+        when="@4.24:",
+        msg="pFUnit requires LFortran 0.70 or newer",
+    )
+    conflicts(
+        "+openmp",
+        when="%fortran=lfortran",
+        msg="pFUnit OpenMP support is not yet supported with LFortran",
+    )
+
     patch("mpi-test.patch", when="+use_comm_world")
 
     def patch(self):
@@ -137,6 +161,17 @@ class Pfunit(CMakePackage):
         # spack needs to put them in a standard location:
         for file in glob.glob("*/CMakeLists.txt"):
             filter_file(r".*/mod($|[^\w].*)", "", file)
+
+        if self.spec.satisfies("@:4.20 platform=darwin %fortran=clang"):
+            # pFUnit's macOS override passes a ranlib option that LLVM ranlib
+            # rejects (https://github.com/Goddard-Fortran-Ecosystem/pFUnit/issues/581).
+            # CMake's default archive rule is valid. Fixed upstream in 4.21.0.
+            filter_file(
+                "if (APPLE)",
+                'if (APPLE AND NOT CMAKE_Fortran_COMPILER_ID STREQUAL "LLVMFlang")',
+                "CMakeLists.txt",
+                string=True,
+            )
 
     def url_for_version(self, version):
         url_base = "https://github.com/Goddard-Fortran-Ecosystem/pFUnit"

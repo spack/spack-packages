@@ -17,7 +17,14 @@ class PerlEmailMime(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
-    version("1.953", sha256="98fb067850699a224babc348f1cefe30d744c60da8902e7a5ce9d8b7e73df735")
+    version("1.954", sha256="6dd69b01435b645aecc5354d9854a70cb87641eb446a525e7ab241cefa3cc4d3")
+
+    # CVE-2024-4140 was fixed in 1.954.
+    version(
+        "1.953",
+        sha256="98fb067850699a224babc348f1cefe30d744c60da8902e7a5ce9d8b7e73df735",
+        deprecated=True,
+    )
 
     depends_on("perl@5.12.0:", type=("build", "link", "run", "test"))
     depends_on("perl-email-address-xs", type=("build", "run", "test"))

@@ -17,6 +17,7 @@ class Libgit2(CMakePackage):
     homepage = "https://libgit2.github.com/"
     url = "https://github.com/libgit2/libgit2/archive/v0.26.0.tar.gz"
 
+    version("1.9.7", sha256="1a4fbe7589e814777ae76b64734ad80f4ecad22cd33a22682a2aaea4ae5375e7")
     version("1.9.1", sha256="14cab3014b2b7ad75970ff4548e83615f74d719afe00aa479b4a889c1e13fc00")
     version("1.9.0", sha256="75b27d4d6df44bd34e2f70663cfd998f5ec41e680e1e593238bbe517a84c7ed2")
     version("1.8.0", sha256="9e1d6a880d59026b675456fbb1593c724c68d73c34c0d214d6eb848e9bbd8ae4")
@@ -83,12 +84,14 @@ class Libgit2(CMakePackage):
     )
 
     variant("mmap", default=True, description="Enable mmap support", when="@1.1.1:")
+    variant("shared", default=True, description="Build a shared library")
+    variant("pic", default=True, description="Build position-independent code", when="~shared")
 
     # Build Dependencies
     depends_on("c", type="build")  # generated
 
+    depends_on("cmake@3.5.1:", type="build", when="@0.99:")
     depends_on("cmake@2.8:", type="build", when="@:0.28")
-    depends_on("cmake@3.5:", type="build", when="@0.99:")
     depends_on("pkgconfig", type="build")
     depends_on("python", type="test")
 
@@ -97,9 +100,13 @@ class Libgit2(CMakePackage):
     depends_on("openssl", when="https=system platform=linux")
     depends_on("openssl", when="https=openssl")
     depends_on("curl", when="+curl")
-    depends_on("pcre", when="@0.99:")
+    # avoid using the vendored pcre for both shared and static builds
+    depends_on("pcre +shared", when="@0.99: +shared")
+    depends_on("pcre +static", when="@0.99: ~shared")
 
     conflicts("+curl", when="@0.28:")
+    # ~shared selects static or bundled copies of the other dependencies, but not of libssh2
+    conflicts("+ssh", when="~shared", msg="~shared cannot link libssh2 statically; use ~ssh")
 
     def flag_handler(self, name, flags):
         if name == "cflags" and not self.spec.variants.get("mmap", False):
@@ -127,6 +134,22 @@ class Libgit2(CMakePackage):
         # The curl backed is not supported after 0.27.x
         if self.spec.satisfies("@:0.27 +curl"):
             args.append(f"-DCURL={'ON' if '+curl' in self.spec else 'OFF'}")
+
+        if self.spec.satisfies("~shared"):
+            args.extend(
+                [
+                    self.define("BUILD_SHARED_LIBS", False),
+                    self.define_from_variant("CMAKE_POSITION_INDEPENDENT_CODE", "pic"),
+                    # The exported CMake target lists the libraries of each dependency by
+                    # path. These select static or bundled copies, so that a consumer of
+                    # the static library does not link a shared library.
+                    self.define("OPENSSL_USE_STATIC_LIBS", True),
+                    self.define("REGEX_BACKEND", "builtin"),
+                    self.define("USE_BUNDLED_ZLIB", True),
+                    self.define("USE_HTTP_PARSER", "builtin"),
+                    self.define("CMAKE_DISABLE_FIND_PACKAGE_GSSAPI", True),
+                ]
+            )
 
         # Control tests
         args.append(self.define("BUILD_CLAR", self.run_tests))

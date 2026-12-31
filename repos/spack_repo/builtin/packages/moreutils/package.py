@@ -19,6 +19,7 @@ class Moreutils(MakefilePackage):
 
     license("GPL-2.0-or-later")
 
+    version("0.70", sha256="a844c5e3360a73d12c0a5624750ecc1969d64afea2e84925328f137576e2eb55")
     version("0.65", sha256="ba0cfaa1ff6ead2b15c62a67292de66a366f9b815a09697b54677f7e15f5a2b2")
     version("0.63", sha256="01f0b331e07e62c70d58c2dabbb68f5c4ddae4ee6f2d8f070fd1e316108af72c")
 

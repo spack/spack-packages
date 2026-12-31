@@ -27,6 +27,7 @@ class Xfdesktop(AutotoolsPackage):
     variant("thunarx", default=False, description="Build with thunarx support")  # TODO
 
     # Base requirements
+    depends_on("c", type="build")
     depends_on("intltool@0.35.0:", type="build")
     with default_args(type=("build", "link", "run")):
         depends_on("xfconf")

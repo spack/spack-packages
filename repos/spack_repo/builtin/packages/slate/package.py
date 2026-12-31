@@ -111,6 +111,7 @@ class Slate(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("scalapack", when="@:2022.07.00", type="test")
     depends_on("python", type="test")
     depends_on("hipify-clang", when="@:2021.05.02 +rocm ^hip@5:")
+    depends_on("diffutils", type="build", when="@2022.05.00: +rocm")
     depends_on("comgr", when="+rocm")
     depends_on("rocblas", when="+rocm")
     depends_on("rocsolver", when="+rocm")

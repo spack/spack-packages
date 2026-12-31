@@ -37,6 +37,7 @@ class Sbcl(MakefilePackage):
 
     depends_on("c", type="build")
     depends_on("sbcl-bootstrap", type="build")
+    depends_on("findutils", type="build")
     depends_on("zstd", when="platform=darwin")
 
     variant(

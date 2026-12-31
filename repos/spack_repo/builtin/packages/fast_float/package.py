@@ -16,6 +16,7 @@ class FastFloat(CMakePackage):
 
     license("Apache-2.0 OR BSL-1.0 OR MIT", checked_by="pranav-sivararamn")
 
+    version("9.0.1", sha256="d17f29096a4a05562eff5f9480deac1173ba860c39c44e46e974de7536a5ae8c")
     version("8.1.0", sha256="4bfabb5979716995090ce68dce83f88f99629bc17ae280eae79311c5340143e1")
     version("8.0.2", sha256="e14a33089712b681d74d94e2a11362643bd7d769ae8f7e7caefe955f57f7eacd")
     version("8.0.1", sha256="18f868f0117b359351f2886be669ce9cda9ea281e6bf0bcc020226c981cc3280")
@@ -27,6 +28,7 @@ class FastFloat(CMakePackage):
 
     depends_on("cxx", type="build")
     depends_on("cmake@3.9:", type="build")
+    depends_on("cmake@3.14:", when="@8.1:", type="build")
 
     depends_on("doctest", type="test")
 

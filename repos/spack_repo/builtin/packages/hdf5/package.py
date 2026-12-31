@@ -39,26 +39,14 @@ class Hdf5(CMakePackage):
     version("develop-1.10", branch="hdf5_1_10")
     version("develop-1.8", branch="hdf5_1_8")
 
-    version(
-        "2.2.0",
-        sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16",
-        url="https://github.com/HDFGroup/hdf5/releases/download/2.2.0/hdf5-2.2.0.tar.gz",
-    )
-    version(
-        "2.1.1",
-        sha256="efff93b5a904d66e8f626d7da60b5eedc9faf544be27dbabbaa87967b8ad798b",
-        url="https://github.com/HDFGroup/hdf5/releases/download/2.1.1/hdf5-2.1.1.tar.gz",
-    )
-    version(
-        "2.1.0",
-        sha256="ce7f5515a95d588b8606c3fb50643f8b88ac52ffbbde9c63bb1edca6a256e964",
-        url="https://github.com/HDFGroup/hdf5/releases/download/2.1.0/hdf5-2.1.0.tar.gz",
-    )
-    version(
-        "2.0.0",
-        sha256="f4c2edc5668fb846627182708dbe1e16c60c467e63177a75b0b9f12c19d7efed",
-        url="https://github.com/HDFGroup/hdf5/releases/download/2.0.0/hdf5-2.0.0.tar.gz",
-    )
+    version("2.3.1", sha256="83775fe2e37f50d49ad4b18a60a86158fe2641b2473cb209206f8da042aa86bc")
+    with default_args(deprecated=True):
+        # https://github.com/HDFGroup/hdf5/security/advisories/GHSA-ghc4-42fg-x58r
+        version("2.3.0", sha256="cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0")
+        version("2.2.0", sha256="1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16")
+        version("2.1.1", sha256="efff93b5a904d66e8f626d7da60b5eedc9faf544be27dbabbaa87967b8ad798b")
+        version("2.1.0", sha256="ce7f5515a95d588b8606c3fb50643f8b88ac52ffbbde9c63bb1edca6a256e964")
+        version("2.0.0", sha256="f4c2edc5668fb846627182708dbe1e16c60c467e63177a75b0b9f12c19d7efed")
 
     # Odd versions are considered experimental releases
     # Even versions are maintenance versions
@@ -319,6 +307,15 @@ class Hdf5(CMakePackage):
     # will include the patch code changes.
     patch("hdf5_1_14_0_config_find_mpi.patch", when="@1.14.0")
 
+    # Fix empty MPI_Fortran_INCLUDE_DIRS for high-level Fortran interface
+    # (hl/fortran) when building with a non-wrapper Fortran compiler.  See
+    # https://github.com/HDFGroup/hdf5/pull/6732
+    #
+    # Version 1.14.4 was when 'use mpi_f08' was introduced.  The PR
+    # https://github.com/HDFGroup/hdf5/pull/3959 landed as commit 30b0f89f869
+    # on the 1.14.x line and commit d79667eb0c5 on the 2.x line
+    patch("hl-fortran-mpi-f08-module-path.patch", when="@1.14.4:2.2.0")
+
     # The argument 'buf_size' of the C function 'h5fget_file_image_c' is
     # declared as intent(in) though it is modified by the invocation. As a
     # result, aggressive compilers such as Fujitsu's may do a wrong
@@ -359,6 +356,9 @@ class Hdf5(CMakePackage):
         )
 
     def url_for_version(self, version):
+        if version >= Version("2"):
+            url = "https://github.com/HDFGroup/hdf5/releases/download/{0}/hdf5-{0}.tar.gz"
+            return url.format(version)
         url = "https://support.hdfgroup.org/archive/support/ftp/HDF5/releases/hdf5-{0}/hdf5-{1}/src/hdf5-{1}.tar.gz"
         return url.format(version.up_to(2), version)
 

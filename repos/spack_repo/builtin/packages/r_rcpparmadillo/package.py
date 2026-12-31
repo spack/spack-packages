@@ -24,6 +24,7 @@ class RRcpparmadillo(RPackage):
 
     cran = "RcppArmadillo"
 
+    version("15.8.0-1", sha256="24631f8898eaa18c207b78a39249a1112fadf2ccb643a7d45334fe769eac2bd7")
     version("15.4.0-1", sha256="fae8ea3e61b8c2006d0b140e9a6c4001b7de78c3afd1eaa54c6cd2ea80ac198d")
     version("15.2.7-1", sha256="f7a20f66b1364b596b632a57adbe932910d48a3bc158a4e550d7eed00147966e")
     version("15.0.2-2", sha256="f8895e85d70ddeabb1d4ec7567f81ed6fd95f9e8715d0791afd07c8382315f4e")

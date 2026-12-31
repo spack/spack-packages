@@ -126,7 +126,7 @@ class Elk(MakefilePackage):
         # Compiler-specific flags
 
         flags = ""
-        if self.compiler.name == "intel":
+        if spec.satisfies("%fortran=intel-oneapi-compilers-classic"):
             flags = "-O3 -ip -unroll -no-prec-div"
         elif self.compiler.name == "gcc":
             flags = "-O3 -ffast-math -funroll-loops"
