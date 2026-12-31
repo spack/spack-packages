@@ -27,6 +27,7 @@ class PyDuckdb(PythonPackage):
 
     license("MIT")
 
+    version("2.0.1", sha256="5b3f493140e35b75298ee0fc606d98e3065e8601e64fe81b09326de7a6fd68e0")
     version("2.0.0", sha256="09de511ef0dc76a5213e8d3d87a8b89bb4d3e8a6fe73a9f60dc001269946b44f")
     version("1.5.5", sha256="72f33ee57ca7595b23957671a2cc7f7fe2be0ecc2d68f63abedcfcaa3a5c1238")
     version("1.5.2", sha256="638da0d5102b6cb6f7d47f83d0600708ac1d3cb46c5e9aaabc845f9ba4d69246")
@@ -55,7 +56,8 @@ class PyDuckdb(PythonPackage):
 
     # The module compiles against the headers in the sdist, so libduckdb must be the same version
     depends_on("duckdb@2.0.0", type=("build", "link", "run"), when="@2.0.0 engine=shared")
-    patch("external_engine.patch", when="@2.0.0 engine=shared")
+    depends_on("duckdb@2.0.1", type=("build", "link", "run"), when="@2.0.1 engine=shared")
+    patch("external_engine.patch", when="@2.0.0:2.0.1 engine=shared")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # An sdist has no git metadata, where the version scheme would
