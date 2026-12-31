@@ -204,6 +204,9 @@ class LuaImplPackage(MakefilePackage):
         env.prepend_path(
             "LUA_CPATH", os.path.join(self.spec.prefix, self.lua_lib_dir, "?.so"), separator=";"
         )
+        # Lua replaces ";;" with its default search path
+        env.append_path("LUA_PATH", ";", separator=";")
+        env.append_path("LUA_CPATH", ";", separator=";")
 
     @property
     def lua(self):
