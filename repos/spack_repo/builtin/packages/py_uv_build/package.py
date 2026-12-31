@@ -37,3 +37,4 @@ class PyUvBuild(PythonPackage):
         depends_on("c", when="@:0.11")
 
     depends_on("bzip2", when="@:0.11")
+    depends_on("xz", when="@:0.11")

@@ -15,8 +15,17 @@ class PerlJson(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("4.10", sha256="df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35")
-    version("2.97001", sha256="e277d9385633574923f48c297e1b8acad3170c69fa590e31fa466040fc6f8f5a")
+    version("4.12", sha256="9a91c1ce0920c141c932bea0ed1dc7e9230e3a443b0da1c315b8086f1b3092cc")
+    version(
+        "4.10",
+        sha256="df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35",
+        deprecated=True,
+    )
+    version(
+        "2.97001",
+        sha256="e277d9385633574923f48c297e1b8acad3170c69fa590e31fa466040fc6f8f5a",
+        deprecated=True,
+    )
 
     variant(
         "json-xs",
@@ -25,4 +34,6 @@ class PerlJson(PerlPackage):
         slower JSON::PP""",
     )
 
+    depends_on("perl-scalar-list-utils@1.08:", type=("build", "run"), when="@4.11:")
+    depends_on("perl-test-more@0.88:", type=("build", "run"), when="@4.11:")
     depends_on("perl-json-xs", when="+json-xs", type=("run"))

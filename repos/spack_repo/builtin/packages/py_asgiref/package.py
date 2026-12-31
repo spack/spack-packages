@@ -15,6 +15,7 @@ class PyAsgiref(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("3.14.0", sha256="3304fce373d20fcfe5aa986f489e93981e8ef83a002c6fa2525d7a549048f928")
     version("3.8.1", sha256="c343bd80a0bec947a9860adb4c432ffa7db769836c64238fc34bdc3fec84d590")
     version("3.7.2", sha256="9e0ce3aa93a819ba5b45120216b23878cf6e8525eb3848653452b4192b92afed")
     version("3.5.2", sha256="4a29362a6acebe09bf1d6640db38c1dc3d9217c68e6f9f6204d72667fc19a424")
@@ -30,6 +31,7 @@ class PyAsgiref(PythonPackage):
     version("3.1.4", sha256="865b7ccce5a6e815607b08d9059fe9c058cd75c77f896f5e0b74ff6c1ba81818")
     version("3.1.3", sha256="566126b4cbf190c315121965253ecb2159499197ff4afd686e0921f4dd987999")
 
+    depends_on("python@3.11:", when="@3.13:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
-    depends_on("py-typing-extensions@4:", type=("build", "run"), when="@3.7: ^python@:3.10")
+    depends_on("py-typing-extensions@4:", type=("build", "run"), when="@3.7:3.12 ^python@:3.10")
     depends_on("py-typing-extensions", type=("build", "run"), when="@3.5 ^python@:3.7")

@@ -221,7 +221,7 @@ class Ncl(Package):
         if self.compiler.name == "gcc":
             fc_flags.append("-fno-range-check")
             c2f_flags.extend(["-lgfortran", "-lm"])
-        elif self.compiler.name == "intel":
+        elif self.spec.satisfies("%c=intel-oneapi-compilers-classic"):
             fc_flags.append("-fp-model precise")
             cc_flags.extend(
                 ["-fp-model precise", "-std=c99", "-D_POSIX_C_SOURCE=2", "-D_GNU_SOURCE"]

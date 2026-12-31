@@ -18,6 +18,7 @@ class Xinit(AutotoolsPackage, XorgPackage):
 
     license("MIT")
 
+    version("1.4.4", sha256="45cca1b0f3a963105f43cecc24e9cc4db0d14faa87bd9860b9ec563e8c73fc47")
     version("1.4.2", sha256="9121c9162f6dedab1229a8c4ed4021c4d605699cb0da580ac2ee1b0c96b3f60e")
     version("1.4.1", sha256="ca33ec3de6c39589c753620e5b3bcbc8277218b949bfa2df727779b03a8d2357")
     version("1.4.0", sha256="17548a5df41621b87d395f1074dfb88b0dc6917f9127540b89c6de4a80f33776")
@@ -29,5 +30,6 @@ class Xinit(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
 
     depends_on("xproto@7.0.17:")
+    depends_on("xproto@7.0.22:", when="@1.4.4:")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

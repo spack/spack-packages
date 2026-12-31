@@ -19,10 +19,12 @@ class PyHatchet(PythonPackage):
 
     license("MIT")
 
+    version("1.4.1", sha256="fb4613819e6b8d33f17693c7b5da2cef527b426ea0597af609e93bb8426be4f8")
     version("1.4.0", sha256="9f934f128666703d30818e9a091493df1bf1819bf7445ffb35a0f46871501b55")
 
     depends_on("c", type="build")  # generated
 
+    depends_on("python@3.9:", when="@1.4.1:", type=("build", "run"))
     depends_on("py-cython", type="build")
     depends_on("py-setuptools", type="build")
     depends_on("py-pydot", type=("build", "run"))

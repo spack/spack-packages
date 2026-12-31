@@ -12,10 +12,14 @@ class Xinput(AutotoolsPackage, XorgPackage):
     """xinput is a utility to configure and test XInput devices."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/app/xinput"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "app/xinput-1.6.2.tar.gz"
 
     license("MIT")
 
+    version("1.6.4", sha256="64e25434af1309ed0abca1ebebd035f7631bb0bc1bfac5decefe9aa98ccaf611")
     version("1.6.3", sha256="9f29f9bfe387c5a3d582f9edc8c5a753510ecc6fdfb154c03b5cea5975b10ce4")
     version("1.6.2", sha256="2c8ca5ff2a8703cb7d898629a4311db720dbd30d0c162bfe37f18849a727bd42")
 

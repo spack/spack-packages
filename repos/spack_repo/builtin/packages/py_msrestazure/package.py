@@ -15,8 +15,12 @@ class PyMsrestazure(PythonPackage):
     homepage = "https://github.com/Azure/msrestazure-for-python"
     pypi = "msrestazure/msrestazure-0.6.3.tar.gz"
 
+    version(
+        "0.6.4.post1", sha256="39842007569e8c77885ace5c46e4bf2a9108fcb09b1e6efdf85b6e2c642b55d4"
+    )
     version("0.6.3", sha256="0ec9db93eeea6a6cf1240624a04f49cd8bbb26b98d84a63a8220cfda858c2a96")
 
     depends_on("py-setuptools", type="build")
     depends_on("py-msrest@0.6.0:1", type=("build", "run"))
     depends_on("py-adal@0.6.0:1", type=("build", "run"))
+    depends_on("py-six", when="@0.6.4:", type=("build", "run"))

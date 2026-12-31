@@ -162,10 +162,24 @@ class PerlBuilder(BuilderWithDefaults):
         an appropriate installation base directory followed by the
         list returned by :py:meth:`~.PerlBuilder.configure_args`.
         """
+        # $Config{cc} is perl's own compiler, which does not add rpaths to dependencies
+        cc = ld = None
+        if spec.satisfies("%c"):
+            cc = ld = pkg.module.spack_cc
+        if spec.satisfies("%cxx"):
+            ld = pkg.module.spack_cxx
         if self.build_method == "Makefile.PL":
-            options = ["Makefile.PL", "INSTALL_BASE={0}".format(prefix)]
+            options = ["Makefile.PL", f"INSTALL_BASE={prefix}"]
+            if cc:
+                options.append(f"CC={cc}")
+            if ld:
+                options.append(f"LD={ld}")
         elif self.build_method == "Build.PL":
             options = ["Build.PL", "--install_base", prefix]
+            if cc:
+                options += ["--config", f"cc={cc}"]
+            if ld:
+                options += ["--config", f"ld={ld}"]
         options += self.configure_args()
 
         pkg.module.perl(*options)

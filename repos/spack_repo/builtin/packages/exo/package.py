@@ -26,6 +26,7 @@ class Exo(AutotoolsPackage):
     variant("introspection", default=True, description="Build with gobject-introspection support")
 
     # Base requirements
+    depends_on("c", type="build")
     with default_args(type=("build", "run")):
         depends_on("libxfce4util")
         depends_on("libxfce4ui")
