@@ -120,6 +120,8 @@ class Moab(CMakePackage, AutotoolsPackage):
     with when("build_system=cmake"):
         depends_on("cmake@3.15:", type="build")
         depends_on("cmake@3.20:", type="build", when="@5.7:")
+        depends_on("git", type="build", when="@5.7:")
+        depends_on("perl", type="build", when="@5.7:")
     depends_on("blas", when="build_system=autotools")
     depends_on("lapack", when="build_system=autotools")
     depends_on("blas", when="build_system=cmake +fortran")
