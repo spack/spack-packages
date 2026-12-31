@@ -182,8 +182,9 @@ class Slepc(Package, CudaPackage, ROCmPackage):
         if self.run_tests:
             make("test", parallel=False)
 
-        # SLEPc provides a lighter target that omits docs/examples.
-        target = "install" if "+examples" in spec else "install-lib"
+        target = "install"
+        if spec.satisfies("@3.19: ~examples"):
+            target = "install-lib"
         make(target, parallel=False)
 
     def setup_run_environment(self, env: EnvironmentModifications) -> None:
