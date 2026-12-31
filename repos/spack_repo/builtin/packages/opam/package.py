@@ -21,6 +21,7 @@ class Opam(AutotoolsPackage):
 
     maintainers("green-br")
 
+    version("2.6.1", sha256="ebbaffa4192e69d612d2c1a5fc5a15b32730322d7e34bc4456ad4076bb987007")
     version("2.5.0", sha256="25fb98f962c4227c1261e142afc68a416778e6e819600bd5ee3ec4a18ae1e238")
     version("2.4.1", sha256="c4d053029793c714e4e7340b1157428c0f90783585fb17f35158247a640467d9")
     version("2.2.1", sha256="07ad3887f61e0bc61a0923faae16fcc141285ece5b248a9e2cd4f902523cc121")
@@ -51,6 +52,7 @@ class Opam(AutotoolsPackage):
     # for OPAM 1i (see docstring of setup_build_environment).
     depends_on("ocaml@:4.09.0", type="build", when="@:1.2.2")
     depends_on("ocaml", type="build", when="@2.0.0:")
+    depends_on("ocaml@4.11:", type="build", when="@2.6:")
 
     # This code assumes __APPLE__ means apple-clang, require apple-clang for ocaml
     depends_on("ocaml%c=apple-clang", type="build", when="platform=darwin")
