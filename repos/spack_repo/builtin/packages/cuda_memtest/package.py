@@ -27,11 +27,8 @@ class CudaMemtest(CMakePackage, CudaPackage, ROCmPackage):
     # University of Illinois/NCSA Open Source License (see upstream README)
     license("NCSA")
 
-    # Tracks upstream's default branch ("dev"). The name "master" is kept so that
-    # existing "cuda-memtest@master" references keep working.
-    # TODO: add a commit-pinned (or tagged, if upstream has any) version
-    # for reproducible builds.
     version("master", branch="dev")
+    version("2026-12-23", commit="7f632fcd31788c13e3926e2f0c05482e4f79528c")
 
     # CUDA is the default backend, as upstream (CUDA_MEMTEST_BACKEND=cuda).
     # CudaPackage defaults to ~cuda, so override it here.
