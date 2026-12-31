@@ -70,7 +70,7 @@ class Snls(CMakePackage):
         depends_on("chai")
         depends_on("umpire")
         depends_on("raja")
-        depends_on("camp")
+        depends_on("camp@:2025")
         depends_on("fmt")
     with when("+use_raja_only"):
         depends_on("raja")
