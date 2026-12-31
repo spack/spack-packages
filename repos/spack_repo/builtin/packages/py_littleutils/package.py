@@ -18,6 +18,9 @@ class PyLittleutils(PythonPackage):
 
     license("MIT")
 
+    version("0.2.4", sha256="c7835b01020ced42e291118b7d78fb16bc2d9a1b4f3f42f3cb3787bb4da53d19")
     version("0.2.2", sha256="e6cae3a4203e530d51c9667ed310ffe3b1948f2876e3d69605b3de4b7d96916f")
 
+    depends_on("python@3.8:", when="@0.2.4:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools-scm+toml", when="@0.2.4:", type="build")
