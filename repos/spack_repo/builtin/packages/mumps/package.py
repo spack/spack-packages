@@ -86,8 +86,6 @@ class Mumps(Package, CudaPackage, ROCmPackage):
         + "(warning: might not be supported by all multithread BLAS)",
     )
     variant("pkgconfig", default=False, description="Create unofficial pkgconfig files")
-    variant("cuda", default=False, description="Cuda support for mumps", when="@5.9:")
-    variant("rocm", default=False, description="Rocm support for mumps", when="@5.9:")
 
     depends_on("c", type="build")  # generated
     depends_on("fortran", type="build")  # generated
