@@ -57,6 +57,7 @@ class Ftlc(Package):
 
         cxx(
             "-std=c++23",
+            "-pthread",
             "-O3",
             "-Isrc",
             "-Ibuild/gen",
@@ -69,12 +70,12 @@ class Ftlc(Package):
 
         cxx(
             "-std=c++23",
+            "-pthread",
             "-O0",
             "-w",
             "-Isrc",
             "-Ibuild/gen",
             "src/unity.cpp",
-            "-static",
             "-o",
             "build/stage0",
         )
