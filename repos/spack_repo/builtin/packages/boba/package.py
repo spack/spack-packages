@@ -153,6 +153,7 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
                     self.define("CUDA_ARCH", "sm_" + spec.variants["cuda_arch"].value[0]),
                     self.define("CUDA_SEPARABLE_COMPILATION", True),
                     self.define("CMAKE_CUDA_SEPARABLE_COMPILATION", True),
+                    self.define("CMAKE_CUDA_RESOLVE_DEVICE_SYMBOLS", True),
                 ]
             )
 
