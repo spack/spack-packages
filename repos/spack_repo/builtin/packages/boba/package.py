@@ -43,6 +43,8 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("fmt+pic")
 
     depends_on("hdf5 build_system=cmake", when="+hdf5")
+    # A parallel HDF5's CMake package config runs find_package(MPI)
+    depends_on("mpi", when="+hdf5 ^hdf5+mpi")
     depends_on("zlib-api", when="+zlib")
     depends_on("umpire@2024: cxxstd=20", when="+umpire")
     depends_on("caliper~mpi", when="+caliper")
@@ -131,6 +133,10 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
             args.append(self.define("BOBA_EXTERNAL_" + option, True))
             if enabled:
                 args.append(self.define(option + "_DIR", spec[dependency].prefix))
+
+        if spec.satisfies("+hdf5 ^hdf5+mpi"):
+            args.append(self.define("MPI_C_COMPILER", spec["mpi"].mpicc))
+            args.append(self.define("MPI_CXX_COMPILER", spec["mpi"].mpicxx))
 
         # HDF5 can export ZLIB::ZLIB even when BoBa's +zlib is not requested.
         use_zlib = "+zlib" in spec or ("+hdf5" in spec and "zlib-api" in spec["hdf5"])
