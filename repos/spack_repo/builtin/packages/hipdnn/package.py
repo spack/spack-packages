@@ -61,7 +61,7 @@ class Hipdnn(ROCmLibrary, CMakePackage):
     depends_on("spdlog")
     # with an older one CMake downloads its own copy, and the installed
     # hipdnn_sdkConfig.cmake lacks its find_dependency calls
-    depends_on("spdlog@1.15.3:", when="@7.2:")
+    depends_on("spdlog@1.15.3:", when="@7.1:")
     depends_on("googletest")
 
     for ver in [
