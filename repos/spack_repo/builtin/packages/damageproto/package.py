@@ -19,5 +19,6 @@ class Damageproto(AutotoolsPackage, XorgPackage):
 
     version("1.2.1", sha256="f65ccbf1de9750a527ea6e85694085b179f2d06495cbdb742b3edb2149fef303")
 
+    depends_on("c", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
