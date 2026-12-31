@@ -24,7 +24,7 @@ class Ftlc(Package):
 
     depends_on("cxx", type="build")
     depends_on("diffutils", type="build")
-    requires("%cxx=gcc@15:", msg="FTLC bootstrap requires GCC 15 or newer")
+    requires("%cxx=gcc@15.2:", msg="FTLC bootstrap requires GCC 15.2 or newer")
 
     # FTLC requires AVX2 and BMI2 on x86-64.
     # Minimum supported CPUs: Intel Haswell and AMD Excavator.
