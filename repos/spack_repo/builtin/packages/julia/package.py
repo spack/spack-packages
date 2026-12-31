@@ -27,7 +27,7 @@ class Julia(MakefilePackage):
     maintainers("vchuravy", "haampie", "giordano")
 
     version("master", branch="master")
-    version("1.13.0", sha256="5558c3328cd15c4ef32d1009ccda9aa43401e0436adf1177d1a34ecb0eb5f926")
+    version("1.13.6", sha256="b0687641130792e9d596c410e480b845f7e564adf4b1ce72965921529f926685")
 
     version("1.12.7", sha256="12ca8defc0b59097239bd19b3cd080de3e593d3a82f55548bac090fe6b9bbbd9")
     version("1.12.6", sha256="5440ad37977af766a075e5cc9c430b66ba958ede69a70ccf308bb7d8e1d69478")
@@ -117,7 +117,7 @@ class Julia(MakefilePackage):
         depends_on("llvm@20.1.8 +lld shlib_symbol_version=JL_LLVM_20.1")
         depends_on("openssl@3.5.6:3.5")
         depends_on("openlibm@0.8.7:0.8", when="+openlibm")
-        depends_on("nghttp2@1.67.1")
+        depends_on("nghttp2@1.67.1:1")
         depends_on("curl@8.16:")
         depends_on("suite-sparse@7.10.1")
 
@@ -250,8 +250,8 @@ class Julia(MakefilePackage):
         "llvm",
         when="%llvm@20.1.8",
         patches=patch(
-            "https://raw.githubusercontent.com/spack/patches/fffe45b4ddf47964725f162364a977534c61bd07/julia/182a02d35396db706f3d9e4691f0d9aefcee763f6ac30aad96bff7754f0bf22e.patch",
-            sha256="182a02d35396db706f3d9e4691f0d9aefcee763f6ac30aad96bff7754f0bf22e",
+            "https://raw.githubusercontent.com/spack/patches/998b3396705895a764efe55133eb329e65b9a6c9/julia/df3075461eb1291c8e53c968a2ef42bb1cdc148c59c0dc204612ec777535c55f.patch",
+            sha256="df3075461eb1291c8e53c968a2ef42bb1cdc148c59c0dc204612ec777535c55f",
         ),
     )
 
@@ -276,6 +276,7 @@ class Julia(MakefilePackage):
     # patchelf 0.13 is required because the rpath patch uses --add-rpath
     # patchelf 0.18 breaks (at least) libjulia-internal.so
     depends_on("patchelf@0.13:0.17", type="build")
+    depends_on("diffutils", type="build")
     depends_on("perl", type="build")
     depends_on("libwhich@1.3:", type="build")
     depends_on("findutils", type="build")
@@ -305,6 +306,7 @@ class Julia(MakefilePackage):
     depends_on("utf8proc")
     depends_on("zlib-api")
     depends_on("zlib +shared +pic +optimize", when="%[virtuals=zlib-api] zlib")
+    depends_on("zstd@1.5.7: +programs libs=shared", type=("build", "link", "run"), when="@1.13:")
 
     # Patches for julia
     patch("use-add-rpath.patch", when="@:1.8.0")
@@ -387,6 +389,15 @@ class Julia(MakefilePackage):
     )
 
     resource(
+        url="https://api.github.com/repos/JuliaLang/JuliaSyntax.jl/tarball/e8a07f51ed0b7c6b356f75354e0c408b299edef2",
+        sha256="aa1e2e3a545f850b1bd38cb4f55cbc46e913c030870363142a5f30c466cd0d2a",
+        name="juliasyntax",
+        placement="deps-resources/juliasyntax",
+        expand=False,
+        when="@1.13",
+    )
+
+    resource(
         url="https://github.com/JuliaBinaryWrappers/TermInfoDB_jll.jl/releases/download/TermInfoDB-v2023.12.9+0/TermInfoDB.v2023.12.9.any.tar.gz",
         sha256="dabf36cfa936c4616acd41b29533e3529a53292253584e9700fe20bb3dca02d9",
         name="terminfodb",
@@ -461,6 +472,7 @@ class Julia(MakefilePackage):
             "USE_SYSTEM_PCRE:=1",
             "USE_SYSTEM_UTF8PROC:=1",
             "USE_SYSTEM_ZLIB:=1",
+            "USE_SYSTEM_ZSTD:=1",  # @1.13:
             # todo: ilp depends on arch
             "USE_BLAS64:=1",
             f"LIBBLASNAME:={libblas}",
@@ -474,14 +486,21 @@ class Julia(MakefilePackage):
             "override PATCHELF_SET_RPATH_ARG:=--add-rpath",  # @1.9:
             # Otherwise, Julia tries to download and build ittapi
             "USE_INTEL_JITEVENTS:=0",  # @1.9:
-            f"USEGCC:={'1' if '%c=gcc' in spec else '0'}",
-            f"USECLANG:={'1' if '%c=llvm' in spec else '0'}",
             f"override CC:={spack_cc}",
             f"override CXX:={spack_cxx}",
             f"override FC:={spack_fc}",
             f"USE_SYSTEM_LIBM:={'0' if openlibm else '1'}",
             f"USE_SYSTEM_OPENLIBM:={'1' if openlibm else '0'}",
         ]
+
+        # Julia 1.13 and later detect the compiler from CC, and do not allow setting these
+        if spec.satisfies("@:1.12"):
+            options.extend(
+                [
+                    f"USEGCC:={'1' if '%c=gcc' in spec else '0'}",
+                    f"USECLANG:={'1' if '%c=llvm' in spec else '0'}",
+                ]
+            )
 
         with open("Make.user", "w") as f:
             f.write("\n".join(options) + "\n")
