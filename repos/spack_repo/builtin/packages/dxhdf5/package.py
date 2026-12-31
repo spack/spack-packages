@@ -10,8 +10,10 @@ from spack.package import *
 class Dxhdf5(AutotoolsPackage):
     """HDF5 field and particle import modules for OpenDX."""
 
-    homepage = "https://github.com/GlazerMann/OpenDX/tree/master/dxhdf5"
+    homepage = "https://github.com/GlazerMann/OpenDX/tree/main/dxhdf5"
     url = "https://github.com/GlazerMann/OpenDX/releases/download/4.7.0/dxhdf5-4.7.0.tar.gz"
+
+    maintainers("GlazerMann")
 
     version("4.7.0", sha256="d388dba85acf2727004e010d3e57bb4f80b5cfc9fdac6511596a886b90766963")
 
@@ -70,4 +72,28 @@ class Dxhdf5(AutotoolsPackage):
         )
         assert any(
             "OPEN_DX_HDF5_RESULT" in line and "NULL" not in line for line in output.splitlines()
+        ), output
+
+    def test_species_launcher(self):
+        """Load particle positions via the installed launcher and its own MDF."""
+        dxroot = str(self.spec["opendx-ng"].prefix.dx)
+        samples = join_path(self.prefix, "samples", "moduleTryOut")
+        with open("species-smoke.net", "w") as script:
+            script.write('p = ImportHDF5Species("ImportHDF5SpeciesUsage.h5");\n')
+            script.write('pos = Extract(p, "positions");\n')
+            script.write('Echo("DX_PARTICLES", pos);\nquit\n')
+        output = Executable(self.prefix.bin.dxhdf5)(
+            "-script",
+            "-execonly",
+            "-processors",
+            "1",
+            input="species-smoke.net",
+            output=str,
+            error=str,
+            extra_env={"DXROOT": dxroot, "DXEXECROOT": dxroot, "DXDATA": samples},
+            timeout=90,
+        )
+        assert any(
+            "DX_PARTICLES" in line and "NULL" not in line and any(c.isdigit() for c in line)
+            for line in output.splitlines()
         ), output
