@@ -18,15 +18,14 @@ class Libksba(AutotoolsPackage):
 
     license("LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only")
 
-    version("1.9.1", sha256="9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b")
-    version("1.9.0", sha256="b070f3da9113df3804379f55e10cd00f0bc4993d5392157fecb5fd174a5d58ce")
+    version("1.9.2", sha256="c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122")
 
-    # Older versions have out-of-bounds reads in the DN parser and in the DN-to-string
-    # conversion, reachable with crafted certificates (T8104, fixed in 1.6.8; T8476, fixed
-    # in 1.9.0)
-    # https://github.com/gpg/libksba/commit/b9e8f4b3d8d7826e85dff23cbb62c21ade27b06c
-    # https://github.com/gpg/libksba/commit/7946bf2a12eb87027e867cec667caaff6ecb701d
+    # https://dev.gnupg.org/T8104
+    # https://dev.gnupg.org/T8476
+    # https://dev.gnupg.org/T8587
     with default_args(deprecated=True):
+        version("1.9.1", sha256="9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b")
+        version("1.9.0", sha256="b070f3da9113df3804379f55e10cd00f0bc4993d5392157fecb5fd174a5d58ce")
         version("1.8.1", sha256="c2f84393011827219ae117131dba8e7684c2bed0961eed11b0642c2acba440b5")
         version("1.8.0", sha256="296b9db9095749f2aa104202d7ab7fd09ad10710e00780a709c9754b1a1d9292")
         version("1.7.0", sha256="e1d3a5745911f5a663fddecf526541c4241052a9e4cafbc92dc7f4096c7efdac")

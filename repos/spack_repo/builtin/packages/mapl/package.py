@@ -38,10 +38,12 @@ class Mapl(CMakePackage):
 
     # Remember if there is a new ESMA_cmake, to update the resources too
     version(
-        "2.74.1",
-        sha256="c7a221b1b049079804956292626e902d1d26a2affa577a523cb2d32d7636db10",
+        "2.75.0",
+        sha256="bf96673fe14a8b23d2e036d41b4b52fa22059876b2671c27301fe4169983d530",
         preferred=True,
     )
+    version("2.74.2", sha256="d751be54bb535374ffdbb33e3b79a876bb4aef1e9409ab006a00a106528a2660")
+    version("2.74.1", sha256="c7a221b1b049079804956292626e902d1d26a2affa577a523cb2d32d7636db10")
     version("2.74.0", sha256="d6d1e21c04735f830528f1c4a0a196399a2aacbc82ea3a616d48eab7f7ef67cd")
     version("2.73.0", sha256="1f35304f1717ddb68f12be50c51332eca8aee408478ead314d1d143cb58fdef5")
     version("2.72.0", sha256="2eae091ba86fc0e4cdc1af3e8d942d2e5f728bd7f24840d6119961031b481784")
@@ -165,9 +167,17 @@ class Mapl(CMakePackage):
     resource(
         name="esma_cmake",
         git="https://github.com/GEOS-ESM/ESMA_cmake.git",
+        tag="v4.56.0",
+        commit="65f797901b57f2ce2fef89e11b8a5333c1e6a831",
+        when="@2.75:",
+        placement="ESMA_cmake",
+    )
+    resource(
+        name="esma_cmake",
+        git="https://github.com/GEOS-ESM/ESMA_cmake.git",
         tag="v4.54.0",
         commit="5f8be79be1dcd9275ca07199cae6b482e7652829",
-        when="@2.74.1:",
+        when="@2.74.1:2.74.2",
         placement="ESMA_cmake",
     )
     resource(

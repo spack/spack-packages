@@ -20,6 +20,7 @@ class Mimalloc(CMakePackage):
     version("dev-slice", branch="dev-slice")
     version("dev", branch="dev")
     version("master", branch="master")
+    version("3.7.3", sha256="c588f4c202a6e009258125f163b4964a435aa2c9abc0f158de2a7c8d2682e684")
     version("3.3.2", sha256="ca02384e007f46950598500dfaebde5ff9948c1d231f5a81b058799afa64bbbb")
     version("3.3.1", sha256="42c16914168ac6741eeb407e83b93a12b2b7ee25a7e14e6b4807fab8b577a540")
     version("3.3.0", sha256="cf227295c307efc6f16e90c485595f9bb91c5a5532a3000f81f08907f8fc56a2")
@@ -52,7 +53,9 @@ class Mimalloc(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("cmake@3.0:", type="build")
-    conflicts("^cmake@:3.17", when="@2.1.7:")
+    depends_on("cmake@3.13:", when="@1.7.9:1,2.0.9:2", type="build")
+    depends_on("cmake@3.16:", when="@3.7:", type="build")
+    depends_on("cmake@3.18:", when="@1.8.9:1,2.1.7:2,3.0.1:3.6", type="build")
 
     libs_values = ("shared", "static", "object")
     variant(

@@ -22,5 +22,14 @@ class PerlDateManip(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
-    version("6.91", sha256="6bd9cb47e82ba91fdba4022ef358149d81e8453f52ca54f49faac2696210c479")
-    version("6.82", sha256="fa96bcf94c6b4b7d3333f073f5d0faad59f546e5aec13ac01718f2e6ef14672a")
+    version("7.01", sha256="f08a6e49b7ae3541510d5911fe1f4611e548202fb07bbea246fc142ce5736bc4")
+    version(
+        "6.91",
+        sha256="6bd9cb47e82ba91fdba4022ef358149d81e8453f52ca54f49faac2696210c479",
+        deprecated=True,
+    )
+    version(
+        "6.82",
+        sha256="fa96bcf94c6b4b7d3333f073f5d0faad59f546e5aec13ac01718f2e6ef14672a",
+        deprecated=True,
+    )

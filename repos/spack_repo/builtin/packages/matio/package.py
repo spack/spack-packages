@@ -14,8 +14,12 @@ class Matio(AutotoolsPackage):
     git = "https://github.com/tbeu/matio"
     url = "https://github.com/tbeu/matio/releases/download/v1.5.9/matio-1.5.9.tar.gz"
 
+    maintainers("robertexternbrink")
+
     license("BSD-2-Clause")
 
+    version("1.6.0", sha256="1481dc74e01d249e90f064333f969369fe3dd11d6cc6963e8635c581aa5d7711")
+    version("1.5.30", sha256="8bd3b9477042ecc00dd71c04762fa58468e14cccc32fd8c6826c2da1e8bc3107")
     version("1.5.26", sha256="8b47c29f58e468dba7a5555371c6a72ad4c6aa8b15f459b2b0b65a303c063933")
     version("1.5.17", sha256="5e455527d370ab297c4abe5a2ab4d599c93ac7c1a0c85d841cc5c22f8221c400")
     version("1.5.16", sha256="47ba3d5d269d5709b8d9a7385c88c8b5fb5ff875ef781a1ced4892b5b03c4f44")

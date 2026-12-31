@@ -19,6 +19,7 @@ class RSp(RPackage):
 
     license("GPL-2.0-or-later")
 
+    version("2.2-4", sha256="73f03473e61e89f3c0c1a96ac6e17e81a075637963d1d6b156dc9c969b2dbc93")
     version("2.1-4", sha256="e185e7fb61d2d7dbc50fd765a93e170fa778083a653588db1f5e99d019479f0a")
     version("1.6-0", sha256="f5977fbe80e7dee8e95d41fe0ef9d87c2c984422bb529ea5211fd38a13f9fcda")
     version("1.5-1", sha256="69b9eab481d389bbb736d2adcf50c180aca248c3ffc4ebda8ffe2accc5f229df")

@@ -113,13 +113,13 @@ class Libceed(MakefilePackage, CudaPackage, ROCmPackage):
                 opt = "-O3 -g -march=native -ffp-contract=fast"
                 if compiler.version >= ver(10):
                     opt += " -fopenmp-simd"
-            elif compiler.name == "clang":
+            elif compiler.name == "llvm":
                 opt = "-O3 -g -march=native -ffp-contract=fast"
                 if compiler.version >= ver(6):
                     opt += " -fopenmp-simd"
             elif compiler.name in ["xl", "xl_r"]:
                 opt = "-O -g -qsimd=auto"
-            elif compiler.name == "intel":
+            elif compiler.name == "intel-oneapi-compilers-classic":
                 opt = "-O3 -g"
                 makeopts += ["CC_VENDOR=icc"]
             else:

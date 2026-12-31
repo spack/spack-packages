@@ -13,7 +13,8 @@ from spack.package import *
 
 
 def _submodules(pkg):
-    return ["src/external/toml11"]
+    # Releases before 0.12 vendor the header-only toml11
+    return [] if pkg.spec.satisfies("@0.12:") else ["src/external/toml11"]
 
 
 class Mallard(CMakePackage, CudaPackage, ROCmPackage):
@@ -22,6 +23,7 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
     Kokkos."""
 
     homepage = "https://matthewbonanni.github.io/mallard/"
+    url = "https://github.com/MatthewBonanni/mallard/releases/download/v0.12.1/mallard-0.12.1-src.tar.gz"
     git = "https://github.com/MatthewBonanni/mallard.git"
 
     maintainers("MatthewBonanni")
@@ -29,6 +31,8 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
     license("Apache-2.0", checked_by="MatthewBonanni")
 
     version("main", branch="main", submodules=_submodules)
+    version("0.12.1", sha256="dfcac7d97a0d511d9ed5d5c97fbe2456aa20f4dd75fadcf92fd9548bbffae8ff")
+    version("0.12.0", sha256="54c90acee9fb9bacafa3ac1e28e8aa97b7424a2b88806137b3f78e8dc38172e4")
     version(
         "0.11.0",
         tag="v0.11.0",
@@ -123,6 +127,7 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
         depends_on(f"kokkos amdgpu_target={_target}", when=f"+rocm amdgpu_target={_target}")
 
     depends_on("yaml-cpp@0.8:")
+    depends_on("toml11@4:", when="@0.12:")
     depends_on("mpi", when="+mpi")
     depends_on("nccl", when="+nccl")
     depends_on("kaminpar@3.7.3: +distributed+64bit_node_ids+64bit_edge_ids+pic", when="+kaminpar")
@@ -152,6 +157,34 @@ class Mallard(CMakePackage, CudaPackage, ROCmPackage):
 
     def setup_run_environment(self, env):
         env.set("MALLARD_SHARE", join_path(self.prefix.share, "mallard"))
+
+    @run_after("install", when="@0.12:")
+    def check_install(self):
+        """mallard and the solvers report their version; shell completion is installed."""
+        dims = self.spec.variants["dims"].value
+        errors = []
+        for name in ["mallard"] + [f"mallard{dim}d" for dim in dims]:
+            try:
+                Executable(join_path(self.prefix.bin, name))("--version", output=str, error=str)
+            except ProcessError as e:
+                errors.append(f"{name} --version: {e}")
+        for script in [
+            "bash-completion/completions/mallard",
+            "zsh/site-functions/_mallard",
+            "fish/vendor_completions.d/mallard.fish",
+        ]:
+            if not os.path.exists(join_path(self.prefix.share, script)):
+                errors.append(f"no shell completion {script}")
+        if self.spec.satisfies("+python"):
+            for dim in dims:
+                if not find_libraries(
+                    f"libmallard{dim}d", self.prefix, shared=True, recursive=True
+                ):
+                    errors.append(f"no libmallard{dim}d")
+        if errors:
+            raise InstallError(
+                f"{len(errors)} install check(s) failed", long_msg="\n".join(errors)
+            )
 
     def _run_example(self, example, *command):
         share = join_path(self.prefix.share, "mallard")
@@ -205,20 +238,22 @@ class CMakeBuilder(CMakeBuilder):
     def cmake_args(self):
         spec = self.spec
         args = [
-            self.define("USE_SYSTEM_KOKKOS", True),
             self.define("Kokkos_ROOT", spec["kokkos"].prefix),
-            self.define("USE_SYSTEM_YAML_CPP", True),
             self.define("Mallard_USE_DOUBLE", spec.satisfies("precision=double")),
             self.define_from_variant("Mallard_ENABLE_MPI", "mpi"),
             self.define_from_variant("Mallard_ENABLE_HDF5", "hdf5"),
-            self.define("USE_SYSTEM_HDF5", True),
             self.define_from_variant("Mallard_ENABLE_CGNS", "cgns"),
-            self.define("USE_SYSTEM_CGNS", True),
             self.define_from_variant("Mallard_ENABLE_ZLIB", "zlib"),
             self.define("Mallard_ENABLE_TESTS", self.pkg.run_tests),
             self.define_from_variant("Mallard_ENABLE_PYTHON", "python"),
             self.define_from_variant("Mallard_ENABLE_COOLPROP", "coolprop"),
         ]
+        if spec.satisfies("@:0.11"):
+            # Before 0.12, bundled Kokkos, yaml-cpp, HDF5 and CGNS were used unless these were set
+            args += [
+                self.define(f"USE_SYSTEM_{name}", True)
+                for name in ("KOKKOS", "YAML_CPP", "HDF5", "CGNS")
+            ]
         if spec.satisfies("+coolprop"):
             args.append(self.define("Mallard_COOLPROP_ROOT", spec["coolprop"].prefix))
         if spec.satisfies("+python"):
@@ -235,7 +270,8 @@ class CMakeBuilder(CMakeBuilder):
             spec.satisfies("%cxx=clang") or spec.satisfies("%cxx=rocmcc")
         ):
             args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
-        # Use dependencies from Spack; never download
+        # Use dependencies from Spack, Kokkos included (searched for only in mode ALWAYS);
+        # never download
         args += [
             self.define("FETCHCONTENT_TRY_FIND_PACKAGE_MODE", "ALWAYS"),
             self.define("FETCHCONTENT_FULLY_DISCONNECTED", True),

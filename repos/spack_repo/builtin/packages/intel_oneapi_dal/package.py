@@ -28,6 +28,12 @@ class IntelOneapiDal(IntelOneApiLibraryPackage):
     )
 
     version(
+        "2026.4.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/3ac0c031-5913-43bb-a166-eb109f5b8e4d/intel-onedal-2026.4.0.530_offline.sh",
+        sha256="7822796f18f5947d142bd3c2ede7905b5e3d489a7ee30fb0fb69b44f4d970bb8",
+        expand=False,
+    )
+    version(
         "2026.2.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/e99a65c1-3469-4a5b-bbb3-9789e723decb/intel-onedal-2026.2.0.312_offline.sh",
         sha256="b7fe98848a6d811d06b27af6aaafae2fed495a17d70bc4528853340e9435eb76",

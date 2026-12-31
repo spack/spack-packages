@@ -31,6 +31,7 @@ class Gdal(CMakePackage, AutotoolsPackage, PythonExtension):
     license("MIT")
     maintainers("adamjstewart")
 
+    version("3.13.4", sha256="25a42ef83b89f24686aea4f6ef83c245c507100a3733543512dad468209d819b")
     version("3.13.3", sha256="a3348c2102dd91962290007d7c293b467bb1b0cd89f086f24bb97b9b653a9804")
     version("3.13.2", sha256="0200b7878d837a7f475ff4070121d0e601f8ef801c2fd83a64294c544f609211")
     version("3.13.1", sha256="7398fb132753140740fac4f099f0dbe49d1ad074c4162290c308e067c46b7f92")
@@ -274,6 +275,7 @@ class Gdal(CMakePackage, AutotoolsPackage, PythonExtension):
         generator("ninja")
         depends_on("cmake@3.16:", type="build", when="@3.9:")
         depends_on("cmake@3.9:", type="build")
+        depends_on("cmake@:4.4", type="build", when="@:3.13.3")
 
     with when("build_system=autotools"):
         depends_on("gmake", type="build")
@@ -310,6 +312,7 @@ class Gdal(CMakePackage, AutotoolsPackage, PythonExtension):
     # depends_on('ecw', when='+ecw')
     # depends_on('libepsilon', when='+epsilon')
     depends_on("expat@1.95:", when="+expat")
+    depends_on("expat@:2.8", when="@:3.13.3+expat")
     depends_on("exprtk", when="+exprtk")
     # depends_on('filegdb', when='+filegdb')
     # depends_on('fme', when='+fme')
@@ -325,6 +328,7 @@ class Gdal(CMakePackage, AutotoolsPackage, PythonExtension):
     depends_on("libgta", when="+gta")
     depends_on("libheif@1.1:", when="+heif")
     depends_on("hdf", when="+hdf4")
+    depends_on("hdf@:4.3", when="@:3.13.3+hdf4")
     depends_on("hdf5@1.10:", when="@3.9:+hdf5")
     depends_on("hdf5@:1.13", when="@:3.5+hdf5")
     depends_on("hdf5@:1.12", when="@:3.4+hdf5")

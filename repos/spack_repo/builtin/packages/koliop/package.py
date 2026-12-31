@@ -58,7 +58,9 @@ class Koliop(CMakePackage):
             args.append(self.define("koliop_BUILD_FORTRAN_INTERFACE", False))
             args.append(self.define("koliop_FENCE_ON_OPERATOR_EXIT", False))
 
-        if self.spec.satisfies("^kokkos+rocm"):
+        if self.spec.satisfies("^kokkos+rocm") and not (
+            self.spec.satisfies("^kokkos %cxx=clang") or self.spec.satisfies("^kokkos %cxx=rocmcc")
+        ):
             args.append(self.define("CMAKE_CXX_COMPILER", self.spec["hip"].hipcc))
         else:
             args.append(self.define("CMAKE_CXX_COMPILER", self["kokkos"].kokkos_cxx))

@@ -19,14 +19,31 @@ class Fmt(CMakePackage):
 
     license("MIT")
 
-    version("12.2.0", sha256="a2f4a8d51178f954e4c339007f77edd76ba0cb2e36f87a48e5a5403d9be5878f")
+    version("12.2.1", sha256="870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c")
     version("12.1.0", sha256="695fd197fa5aff8fc67b5f2bbc110490a875cdf7a41686ac8512fb480fa8ada7")
-    version("12.0.0", sha256="1c32293203449792bf8e94c7f6699c643887e826f2d66a80869b4f279fb07d25")
     version("11.2.0", sha256="203eb4e8aa0d746c62d8f903df58e0419e3751591bb53ff971096eaa0ebd4ec3")
-    version("11.1.4", sha256="49b039601196e1a765e81c5c9a05a61ed3d33f23b3961323d7322e4fe213d3e6")
-    version("11.1.3", sha256="7df2fd3426b18d552840c071c977dc891efe274051d2e7c47e2c83c3918ba6df")
-    version("11.1.2", sha256="ef54df1d4ba28519e31bf179f6a4fb5851d684c328ca051ce5da1b52bf8b1641")
-    version("11.1.1", sha256="a25124e41c15c290b214c4dec588385153c91b47198dbacda6babce27edc4b45")
+
+    # GHSA-vp42-wr8v-475c
+    with default_args(deprecated=True):
+        version(
+            "12.2.0", sha256="a2f4a8d51178f954e4c339007f77edd76ba0cb2e36f87a48e5a5403d9be5878f"
+        )
+        version(
+            "12.0.0", sha256="1c32293203449792bf8e94c7f6699c643887e826f2d66a80869b4f279fb07d25"
+        )
+        version(
+            "11.1.4", sha256="49b039601196e1a765e81c5c9a05a61ed3d33f23b3961323d7322e4fe213d3e6"
+        )
+        version(
+            "11.1.3", sha256="7df2fd3426b18d552840c071c977dc891efe274051d2e7c47e2c83c3918ba6df"
+        )
+        version(
+            "11.1.2", sha256="ef54df1d4ba28519e31bf179f6a4fb5851d684c328ca051ce5da1b52bf8b1641"
+        )
+        version(
+            "11.1.1", sha256="a25124e41c15c290b214c4dec588385153c91b47198dbacda6babce27edc4b45"
+        )
+
     version("11.0.2", sha256="40fc58bebcf38c759e11a7bd8fdc163507d2423ef5058bba7f26280c5b9c5465")
     version("11.0.1", sha256="62ca45531814109b5d6cef0cf2fd17db92c32a30dd23012976e768c685534814")
     version("11.0.0", sha256="583ce480ef07fad76ef86e1e2a639fc231c3daa86c4aa6bcba524ce908f30699")

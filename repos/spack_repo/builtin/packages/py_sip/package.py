@@ -18,6 +18,7 @@ class PySip(PythonPackage):
     license("BSD-2-Clause", when="@6.8.4:")
     license("GPL-2.0-or-later", when="@:6.8.3")
 
+    version("6.17.3", sha256="e3b5c2d1429a96f2e1fc25b69d4ceb232bc8b7f2395e864c904cec28905642b5")
     version("6.17.1", sha256="34e2c1389e25394f5ba3c6b9d999d04373baf8d7161410536d444f48226d2f50")
     version("6.15.3", sha256="bb2516983f9f716d321e5157c00d0de0c12422eba73b8f43a44610a0f6622438")
     version("6.14.0", sha256="20c086aba387707b34cf47fd96d1a978d01e2b95807e86f8aaa960081f163b28")

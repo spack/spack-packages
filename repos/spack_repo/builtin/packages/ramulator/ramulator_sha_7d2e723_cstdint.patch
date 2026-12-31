@@ -1,0 +1,10 @@
+--- a/src/StatType.h
++++ b/src/StatType.h
+@@ -9,6 +9,7 @@
+ #include <cassert>
+ #include <cmath>
+ #include <cstdlib>
++#include <cstdint>
+ 
+ namespace ramulator {
+ 

@@ -28,6 +28,10 @@ class Hpcviewer(Package):
 
     darwin_sha = {
         (
+            "2026.3.1",
+            "aarch64",
+        ): "f25922309ff97cac0580fcb817f779e04b8787db69bbca69c126a23e3bed6df0",
+        (
             "2026.3.0",
             "aarch64",
         ): "59aea1ed029e77f6e973b84aa107b6967eeb8285d1912d5b53db9cdd40db0696",
@@ -79,6 +83,15 @@ class Hpcviewer(Package):
     }
 
     viewer_sha = {
+        (
+            "2026.3.1",
+            "aarch64",
+        ): "9f08356a8c79ceabfcf7f4ca2a92bf3cca4028c4223a86673700120900994edd",
+        (
+            "2026.3.1",
+            "ppc64le",
+        ): "9b733323ef5b8098013f5239120a2fb43bd8efe551b7c3354218b619b2f73458",
+        ("2026.3.1", "x86_64"): "3a97d86fa9e511f1ed2187b7f58ba338caaeb5e7b8095d6e038e2653893edaae",
         (
             "2026.3.0",
             "aarch64",

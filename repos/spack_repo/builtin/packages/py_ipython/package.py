@@ -23,6 +23,7 @@ class PyIpython(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("9.19.1", sha256="8d717edbe293adcb1b9fdeaad7ccfb1573f62d91bc10f0ae62604dbf31e6acac")
     version("9.18.1", sha256="6319c0f5372c196397899479e6db1783dd7937abae06815d1317e8d5d51aaaaf")
     version("9.12.0", sha256="01daa83f504b693ba523b5a407246cabde4eb4513285a3c6acaff11a66735ee4")
     version("9.5.0", sha256="129c44b941fe6d9b82d36fc7a7c18127ddb1d6f02f78f867f402e2e3adde3113")

@@ -183,7 +183,7 @@ class Openssh(AutotoolsPackage):
         tcp.bind(("", 0))
         host, port = tcp.getsockname()
         tcp.close()
-        env.set("TEST_SSH_PORT", port)
+        env.set("TEST_SSH_PORT", str(port))
         env.set(
             "SKIP_LTESTS",
             "key-options forward-control forwarding "

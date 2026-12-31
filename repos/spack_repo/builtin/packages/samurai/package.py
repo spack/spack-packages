@@ -15,11 +15,16 @@ class Samurai(CMakePackage):
     url = "https://github.com/hpc-maths/samurai/archive/refs/tags/v0.27.1.tar.gz"
     git = "https://github.com/hpc-maths/samurai.git"
 
-    maintainers("gouarin", "sbstndb")
+    maintainers("gouarin")
 
     license("BSD-3-Clause")
 
-    version("master", branch="master")
+    version("main", branch="main")
+    version("0.36.0", sha256="7115f7b7f7d3bbbcb4d2ee07b1f122a9a0be49a2992457696632b0b63e92d838")
+    version("0.35.0", sha256="8be9b0581961439b7d1ec5aeff30618203c81284ee8bc532b7a07b0b736b2d0c")
+    version("0.34.0", sha256="7c8dd11fbe4b385fb1c57a09a97894a5c1c16fb6a6769d51c35a630b680c3326")
+    version("0.33.0", sha256="0f2531deec80cfc412f0a6d67957bdc4781f27ef5b74825515381127911adf88")
+    version("0.32.0", sha256="076f7a6c6277abe6799e0356cab5ac1c8da70638843b9bee237b47565bc3732a")
     version("0.31.2", sha256="d19942a1abccc713e25203d989579f3a211f99b1f2b229ed9c30fc498bddc58e")
     version("0.31.1", sha256="863640f43cf35dd9d9d2e0e2ced2099bac0c190858c446ebe6abf68aea9fd970")
     version("0.31.0", sha256="18a17eb520001a2f9620408cf0a49ad58068d2e71e0233a5f8b33302b15589bf")
@@ -47,6 +52,9 @@ class Samurai(CMakePackage):
     # variant("benchmarks", default=False,description="Build benchmarks")
     variant("tests", default=False, description="Build tests")
     variant("check_nan", default=False, description="Check for Nan in computations")
+
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
 
     # optional dependency for a future release
     depends_on("xtensor@0.26:", when="@0.27.1:")
@@ -76,6 +84,10 @@ class Samurai(CMakePackage):
         options = []
 
         options.append(self.define_from_variant("SAMURAI_CHECK_NAN", "check_nan"))
+
+        # Do not let project_options pick up ccache/sccache from the environment
+        if spec.satisfies("@0.32:"):
+            options.append(self.define("SAMURAI_ENABLE_CACHE", False))
 
         # MPI support
         if spec.satisfies("+mpi"):

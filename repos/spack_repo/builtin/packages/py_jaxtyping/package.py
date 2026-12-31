@@ -15,6 +15,7 @@ class PyJaxtyping(PythonPackage):
 
     license("Apache-2.0")
 
+    version("0.3.11", sha256="b09c14acf6686feb9e0df5b0d8c6e7c5b6f8d36bf059ee54cd522a186c2ef050")
     version("0.3.9", sha256="f8c02d1b623d5f1b6665d4f3ddaec675d70004f16a792102c2fc51264190951d")
     version("0.2.33", sha256="9a9cfccae4fe05114b9fb27a5ea5440be4971a5a075bbd0526f6dd7d2730f83e")
     version("0.2.19", sha256="21ff4c3caec6781cadfe980b019dde856c1011e17d11dfe8589298040056325a")

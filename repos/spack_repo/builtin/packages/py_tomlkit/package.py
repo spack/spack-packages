@@ -15,6 +15,7 @@ class PyTomlkit(PythonPackage):
 
     license("MIT")
 
+    version("0.15.3", sha256="b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81")
     version("0.14.0", sha256="cf00efca415dbd57575befb1f6634c4f42d2d87dbba376128adb42c121b87064")
     version("0.13.3", sha256="430cf247ee57df2b94ee3fbe588e71d362a941ebb545dec29b53961d61add2a1")
     version("0.12.1", sha256="38e1ff8edb991273ec9f6181244a6a391ac30e9f5098e7535640ea6be97a7c86")
@@ -25,6 +26,7 @@ class PyTomlkit(PythonPackage):
     version("0.7.0", sha256="ac57f29693fab3e309ea789252fcce3061e19110085aa31af5446ca749325618")
 
     depends_on("py-poetry-core@1:", type="build")
+    depends_on("py-poetry-core@2.2:", when="@0.15.2:", type="build")
 
     with default_args(type=("build", "run")):
         depends_on("python@3.9:", when="@0.14:")

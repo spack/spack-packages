@@ -55,6 +55,7 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
     # Note: remember to update `provides("libllvm")` according to major versions listed
 
     # Latest stable
+    version("23.1.8", sha256="3818e67e549ac0e6787088b1e7b412611425442dbb935a0b416c1d26fe693b21")
     version("23.1.7", sha256="c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2")
     version("23.1.6", sha256="66b37a51976c46ad86f49a2304c4dfd64be971f858846dfffaa8a32632474bb8")
     version("23.1.5", sha256="70642a7e44e63c0ceff6624e5fd077b87766e4ed0bcd4a3ea8e3ffa3827ba538")
@@ -114,6 +115,12 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
     variant(
         "clang", default=True, description="Build the LLVM C/C++/Objective-C compiler frontend"
+    )
+    variant(
+        "clang_tools_extra",
+        default=True,
+        when="+clang",
+        description="Build clang-tools-extra: clangd, clang-tidy, clang-include-cleaner, etc.",
     )
 
     variant("flang", default=False, description="Build the LLVM Fortran compiler frontend ")
@@ -798,6 +805,18 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
             prefix = "+" if var in variants else "~"
             variant_strings.append(prefix + var)
 
+        # clangd and clang-tidy are not among the detected executables, so look for them next
+        # to clang, with the same version suffix (e.g. clang-tidy-18 next to clang-18)
+        if "clang" in variants:
+            bindir, clang = os.path.split(compilers.get("c") or compilers["cxx"])
+            match = re.search(r"-[\d.]+$", clang)
+            suffix = match.group(0) if match else ""
+            found = any(
+                os.path.exists(os.path.join(bindir, f"{tool}{suffix}"))
+                for tool in ("clangd", "clang-tidy")
+            )
+            variant_strings.append(("+" if found else "~") + "clang_tools_extra")
+
         return "".join(variant_strings), {"compilers": compilers}
 
     @classmethod
@@ -1052,7 +1071,8 @@ class Llvm(CMakePackage, CudaPackage, LlvmDetection, CompilerPackage):
 
         if spec.satisfies("+clang"):
             projects.append("clang")
-            projects.append("clang-tools-extra")
+            if spec.satisfies("+clang_tools_extra"):
+                projects.append("clang-tools-extra")
             if spec.satisfies("openmp=runtime"):
                 runtimes.append("openmp")
             elif spec.satisfies("openmp=project"):

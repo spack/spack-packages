@@ -20,9 +20,11 @@ class PyNumpy(PythonPackage):
 
     maintainers("adamjstewart", "rgommers")
 
-    license("BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0")
+    license("BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0", when="@2.6:")
+    license("BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0", when="@:2.5")
 
     version("main", branch="main")
+    version("2.6.0", sha256="6fcc9ec1756182441386a98badcdda90f3f4146b80732bbb8dd0f46e2e5ac42f")
     version("2.5.5", sha256="5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf")
     version("2.5.4", sha256="9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a")
     version("2.5.3", sha256="df2d5874ff183595a4ba404edd04f6bd9b5505c1d7708573f6a6c17489a67563")
@@ -117,6 +119,7 @@ class PyNumpy(PythonPackage):
         depends_on("py-pip@23.1:", when="@1.26:")
 
         # Build dependencies (do not include upper bound unless known issues)
+        depends_on("py-meson-python@0.21.1:", when="@2.6:")
         depends_on("py-meson-python@0.18:", when="@2.4:")
         depends_on("py-meson-python@0.15:", when="@1.26.4:")
         depends_on("py-cython@3.1.0:", when="@2.5.2:")

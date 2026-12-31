@@ -16,7 +16,12 @@ class Httpd(AutotoolsPackage):
 
     license("Apache-2.0", checked_by="wdconinc")
 
-    version("2.4.62", sha256="674188e7bf44ced82da8db522da946849e22080d73d16c93f7f4df89e25729ec")
+    version("2.4.72", sha256="da1f6afbe82a8f4425a0b1990c7faf1f8dc0432e12ed540680c6d9054ec37051")
+    version(
+        "2.4.62",
+        sha256="674188e7bf44ced82da8db522da946849e22080d73d16c93f7f4df89e25729ec",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")
     depends_on("m4", type="build")

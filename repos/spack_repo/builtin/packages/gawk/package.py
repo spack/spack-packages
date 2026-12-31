@@ -49,13 +49,15 @@ class Gawk(AutotoolsPackage, GNUMirrorPackage):
         version("4.1.4", sha256="53e184e2d0f90def9207860531802456322be091c7b48f23fdc79cda65adc266")
 
     variant("nls", default=False, description="Enable Native Language Support")
+    variant("readline", default=False, description="Use readline in the debugger")
+    variant("mpfr", default=False, description="Support arbitrary precision arithmetic (-M)")
 
     depends_on("c", type="build")
     depends_on("gettext", when="+nls")
     depends_on("libsigsegv", when="@:5.2")
-    depends_on("readline")
-    depends_on("mpfr")
-    depends_on("gmp")
+    depends_on("readline", when="+readline")
+    depends_on("mpfr", when="+mpfr")
+    depends_on("gmp", when="+mpfr")
 
     provides("awk")
 
@@ -69,6 +71,8 @@ class Gawk(AutotoolsPackage, GNUMirrorPackage):
 
     def configure_args(self):
         args = self.enable_or_disable("nls")
+        args += self.with_or_without("readline")
+        args += self.with_or_without("mpfr")
 
         # https://github.com/Homebrew/homebrew-core/blob/5b93511fd6b87789871e30c9fe0790949bd6634c/Formula/gawk.rb#L38,L42
         if self.spec.satisfies("platform=darwin target=aarch64:"):

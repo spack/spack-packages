@@ -16,6 +16,7 @@ class PyPydanticCore(PythonPackage):
 
     license("MIT", checked_by="qwertos")
 
+    version("2.50.5", sha256="1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d")
     version("2.46.4", sha256="62f875393d7f270851f20523dd2e29f082bcc82292d66db2b64ea71f64b6e1c1")
     version("2.41.5", sha256="08daa51ea16ad373ffd5e7606252cc32f07bc72b28284b6bc9c6df804816476e")
     version("2.41.4", sha256="70e47929a9d4a1905a67e4b687d5946026390568a8e952b92824118063cee4d5")
@@ -26,20 +27,24 @@ class PyPydanticCore(PythonPackage):
     depends_on("c", type="build")
     with default_args(type="build"):
         # Cargo.toml
+        depends_on("rust@1.88:", when="@2.42:")
         depends_on("rust@1.75:", when="@2.27:")
         depends_on("rust@1.76:", when="@2.18")
 
         # pyproject.toml
+        depends_on("py-maturin@1.16:1", when="@2.50.4:")
         depends_on("py-maturin@1.10:1", when="@2.46:")
         depends_on("py-maturin@1.9.4:1", when="@2.41:")
         depends_on("py-maturin@1")
 
     with default_args(type=("build", "run")):
         # Based on PyPI wheel availability
-        depends_on("python@:3.14")
+        depends_on("python@:3.15")
+        depends_on("python@:3.14", when="@:2.47")
         depends_on("python@:3.13", when="@:2.27")
         depends_on("python@:3.12", when="@:2.19")
 
+        depends_on("py-typing-extensions@4.16.0:", when="@2.49:")
         depends_on("py-typing-extensions@4.14.1:", when="@2.41:")
         depends_on("py-typing-extensions@4.6:")
 

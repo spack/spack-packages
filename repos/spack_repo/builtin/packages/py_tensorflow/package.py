@@ -726,9 +726,11 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
         if "+rocm" in spec:
             env.set("TF_NEED_ROCM", "1")
             if not spec["hip"].external:
-                env.set(
-                    "TF_ROCM_AMDGPU_TARGETS", ",".join(self.spec.variants["amdgpu_target"].value)
-                )
+                if spec.satisfies("@:2.21.0"):
+                    env.set(
+                        "TF_ROCM_AMDGPU_TARGETS",
+                        ",".join(self.spec.variants["amdgpu_target"].value),
+                    )
                 env.set("LLVM_PATH", spec["llvm-amdgpu"].prefix)
 
                 if spec.satisfies("@:2.18"):
@@ -873,17 +875,17 @@ class PyTensorflow(Package, CudaPackage, ROCmPackage, PythonExtension):
 
             # Please specify the home path of the Android NDK to use
             env.set("ANDROID_NDK_HOME", spec["android-ndk"].prefix)
-            env.set("ANDROID_NDK_API_LEVEL", spec["android-ndk"].version)
+            env.set("ANDROID_NDK_API_LEVEL", str(spec["android-ndk"].version))
 
             # Please specify the home path of the Android SDK to use
             env.set("ANDROID_SDK_HOME", spec["android-sdk"].prefix)
-            env.set("ANDROID_SDK_API_LEVEL", spec["android-sdk"].version)
+            env.set("ANDROID_SDK_API_LEVEL", str(spec["android-sdk"].version))
 
             # Please specify the Android SDK API level to use
-            env.set("ANDROID_API_LEVEL", spec["android-sdk"].version)
+            env.set("ANDROID_API_LEVEL", str(spec["android-sdk"].version))
 
             # Please specify an Android build tools version to use
-            env.set("ANDROID_BUILD_TOOLS_VERSION", spec["android-sdk"].version)
+            env.set("ANDROID_BUILD_TOOLS_VERSION", str(spec["android-sdk"].version))
         else:
             env.set("TF_SET_ANDROID_WORKSPACE", "0")
 
@@ -1085,6 +1087,10 @@ toolchain(
                 lld = join_path(spec["llvm-amdgpu"].prefix.bin, "ld.lld")
                 args.append(f"--host_linkopt=-fuse-ld={lld}")
                 args.append(f"--linkopt=-fuse-ld={lld}")
+                args.append(
+                    "--repo_env=TF_ROCM_AMDGPU_TARGETS="
+                    + ",".join(self.spec.variants["amdgpu_target"].value)
+                )
             else:
                 args.append("--config=rocm")
 

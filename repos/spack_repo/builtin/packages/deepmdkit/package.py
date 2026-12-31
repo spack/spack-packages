@@ -23,6 +23,7 @@ class Deepmdkit(CMakePackage):
 
     maintainers("mkrack")
 
+    version("3.2.1", sha256="feb64c0f1253ee5255edf9290337d6c00377beddac5567af879a4d789beb0237")
     version("3.2.0", sha256="37a86e487c9d4fd3dff497cbbb3cdecc346b01a3381dc65545ffe5182aa5e030")
     version("3.1.3", sha256="4387128aab98d9819b3484957a8857030f805cbab90c035c509ea87a72b182fa")
     version("3.1.2", sha256="8042a4939c5c0eba4f1c8adc530a83343630c42f9e268dff372c03ae0ec3f1f2")
@@ -57,7 +58,19 @@ class Deepmdkit(CMakePackage):
             self.define_from_variant("ENABLE_NATIVE_OPTIMIZATION", "native_optimization"),
             self.define_from_variant("DP_USING_C_API", "dp_using_c_api"),
         ]
-        # The PyTorch headers require C++20 starting with version 2.14
-        if self.spec.satisfies("+pytorch ^py-torch@2.14:"):
+        # The PyTorch headers require C++20 starting with version 2.14,
+        # which DeePMD-kit sets itself starting with version 3.2.1
+        if self.spec.satisfies("@:3.2.0 +pytorch ^py-torch@2.14:"):
             args.append(self.define("CMAKE_CXX_STANDARD", "20"))
+        if self.spec.satisfies("+pytorch platform=darwin"):
+            # Avoid that CMake picks up a PyTorch installed by Homebrew,
+            # if an external package like GCC adds its prefix to the search path
+            torch_lib = self.spec["py-torch"].libs.directories[0]
+            args += [
+                self.define("TORCH_LIBRARY", join_path(torch_lib, "libtorch.dylib")),
+                self.define("c10_LIBRARY", join_path(torch_lib, "libc10.dylib")),
+            ]
+            # DeePMD-kit always assumes the old C++ ABI on macOS, but GCC uses the new one
+            if self.spec.satisfies("%cxx=gcc"):
+                args.append(self.define("OP_CXX_ABI", "1"))
         return args

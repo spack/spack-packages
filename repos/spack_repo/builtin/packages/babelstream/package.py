@@ -697,12 +697,12 @@ class MakefileBuilder(makefile.MakefileBuilder):
         }
         # Dictionary mapping compiler names to unsupported options
         unsupported_options = {
-            "arm": ["CUDA", "CUDAKernel", "OpenACC", "OpenACCArray"],
+            "acfl": ["CUDA", "CUDAKernel", "OpenACC", "OpenACCArray"],
             "aocc": ["CUDA", "CUDAKernel"],
             "cce": ["CUDA", "CUDAKernel"],
             "gcc": ["CUDA", "CUDAKernel"],
             "nvhpc": ["OpenMPTaskloop"],
-            "oneapi": ["CUDA", "CUDAKernel", "OpenACC", "OpenACCArray"],
+            "intel-oneapi-compilers": ["CUDA", "CUDAKernel", "OpenACC", "OpenACCArray"],
             "fj": ["CUDA", "CUDAKernel", "OpenACC"],
         }
 
@@ -721,7 +721,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
         # ===================================
         #               ARM
         # ===================================
-        if spec.compiler.name == "arm":
+        if spec.compiler.name == "acfl":
             fortran_flags = (
                 "-std=f2018 " + pkg.compiler.opt_flags[4] + " -Wall -Wno-unused-variable"
             )
@@ -802,7 +802,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
         # ===================================
         #               ONEAPI
         # ===================================
-        if spec.compiler.name == "oneapi":
+        if spec.compiler.name == "intel-oneapi-compilers":
             fortran_flags = "-std18 -Ofast -xHOST -qopt-zmm-usage=low"
             if config["FC"] == "ifort":
                 fortran_flags += "-qopt-streaming-stores=always"

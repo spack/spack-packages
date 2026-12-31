@@ -17,6 +17,7 @@ class PerlJsonAny(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("1.42", sha256="babbb638a86758658ca403d953665cda4bc2595d92873604744e903e5ee8c820")
     version("1.40", sha256="083256255a48094fd9ac1239e0fea8a10a2383a9cd1ef4b1c7264ede1b4400ab")
 
     depends_on("perl@5.8.0:", type=("build", "link", "run", "test"))
