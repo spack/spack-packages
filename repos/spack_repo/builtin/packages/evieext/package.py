@@ -19,7 +19,9 @@ class Evieext(AutotoolsPackage, XorgPackage):
 
     license("MIT")
 
-    version("1.1.1", sha256="e58080443c279dfb5a23c37076922df535e42bf209d21a1f3e88442cc01b4a0e")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("1.1.1", sha256="e58080443c279dfb5a23c37076922df535e42bf209d21a1f3e88442cc01b4a0e")
 
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

@@ -14,7 +14,9 @@ class Xextproto(AutotoolsPackage, XorgPackage):
     homepage = "https://gitlab.freedesktop.org/xorg/proto/xextproto"
     xorg_mirror_path = "proto/xextproto-7.3.0.tar.gz"
 
-    version("7.3.0", sha256="1b1bcdf91221e78c6c33738667a57bd9aaa63d5953174ad8ed9929296741c9f5")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("7.3.0", sha256="1b1bcdf91221e78c6c33738667a57bd9aaa63d5953174ad8ed9929296741c9f5")
 
     depends_on("c", type="build")
     depends_on("pkgconfig", type="build")

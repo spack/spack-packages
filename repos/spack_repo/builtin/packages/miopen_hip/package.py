@@ -89,7 +89,9 @@ class MiopenHip(ROCmLibrary, CMakePackage):
     # for instance depends_on('boost +filesystem')
     # See https://github.com/spack/spack/pull/22303 for reference
     depends_on(Boost.with_default_variants)
-    depends_on("boost@1.67.0:1.73.0", when="@:10.0")
+    depends_on("boost@1.67.0:1.73.0", when="@:7.1")
+    # requirements.txt has boost 1.83
+    depends_on("boost@1.83:", when="@7.2:10.0")
     depends_on("bzip2")
     depends_on("sqlite")
     depends_on("half@1")
@@ -308,4 +310,6 @@ class MiopenHip(ROCmLibrary, CMakePackage):
             )
         if self.spec.satisfies("@7.13:"):
             args.append(self.define("MIOPEN_USE_MLIR", "OFF"))
+        if self.spec.satisfies("@7.2:") and "auto" not in self.spec.variants["amdgpu_target"]:
+            args.append(self.define_from_variant("GPU_TARGETS", "amdgpu_target"))
         return args

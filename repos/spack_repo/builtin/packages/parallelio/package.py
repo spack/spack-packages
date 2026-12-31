@@ -74,6 +74,7 @@ class Parallelio(CMakePackage):
     depends_on("netcdf-fortran", type="link", when="+fortran")
     depends_on("parallel-netcdf", type="link", when="+pnetcdf")
     depends_on("netcdf-c ~parallel-netcdf", type="link", when="~pnetcdf")
+    depends_on("perl", type="build")
 
     conflicts(
         "^netcdf-c@4.9.3:",

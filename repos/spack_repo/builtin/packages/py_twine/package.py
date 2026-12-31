@@ -14,6 +14,7 @@ class PyTwine(PythonPackage):
     pypi = "twine/twine-2.0.0.tar.gz"
     git = "https://github.com/pypa/twine.git"
 
+    version("7.0.0", sha256="85cdb29c518efef867360ae4acd4b0dfd61c8654a22fca08e6f8539f05022177")
     version("6.2.0", sha256="e5ed0d2fd70c9959770dce51c8f39c8945c574e18173a7b81802dab51b4b75cf")
     version("6.1.0", sha256="be324f6272eff91d07ee93f251edf232fc647935dd585ac003539b42404a8dbd")
     version("6.0.1", sha256="36158b09df5406e1c9c1fb8edb24fc2be387709443e7376689b938531582ee27")
@@ -51,11 +52,14 @@ class PyTwine(PythonPackage):
         depends_on("py-keyring@15.1:", when="@3:")
         depends_on("py-keyring@21.2.0:", when="@6.2.0:")
         depends_on("py-rfc3986@1.4:", when="@3.2:")
+        depends_on("py-rich@14.3.3:", when="@7:")
         depends_on("py-rich@12:", when="@4:")
+        depends_on("py-packaging@26.1:", when="@7:")
         depends_on("py-packaging@24:", when="@6:")
         depends_on("py-packaging", when="@6.1:")
         depends_on("py-id", when="@6.1:")
 
+        depends_on("python@3.10:", when="@7:")
         depends_on("python@3.9:", when="@6.2.0:")
         depends_on("python@3.8:", when="@5:")
         depends_on("python@3.7:", when="@4:")

@@ -21,6 +21,7 @@ class Scotch(CMakePackage, MakefilePackage):
 
     maintainers("AlexanderRichert-NOAA", "jcortial-safran")
 
+    version("7.0.19", sha256="1b01ec0e698af9acf48e444e5a24d139c9c5ddda7f774352fb258a76bd4d452b")
     version("7.0.18", sha256="2cbdcf6da5a08ca31437d7c967b243b3c96d621409ecb710768de2aa2e09802d")
     version("7.0.17", sha256="d8bc97540e83520f5218ebc6ed44ee370e0faa1e9c68d5e3c4cd8db0c683d48b")
     version("7.0.16", sha256="76557a986c2bbcc08a122e21113f77266e08b584bc2d2d3a0dede39572d1af78")
@@ -90,6 +91,7 @@ class Scotch(CMakePackage, MakefilePackage):
         when="@7.0.7: build_system=cmake",
     )
     variant("fortran", default=True, when="@7.0.9:", description="Enable Fortran interface")
+    variant("executables", default=True, when="@7.0.19:", description="Build executables")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
@@ -193,6 +195,9 @@ class CMakeBuilder(cmake.CMakeBuilder):
 
         if self.spec.satisfies("@7.0.9:"):
             args.append(self.define_from_variant("BUILD_FORTRAN", "fortran"))
+
+        if self.spec.satisfies("@7.0.19:"):
+            args.append(self.define_from_variant("SCOTCH_BUILD_EXECUTABLES", "executables"))
 
         if "+int64" in self.spec:
             args.append("-DINTSIZE=64")
@@ -298,7 +303,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
 
         if pkg.compiler.name == "gcc":
             cflags.append("-Drestrict=__restrict")
-        elif pkg.compiler.name == "intel":
+        elif spec.satisfies("%c=intel-oneapi-compilers-classic"):
             cflags.append("-Drestrict=")
 
         mpicc_path = self.spec["mpi"].mpicc if "+mpi" in self.spec else "mpicc"

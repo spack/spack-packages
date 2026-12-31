@@ -92,7 +92,7 @@ class Hip(ROCmLibrary, CMakePackage):
         depends_on("gl@4.5:")
         depends_on("py-cppheaderparser", type="build")
         depends_on("libx11", when="+asan")
-        depends_on("xproto", when="+asan")
+        depends_on("xorgproto", when="+asan")
         depends_on("numactl")  # required by rocr-runtime
 
         for ver in [
@@ -631,7 +631,7 @@ class Hip(ROCmLibrary, CMakePackage):
                         "CMAKE_CXX_FLAGS",
                         f"-I{self.spec['libx11'].prefix.include} "
                         f"-I{self.spec['mesa'].prefix.include} "
-                        f"-I{self.spec['xproto'].prefix.include}",
+                        f"-I{self.spec['xorgproto'].prefix.include}",
                     )
                 )
             if self.spec.satisfies("@6.4.0:"):

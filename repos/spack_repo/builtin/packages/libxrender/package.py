@@ -30,7 +30,7 @@ class Libxrender(AutotoolsPackage, XorgPackage):
     # https://gitlab.freedesktop.org/xorg/lib/libxrender/-/merge_requests/14
     conflicts("^libx11@1.8.11:", when="@:0.9.11", msg="libxrender@0.9.12: requires libx11@1.8.11:")
 
-    depends_on("renderproto@0.9:", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
 

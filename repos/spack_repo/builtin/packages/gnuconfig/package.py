@@ -23,6 +23,9 @@ class Gnuconfig(Package):
 
     version("master", branch="master")
     version(
+        "2026-05-17", sha256="127c3b681963c71f79661cc6231bff1e8e213561bc9e7e087aab96cfb07dfcc0"
+    )
+    version(
         "2025-07-10", sha256="7f7425886afe47aa574793f580a67a2d1a49db7c43822bcb72001e8b9797b19d"
     )
     version(

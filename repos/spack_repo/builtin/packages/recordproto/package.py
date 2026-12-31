@@ -17,7 +17,11 @@ class Recordproto(AutotoolsPackage, XorgPackage):
     homepage = "https://cgit.freedesktop.org/xorg/proto/recordproto"
     xorg_mirror_path = "proto/recordproto-1.14.2.tar.gz"
 
-    version("1.14.2", sha256="485f792570dd7afe49144227f325bf2827bc7d87aae6a8ab6c1de2b06b1c68c5")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version(
+            "1.14.2", sha256="485f792570dd7afe49144227f325bf2827bc7d87aae6a8ab6c1de2b06b1c68c5"
+        )
 
     depends_on("c", type="build")
 

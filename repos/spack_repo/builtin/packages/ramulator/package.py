@@ -16,7 +16,7 @@ class Ramulator(MakefilePackage):
     homepage = "https://github.com/CMU-SAFARI/ramulator"
     git = "https://github.com/CMU-SAFARI/ramulator"
 
-    maintainers("jjwilke")
+    maintainers("berquist")
 
     license("MIT")
 
@@ -26,6 +26,7 @@ class Ramulator(MakefilePackage):
 
     patch("ramulator_sha_7d2e723_gcc48Patch.patch", when="@sst")
     patch("ramulator_sha_7d2e723_libPatch.patch", when="@sst")
+    patch("ramulator_sha_7d2e723_cstdint.patch", when="@sst")
 
     def patch(self):
         filter_file("-fpic", self.compiler.cxx_pic_flag, "Makefile")

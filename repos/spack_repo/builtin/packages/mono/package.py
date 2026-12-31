@@ -33,9 +33,11 @@ class Mono(AutotoolsPackage):
     depends_on("iconv")
     depends_on("perl", type=("build"))
     depends_on("python", type=("build"))
+    depends_on("gettext", type="build", when="platform=linux")
 
     license("MIT")
 
+    version("6.14.1", sha256="3024c97c0bc8cbcd611c401d5f994528704108ceb31f31b28dea4783004d0820")
     version(
         "6.12.0.122",
         sha256="29c277660fc5e7513107aee1cbf8c5057c9370a4cdfeda2fc781be6986d89d23",
@@ -72,6 +74,11 @@ class Mono(AutotoolsPackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", type="build")  # generated
+
+    def url_for_version(self, version):
+        if version >= Version("6.14"):
+            return f"https://dl.winehq.org/mono/sources/mono/mono-{version}.tar.xz"
+        return super().url_for_version(version)
 
     def patch(self):
         if "+patch-folder-path" in self.spec:
