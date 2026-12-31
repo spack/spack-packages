@@ -102,3 +102,5 @@ class PerlNetServer(PerlPackage):
             "https://security.metacpan.org/patches/N/Net-Server/2.018/CVE-2026-135843-r1.patch",
             sha256="214462f3604e423d4bfa59e73b2de65f1d4a961c8db6c2cf3d3c4e8ec838ef08",
         )
+
+    depends_on("perl-io-socket-ssl", type="test")
