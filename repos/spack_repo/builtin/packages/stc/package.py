@@ -30,6 +30,7 @@ class Stc(AutotoolsPackage):
     depends_on("autoconf", type="build")
     depends_on("automake", type="build")
     depends_on("libtool", type="build")
+    depends_on("which", type="build")
 
     @property
     def configure_directory(self):

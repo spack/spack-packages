@@ -23,7 +23,7 @@ class Hdf5VolExternalPassthrough(CMakePackage):
 
     def cmake_args(self):
         args = [
-            self.define("BUILD_SHARED_LIBS:BOOL", True),
-            self.define("BUILD_TESTING:BOOL=ON", self.run_tests),
+            self.define("BUILD_SHARED_LIBS", True),
+            self.define("BUILD_TESTING", self.run_tests),
         ]
         return args

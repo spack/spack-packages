@@ -17,6 +17,7 @@ class PyGestApi(PythonPackage):
     maintainers("shuds13", "jlnav", "RemiLehe")
     license("BSD-3-Clause")
 
+    version("0.2", sha256="6d57127bcaca088fd76340b972ac19852cd9e6467df6fbaa7594534dee22285e")
     version("0.1", sha256="c5712721072fab8fdef7e976d4140db99729245f34ff36eefc0737c5197d25a8")
 
     depends_on("python@3.10:", type=("build", "run"))

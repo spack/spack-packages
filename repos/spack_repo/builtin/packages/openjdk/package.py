@@ -7,6 +7,7 @@ import platform
 import re
 
 from spack_repo.builtin.build_systems.generic import Package
+from spack_repo.builtin.packages.jdk.package import remove_emsign_certs
 
 from spack.package import *
 
@@ -18,6 +19,20 @@ from spack.package import *
 #    format returned by platform.system() and 'arch' by platform.machine()
 
 _versions = {
+    "25.0.5.1_2": {
+        "Linux-x86_64": (
+            "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+        ),
+        "Linux-aarch64": (
+            "c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+        ),
+        "Darwin-arm64": (
+            "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
+            "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+        ),
+    },
     "25.0.2_10": {
         "Linux-x86_64": (
             "987387933b64b9833846dee373b640440d3e1fd48a04804ec01a6dbf718e8ab8",
@@ -496,12 +511,7 @@ class Openjdk(Package):
 
     conflicts("target=ppc64:", msg="openjdk is not available for ppc64 (big endian)")
 
-    # FIXME:
-    # 1. `extends('java')` doesn't work, you need to use `extends('openjdk')`
-    # 2. Packages cannot extend multiple packages, see #987
-    # 3. Update `YamlFilesystemView.merge` to allow a Package to completely
-    #    override how it is symlinked into a view prefix. Then, spack activate
-    #    can symlink all *.jar files to `prefix.lib.ext`
+    # FIXME: Packages cannot extend multiple packages, see #987
     extendable = True
 
     executables = ["^java$"]
@@ -554,9 +564,20 @@ class Openjdk(Package):
 
         return find_libraries(["libjvm"], root=self.home, recursive=True)
 
+    @property
+    def keytool(self):
+        return Executable(self.home.bin.keytool)
+
     def install(self, spec, prefix):
         top_dir = "Contents/Home/" if platform.system() == "Darwin" else "."
         install_tree(top_dir, prefix)
+
+    @run_after("install")
+    def remove_emsign_certs(self):
+        if self.spec.variants["certs"].value == "system":
+            return
+
+        remove_emsign_certs(self)
 
     @run_after("install")
     def link_system_certs(self):

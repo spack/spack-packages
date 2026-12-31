@@ -19,6 +19,7 @@ class RWithr(RPackage):
 
     license("MIT")
 
+    version("3.0.3", sha256="d86c6454164fc85678bfc85e2a6cce42f7461d45fa9a87de71f376e7956c991e")
     version("3.0.2", sha256="0a3a05f493d275cca4bf13c8c1b95a1a4eed7f83b2493f41fde02ce3fc92c1a3")
     version("3.0.1", sha256="d573f1ac2f733c7dd89669feb495d68f1f15d7a9774473c2e46a9848945a3841")
     version("2.5.0", sha256="37317b3ed790a08407072993a05ab255f6305f95a12a16e0e28aa6aa80fc8bc0")

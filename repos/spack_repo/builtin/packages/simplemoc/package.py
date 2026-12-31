@@ -38,7 +38,9 @@ class Simplemoc(MakefilePackage):
         cflags = "-std=gnu99"
         ldflags = "-lm"
 
-        if self.compiler.name == "gcc" or self.compiler.name == "intel":
+        if self.spec.satisfies("%c=gcc") or self.spec.satisfies(
+            "%c=intel-oneapi-compilers-classic"
+        ):
             cflags += " " + self.compiler.openmp_flag
         if "+mpi" in self.spec:
             targets.append("CC={0}".format(self.spec["mpi"].mpicc))

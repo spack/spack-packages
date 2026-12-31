@@ -15,6 +15,11 @@ class Haveged(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
-    version("1.9.13", sha256="d17bd22fa1745daca5ac72e014ed3b0fe5720da4c115953124b1bf2a0aa2b04b")
+    version("1.9.27", sha256="098ec77c32bbb185f81eeabec93d67139c50573fe671286cba8a3d9dc865f310")
+    version(
+        "1.9.13",
+        sha256="d17bd22fa1745daca5ac72e014ed3b0fe5720da4c115953124b1bf2a0aa2b04b",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated

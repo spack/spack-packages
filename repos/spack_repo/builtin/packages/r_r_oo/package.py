@@ -19,6 +19,7 @@ class RROo(RPackage):
 
     cran = "R.oo"
 
+    version("1.27.1", sha256="5faf599cc1f027d8b80e1270aa6a43e29dccd6fee8287953f13e7ab3d94270f5")
     version("1.26.0", sha256="f7602b388c2216fbb4d1a31d4040ed92b40dc83d3e3746db7011637db4d44365")
     version("1.25.0", sha256="b8b19061774918ee7d9d4330c16c0ea505f7cd02d01343df1e8b2e4fb847beef")
     version("1.24.0", sha256="37a1dab8dd668ceba69a1ba36c0c60e9809e29b74bd56d1e8ed519e19c8e3bb6")

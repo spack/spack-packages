@@ -14,17 +14,25 @@ class Lmdb(MakefilePackage):
     the persistence of standard disk-based databases."""
 
     homepage = "https://lmdb.tech/"
-    url = "https://github.com/LMDB/lmdb/archive/LMDB_0.9.21.tar.gz"
+    url = "https://gitlab.com/openldap/openldap/-/archive/LMDB_1.0.3/openldap-LMDB_1.0.3.tar.bz2"
+
+    maintainers("robertexternbrink")
 
     license("OLDAP-2.8")
 
-    version("0.9.35", sha256="18b021fd589d30cc08860a9550a30ae51637117451385e9581616da751326632")
-    version("0.9.31", sha256="dd70a8c67807b3b8532b3e987b0a4e998962ecc28643e1af5ec77696b081c9b0")
-    version("0.9.29", sha256="22054926b426c66d8f2bc22071365df6e35f3aacf19ad943bc6167d4cae3bebb")
-    version("0.9.24", sha256="44602436c52c29d4f301f55f6fd8115f945469b868348e3cddaf91ab2473ea26")
-    version("0.9.22", sha256="f3927859882eb608868c8c31586bb7eb84562a40a6bf5cc3e13b6b564641ea28")
-    version("0.9.21", sha256="1187b635a4cc415bb6972bba346121f81edd996e99b8f0816151d4090f90b559")
-    version("0.9.16", sha256="49d7b40949f2ced9bc8b23ea6a89e75471a1c9126537a8b268c318a00b84322b")
+    version("1.0.3", sha256="015f482ba647e926fbddc9cea49ed59281229c12896cd18675484c36712b98bd")
+    version("0.9.37", sha256="b294d8194123490f7a366e702c8ebaafa15b07fc9499989155d6ac45e172a1ab")
+    version("0.9.35", sha256="98e28ab0a5c23fb2eb8ad12c12d7ad5fc5e4c3563f41d0b91e9420a075974d6f")
+    version("0.9.31", sha256="c54c998c140b61a185a656711377e634ead06f0f1c8aa70cd7249fe6190e27f7")
+    version("0.9.29", sha256="eef908da2444267f4785d4e70b03bd18bac1f07e15202e063917554ab8e6f3e4")
+    version("0.9.24", sha256="6be94ee86a2b37dc01a3eeca7e96d1824edf46e5db48b9151981c012574f02ff")
+    version("0.9.22", sha256="87c68a057f521d4dce04ea5f8f029bbe4ece4d5a51f1ed4d36a080bb3b22a61b")
+    version("0.9.21", sha256="e181fc8c83db8f494490ea899fd843322a9add6daa4e181fc1da10a5e1446e2e")
+    version(
+        "0.9.16",
+        sha256="87ef830644b9c458d9f0858cc55655ce634503b9e52b78d9c1ce367a3e1dc610",
+        deprecated=True,
+    )
 
     depends_on("c", type="build")  # generated
 
