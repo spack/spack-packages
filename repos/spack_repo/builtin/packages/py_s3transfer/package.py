@@ -15,6 +15,7 @@ class PyS3transfer(PythonPackage):
 
     license("Apache-2.0")
 
+    version("0.19.5", sha256="7678443a7355e24cf8ccd23626211aa95080518465c5a89e8b2e74e3989e40bb")
     version("0.19.4", sha256="5a95b3b2406d40a141aaecc970015a4121fa7a34f6645284066cae069d1fa0e3")
     version("0.19.0", sha256="ce436931687addc4c1712d52d40b32f53e88315723f107ffa20ba82b05a0f685")
     version("0.18.0", sha256="3760b8b7ec1315da54048b2d626276732bee4300d054d492d4e1d43e20d4ecbd")
