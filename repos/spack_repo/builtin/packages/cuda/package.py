@@ -1048,7 +1048,7 @@ class Cuda(Package):
     variant(
         "gui",
         default=True,
-        when="@11:12",
+        when="@11:13.3",
         description="Legacy graphical tools: Nsight Eclipse Edition and Visual Profiler",
     )
     variant(
@@ -1120,7 +1120,7 @@ class Cuda(Package):
     variant(
         "nvjitlink",
         default=True,
-        when="@11:",
+        when="@12:",
         description="nvJitLink",
     )
     variant(
@@ -1149,13 +1149,16 @@ class Cuda(Package):
     )
     # Libraries needed by the others, found from the DT_NEEDED entries and dlopen calls in the
     # libraries of cuda@13.4
+    requires("+cublas", when="@11: +cusolver", msg="cuSOLVER requires cuBLAS")
     requires(
-        "+cublas +cusparse +nvjitlink",
-        when="@11: +cusolver",
-        msg="cuSOLVER requires cuBLAS, cuSPARSE, and nvJitLink",
+        "+cusparse +nvjitlink",
+        when="@12: +cusolver",
+        msg="cuSOLVER requires cuSPARSE and nvJitLink",
     )
-    requires("+nvjitlink", when="@11: +cusparse", msg="cuSPARSE requires nvJitLink")
-    requires("+nvjitlink +nvrtc", when="@11: +cufft", msg="cuFFT requires nvJitLink and NVRTC")
+    requires("+nvjitlink", when="@12: +cusparse", msg="cuSPARSE requires nvJitLink")
+    requires("+nvrtc", when="@11: +cublas", msg="cuBLAS requires NVRTC")
+    requires("+nvrtc", when="@11: +cufft", msg="cuFFT requires NVRTC")
+    requires("+nvjitlink", when="@12: +cufft", msg="cuFFT requires nvJitLink")
 
     # cuda-installer needs libxml2.so.2; from 11.0 the toolkit is installed without it
     depends_on("libxml2", when="@10.1.243:10", type="build")
