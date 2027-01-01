@@ -24,11 +24,19 @@ class CommonsLang3(Package):
 
     license("Apache-2.0")
 
-    version("3.14.0", sha256="317c3e3fcd5fcca3781a7996ff1e0c50c13244ee961e94e5f6f6d84b84733b16")
-    version("3.12.0", sha256="33012465dfcb7f790aca333e09ebf105e2a5fb95c2c638b3df790d3efa908e28")
-    version("3.7", sha256="94dc8289ce90b77b507d9257784d9a43b402786de40c164f6e3990e221a2a4d2")
+    version("3.21.0", sha256="a9e24e72c67063e45ce7d947a1ad40e344ec99ad7d307fec90169e6a27e1f389")
+    # CVE-2025-48924
+    with default_args(deprecated=True):
+        version(
+            "3.14.0", sha256="317c3e3fcd5fcca3781a7996ff1e0c50c13244ee961e94e5f6f6d84b84733b16"
+        )
+        version(
+            "3.12.0", sha256="33012465dfcb7f790aca333e09ebf105e2a5fb95c2c638b3df790d3efa908e28"
+        )
+        version("3.7", sha256="94dc8289ce90b77b507d9257784d9a43b402786de40c164f6e3990e221a2a4d2")
 
     extends("java@7:", type="run")
+    depends_on("java@8:", type="run", when="@3.9:")
 
     def install(self, spec, prefix):
         install(f"commons-lang3-{self.version}.jar", prefix)
