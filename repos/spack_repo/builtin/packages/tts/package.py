@@ -27,8 +27,20 @@ class Tts(CMakePackage):
     # prefix installed here is handed to CPM instead, see cmake_args.
     depends_on("copacabana", type="build")
 
+    # 3.0 downloads this file at configure time
+    resource(
+        name="cpm-cmake",
+        url="https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.40.2/CPM.cmake",
+        sha256="c8cdc32c03816538ce22781ed72964dc864b2a34a310d3b7104812a5ca2d835d",
+        expand=False,
+        destination="spack-cpm-cache/cpm",
+        placement={"CPM.cmake": "CPM_0.40.2.cmake"},
+        when="@3.0",
+    )
+
     def cmake_args(self):
         return [
+            self.define("CPM_SOURCE_CACHE", join_path(self.stage.source_path, "spack-cpm-cache")),
             self.define("CPM_COPACABANA_SOURCE", self.spec["copacabana"].prefix),
             self.define("CPM_LOCAL_PACKAGES_ONLY", True),
             self.define("TTS_BUILD_TEST", self.run_tests),
