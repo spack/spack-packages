@@ -31,6 +31,8 @@ class Hive(Package):
     depends_on("hadoop", type="run")
     depends_on("java@17:", type="run", when="@4.1:")
     depends_on("java@21:", type="run", when="@4.2:")
+    # Hive 4.0 requires Java 8, Hadoop 3.5 requires Java 17
+    depends_on("hadoop@:3.4", type="run", when="@4.0")
 
     def install(self, spec, prefix):
         install_tree(".", prefix)
