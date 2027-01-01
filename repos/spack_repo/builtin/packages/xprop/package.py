@@ -17,6 +17,7 @@ class Xprop(AutotoolsPackage, XorgPackage):
 
     license("MIT")
 
+    version("1.2.8", sha256="a8394338c99775160d733d54d73cdcdc5c9c80a0dc8cffd5be1b7c977254b745")
     version("1.2.7", sha256="11c06a876b0aa0bfac6cbfe4b3ebe1f5062f8b39b9b1b6c136a8629265f134b6")
     version("1.2.6", sha256="58ee5ee0c47fa454d3b16312e778c3f549605a8ad0fd0daafc70d2d6174b116d")
     version("1.2.5", sha256="b7bf6b6be6cf23e7966a153fc84d5901c14f01ee952fbd9d930aa48e2385d670")
