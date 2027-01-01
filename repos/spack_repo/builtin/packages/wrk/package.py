@@ -17,6 +17,7 @@ class Wrk(MakefilePackage):
 
     license("Apache-2.0")
 
+    version("4.2.0", sha256="e255f696bff6e329f5d19091da6b06164b8d59d62cb9e673625bdcd27fe7bdad")
     version("4.1.0", sha256="6fa1020494de8c337913fd139d7aa1acb9a020de6f7eb9190753aa4b1e74271e")
     version("4.0.2", sha256="a4a6ad6727733023771163e7250189a9a23e6253b5e5025191baa6092d5a26fb")
     version("4.0.1", sha256="c03bbc283836cb4b706eb6bfd18e724a8ce475e2c16154c13c6323a845b4327d")
@@ -24,6 +25,9 @@ class Wrk(MakefilePackage):
     version("3.1.2", sha256="da88a25f0eeb9e1fd6a9dcf4a96859e9e758f9446f0787cf7c95e4ccde14eefc")
 
     depends_on("c", type="build")  # generated
+
+    depends_on("perl", type="build", when="@4.0.2:")
+    depends_on("unzip", type="build", when="@4.2:")
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)
