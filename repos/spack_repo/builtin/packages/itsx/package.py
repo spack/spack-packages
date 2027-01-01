@@ -17,10 +17,12 @@ class Itsx(Package):
 
     license("GPL-3.0-or-later")
 
+    version("1.1.3", sha256="6f6d7ff6350f82439dee5348f6e8bda512be25193c603d4e56cc215c520091bf")
     version("1.0.11", sha256="8f4f76fc9c43b61f4dd4cd8dc4e495e9687943e15515396583f7a757651d435e")
 
     depends_on("perl", type=("build", "run"))
     depends_on("hmmer")
+    depends_on("hmmer@3.1:", when="@1.1:")
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)
