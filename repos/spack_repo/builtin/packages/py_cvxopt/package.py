@@ -16,7 +16,13 @@ class PyCvxopt(PythonPackage):
 
     license("GPL-3.0-only")
 
-    version("1.2.5", sha256="94ec8c36bd6628a11de9014346692daeeef99b3b7bae28cef30c7490bbcb2d72")
+    version("1.3.3", sha256="8059cef41f1f115c87bc9b75fec9f86db95e7f0afcf03a52d619ba433e443bcb")
+    # CVE-2021-41500
+    version(
+        "1.2.5",
+        sha256="94ec8c36bd6628a11de9014346692daeeef99b3b7bae28cef30c7490bbcb2d72",
+        deprecated=True,
+    )
 
     variant(
         "gsl",
@@ -45,7 +51,11 @@ class PyCvxopt(PythonPackage):
 
     # Required dependencies
     depends_on("python@2.7:", type=("build", "link", "run"))
+    depends_on("python@3.8:", type=("build", "link", "run"), when="@1.3.3:")
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@64:", type="build", when="@1.3.3:")
+    depends_on("py-setuptools-scm@6.2:+toml", type="build", when="@1.3.1:")
+    depends_on("py-setuptools-scm@8:", type="build", when="@1.3.3:")
     depends_on("blas")
     depends_on("lapack")
     depends_on("suite-sparse")
