@@ -17,6 +17,7 @@ class OctaveIo(OctavePackage, SourceforgePackage):
 
     license("GPL-3.0-only")
 
+    version("2.7.2", sha256="bcaacaaea0c709afa74115f02e9d5f4b6cceddd812d5a8d843bfc5dbddee60a4")
     version("2.7.1", sha256="1b8f60019fe5ce2af56301003e3046463349dd533123e8979ec4b4c9ebfc7f6b")
     version("2.7.0", sha256="4aa48468b3697934bf8c854e27dbab8827605e9dd4fe37e56834265e6130ba6f")
     version("2.6.3", sha256="6bc63c6498d79cada01a6c4446f793536e0bb416ddec2a5201dd8d741d459e10")
@@ -28,3 +29,4 @@ class OctaveIo(OctavePackage, SourceforgePackage):
     depends_on("cxx", type="build")
 
     extends("octave@4.2.0:")
+    depends_on("octave@6.4.0:", type=("build", "run"), when="@2.7.1:")
