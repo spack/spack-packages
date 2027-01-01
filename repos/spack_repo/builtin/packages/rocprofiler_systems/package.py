@@ -25,7 +25,7 @@ def submodules(package):
         submodules.append("projects/rocprofiler-systems/examples/openmp/external/ompvv")
     if package is not None and package.spec.satisfies("@:10.0"):
         submodules.append("projects/rocprofiler-systems/external/elfio")
-    if package is not None and package.spec.satisfies("@:10.1"):
+    if package is not None and package.spec.satisfies("@7.13:10.1"):
         submodules.append("projects/rocprofiler-systems/external/onetbb")
     return submodules
 
@@ -276,7 +276,13 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
     depends_on(
         "boost@:1.88"
         "+atomic+chrono+date_time+filesystem+system+thread+timer+container+random+exception",
-        when="@7.1.1:",
+        when="@7.1.1:7.1,7.13:",
+    )
+    # 7.2 +internal-dyninst builds its own boost
+    depends_on(
+        "boost@:1.88"
+        "+atomic+chrono+date_time+filesystem+system+thread+timer+container+random+exception",
+        when="@7.2 ~internal-dyninst",
     )
     depends_on("libiberty+pic", when="+internal-dyninst")
     depends_on("intel-tbb@2019:2020.3", when="@:7.13 ~internal-tbb")
@@ -464,6 +470,8 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
             )
         if spec.satisfies("@7.0:"):
             args.append(self.define_from_variant("ROCPROFSYS_BUILD_TBB", "internal-tbb"))
+        if spec.satisfies("@7.2 +internal-dyninst"):
+            args.append(self.define("ROCPROFSYS_BUILD_BOOST", True))
         if spec.satisfies("+internal-dyninst"):
             args.append(self.define_from_variant("DYNINST_BUILD_TBB", "internal-tbb"))
         if spec.satisfies("@7.2:"):
