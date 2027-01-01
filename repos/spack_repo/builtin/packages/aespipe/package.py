@@ -16,6 +16,7 @@ class Aespipe(AutotoolsPackage):
 
     license("Intel")
 
+    version("2.4j", sha256="448fe1e58612c184951645ddd926fc5bdb64fc4f2f828c766c82aa1127e9a3e2")
     version("2.4f", sha256="b135e1659f58dc9be5e3c88923cd03d2a936096ab8cd7f2b3af4cb7a844cef96")
     version("2.4e", sha256="bad5abb8678c2a6062d22b893171623e0c8e6163b5c1e6e5086e2140e606b93a")
     version("2.4d", sha256="c5ce656e0ade49b93e1163ec7b35450721d5743d8d804ad3a9e39add0389e50f")
