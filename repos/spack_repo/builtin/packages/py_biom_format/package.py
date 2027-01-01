@@ -18,6 +18,7 @@ class PyBiomFormat(PythonPackage):
         filename = "biom_format" if version >= Version("2.1.17") else "biom-format"
         return f"https://files.pythonhosted.org/packages/source/b/biom-format/{filename}-{version}.tar.gz"
 
+    version("2.1.18", sha256="fbb8cb19e459bbd1e8e2f8d34983a127245c6014f950ae082b9b19697484a315")
     version("2.1.17", sha256="8e3fa07a432b3f6d5c3cad491ef1f27b18d10fc151ca2d223761be4f0b050479")
     version("2.1.15", sha256="3bda2096e663dc1cb6f90f51b394da0838b9be5164a44370c134ce5b3b2a4dd3")
     version("2.1.14", sha256="c8bac94ab6aa8226c0d38af7a3341d65e5f3664b9f45ec44fdf8b5275b2f92c1")
@@ -28,8 +29,11 @@ class PyBiomFormat(PythonPackage):
     version("2.1.7", sha256="b47e54282ef13cddffdb00aea9183a87175a2372c91a915259086a3f444c42f4")
     version("2.1.6", sha256="8eefc275a85cc937f6d6f408d91b7b45eae854cd5d1cbda411a3af51f5b49b0d")
 
+    depends_on("c", type="build")
+
     depends_on("python@2.7:", type=("build", "run"))
     depends_on("python@3:", type=("build", "run"), when="@2.1.9:")
+    depends_on("python@3.9:", type=("build", "run"), when="@2.1.17:")
     depends_on("py-setuptools", type="build")
     depends_on("py-cython", type="build")
     depends_on("py-h5py@2.2.0:", type=("build", "run"))
