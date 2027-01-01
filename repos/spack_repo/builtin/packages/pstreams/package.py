@@ -16,6 +16,7 @@ class Pstreams(Package):
 
     license("BSL-1.0")
 
+    version("1.0.4", sha256="9db179cc4ca37dcf21f58b8320e33f626a275df8560c688c88c51797e02a04d6")
     version("1.0.3", sha256="e9ca807bc6046840deae63207183f9ac516e67187d035429772a5fc7bd3e8fc8")
     version("1.0.1", sha256="a5f1f2e014392cd0e2cdb508a429e11afe64140db05b7f0a83d7534faa1a9226")
 
