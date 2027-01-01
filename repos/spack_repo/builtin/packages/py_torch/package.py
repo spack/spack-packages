@@ -471,6 +471,10 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
                 "PYTHON_SIX_SOURCE_DIR",
                 self["py-six"].module.python_purelib,
             )
+        # The nnpack variant does not exist below x86_64_v3, so enable_or_disable
+        # leaves USE_NNPACK unset there and PyTorch defaults to ON.
+        if self.spec.satisfies("target=x86_64:") and not self.spec.satisfies("+nnpack"):
+            env.set("USE_NNPACK", "OFF")
 
         enable_or_disable("numa")
         if "+numa" in self.spec:
