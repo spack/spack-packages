@@ -23,6 +23,7 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="master")
     version("amd", branch="amd")
+    version("9.3.1", sha256="fa22640aacf6e8f26a2cc8642dec836fdc70f3351360b39eca65324ea1577cd5")
     version("9.2.1", sha256="c80a1c2edaaa451ee9a54e005e5f3f56dc55cabe2b0a8d7acf5a1447a648157a")
     version("9.2.0", sha256="d1df0e53d269cfc17379bb358e1b2b566d2807cb4a680b2ec1e4f35a77f707d1")
     version("9.1.0", sha256="1cb2c6dc7e8231b2ec30c1266e55e440ffca9f55527771d8df28f900dd179f9d")
@@ -95,6 +96,11 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("parmetis +int64", when="+int64")
         depends_on("metis@5: ~int64", when="~int64")
         depends_on("parmetis ~int64", when="~int64")
+    # Without ParMETIS, keep the METIS orderings
+    # (https://github.com/xiaoyeli/superlu_dist/pull/258)
+    with when("@9.3.1: ~parmetis"):
+        depends_on("metis@5: +int64", when="+int64")
+        depends_on("metis@5: ~int64", when="~int64")
     depends_on("cmake@3.18.1:", type="build", when="@7.1.0:")
     depends_on("magma +cuda ~rocm", when="+magma +cuda")
     depends_on("magma +rocm ~cuda", when="+magma +rocm")
@@ -103,6 +109,8 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("rocsolver", when="+rocm")
 
     conflicts("+rocm", when="+cuda")
+    # The HIP sources of 9.3.1 call cudaFree and cudaStreamDestroy (9.3.2 no longer does)
+    conflicts("+rocm", when="@9.3.1", msg="SuperLU_DIST 9.3.1 does not compile with HIP")
     conflicts("+cuda", when="@:6.3")
     conflicts("+magma", when="~cuda~rocm", msg="magma support requires +cuda or +rocm")
     # See https://github.com/xiaoyeli/superlu_dist/issues/87
@@ -121,6 +129,11 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
         "https://github.com/xiaoyeli/superlu_dist/commit/5a1946f347e6d813a250af874dee0942f4fdfc44.patch?full_index=1",
         sha256="6472c192f6d24d4d762193385c5a46a536282cae786c13354a5e80f5ebfac64c",
         when="@9.0:9.1",
+    )
+    patch(
+        "https://github.com/xiaoyeli/superlu_dist/commit/a7dfeb58cccd9c8ea363e52bb5eead815f3c32f7.diff?full_index=1",
+        sha256="534a69a4a9bd0b0464d8a46c367c8e92c78de69d78aaa94e542e411300f76f5c",
+        when="@9.3.1 ~parmetis",
     )
 
     def cmake_args(self):
@@ -153,6 +166,9 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
                 "TPL_PARMETIS_INCLUDE_DIRS",
                 [spec["parmetis"].prefix.include, spec["metis"].prefix.include],
             )
+        elif spec.satisfies("@9.3.1:"):
+            append_define("TPL_ENABLE_METISLIB", True)
+            append_define("TPL_METIS_LIBRARIES", spec["metis"].libs.joined(";"))
 
         append_define("XSDK_INDEX_SIZE", "64" if "+int64" in spec else "32")
 
