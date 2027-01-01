@@ -1,0 +1,20 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -198,6 +198,17 @@
+     ${slate_src}
+ )
+ 
++# Workaround for Intel oneAPI 2026.2.0 register allocator crash.
++if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM" AND
++    CMAKE_CXX_COMPILER_VERSION VERSION_EQUAL "2026.2.0")
++    set_property(
++        SOURCE src/gesv_rbt.cc src/posv_mixed_gmres.cc
++               matgen/generate_matrix_ge.cc
++        APPEND PROPERTY COMPILE_OPTIONS "-O0"
++    )
++endif()
++
++
+ #--------------------
+ # matgen
+ add_library(
