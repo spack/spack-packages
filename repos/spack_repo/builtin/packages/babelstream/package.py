@@ -196,8 +196,8 @@ class Babelstream(CMakePackage, CudaPackage, ROCmPackage, MakefilePackage):
     )
 
     # Thrust Conflict
-    depends_on("thrust", when="thrust_submodel=cuda")
-    depends_on("cuda", when="thrust_submodel=cuda")
+    # Thrust is part of CUDA, with CMake config files in lib64/cmake since 11.5
+    depends_on("cuda@11.5:", when="thrust_submodel=cuda")
     depends_on("cuda", when="+raja raja_offload=nvidia")
     depends_on("hip", when="+hip")
     depends_on("rocthrust", when="thrust_submodel=rocm")
@@ -205,6 +205,8 @@ class Babelstream(CMakePackage, CudaPackage, ROCmPackage, MakefilePackage):
     requires("+rocm", when="thrust_submodel=rocm")
     # The Thrust model uses C++14, rocPRIM 6.4 and later require C++17
     conflicts("^rocprim@6.4:", when="@:5.0 thrust_submodel=rocm")
+    # and so does Thrust in CUDA 13
+    conflicts("^cuda@13:", when="@:5.0 thrust_submodel=cuda")
     depends_on("intel-tbb", when="+std +std_use_tbb")
     depends_on("intel-oneapi-dpl", when="+std +std_use_onedpl")
     depends_on("intel-tbb", when="+std +std_use_onedpl")
@@ -618,7 +620,7 @@ register_flag_optional(TARGET_PROCESSOR
             if "cuda" in self.spec.variants["thrust_submodel"].value:
                 args.append("-DTHRUST_IMPL=" + self.spec.variants["thrust_submodel"].value.upper())
 
-                args.append(self.define("SDK_DIR", self.spec["thrust"].prefix.include))
+                args.append(self.define("SDK_DIR", self.spec["cuda"].prefix.lib64.cmake))
                 # this model uses CMAKE_CUDA_ARCHITECTURES which only requires number of cuda_arch
                 # no need to append sm_ or cc_
                 args.append("-DCUDA_ARCH=" + self.spec.variants["cuda_arch"].value[0])
