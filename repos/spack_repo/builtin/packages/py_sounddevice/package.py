@@ -16,9 +16,12 @@ class PySounddevice(PythonPackage):
 
     license("MIT")
 
+    version("0.5.6", sha256="4dd480035e5fdb346944fdeb6db925b705979ee384356ed7d49d195c98f937ef")
     version("0.5.5", sha256="1f13a3990978860db8960768c046e9b83dd344ee90e4891f22056cca3d15c3e7")
 
     depends_on("python@3.7:", type=("build", "run"))
+    depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools-scm", type="build")
     depends_on("py-cffi", type=("build", "run"))
     depends_on("portaudio", type=("link", "run"))
 
