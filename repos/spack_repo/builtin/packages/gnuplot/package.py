@@ -80,8 +80,13 @@ class Gnuplot(AutotoolsPackage):
     depends_on("qt+framework", when="+qt platform=darwin")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
-        if self.spec.satisfies("%gcc@7:"):
-            env.set("LDFLAGS", "-Wl,--copy-dt-needed-entries")
+        # Link libiconv explicitly instead of relying on GNU ld's
+        # --copy-dt-needed-entries, which ld.lld (clang/aocc) rejects.
+        # glibc and musl provide iconv in libc, so only libiconv needs it.
+        if self.spec["iconv"].name == "libiconv":
+            iconv_lib = self.spec["iconv"].prefix.lib
+            env.append_flags("LDFLAGS", f"-L{iconv_lib} -Wl,-rpath,{iconv_lib}")
+            env.append_flags("LIBS", "-liconv")
 
     def configure_args(self):
         # see https://github.com/Homebrew/homebrew-core/blob/master/Formula/gnuplot.rb
