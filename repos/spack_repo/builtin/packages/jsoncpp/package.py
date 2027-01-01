@@ -21,6 +21,7 @@ class Jsoncpp(CMakePackage, MesonPackage):
 
     license("Public-Domain")
 
+    version("1.9.8", sha256="51828cf3574281d2b79ec2a1c56a9e4c20cc1103711321ea96384cffb8d2d904")
     version("1.9.6", sha256="f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2")
     version("1.9.5", sha256="f409856e5920c18d0c2fb85276e24ee607d2a09b5e7d5f0a371368903c275da2")
     version("1.9.4", sha256="e34a628a8142643b976c7233ef381457efad79468c67cb1ae0b83a33d7493999")
@@ -56,6 +57,7 @@ class Jsoncpp(CMakePackage, MesonPackage):
     with when("build_system=cmake"):
         depends_on("cmake@3.1:", type="build")
         depends_on("cmake@3.9:", when="@1.9:", type="build")
+        depends_on("cmake@3.10:", when="@1.9.7:", type="build")
 
     with when("build_system=meson"):
         depends_on("meson@0.49.0:", type="build")

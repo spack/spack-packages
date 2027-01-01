@@ -23,6 +23,6 @@ class Libxprintapputil(AutotoolsPackage, XorgPackage):
     depends_on("libxprintutil")
     depends_on("libxau")
 
-    depends_on("printproto", type="build")
+    depends_on("xorgproto+legacy", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

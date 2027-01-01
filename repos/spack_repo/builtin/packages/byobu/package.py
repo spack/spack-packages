@@ -17,6 +17,7 @@ class Byobu(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
+    version("7.25", sha256="f85aa1c0ce395cc46ee27f4d966b1136fd9d0c770024751e7673dcb0e04a6a70")
     version("7.24", sha256="84151a9034070cb43de07642eeb37c2f60f8952c3b83526a9e1af1ec86dd4d39")
     version("6.16", sha256="ce294bbc2c04c2b2dd79e2d0ec336812d8e9bd4d9a7f696e2ba335ecbc17fe68")
     version("6.13", sha256="9690c629588e8f95d16b2461950d39934faaf8005dd2a283886d4e3bd6c86df6")

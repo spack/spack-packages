@@ -36,7 +36,7 @@ class Xkbcomp(AutotoolsPackage, XorgPackage):
     depends_on("libx11")
     depends_on("libxkbfile")
 
-    depends_on("xproto@7.0.17:")
+    depends_on("xorgproto")
     depends_on("bison", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

@@ -15,6 +15,8 @@ class PyEtXmlfile(PythonPackage):
 
     license("MIT")
 
+    version("2.0.0", sha256="dab3f4764309081ce75662649be815c4c9081e88f0837825f90fd28317d4da54")
     version("1.0.1", sha256="614d9722d572f6246302c4491846d2c393c199cfa4edc9af593437691683335b")
 
+    depends_on("python@3.8:", when="@2:", type=("build", "run"))
     depends_on("py-setuptools", type="build")

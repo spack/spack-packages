@@ -23,6 +23,9 @@ class Pfunit(CMakePackage):
     license("NASA-1.3", checked_by="mathomp4", when="@:4.16")
     license("Apache-2.0", checked_by="mathomp4", when="@4.17:")
 
+    version("4.24.1", sha256="c0537503c907cf055068a8c74aafb391231837395caddb005700298bda081058")
+    version("4.24.0", sha256="99b2600590c471dc78122b718eb59dba3da5346e62f58f6484faae50662a7e4b")
+    version("4.23.0", sha256="0c0b33d8a006b6efd9b213961fe3bd4b3e2288c8d17055c064e552205f78f7af")
     version("4.22.0", sha256="8ef0d95690a2d4f376a2c6e741ae5f833adceb49093ed54dcaa9917d427bfc44")
     version("4.21.0", sha256="8e4f9d55289cc0cf01a49a948131106ecbf2c4c94c419de29d3b9fe02f081553")
     version("4.20.2", sha256="cbcce26ffc0574447b4740728943ae380db70c591230d32e12d087805114d802")
@@ -113,6 +116,7 @@ class Pfunit(CMakePackage):
     depends_on("mpi", when="+mpi")
     depends_on("esmf", when="+esmf")
     depends_on("m4", type="build")
+    depends_on("fargparse@1.14.0:", when="@4.24.0:")
     depends_on("fargparse@1.8.0:", when="@4.10.0:")
     depends_on("fargparse")
 
@@ -130,6 +134,24 @@ class Pfunit(CMakePackage):
     # pfunit only works with the Fujitsu compiler from 4.9.0 onwards
     conflicts(
         "%fj", when="@:4.8.0", msg="pfunit only works with the Fujitsu compiler from 4.9.0 onwards"
+    )
+
+    conflicts("%fortran=gcc@:12", when="@4.23:", msg="pFUnit requires GCC 13 or newer")
+
+    conflicts(
+        "%fortran=lfortran",
+        when="@:4.23",
+        msg="pFUnit LFortran support requires 4.24.0 or newer",
+    )
+    conflicts(
+        "%fortran=lfortran@:0.69",
+        when="@4.24:",
+        msg="pFUnit requires LFortran 0.70 or newer",
+    )
+    conflicts(
+        "+openmp",
+        when="%fortran=lfortran",
+        msg="pFUnit OpenMP support is not yet supported with LFortran",
     )
 
     patch("mpi-test.patch", when="+use_comm_world")

@@ -134,7 +134,7 @@ class Relion(CMakePackage, CudaPackage):
             "-DALTCPU=%s" % ("+altcpu" in self.spec),
         ]
         if self.spec.satisfies("+gui"):
-            incs = [f"-I{self.spec[lib].prefix.include}" for lib in ["libx11", "xproto"]]
+            incs = [f"-I{self.spec[lib].prefix.include}" for lib in ["libx11", "xorgproto"]]
             args += ["-DCMAKE_CXX_FLAGS=" + " ".join(incs)]
 
         if "+cuda" in self.spec:

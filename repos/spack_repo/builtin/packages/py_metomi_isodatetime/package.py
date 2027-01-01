@@ -21,5 +21,8 @@ class PyMetomiIsodatetime(PythonPackage):
 
     depends_on("py-setuptools", type="build")
 
+    # Imports sre_constants, removed in Python 3.15; fixed in 3.2.0 (metomi/isodatetime#263)
+    depends_on("python@:3.14", when="@:3.1", type=("build", "run"))
+
     def url_for_version(self, version):
         return f"https://files.pythonhosted.org/packages/source/m/metomi-isodatetime/metomi-isodatetime-1!{version}.tar.gz"

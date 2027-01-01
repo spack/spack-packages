@@ -19,6 +19,7 @@ class RE1071(RPackage):
 
     license("GPL-2.0-only OR GPL-3.0-only")
 
+    version("1.7-17", sha256="6debc371ad478c2aa6de1f6510e254e80e797de4974b855f63b35509a3c2ac87")
     version("1.7-14", sha256="754d97ab073acc07b909a190f87f021e31e07269c8632c53166a6c2843e65195")
     version("1.7-13", sha256="da94e191af6e69aa0f9e3250d4b823674cc869339d914f761ebf2824177b6b2f")
     version("1.7-12", sha256="91e052d0a521db74a66df90adb28db601f2a2cca38b03dcad030ac2fdc5c5dcf")

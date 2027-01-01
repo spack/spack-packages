@@ -17,7 +17,9 @@ class Resourceproto(AutotoolsPackage, XorgPackage):
     homepage = "https://cgit.freedesktop.org/xorg/proto/resourceproto"
     xorg_mirror_path = "proto/resourceproto-1.2.0.tar.gz"
 
-    version("1.2.0", sha256="469029d14fdeeaa7eed1be585998ff4cb92cf664f872d1d69c04140815b78734")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("1.2.0", sha256="469029d14fdeeaa7eed1be585998ff4cb92cf664f872d1d69c04140815b78734")
 
     depends_on("c", type="build")
     depends_on("pkgconfig", type="build")

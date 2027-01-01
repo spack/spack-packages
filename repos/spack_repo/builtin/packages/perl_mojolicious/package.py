@@ -17,6 +17,11 @@ class PerlMojolicious(PerlPackage):
 
     license("Artistic-2.0")
 
-    version("9.35", sha256="6a4a446ee07fca7c6db72f5d817540d6833009cb8de7cce4c6fb24a15ee7d46b")
+    version("9.55", sha256="44e03b811aae4f3de13917e5459619df1f58a6d0a76bac34593da5e80b91259c")
+    version(
+        "9.35",
+        sha256="6a4a446ee07fca7c6db72f5d817540d6833009cb8de7cce4c6fb24a15ee7d46b",
+        deprecated=True,
+    )
 
     depends_on("perl@5.16.0:", type=("build", "link", "run", "test"))

@@ -3,6 +3,8 @@ spack:
 
   include:
   - ../../.ci/gitlab/
+  # clang of the linux-gnu image, for the %clang specs
+  - /opt/ci/llvm.yaml
   packages:
     all:
       target: ["x86_64_v3"]
@@ -146,13 +148,6 @@ spack:
         hwloc:
           require:
             - ~rocm
-
-  ci:
-    pipeline-gen:
-    - build-job:
-        image:
-          name: ghcr.io/spack/ubuntu-24.04:v2026-11-09
-          entrypoint: ['']
 
   cdash:
     build-group: Machine Learning

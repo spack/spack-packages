@@ -27,12 +27,11 @@ class Btllib(MesonPackage):
 
     depends_on("gettext")
 
-    conflicts("python@3.14:", when="@:1.7.6")
-
     with default_args(type="build"):
         depends_on("cmake")
         depends_on("ninja")
         depends_on("python@3.9:")
+        depends_on("python@:3.13", when="@:1.7.6")
 
     with default_args(type=("build", "run")):
         depends_on("samtools")

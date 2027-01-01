@@ -25,7 +25,6 @@ class Libxp(AutotoolsPackage, XorgPackage):
     depends_on("libxext")
     depends_on("libxau")
 
-    depends_on("xextproto", type="build")
-    depends_on("printproto", type=("build", "link"))
+    depends_on("xorgproto+legacy", type=("build", "link"))
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

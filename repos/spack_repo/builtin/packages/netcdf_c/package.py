@@ -28,6 +28,7 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
     license("BSD-3-Clause")
 
     version("main", branch="main")
+    version("4.10.1", sha256="33c27231c478c3b35da7c7758fbdd02da1fe407abcb16ddfe195f69d164f930d")
     version("4.10.0", sha256="ce160f9c1483b32d1ba8b7633d7984510259e4e439c48a218b95a023dc02fd4c")
     version("4.9.3", sha256="990f46d49525d6ab5dc4249f8684c6deeaf54de6fec63a187e9fb382cc0ffdff")
     version("4.9.2", sha256="bc104d101278c68b303359b3dc4192f81592ae8640f1aee486921138f7f88cb7")
@@ -92,6 +93,20 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
         # so remove this behavior from netcdf-c
         patch("netcdf-c-4.9.3_no_glob_deps.patch", when="@4.9.3 platform=windows")
         patch("netcdf-c-4.7-9.2_no_glob_deps.patch", when="@4.7:4.9.2 platform=windows")
+
+        # CMake: ensure config module is generated using relocatable paths
+        # https://github.com/Unidata/netcdf-c/issues/3435
+        # 3435 expects this first change to exist, which is already in 4.10.1
+        patch(
+            "https://github.com/Unidata/netcdf-c/commit/673680350e370d92e3da80c0fc7edc92cfb17ee9.patch?full_index=1",
+            sha256="21255f329fd6afe5682a627a656290eb30a9e512f91d62e924a8cbb14ca00a84",
+            when="@4.9.3:4.10.0",
+        )
+        patch(
+            "https://github.com/Unidata/netcdf-c/commit/8f708dd81ca4138a6167247f2c4c892894e55e95.patch?full_index=1",
+            sha256="fc4c97d4fb043ae518773e6f29b00ff3ed6e70d0a272ae332090f3056387eff1",
+            when="@4.9.3:4.10.1",
+        )
 
     # Some of the patches touch configure.ac and, therefore, require forcing the autoreconf stage:
     _force_autoreconf_when = []
@@ -159,15 +174,7 @@ class NetcdfC(CMakePackage, AutotoolsPackage):
         when="@:4.9",
     )
     # https://github.com/Unidata/netcdf-c/issues/3199
-    patch("cmakelists_mpi_symbols.patch", when="build_system=cmake")
-
-    # Address the CVE-2025-14933 vulnerability (https://github.com/advisories/GHSA-cg32-6v27-jr43).
-    # See https://github.com/Unidata/netcdf-c/pull/3153
-    patch(
-        "https://github.com/Unidata/netcdf-c/commit/0e0cb290673fa5a8056df603a95d6bdc7865e9c4.patch?full_index=1",
-        sha256="5adacbeb7021ba59e6cdb23bb0095c720b9da925b276418c66d5eb9c8ddb0d56",
-        when="@:4.9",
-    )
+    patch("cmakelists_mpi_symbols.patch", when="@:4.10.0 build_system=cmake")
 
     def patch(self):
         """Apply small in-place source fixes.
@@ -431,7 +438,7 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             self.define(nc + "ENABLE_PARALLEL_TESTS", False),
             self.define_from_variant(nc + "ENABLE_FSYNC", "fsync"),
             self.define(nc + "ENABLE_LARGE_FILE_SUPPORT", True),
-            self.define_from_variant("NETCDF_ENABLE_LOGGING", "logging"),
+            self.define_from_variant(nc + "ENABLE_LOGGING", "logging"),
             self.define_from_variant(nc + "ENABLE_TESTS", "tests"),
             self.define_from_variant(nc + "ENABLE_UNIT_TESTS", "tests"),
             self.define_from_variant(nc + "ENABLE_EXAMPLES", "examples"),
@@ -445,6 +452,19 @@ class CMakeBuilder(AnyBuilder, cmake.CMakeBuilder):
             )
         if "+parallel-netcdf" in self.pkg.spec:
             base_cmake_args.append(self.define(nc + "ENABLE_PNETCDF", True))
+        if self.spec.satisfies("@4.4:"):
+            # Parallel I/O is enabled by default if HDF5 supports it:
+            base_cmake_args.append(self.define_from_variant(nc + "ENABLE_PARALLEL4", "mpi"))
+        if self.spec.satisfies("@4.9.0:"):
+            # Otherwise, CMake links to libxml2 and to the compression libraries (and builds the
+            # respective plugins) whenever it finds them, e.g. in the system or in the prefixes of
+            # other dependencies, regardless of the variants; we do not use the
+            # NETCDF_ENABLE_FILTER_* options (4.9.3+) because Szip is also searched for NCZarr:
+            base_cmake_args.append(self.define_from_variant(nc + "ENABLE_LIBXML2", "dap"))
+            for variant, name in [("szip", "Szip"), ("blosc", "Blosc"), ("zstd", "Zstd")]:
+                base_cmake_args.append(
+                    self.define(f"CMAKE_DISABLE_FIND_PACKAGE_{name}", f"~{variant}" in self.spec)
+                )
         if self.pkg.spec.satisfies("@4.3.1:"):
             base_cmake_args.append(self.define(nc + "ENABLE_DYNAMIC_LOADING", True))
         if "platform=windows" in self.pkg.spec:
@@ -592,6 +612,10 @@ class AutotoolsBuilder(AnyBuilder, autotools.AutotoolsBuilder):
 
         if any(self.spec.satisfies(s) for s in ["+mpi", "+parallel-netcdf", "^hdf5+mpi~shared"]):
             config_args.append("CC={0}".format(self.spec["mpi"].mpicc))
+            # MPICH-based MPIs define MPI_Comm_f2c and MPI_Info_f2c as macros, which the
+            # configure script's link test misses. Starting with 4.10.1, this is a hard error.
+            # See https://github.com/Unidata/netcdf-c/issues/3414
+            config_args.extend(["ac_cv_func_MPI_Comm_f2c=yes", "ac_cv_func_MPI_Info_f2c=yes"])
 
         # In general, we rely on the compiler wrapper to inject the required CPPFLAGS and LDFLAGS.
         # However, the injected LDFLAGS are invisible for the configure script and are added

@@ -21,6 +21,11 @@ class Kdreg2(MakefilePackage):
 
     version("main", branch="main")
     version(
+        "15.0.0",
+        tag="release/shs-15.0.0",
+        commit="7c51fbafe4b9b3128f3ab7a83a26941b740a7c69",
+    )
+    version(
         "14.0.1",
         tag="release/shs-14.0.1",
         commit="2e1e7771e5bb7c8fc11e7e59cb1a4972595f1b30",

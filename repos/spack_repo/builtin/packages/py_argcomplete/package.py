@@ -15,6 +15,7 @@ class PyArgcomplete(PythonPackage):
 
     license("Apache-2.0")
 
+    version("3.9.1", sha256="d69812b827ca8e5fb8fdac2c2732660f23bc5aa79ff2311379ae4d0c547abbe0")
     version("3.7.2", sha256="aad8b69a0b9969edb62db0d1752354c0d50717b10e0cbb00e2a958381b9fc6b9")
     version("3.6.3", sha256="62e8ed4fd6a45864acc8235409461b72c9a28ee785a2011cc5eb78318786c89c")
     version("3.6.2", sha256="d0519b1bc867f5f4f4713c41ad0aba73a4a5f007449716b16f385f2166dc6adf")

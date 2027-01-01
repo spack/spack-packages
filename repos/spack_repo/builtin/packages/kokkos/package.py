@@ -6,6 +6,7 @@ import os
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
+from spack_repo.builtin.packages.mdspan.package import Mdspan
 
 from spack.package import *
 
@@ -28,6 +29,8 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     version("develop", branch="develop")
 
+    version("5.3.1", sha256="7b0f5499a9543ceb2d3741f5c7f07e02821bf1954499ded4d4223054953f8998")
+    version("5.3.0", sha256="f1875cacec93d4d4cbd6f391a38994abb67ccffea5ecee2b4be7a8191941ef88")
     version("5.2.2", sha256="d6557aaef39302282a15f9c770433d1fcdf4e961dfd6d9ed726b9d0d0f546b9f")
     version("5.2.1", sha256="3f754c99aa6130b1dd6520d904db7b2fd44ed618cd91e0dfd921956f23f6812d")
     version("5.2.0", sha256="54993e0682d80b78939bbf260490f8cf31428bb883c0309961369997f15d94df")
@@ -268,24 +271,29 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
 
     # amdgpu_target : (cmake_arch_option, condition)
     _amdgpu_arch_map = {
-        "gfx900": ("vega900", None),
-        "gfx906": ("vega906", None),
-        "gfx908": ("vega908", None),
-        "gfx90a": ("vega90A", None),
+        "gfx900": ("vega900", "@3.7.02"),
+        "gfx906": (lambda spec: "amd_gfx906" if spec.satisfies("@4.2:") else "vega906", None),
+        "gfx908": (lambda spec: "amd_gfx908" if spec.satisfies("@4.2:") else "vega908", None),
+        "gfx90a": (lambda spec: "amd_gfx90a" if spec.satisfies("@4.2:") else "vega90A", None),
         "gfx940": ("amd_gfx940", "@4.3.00:"),
         "gfx942": (
             lambda spec: "amd_gfx942_apu" if spec.satisfies("+apu") else "amd_gfx942",
             "@4.2.00:",
         ),
         "gfx950": ("amd_gfx950", "@5.1.0:"),
-        "gfx1030": ("navi1030", None),
-        "gfx1100": ("navi1100", "@4.1.00:"),
+        "gfx1030": (lambda spec: "amd_gfx1030" if spec.satisfies("@4.2:") else "navi1030", None),
+        "gfx1100": (
+            lambda spec: "amd_gfx1100" if spec.satisfies("@4.2:") else "navi1100",
+            "@4.1.00:",
+        ),
         "gfx1101": ("amd_gfx1101", "@5.2.0:"),
         "gfx1103": ("amd_gfx1103", "@4.5.00:"),
         "gfx1151": ("amd_gfx1151", "@5.2.0:"),
         "gfx1152": ("amd_gfx1152", "@5.2.0:"),
         "gfx1201": ("amd_gfx1201", "@5.0.0:"),
     }
+    # Unmapped amdgpu_targets:
+    # ("hygon_gfx936", "@5.3.0:")
     _supported_amdgpu_apu_archs = ["gfx942"]
     amd_support_conflict_msg = (
         "{0} is not supported; "
@@ -320,6 +328,7 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         "intel_dg2": "@4.7.00:",
         "intel_xehp": None,
         "intel_pvc": None,
+        "intel_bmg": "@5.3:",
     }
     variant(
         "intel_gpu_arch",
@@ -336,6 +345,11 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("intel-oneapi-dpl", when="+sycl")
     depends_on("rocthrust", when="@4.3: +rocm")
     depends_on("llvm-openmp", when="+openmp %apple-clang")
+
+    # Lockstep for each minor version (ignore patch version as they may not exist in mdspan)
+    depends_on("mdspan@develop", when="@develop")
+    for v in set(v.up_to(2) for v in Mdspan.versions if not v.isdevelop() and v >= Version("5.3")):
+        depends_on(f"mdspan@{v}", when=f"@{v}")
 
     for opt, (dflt, when, desc) in options_variants.items():
         variant(opt, default=dflt, description=desc, when=when)
@@ -599,26 +613,8 @@ class Kokkos(CMakePackage, CudaPackage, ROCmPackage):
         if self.version == Version("4.7.00"):
             options.append(self.define("Kokkos_ENABLE_IMPL_VIEW_LEGACY", True))
 
+        if self.spec.satisfies("@5.3:"):
+            options.append(self.define("Kokkos_ENABLE_MDSPAN_EXTERNAL", True))
+
         # Remove duplicate options
         return dedupe(options)
-
-    test_script_relative_path = join_path("scripts", "spack_test")
-
-    @run_after("install")
-    def setup_build_tests(self):
-        # Skip if unsupported version
-        cmake_source_path = join_path(self.stage.source_path, self.test_script_relative_path)
-        if not os.path.exists(cmake_source_path):
-            return
-        # Copy test
-        cmake_out_path = join_path(self.test_script_relative_path, "out")
-        cmake_args = [
-            cmake_source_path,
-            self.define("SPACK_PACKAGE_SOURCE_DIR", self.stage.source_path),
-            self.define(
-                "SPACK_PACKAGE_TEST_ROOT_DIR", join_path(install_test_root(self), cmake_out_path)
-            ),
-            self.define("SPACK_PACKAGE_INSTALL_DIR", self.prefix),
-        ]
-        cmake(*cmake_args)
-        cache_extra_test_sources(self, cmake_out_path)

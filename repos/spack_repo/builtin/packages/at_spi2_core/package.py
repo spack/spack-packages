@@ -17,8 +17,11 @@ class AtSpi2Core(MesonPackage):
     list_url = "http://ftp.gnome.org/pub/gnome/sources/at-spi2-core"
     list_depth = 1
 
+    maintainers("robertexternbrink")
+
     license("LGPL-2.1-or-later")
 
+    version("2.62.2", sha256="7ce81820ddf873b8d930177e0790f730f60d22d8e0acee9ba8f75d8202598de3")
     version("2.62.1", sha256="cca6b6a86e4389d89b370288761ce2385ddeceb10c4412da78689bc30c88af2d")
     version("2.54.0", sha256="d7eee7e75beddcc272cedc2b60535600f3aae6e481589ebc667afc437c0a6079")
     version("2.52.0", sha256="0ac3fc8320c8d01fa147c272ba7fa03806389c6b03d3c406d0823e30e35ff5ab")
@@ -54,9 +57,7 @@ class AtSpi2Core(MesonPackage):
     depends_on("libxtst")
     # optional since 2.59.90, enables pointer monitoring in AtspiDeviceX11
     depends_on("libxres", when="@2.59.90:")
-    depends_on("recordproto")
-    depends_on("inputproto")
-    depends_on("fixesproto")
+    depends_on("xorgproto")
     depends_on("pkgconfig", type="build")
     depends_on("python", type="build")
     depends_on("gobject-introspection")

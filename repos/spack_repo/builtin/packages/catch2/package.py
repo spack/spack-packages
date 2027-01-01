@@ -23,6 +23,7 @@ class Catch2(CMakePackage):
     version("develop", branch="devel")
 
     # Releases
+    version("3.16.1", sha256="d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d")
     version("3.16.0", sha256="0957cae5821b17ce07f0833aaa52b5137643a8382203221f363a8303c109af34")
     version("3.15.3", sha256="b0299ae552918220a7a6e21e7de5b714777f4e8c883fb70c4bb23fe01df8c6e3")
     version("3.15.2", sha256="acfae120892c2b67a74142d36d060c0caa96f1c3aaa8aabd96e19961163d0420")

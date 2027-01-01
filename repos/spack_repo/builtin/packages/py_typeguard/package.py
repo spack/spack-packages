@@ -19,6 +19,7 @@ class PyTypeguard(PythonPackage):
 
     license("MIT")
 
+    version("4.7.0", sha256="060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c")
     version("4.6.0", sha256="e7414f09111317de3e335de92cd397c5c0ca00b1cc1676de12e1d444a79b3f21")
     version("4.4.4", sha256="3a7fd2dffb705d4d0efaed4306a704c89b9dee850b688f060a8b1615a79e5f74")
     version("3.0.2", sha256="fee5297fdb28f8e9efcb8142b5ee219e02375509cd77ea9d270b5af826358d5a")

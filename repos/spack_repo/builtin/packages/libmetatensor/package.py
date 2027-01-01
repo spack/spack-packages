@@ -17,6 +17,7 @@ class Libmetatensor(CMakePackage):
     maintainers("HaoZeke", "Luthaf", "RMeli")
     license("BSD-3-Clause", checked_by="HaoZeke")
 
+    version("0.2.7", sha256="42e33e60067e2d62b70f4b44ee0e1601049decd80f5c5673739bb426d2ebcd31")
     version("0.2.5", sha256="b1f478b68ee84de9fca339a6f88cbc9f5e68585494ff41df52f7b708437edddf")
     version("0.2.4", sha256="e38d749567a5779ffdfe48c3bf2cd7e5b7ea118ae378b6313d27335e7b86844f")
     version("0.2.3", sha256="61e9f894c7591c81b8aa4794fc48ee0be07264881cc2642bae31654f7da65331")

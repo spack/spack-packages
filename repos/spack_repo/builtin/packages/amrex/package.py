@@ -29,6 +29,7 @@ class Amrex(CMakePackage, CudaPackage, ROCmPackage):
     license("BSD-3-Clause")
 
     version("develop", branch="development")
+    version("26.12", sha256="1d4f3fa5b603d1ce212384457623c3eb9ff7aca1ccafbb85d161dc080a65b9f6")
     version("26.11", sha256="1723b6c14a2652a5868b4a7e57e751da89766fa221d91329ece8529bdd0e1672")
     version("26.10", sha256="204e9c7c11d21f55e766e5f8a9999d7cfcfc770ba78a84aa3bd26a1da11dfa43")
     version("26.09", sha256="ad541286a62128477154a702f6b1cf918e0156078036c408e9d720451d5fd90c")

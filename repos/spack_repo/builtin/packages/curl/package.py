@@ -27,15 +27,37 @@ class Curl(AutotoolsPackage, CMakePackage):
 
     license("curl")
 
-    version("8.23.0", sha256="95b22eb32bf6d1fa6e3e9463bdb61cece3efc56d86576a9b3cbd428246a6d854")
-    version("8.22.0", sha256="5d956a6a22b3c279f50c421ee5d3c9e9d660cb6f115dcf881b579e952130549c")
-    version("8.21.0", sha256="ad6f2f94934b38e31e48272833c99b891d045b4565fe942a53fbd27bd3910e16")
-    version("8.20.0", sha256="4be48e69cf467246cb97d369b85d78a08528f2b37cffef2418ee16e6a4eb596e")
-    version("8.19.0", sha256="eba3230c1b659211a7afa0fbf475978cbf99c412e4d72d9aa92d020c460742d4")
-    version("8.18.0", sha256="ffd671a3dad424fb68e113a5b9894c5d1b5e13a88c6bdf0d4af6645123b31faf")
-    version("8.17.0", sha256="230032528ce5f85594d4f3eace63364c4244ccc3c801b7f8db1982722f2761f4")
+    version("8.24.0", sha256="ceb3210eb2fb7b7fe7f461fb128da4eb7e71214717d7418ecfd01149041e7822")
+
+    with default_args(deprecated=True):
+        # https://curl.se/docs/vuln-8.23.0.html
+        version(
+            "8.23.0", sha256="95b22eb32bf6d1fa6e3e9463bdb61cece3efc56d86576a9b3cbd428246a6d854"
+        )
+        version(
+            "8.22.0", sha256="5d956a6a22b3c279f50c421ee5d3c9e9d660cb6f115dcf881b579e952130549c"
+        )
+        version(
+            "8.21.0", sha256="ad6f2f94934b38e31e48272833c99b891d045b4565fe942a53fbd27bd3910e16"
+        )
+        version(
+            "8.20.0", sha256="4be48e69cf467246cb97d369b85d78a08528f2b37cffef2418ee16e6a4eb596e"
+        )
+        version(
+            "8.19.0", sha256="eba3230c1b659211a7afa0fbf475978cbf99c412e4d72d9aa92d020c460742d4"
+        )
+        version(
+            "8.18.0", sha256="ffd671a3dad424fb68e113a5b9894c5d1b5e13a88c6bdf0d4af6645123b31faf"
+        )
+        version(
+            "8.17.0", sha256="230032528ce5f85594d4f3eace63364c4244ccc3c801b7f8db1982722f2761f4"
+        )
+        version(
+            "8.14.1", sha256="5760ed3c1a6aac68793fc502114f35c3e088e8cd5c084c2d044abdf646ee48fb"
+        )
+
+    # cmake@:3.30 needs curl@:8.15
     version("8.15.0", sha256="699a6d2192322792c88088576cff5fe188452e6ea71e82ca74409f07ecc62563")
-    version("8.14.1", sha256="5760ed3c1a6aac68793fc502114f35c3e088e8cd5c084c2d044abdf646ee48fb")
 
     # TODO: add dependencies for other possible TLS backends
 

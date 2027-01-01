@@ -44,26 +44,31 @@ class Giflib(MakefilePackage, SourceforgePackage):
         when="@5.2.0:5.2.1 platform=darwin",
     )
     patch("bsd-head.patch", when="@:5")
+    patch("darwin-6.1.3.patch", when="@6.1.3 platform=darwin")
 
     # error: no such file or directory: 'dgif_lib.o'
     parallel = False
 
-    def prefix_and_libversion_args(self):
+    def make_args(self):
         args = []
         if self.spec.satisfies("@5.2.0:"):
             args.append("PREFIX={0}".format(self.spec.prefix))
         if self.spec.satisfies("@5.2.0"):
             args.extend(["LIBMAJOR=7", "LIBVER=7.2.0"])
+        if self.spec.satisfies("@6.1.3 platform=darwin"):
+            # The tools link libutil.a; the shared utility library is never installed.
+            # https://sourceforge.net/p/giflib/bugs/189/
+            args.append("LIBUTILSO=")
         return args
 
     @property
     def build_targets(self):
-        targets = ["all"] + self.prefix_and_libversion_args()
+        targets = ["all"] + self.make_args()
         return targets
 
     @property
     def install_targets(self):
-        targets = ["install"] + self.prefix_and_libversion_args()
+        targets = ["install"] + self.make_args()
         return targets
 
     @property
@@ -73,7 +78,7 @@ class Giflib(MakefilePackage, SourceforgePackage):
         )
 
     def check(self):
-        make("check", parallel=False)
+        make("check", *self.make_args(), parallel=False)
 
     def edit(self, spec, prefix):
         if spec.satisfies("@:5.2.0"):

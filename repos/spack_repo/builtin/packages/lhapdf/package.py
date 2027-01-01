@@ -48,6 +48,8 @@ class Lhapdf(AutotoolsPackage):
     depends_on("yaml-cpp", when="@6.5.5:")
 
     extends("python", when="+python")
+    # wrappers/python/build.py links lhapdf.so explicitly against libpython
+    depends_on("python", type=("build", "link", "run"), when="+python")
     depends_on("python@3.9:", type=("build", "run"), when="@6.5.6: +python")
     depends_on("py-cython", type="build", when="+python")
     depends_on("py-setuptools", type="build", when="+python")

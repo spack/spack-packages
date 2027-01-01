@@ -26,7 +26,6 @@ class Xfindproxy(AutotoolsPackage, XorgPackage):
     depends_on("libice")
     depends_on("libxt")
 
-    depends_on("xproto", type="build")
-    depends_on("xproxymanagementprotocol", type="build")
+    depends_on("xorgproto+legacy", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")
