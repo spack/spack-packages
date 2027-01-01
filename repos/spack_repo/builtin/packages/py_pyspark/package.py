@@ -47,6 +47,7 @@ class PyPyspark(PythonPackage):
             depends_on("py-googleapis-common-protos@1.71:", when="+connect")
             depends_on("py-zstandard@0.25:", when="+connect")
             depends_on("py-protobuf@6.33.5:6", when="+connect")
+            depends_on("py-protobuf@6.33.5:6", when="+connect")
 
         depends_on("py-pyarrow@4:", when="+pandas@3.5:")
         depends_on("py-pyarrow@1:", when="+pandas@:3.4")
