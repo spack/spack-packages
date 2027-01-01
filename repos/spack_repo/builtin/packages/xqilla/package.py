@@ -17,6 +17,7 @@ class Xqilla(AutotoolsPackage, SourceforgePackage):
 
     license("Apache-2.0")
 
+    version("2.3.4", sha256="292631791631fe2e7eb9727377335063a48f12611d641d0296697e0c075902eb")
     version("2.3.3", sha256="8f76b9b4f966f315acc2a8e104e426d8a76ba4ea3441b0ecfdd1e39195674fd6")
 
     variant("debug", default=False, description="Build a debugging version.")
