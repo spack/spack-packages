@@ -72,6 +72,9 @@ class Perl(Package):  # Perl doesn't use Autotools, it should subclass Package
     variant("open", default=True, description="Support open.pm")
     variant("opcode", default=True, description="Support Opcode.pm")
 
+    # Archive::Tar 3.10, for CVE-2026-42496, CVE-2026-42497 and CVE-2026-9538
+    patch("archive-tar-3.10.patch", when="@5.42.0:5.42.2")
+
     resource(
         name="cpanm",
         url="http://search.cpan.org/CPAN/authors/id/M/MI/MIYAGAWA/App-cpanminus-1.7042.tar.gz",
