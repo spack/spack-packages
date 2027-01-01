@@ -28,12 +28,24 @@ class Haproxy(MakefilePackage):
 
     depends_on("c", type="build")  # generated
 
+    depends_on("libxcrypt", when="platform=linux")
+
     def url_for_version(self, version):
         url = "https://www.haproxy.org/download/{0}/src/haproxy-{1}.tar.gz"
         return url.format(version.up_to(2), version)
 
+    @property
+    def common_args(self):
+        if self.spec.satisfies("platform=linux"):
+            target = "linux-glibc"
+        elif self.spec.satisfies("platform=darwin"):
+            target = "osx"
+        else:
+            target = "generic"
+        return [f"TARGET={target}", f"CC={spack_cc}", f"PREFIX={self.prefix}"]
+
     def build(self, spec, prefix):
-        make("TARGET=generic", "PREFIX=" + prefix)
+        make(*self.common_args)
 
     def install(self, spec, prefix):
-        install_tree(".", prefix)
+        make("install", *self.common_args)
