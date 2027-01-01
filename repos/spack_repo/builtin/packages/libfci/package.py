@@ -24,11 +24,7 @@ class Libfci(CMakePackage):
     license("LicenseRef-Knizia-Permissive", checked_by="mkrack")
 
     version("main", branch="main")
-    version(
-        "0.3.0",
-        sha256="c713dd8c84e28c87e92e4723a716855c58d995dd4cbca86294aef78d57dcafc6",
-        url="https://github.com/DCM-Uni-Paderborn/libfci/releases/download/v0.3.0/libfci-0.3.0.tar.gz",
-    )
+    version("0.3.1", sha256="96d2c1745cc8492c3edd954bb62dfaec84c2b97fa3b49469dca4b72684503dbc")
     version("0.2.0", sha256="7975bcaa55bae2de74ac99cff9d54c66fa2c5c27fdc30b9ff15542c91171cc11")
     version("0.1.1", sha256="4364282dc8043817e7404541a347350c6d5089ea91a70ad993a7b73ca7924577")
     version("0.1.0", sha256="63e8bd632e55f4b99dbaa3e905cdcd3c5dbc17aefdca1391b855f34a792bb29a")
@@ -47,8 +43,14 @@ class Libfci(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("blas")
+    # Only the 0.2 series needs Eigen. The ensemble solver uses BLAS and LAPACK from 0.3 on.
     depends_on("eigen@3.4:", type="build", when="@0.2+ensemble")
     depends_on("lapack")
+
+    def url_for_version(self, version):
+        if ver(version) >= Version("0.3"):
+            return f"{self.homepage}/releases/download/v{version}/libfci-{version}.tar.gz"
+        return super().url_for_version(version)
 
     def cmake_args(self):
         args = [
