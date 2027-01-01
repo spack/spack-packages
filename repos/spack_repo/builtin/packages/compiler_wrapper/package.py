@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 import pathlib
-import re
 import shutil
 import sys
 
@@ -39,6 +38,7 @@ class CompilerWrapper(Package):
     license("Apache-2.0 OR MIT")
 
     if sys.platform != "win32":
+        version("1.2.0", sha256="98430dced723aa9bf44200f7b0b16f5cc19ff241f1b2501d9abda8e2092cdb6b")
         version("1.1.0", sha256="a07b35081d14b0729090bc1e5790a5dda2d5b997e064c62da39a1224ee249b2a")
         version("1.0", sha256="ac876f7600fa6cb0c74ae172ef1c61661aacff03a6befbc7d87e092e2f2233f9")
 
@@ -51,30 +51,6 @@ class CompilerWrapper(Package):
         # This adds an extra "spack" subdir, so that the script and symlinks don't get
         # their way to the default view
         return pathlib.Path(str(self.prefix)) / "libexec" / "spack"
-
-    # AOCC 6 driver names. Each one is inserted after its matching amdclang/amdflang
-    # entry in cc.sh, which works across compiler-wrapper releases. Remove this once a
-    # compiler-wrapper release includes these names.
-    _aocc_names = {"amdclang": "aoc", "amdclang++": "aoc++", "amdflang": "aof"}
-
-    def patch(self):
-        if sys.platform == "win32":
-            return
-
-        cc = pathlib.Path(self.stage.source_path) / "cc.sh"
-        if not cc.exists():
-            raise InstallError(f"compiler-wrapper: {cc} not found, cannot add AOCC driver names")
-
-        text = cc.read_text()
-        for anchor, name in self._aocc_names.items():
-            if f"|{name}|" in text:
-                continue
-            text, count = re.subn(rf"\|{re.escape(anchor)}\|", f"|{anchor}|{name}|", text)
-            if count != 1:
-                raise InstallError(
-                    f"compiler-wrapper: expected one '{anchor}' entry in cc.sh, found {count}"
-                )
-        cc.write_text(text)
 
     def install(self, spec, prefix):
         if sys.platform == "win32":

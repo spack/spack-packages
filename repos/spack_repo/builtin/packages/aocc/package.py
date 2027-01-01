@@ -268,6 +268,19 @@ class Aocc(Package, LlvmDetection, CompilerPackage):
     def _fortran_path(self):
         return os.path.join(self.spec.prefix.bin, self._driver_names()["fortran"])
 
+    @classmethod
+    def runtime_constraints(cls, *, spec, pkg):
+        """The aoc, aoc++ and aof link names need compiler-wrapper 1.2.0 or later."""
+        if not spec.satisfies("@6: frontend=aof"):
+            return
+        for language in ("c", "cxx", "fortran"):
+            pkg("*").depends_on(
+                "compiler-wrapper@1.2:",
+                when=f"%[deptypes=build virtuals={language}] aocc@{spec.versions} frontend=aof",
+                type="build",
+                description=f"aocc frontend=aof for {language} needs compiler-wrapper@1.2:",
+            )
+
     @property
     def compiler_wrapper_link_paths(self):
         return {lang: os.path.join("aocc", name) for lang, name in self._driver_names().items()}
