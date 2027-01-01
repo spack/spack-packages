@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
 
-from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cmake import CMakeBuilder, CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
@@ -112,13 +113,34 @@ class Vecgeom(CMakePackage, CudaPackage):
         description="Tuple state size",
     )
 
+    # HIP support was added in v2.3.0. The variants are
+    # declared here rather than by inheriting ROCmPackage, which defines them
+    # unconditionally.
+    variant("rocm", default=False, description="Enable ROCm support", when="@2.3:")
+    variant(
+        "amdgpu_target",
+        description="AMD GPU architecture",
+        values=any_combination_of(*ROCmPackage.amdgpu_targets),
+        sticky=True,
+        when="+rocm",
+    )
+
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("googletest", type="test", when="@2.1:")
 
     depends_on("veccore@0.8.1:", when="@:2.2")
 
+    with when("+rocm"):
+        # The device link is performed by the C++ compiler driver, which must be ROCm's clang++
+        requires("%cxx=llvm-amdgpu", msg="vecgeom+rocm requires llvm-amdgpu as the C++ compiler")
+        depends_on("hip +rocm @7.0:")
+        # CudaRdcUtils needs CMake 3.24; ROCm 7.0 is the oldest tested release
+        depends_on("cmake@3.24:", type="build")
+
     conflicts("+cuda", when="@:1.1.5")
+    conflicts("amdgpu_target=none", when="+rocm")
+    conflicts("+rocm", when="+cuda", msg="AMD and NVIDIA accelerators are incompatible")
 
     # Fix empty -Xcompiler= with nvcc
     patch(
@@ -164,10 +186,11 @@ class Vecgeom(CMakePackage, CudaPackage):
         ]
 
         if spec.satisfies("@2.3:"):
-            # TODO: make VecGeom also a ROCm package and add HIP requirements
             device_backend = "OFF"
             if "+cuda" in spec:
                 device_backend = "CUDA"
+            elif "+rocm" in spec:
+                device_backend = "HIP"
             args.append(define("VECGEOM_DEVICE_BACKEND", device_backend))
         else:
             # Deprecated and ignored in v2.3
@@ -183,6 +206,9 @@ class Vecgeom(CMakePackage, CudaPackage):
             # This will add an (ignored) empty string if no values are
             # selected, otherwise will add a CMake list of arch values
             args.append(define("CMAKE_CUDA_ARCHITECTURES", spec.variants["cuda_arch"].value))
+
+        if "+rocm" in spec:
+            args.append(CMakeBuilder.define_hip_architectures(self))
 
         # Set nav flags
         if spec.satisfies("@2:"):
