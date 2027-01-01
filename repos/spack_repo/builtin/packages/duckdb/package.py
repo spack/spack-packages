@@ -18,6 +18,8 @@ class Duckdb(CMakePackage):
     license("MIT")
     maintainers("glentner", "teaguesterling")
 
+    extendable = True
+
     version("master", branch="master")
     version("2.0.1", sha256="1deae9d4917bd069c46c25c6ddbe51a2ef06cc7c12e6a10132af4fa0fb834a14")
     version("2.0.0", sha256="7e89053255046bfb26afbd7f524a2fb84df7dbef496aa911ea35e4a1182fdc00")
@@ -48,6 +50,40 @@ class Duckdb(CMakePackage):
     variant("extension_autoload", default=False, description="Enable extension auto-loading")
     variant("extension_autoinstall", default=False, description="Enable extension auto-installing")
     variant("extension_repo", default=True, description="Copy extensions to prefix")
+    variant(
+        "extension_directories",
+        default="none",
+        values=str,
+        description="Extra directory to search for extensions, after ~/.duckdb/extensions",
+        when="@1.5:",
+    )
+    variant(
+        "extension_env",
+        default=False,
+        description="Also search DUCKDB_EXTENSION_DIRECTORIES, set to the prefix or view on load",
+        when="@2.0",
+    )
+
+    variant(
+        "trust_unsigned_extension_directories",
+        default="none",
+        values=("none", "store"),
+        description="Load an unsigned extension if its real path is in the store of this duckdb",
+        when="@2.0",
+    )
+    # A service that runs SQL from others, as a user that can write files where others put them,
+    # must not use this: such a file can be a store, and LOAD can then run its code.
+    variant(
+        "trust_owned_spack_stores",
+        default=False,
+        description="Also load an unsigned extension from a Spack store that only root or the user"
+        " can write, such as a user store that chains to this one",
+        when="@2.0 trust_unsigned_extension_directories=store",
+    )
+
+    # Extensions that a version always links statically. An extension package must not provide
+    # these. Update this table for each new version, and check the duckdb-extensions variants.
+    builtin_extensions = {"@2.0": ["core_functions", "icu", "json", "parquet", "shell"]}
 
     # Extensions
     variant("autocomplete", default=True, description="Include autocomplete for CLI in build")
@@ -79,6 +115,14 @@ class Duckdb(CMakePackage):
     # DuckDB 1.x builds as C++11, and the headers of ICU 75 and newer need C++17.
     depends_on("icu4c@:74", when="@1.3:1.5 +icu")
 
+    # Also turns off the automatic install by default, which fails for an extension that is
+    # only in a later search directory. An explicit INSTALL still works.
+    patch("extension_env.patch", when="@2.0 +extension_env")
+
+    # The same change, with the context of each release
+    patch("extension_trust.patch", when="@2.0.0 trust_unsigned_extension_directories=store")
+    patch("extension_trust-2.0.1.patch", when="@2.0.1 trust_unsigned_extension_directories=store")
+
     with when("+python"):
         extends("python")
         depends_on("py-pip", type="build")
@@ -88,6 +132,12 @@ class Duckdb(CMakePackage):
         if self.spec.satisfies("+python"):
             env.set("SETUPTOOLS_SCM_PRETEND_VERSION", f"{self.spec.version}")
             env.set("PIP_PREFIX", self.prefix)
+
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        if self.spec.satisfies("+extension_env"):
+            env.append_path(
+                "DUCKDB_EXTENSION_DIRECTORIES", self.prefix.lib.duckdb.extensions, separator=";"
+            )
 
     #: The commit of each release. A release archive has no git metadata, so the build would
     #: report the placeholder 0123456789 as its source_id. A client that links libduckdb, such
@@ -117,8 +167,43 @@ class Duckdb(CMakePackage):
             args.append(self.define("GIT_COMMIT_HASH", commit))
         if self.spec.satisfies("@1.3:1.5 +icu"):
             args.append(self.define("WITH_INTERNAL_ICU", False))
+        if self.spec.satisfies("@1.5:"):
+            extension_directory = self.spec.variants["extension_directories"].value
+            if extension_directory != "none":
+                # The first directory is where INSTALL writes, so keep the writable default first
+                args.append(
+                    self.define(
+                        "EXTENSION_DIRECTORIES", ["~/.duckdb/extensions", extension_directory]
+                    )
+                )
+        if self.spec.satisfies("trust_unsigned_extension_directories=store"):
+            # The root of the store that holds the code that loads, found at load time. An
+            # extension that loads another extension has its own copy of that code. A
+            # downstream store of the user did not exist when this duckdb was built.
+            directories = ["$SPACK_STORE"]
+            if self.spec.satisfies("+trust_owned_spack_stores"):
+                directories.append("$OWNED_SPACK_STORE")
+            args.append(self.define("TRUSTED_EXTENSION_DIRECTORIES", directories))
         if self.spec.satisfies("+python"):
             args.append(self.define("BUILD_PYTHON", "1"))
         if self.spec.satisfies("+tpce"):
             args.append(self.define("BUILD_TPCE", "1"))
         return args
+
+    def test_builtin_extensions(self):
+        """check which extensions this version links statically"""
+        for when, names in self.builtin_extensions.items():
+            if self.spec.satisfies(when):
+                break
+        else:
+            raise SkipTest("This version has no record of its built-in extensions")
+        # The query fails on a difference, so that the test does not depend on the output format
+        duckdb = which(self.prefix.bin.duckdb)
+        duckdb(
+            "-c",
+            f"SELECT CASE WHEN found = {sorted(names)} AND versions = ['v{self.spec.version}']"
+            " THEN 'ok' ELSE error('Built-in extensions differ: ' || found::VARCHAR"
+            " || ' at ' || versions::VARCHAR) END FROM (SELECT list_sort(list(extension_name))"
+            " AS found, list_distinct(list(extension_version)) AS versions"
+            " FROM duckdb_extensions() WHERE install_mode = 'STATICALLY_LINKED');",
+        )
