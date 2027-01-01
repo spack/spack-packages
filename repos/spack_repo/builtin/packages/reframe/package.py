@@ -27,6 +27,7 @@ class Reframe(Package):
     license("BSD-3-Clause")
 
     version("develop", branch="develop")
+    version("4.11.1", sha256="9f0dddcd7189a721585e1f6aac9a468bbffe7612c631be0cf38bfc4e269a68b1")
     version("4.10.4", sha256="6494aa8ff7cbb2bc35145ecdf14e978330a57527eaabb299bf7c4eff1d3cddec")
     version("4.10.3", sha256="275d5fa6eb04878bb327e197003ac0dec63096457a214048c47fd38b7f58d844")
     version("4.10.2", sha256="878836391021884d13599d0e0976a3071a9374ac2a78ef3cfaed6d976ffb3e67")
