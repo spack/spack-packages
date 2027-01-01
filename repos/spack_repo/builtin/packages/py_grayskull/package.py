@@ -33,6 +33,8 @@ class PyGrayskull(PythonPackage):
     depends_on("py-ruamel-yaml@0.16.10:", type=("build", "run"))
     depends_on("py-ruamel-yaml-jinja2", type=("build", "run"))
     depends_on("py-setuptools@30.3:", type=("build", "run"))
+    # import pkg_resources
+    depends_on("py-setuptools@:81", type=("build", "run"), when="@:2.9.1")
     depends_on("py-semver@3.0", type=("build", "run"))
     depends_on("py-stdlib-list", type=("build", "run"))
     depends_on("py-tomli", type=("build", "run"))
