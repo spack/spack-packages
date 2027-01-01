@@ -1,0 +1,12 @@
+--- a/kent/src/hg/lib/jksql.c
++++ b/kent/src/hg/lib/jksql.c
+@@ -1141,7 +1141,8 @@
+ else   // TURN VERIFICATION OFF
+     {
+     #if !defined(MARIADB_BASE_VERSION) && defined(MYSQL_VERSION_ID) && (MYSQL_VERSION_ID >= 80000) // OVER-RIDE DEFAULT COMPILED IN.
+-    mysql_options(conn, MYSQL_OPT_SSL_MODE, SSL_MODE_PREFERRED);
++    int ssl_mode = SSL_MODE_PREFERRED;
++    mysql_options(conn, MYSQL_OPT_SSL_MODE, &ssl_mode);
+     #else
+     my_bool flag = FALSE;
+     mysql_options(conn, MYSQL_OPT_SSL_VERIFY_SERVER_CERT, &flag);
