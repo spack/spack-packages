@@ -1,0 +1,17 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -405,8 +405,12 @@
+ 
+   # Prefer the Eigen3Config.cmake an Eigen install provides (Eigen3_DIR or
+   # CMAKE_PREFIX_PATH). Eigen's SameMajorVersion package rejects ranges
+-  # spanning major versions.
+-  find_package(Eigen3 3.4 NO_MODULE QUIET)
++  # spanning major versions, and Eigen 5's package rejects a request for
++  # 3.4, so ask for no version and check it here.
++  find_package(Eigen3 NO_MODULE QUIET)
++  if (Eigen3_FOUND AND Eigen3_VERSION VERSION_LESS 3.4)
++    message(FATAL_ERROR "Eigen ${Eigen3_VERSION} at ${Eigen3_DIR}: MOAB needs Eigen 3.4 or later")
++  endif()
+ 
+   # Bridge find_package(Eigen3) variables to the EIGEN3_ naming convention
+   # used by SET_VARS_IF_FOUND (which sets MOAB_HAVE_EIGEN3) and all source
