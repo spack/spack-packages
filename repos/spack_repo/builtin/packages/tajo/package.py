@@ -20,8 +20,8 @@ class Tajo(Package):
     """
 
     homepage = "https://tajo.apache.org/"
-    url = "https://www-eu.apache.org/dist/tajo/tajo-0.11.3/tajo-0.11.3.tar.gz"
-    list_url = "https://www-eu.apache.org/dist/tajo/"
+    url = "https://archive.apache.org/dist/tajo/tajo-0.11.3/tajo-0.11.3.tar.gz"
+    list_url = "https://archive.apache.org/dist/tajo/"
     list_depth = 1
 
     version("0.11.3", sha256="9be736f13575aefc68f94eff376ef284ca3af8b0bdceb6d9d825980bb10a44e8")

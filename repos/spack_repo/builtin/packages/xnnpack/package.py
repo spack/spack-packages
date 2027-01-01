@@ -187,7 +187,7 @@ class Xnnpack(CMakePackage):
     )
     resource(
         name="pthreadpool",
-        url="https://github.com/Maratyszcza/pthreadpool/archive/ebd50d0cfa3664d454ffdf246fcd228c3b370a11.zip",
+        url="https://github.com/Maratyszcza/pthreadpool/archive/ebd50d0cfa3664d454ffdf246fcd228c3b370a11.tar.gz",
         sha256="ca4fc774cf2339cb739bba827de8ed4ccbd450c4608e05329e974153448aaf56",
         destination="deps",
         placement="pthreadpool",

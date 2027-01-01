@@ -20,8 +20,8 @@ class Uchardet(CMakePackage):
     license("MPL-1.1")
 
     version("master", branch="master")
-    version("0.0.8", sha256="8351328cdfbcb2432e63938721dd781eb8c11ebc56e3a89d0f84576b96002c61")
-    version("0.0.7", sha256="8351328cdfbcb2432e63938721dd781eb8c11ebc56e3a89d0f84576b96002c61")
+    version("0.0.8", sha256="e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0")
+    version("0.0.7", sha256="3fc79408ae1d84b406922fa9319ce005631c95ca0f34b205fad867e8b30e45b1")
     version("0.0.6", sha256="8351328cdfbcb2432e63938721dd781eb8c11ebc56e3a89d0f84576b96002c61")
     version("0.0.5", sha256="7c5569c8ee1a129959347f5340655897e6a8f81ec3344de0012a243f868eabd1")
     version("0.0.4", sha256="9dbe41fc73ba6a70676c04b1f0dd812914c0bbb65940283f2d54c5a2338a2acd")
@@ -33,10 +33,10 @@ class Uchardet(CMakePackage):
 
     def url_for_version(self, version):
         if version >= Version("0.0.6"):
-            url = "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.6.tar.xz"
+            url = "https://www.freedesktop.org/software/uchardet/releases/uchardet-{0}.tar.xz"
         else:
-            url = "https://github.com/BYVoid/uchardet/archive/v0.0.5.tar.gz"
-        return url
+            url = "https://github.com/BYVoid/uchardet/archive/v{0}.tar.gz"
+        return url.format(version)
 
     def cmake_args(self):
         args = []

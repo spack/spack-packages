@@ -28,3 +28,9 @@ class PyGooglePasta(PythonPackage):
 
     depends_on("py-setuptools", type="build")
     depends_on("py-six", type=("build", "run"))
+
+    def url_for_version(self, version):
+        # The checksums of versions before 0.1.8 are of the GitHub tag archives
+        if version < Version("0.1.8"):
+            return f"https://github.com/google/pasta/archive/v{version}.tar.gz"
+        return super().url_for_version(version)
