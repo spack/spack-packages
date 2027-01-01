@@ -44,6 +44,7 @@ _os_pkg_map = {
     "ubuntu20.04": "deb",
     "ubuntu22.04": "deb",
     "ubuntu24.04": "deb",
+    "ubuntu26.04": "deb",
     "debian12": "deb",
     "sles15": "rpm",
     "centos7": "rpm",
