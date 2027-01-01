@@ -123,6 +123,7 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
     depends_on("python", type="build")
     depends_on("z3", type="link")
     depends_on("zlib-api", type="link")
+    depends_on("zstd", type="link")
     depends_on("ncurses+termlib", type="link")
     depends_on("libxml2", type="link")
     depends_on("pkgconfig", type="build")
@@ -356,6 +357,8 @@ class LlvmAmdgpu(ROCmLibrary, CMakePackage, LlvmDetection, CompilerPackage):
         args = [
             self.define("LLVM_ENABLE_Z3_SOLVER", "OFF"),
             self.define("LLVM_ENABLE_ZLIB", "ON"),
+            # https://github.com/ROCm/rocm-libraries/issues/6085
+            self.define("LLVM_ENABLE_ZSTD", "FORCE_ON"),
             self.define("LLVM_ENABLE_BINDINGS", "OFF"),  # prevent OCaml build errors
             self.define("CLANG_DEFAULT_LINKER", "lld"),
             self.define("LIBCXXABI_INSTALL_STATIC_LIBRARY", "OFF"),
