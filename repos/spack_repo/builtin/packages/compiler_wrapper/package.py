@@ -38,6 +38,7 @@ class CompilerWrapper(Package):
     license("Apache-2.0 OR MIT")
 
     if sys.platform != "win32":
+        version("1.2.0", sha256="98430dced723aa9bf44200f7b0b16f5cc19ff241f1b2501d9abda8e2092cdb6b")
         version("1.1.0", sha256="a07b35081d14b0729090bc1e5790a5dda2d5b997e064c62da39a1224ee249b2a")
         version("1.0", sha256="ac876f7600fa6cb0c74ae172ef1c61661aacff03a6befbc7d87e092e2f2233f9")
 
@@ -90,6 +91,9 @@ class CompilerWrapper(Package):
             ("aocc", "clang"),
             ("aocc", "clang++"),
             ("aocc", "flang"),
+            ("aocc", "aoc"),
+            ("aocc", "aoc++"),
+            ("aocc", "aof"),
             ("arm", "armclang"),
             ("arm", "armclang++"),
             ("arm", "armflang"),
