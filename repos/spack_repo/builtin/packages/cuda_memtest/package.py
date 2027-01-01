@@ -23,28 +23,22 @@ class CudaMemtest(CMakePackage, CudaPackage, ROCmPackage):
 
     maintainers("ax3l")
 
-    # University of Illinois/NCSA Open Source License (see upstream README)
     license("NCSA")
 
     version("master", branch="dev")
     version("2026-12-23", commit="7f632fcd31788c13e3926e2f0c05482e4f79528c")
 
-    # CUDA is the default backend, as upstream (CUDA_MEMTEST_BACKEND=cuda).
-    # CudaPackage defaults to ~cuda, so override it here.
+    # Match upstream's default CUDA backend.
     variant("cuda", default=True, description="Build with the CUDA backend")
 
     depends_on("cxx", type="build")
 
-    # Prefer current upstream requirement
     depends_on("cmake@3.22:", type="build")
 
-    # Exactly one backend: CUDA_MEMTEST_BACKEND is "cuda" or "hip"
     conflicts("+cuda", when="+rocm", msg="Select only one of +cuda and +rocm")
     conflicts("~cuda", when="~rocm", msg="Select one backend: +cuda or +rocm")
     conflicts("cuda_arch=none", when="+cuda", msg="Please specify cuda_arch")
-    # (ROCmPackage already conflicts with amdgpu_target=none when +rocm)
 
-    # Upstream only warns outside of HIP 5.2 - 6.1, so no upper bound here.
     depends_on("cuda", when="+cuda", type=("build", "link", "run"))
     depends_on("hip@5.2:", when="+rocm", type=("build", "link", "run"))
 
