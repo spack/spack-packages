@@ -15,11 +15,11 @@ spack:
       - target=x86_64_v3
       variants: +mpi
     c:
-      require: gcc
+      prefer: [gcc]
     cxx:
-      require: gcc
+      prefer: [gcc]
     fortran:
-      require: gcc
+      prefer: [gcc]
     mpi:
       require:
       - mpich
