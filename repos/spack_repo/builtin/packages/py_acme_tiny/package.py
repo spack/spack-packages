@@ -16,7 +16,10 @@ class PyAcmeTiny(PythonPackage):
     license("MIT")
 
     version("master", branch="master")
+    version("5.0.3", tag="5.0.3", commit="dc2c102314a56580facafce2249b292cebcfc42b")
     version("4.0.4", commit="5350420d35177eda733d85096433a24e55f8d00e")
 
+    depends_on("python@3.7:", when="@5.0.2:", type=("build", "run"))
+    depends_on("py-setuptools@77:", when="@5.0.2:", type="build")
     depends_on("py-setuptools", type=("build", "run"))
-    depends_on("py-setuptools-scm", type="build")
+    depends_on("py-setuptools-scm", when="@:5.0.1", type="build")
