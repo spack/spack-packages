@@ -16,6 +16,7 @@ class Stacks(AutotoolsPackage):
 
     license("GPL-3.0-or-later")
 
+    version("2.68", sha256="9dc51ea356d60eb4557b0b2d1a8854aafae492aed87f974e0249cc09aa5e7650")
     version("2.53", sha256="ee1efceaeeeb7a39f0c2e804ad7c0a003094db28c9101120c38ddb02846e90fd")
     version("2.3b", sha256="a46786d8811a730ebcdc17891e89f50d4f4ae196734439dac86091f45c92ac72")
     version("1.46", sha256="45a0725483dc0c0856ad6b1f918e65d91c1f0fe7d8bf209f76b93f85c29ea28a")
@@ -26,6 +27,7 @@ class Stacks(AutotoolsPackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("perl", type=("build", "run"))
+    depends_on("python@3:", type="run", when="@2.59:")
     depends_on("sparsehash", when="+sparsehash")
     depends_on("zlib-api", when="@2.3b:")
     conflicts("%gcc@:4.9.0", when="@2.3b:")
