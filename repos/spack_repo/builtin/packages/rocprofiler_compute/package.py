@@ -65,11 +65,16 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
     depends_on("py-pyyaml")
     depends_on("py-matplotlib")
     depends_on("py-pandas@1.4.3:")
+    # analyze fails with pandas 3
+    depends_on("py-pandas@:2", when="@7.2:7.14")
     depends_on("py-numpy@1.17.5:")
     depends_on("py-pymongo")
     depends_on("py-tabulate")
     depends_on("py-tqdm")
     depends_on("py-kaleido")
+    # requirements.txt: kaleido==0.2.1, which plotly 7 no longer supports
+    depends_on("py-kaleido@0.2.1", when="@7.2")
+    depends_on("py-plotly@:6", when="@7.2")
     depends_on("py-plotille")
     depends_on("py-dash-svg", type=("build", "run"))
     depends_on("py-dash", type=("build", "run"))
@@ -108,6 +113,10 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"rocm-cmake@{ver}", when=f"@{ver}")
 
+    for ver in ["7.2.0", "7.2.1", "7.2.3"]:
+        depends_on(f"rocprofiler-sdk@{ver}", when=f"@{ver}")
+        depends_on(f"amdsmi@{ver}", type="run", when=f"@{ver}")
+
     for ver in [
         "7.13.0",
         "7.14.0",
@@ -116,6 +125,7 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
         "10.2.0",
     ]:
         depends_on("rocprofiler-sdk", when=f"@{ver}")
+        depends_on(f"amdsmi@{ver}", type="run", when=f"@{ver}")
 
     @property
     def root_cmakelists_dir(self):
@@ -142,6 +152,19 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
             args.append(self.define("nlohmann_json_DIR", self.spec["nlohmann-json"].prefix))
         return args
 
+    def patch(self):
+        if self.spec.satisfies("@7.2"):
+            # the default is $ROCM_PATH/lib, which is the prefix of hip
+            filter_file(
+                r'Path(os.getenv("ROCM_PATH", "/opt/rocm")) / "lib/librocprofiler-sdk.so"',
+                f'Path("{self.spec["rocprofiler-sdk"].prefix.lib}/librocprofiler-sdk.so")',
+                "projects/rocprofiler-compute/src/argparser.py",
+                string=True,
+            )
+        if self.spec.satisfies("@7.13:7.14"):
+            # analyze refuses to run if the versions are not exactly the same
+            filter_file(r"==.*", "", "projects/rocprofiler-compute/requirements.txt")
+
     @run_before("cmake")
     def before_cmake(self):
         if self.spec.satisfies("@:7.1"):
@@ -154,8 +177,9 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
                 self.stage.source_path, "projects/rocprofiler-compute/src/vendored/pyyaml/lib/yaml"
             )
             mkdirp(pyyaml_vendor_path)
-            # Create a dummy __init__.py to make it a valid Python package
-            touch(join_path(pyyaml_vendor_path, "__init__.py"))
+            # Use py-pyyaml instead of the submodule
+            with open(join_path(pyyaml_vendor_path, "__init__.py"), "w") as f:
+                f.write("from yaml import *\n")
 
             # For tarball versions (7.13, 10.0+), create external submodule directories
             # to replace missing git submodules with system packages
