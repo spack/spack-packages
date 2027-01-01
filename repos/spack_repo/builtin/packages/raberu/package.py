@@ -29,10 +29,10 @@ class Raberu(CMakePackage):
     depends_on("cxx", type="build")
     depends_on("cmake@3.12:", type="build")
     depends_on("cmake@3.22:", type="build", when="@2:")
-    # Since 2.0 the build is written with copacabana, which CPM fetches at configure time;
-    # the prefix installed here is handed to CPM instead, see cmake_args.
+    # Since 2.0 the build is written with copacabana. The packages installed here replace
+    # the CPM downloads (see cmake_args).
     depends_on("copacabana", type="build", when="@2:")
-    depends_on("tts", type="test", when="@2:")
+    depends_on("tts@4.1:", type="test", when="@2:")
 
     def patch(self):
         if self.spec.satisfies("@=1.0") or self.spec.satisfies("@=1.1"):
@@ -53,8 +53,8 @@ class Raberu(CMakePackage):
         ]
         if self.spec.satisfies("@2:"):
             args += [
-                self.define("CPM_COPACABANA_SOURCE", self.spec["copacabana"].prefix),
-                self.define("CPM_LOCAL_PACKAGES_ONLY", True),
+                self.define("RABERU_EXTERNAL_DEPENDENCIES", True),
+                self.define("COPACABANA_SOURCE_DIR", self.spec["copacabana"].prefix),
                 self.define("RABERU_BUILD_DOCUMENTATION", False),
             ]
         return args
