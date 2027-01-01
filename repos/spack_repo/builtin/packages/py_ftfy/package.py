@@ -16,12 +16,15 @@ class PyFtfy(PythonPackage):
 
     license("Apache-2.0")
 
+    version("6.3.1", sha256="9b3c3d90f84fb267fe64d375a07b7f8912d817cf86009ae134aa03e1819506ec")
     version("6.0.3", sha256="ba71121a9c8d7790d3e833c6c1021143f3e5c4118293ec3afb5d43ed9ca8e72b")
     version("5.8", sha256="51c7767f8c4b47d291fcef30b9625fb5341c06a31e6a3b627039c706c42f3720")
     version("4.4.3", sha256="3c0066db64a98436e751e56414f03f1cdea54f29364c0632c141c36cca6a5d94")
 
+    depends_on("python@3.9:", type=("build", "run"), when="@6.3:")
     depends_on("python@3.6:", type=("build", "run"), when="@6:")
     depends_on("python@3.5:", type=("build", "run"), when="@5:")
-    depends_on("py-setuptools", type="build")
+    depends_on("py-hatchling", type="build", when="@6.3:")
+    depends_on("py-setuptools", type="build", when="@:6.0")
     depends_on("py-html5lib", when="@:4", type=("build", "run"))
     depends_on("py-wcwidth", type=("build", "run"))
