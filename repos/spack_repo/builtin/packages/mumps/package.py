@@ -6,12 +6,14 @@ import glob
 import os
 import sys
 
+from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.generic import Package
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
 
-class Mumps(Package):
+class Mumps(Package, CudaPackage, ROCmPackage):
     """MUMPS: a MUltifrontal Massively Parallel sparse direct Solver"""
 
     homepage = "https://mumps-solver.org/index.php"
@@ -97,6 +99,12 @@ class Mumps(Package):
     depends_on("scalapack", when="+mpi")
     depends_on("mpi", when="+mpi")
     depends_on("gmake", type="build")
+    ## GPU build: conflict +cuda+rocm is in xkblas
+    depends_on("xkblas+cuda", when="+cuda")
+    depends_on("xkblas+rocm", when="+rocm")
+
+    conflicts("+cuda", when="@:5.8")
+    conflicts("+rocm", when="@:5.8")
 
     patch("examples.patch", when="@5.1.1%clang^spectrum-mpi")
     patch("gfortran8.patch", when="@5.1.2")
@@ -293,6 +301,11 @@ class Mumps(Package):
         if using_intel or using_oneapi:
             optl.append("-nofor-main")
 
+        if self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm"):
+            optf.extend(["-DUSE_GPU", "-DUSE_XKBLAS"])
+            optc.extend(["-DUSE_GPU", "-DUSE_XKBLAS", self.spec["xkblas"].headers.include_flags])
+            optl.append(self.spec["xkblas"].libs.ld_flags)
+
         # MUMPS uses MPI_IN_PLACE in some collective MPI operations. In case of
         # MPI environments where MPI_IN_PLACE is failing, it is possible to
         # avoid the use of MPI_IN_PLACE at the cost of more temporary memory
@@ -367,6 +380,9 @@ class Mumps(Package):
             elif "+metis" in self.spec:
                 inject_libs += ["-L%s -l%s" % (self.spec["metis"].prefix.lib, "metis")]
             inject_libs += [lapack_blas.ld_flags]
+
+            if "+cuda" in self.spec or "+rocm" in self.spec:
+                inject_libs += [self.spec["xkblas"].libs.ld_flags]
             inject_libs = " ".join(inject_libs)
 
             if sys.platform == "darwin":
