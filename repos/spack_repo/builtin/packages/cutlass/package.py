@@ -65,6 +65,7 @@ class Cutlass(CMakePackage, CudaPackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+    depends_on("python@3.5:", type="build", when="@3.2.1:")
 
     variant("cuda", default=True, description="Build with CUDA")
     conflicts("~cuda", msg="Cutlass requires CUDA")
