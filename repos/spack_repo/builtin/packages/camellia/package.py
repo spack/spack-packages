@@ -38,16 +38,12 @@ class Camellia(CMakePackage):
     depends_on("cxx", type="build")
 
     depends_on("mpi")
+    depends_on("trilinos+amesos2+belos+ifpack2+intrepid2+kokkos+mpi+shards+tpetra+zoltan")
 
     with when("@development-2.0"):
         depends_on("cmake@3.12:", type="build")
-        # Camellia's own build scripts pin a Trilinos develop snapshot from 2024-12; 16.1.0 is
-        # the first release after it.  Intrepid2::PAMatrix (sum-factorized integration) is used
-        # when the Trilinos install provides it, which currently means trilinos@develop.
-        depends_on(
-            "trilinos+mpi+amesos2+belos+ifpack2+intrepid2+kokkos+shards+tpetra+zoltan@16.1.0:"
-        )
-        # Camellia's HDF5 output uses MPI-IO
+        # First release after the Trilinos snapshot that Camellia pins
+        depends_on("trilinos@16.1:")
         depends_on("hdf5+mpi")
         depends_on("boba", when="+boba")
 
@@ -56,10 +52,9 @@ class Camellia(CMakePackage):
 
     with when("@master"):
         depends_on(
-            "trilinos"
-            "+amesos+amesos2+belos+epetra+epetraext+exodus+ifpack+ifpack2+intrepid+intrepid2"
-            "+kokkos+ml+muelu+sacado+shards+tpetra+zoltan+mumps+superlu-dist+hdf5+mpi"
-            "@master,12.12.1:"
+            "trilinos@12.12.1:"
+            "+amesos+epetra+epetraext+exodus+hdf5+ifpack+intrepid+ml+muelu+mumps+sacado"
+            "+superlu-dist"
         )
         depends_on("moab@:4", when="+moab")
 
@@ -72,35 +67,22 @@ class Camellia(CMakePackage):
         spec = self.spec
 
         if spec.satisfies("@master"):
-            options = [
-                f"-DTrilinos_PATH:PATH={spec['trilinos'].prefix}",
-                f"-DMPI_DIR:PATH={spec['mpi'].prefix}",
-                "-DBUILD_FOR_INSTALL:BOOL=ON",
+            args = [
+                self.define("Trilinos_PATH", spec["trilinos"].prefix),
+                self.define("MPI_DIR", spec["mpi"].prefix),
+                self.define("BUILD_FOR_INSTALL", True),
+                self.define_from_variant("ENABLE_MOAB", "moab"),
             ]
-
             if spec.satisfies("+moab"):
-                options.extend(
-                    ["-DENABLE_MOAB:BOOL=ON", f"-DMOAB_PATH:PATH={spec['moab'].prefix}"]
-                )
-            else:
-                options.append("-DENABLE_MOAB:BOOL=OFF")
+                args.append(self.define("MOAB_PATH", spec["moab"].prefix))
+            return args
 
-            return options
-
-        options = [
-            # Camellia includes mpi.h directly, so compile with the MPI wrappers
+        args = [
+            # Camellia includes mpi.h but does not look for MPI
             self.define("CMAKE_C_COMPILER", spec["mpi"].mpicc),
             self.define("CMAKE_CXX_COMPILER", spec["mpi"].mpicxx),
-            self.define("TRILINOS_PATH", spec["trilinos"].prefix),
-            self.define("HDF5_ROOT", spec["hdf5"].prefix),
             self.define("CMAKE_POSITION_INDEPENDENT_CODE", True),
-            # BUILD_FOR_INSTALL would add the examples to the default build; several of them
-            # no longer compile on development-2.0, so build only the library and unit tests
-            self.define("BUILD_FOR_INSTALL", False),
-            self.define("ENABLE_MOAB", False),
         ]
-
         if spec.satisfies("+boba"):
-            options.append(self.define("BOBA_ROOT", spec["boba"].prefix))
-
-        return options
+            args.append(self.define("BOBA_ROOT", spec["boba"].prefix))
+        return args

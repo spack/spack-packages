@@ -20,7 +20,6 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
     maintainers("pguthrey")
     license("Apache-2.0 WITH LLVM-exception")
 
-    # Use the source fixes on main; the older 0.01 snapshots need package patches.
     version("main", branch="main", submodules=False)
 
     variant("shared", default=False, description="Build shared libraries")
@@ -44,152 +43,91 @@ class Boba(CMakePackage, CudaPackage, ROCmPackage):
 
     depends_on("hdf5 build_system=cmake", when="+hdf5")
     # A parallel HDF5's CMake package config runs find_package(MPI)
-    depends_on("mpi", when="+hdf5 ^hdf5+mpi")
+    depends_on("mpi", when="+hdf5 %hdf5+mpi")
     depends_on("zlib-api", when="+zlib")
     depends_on("umpire@2024: cxxstd=20", when="+umpire")
     depends_on("caliper~mpi", when="+caliper")
 
     # NVCC supports C++20 starting with CUDA 12.
     depends_on("cuda@12:", when="+cuda")
-    for dependency in ("hipblas", "hipsolver", "hipsparse", "rocblas", "rocsolver"):
-        depends_on(dependency, when="+rocm")
-        for target in ROCmPackage.amdgpu_targets:
-            depends_on(
-                dependency + " amdgpu_target=" + target,
-                when="+rocm amdgpu_target=" + target,
-            )
 
-    depends_on("hipfft+rocm", when="+rocm+fft")
-    for target in ROCmPackage.amdgpu_targets:
-        depends_on("hipfft amdgpu_target=" + target, when="+rocm+fft amdgpu_target=" + target)
+    rocm_libs = ("hipblas", "hipsolver", "hipsparse", "rocblas", "rocsolver")
+
+    with when("+rocm"):
+        for dep in rocm_libs:
+            depends_on(dep)
+        depends_on("hipfft+rocm", when="+fft")
+        for target in ROCmPackage.amdgpu_targets:
+            for dep in rocm_libs:
+                depends_on(f"{dep} amdgpu_target={target}", when=f"amdgpu_target={target}")
+            depends_on(f"hipfft amdgpu_target={target}", when=f"+fft amdgpu_target={target}")
+
+    for dep in ("umpire", "caliper"):
+        with when(f"+{dep}"):
+            for backend in ("cuda", "rocm"):
+                depends_on(f"{dep}+{backend}", when=f"+{backend}")
+                depends_on(f"{dep}~{backend}", when=f"~{backend}")
+            for arch in CudaPackage.cuda_arch_values:
+                depends_on(f"{dep} cuda_arch={arch}", when=f"+cuda cuda_arch={arch}")
+            for target in ROCmPackage.amdgpu_targets:
+                depends_on(f"{dep} amdgpu_target={target}", when=f"+rocm amdgpu_target={target}")
 
     conflicts("+cuda", when="+rocm", msg="Select either CUDA or ROCm")
     conflicts("cuda_arch=none", when="+cuda", msg="Select a CUDA architecture")
     conflicts("%gcc@:9", msg="BoBa requires a C++20 compiler")
     conflicts("%clang@:9", msg="BoBa requires a C++20 compiler")
 
-    for dependency in ("umpire", "caliper"):
-        for backend in ("cuda", "rocm"):
-            depends_on(dependency + "+" + backend, when="+" + dependency + "+" + backend)
-            depends_on(dependency + "~" + backend, when="+" + dependency + "~" + backend)
-        for arch in CudaPackage.cuda_arch_values:
-            depends_on(
-                dependency + " cuda_arch=" + arch,
-                when="+" + dependency + "+cuda cuda_arch=" + arch,
-            )
-        for target in ROCmPackage.amdgpu_targets:
-            depends_on(
-                dependency + " amdgpu_target=" + target,
-                when="+" + dependency + "+rocm amdgpu_target=" + target,
-            )
-
     def cmake_args(self):
         spec = self.spec
-        build_tests = self.run_tests or "+tests" in spec
         args = [
             self.define("BLT_SOURCE_DIR", spec["blt"].prefix),
-            self.define("BLT_CXX_STD", "c++20"),
-            self.define("CMAKE_CXX_STANDARD", 20),
-            self.define("CMAKE_CXX_STANDARD_REQUIRED", True),
-            self.define("CMAKE_POSITION_INDEPENDENT_CODE", True),
+            self.define("BOBA_EXTERNAL_BLT", True),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
             self.define_from_variant("ENABLE_OPENMP", "openmp"),
             self.define_from_variant("ENABLE_CUDA", "cuda"),
             self.define_from_variant("ENABLE_HIP", "rocm"),
-            self.define("ENABLE_MPI", False),
-            self.define("BOBA_ENABLE_MPI", False),
-            self.define("ENABLE_TESTS", build_tests),
-            self.define("BOBA_ENABLE_TESTS", build_tests),
+            self.define("ENABLE_TESTS", self.run_tests or spec.satisfies("+tests")),
             self.define("ENABLE_EXAMPLES", False),
-            self.define("BOBA_ENABLE_EXAMPLES", False),
             self.define("ENABLE_TUTORIALS", False),
-            self.define("BOBA_ENABLE_TUTORIALS", False),
-            self.define("ENABLE_BENCHMARKS", False),
-            self.define("BOBA_ENABLE_BENCHMARKS", False),
-            self.define("ENABLE_DOCS", False),
-            # Umpire discovers CAMP transitively; BoBa does not need it directly.
-            self.define("BOBA_ENABLE_CAMP", False),
-            self.define("BOBA_EXTERNAL_CAMP", True),
-            self.define("BOBA_ENABLE_METAL", False),
-            self.define("BOBA_EIGEN_TENSOR", True),
-            self.define("BOBA_CUTENSOR", False),
-            self.define("BOBA_HIPTENSOR", False),
-            self.define("ENABLE_CUTENSOR", False),
-            self.define("ENABLE_HIPTENSOR", False),
-            self.define("BOBA_HIP_LIBS", "+rocm" in spec),
-            self.define("BOBA_ENABLE_CUFFT", "+cuda" in spec and "+fft" in spec),
-            self.define("BOBA_ENABLE_HIPFFT", "+rocm" in spec and "+fft" in spec),
-            self.define("BOBA_EXTERNAL_BLT", True),
+            self.define("BOBA_ENABLE_FMT", True),
+            self.define_from_variant("BOBA_ENABLE_HDF5", "hdf5"),
+            self.define_from_variant("BOBA_ENABLE_UMPIRE", "umpire"),
+            self.define_from_variant("BOBA_ENABLE_CALIPER", "caliper"),
+            # The CMake package config of HDF5 refers to ZLIB::ZLIB
+            self.define("BOBA_ENABLE_ZLIB", spec.satisfies("+zlib") or spec.satisfies("+hdf5")),
         ]
 
-        for dependency, option, enabled in (
-            ("eigen", "EIGEN", True),
-            ("fmt", "FMT", True),
-            ("hdf5", "HDF5", "+hdf5" in spec),
-            ("umpire", "UMPIRE", "+umpire" in spec),
-            ("caliper", "CALIPER", "+caliper" in spec),
-        ):
-            args.append(self.define("BOBA_ENABLE_" + option, enabled))
-            args.append(self.define("BOBA_EXTERNAL_" + option, True))
-            if enabled:
-                args.append(self.define(option + "_DIR", spec[dependency].prefix))
+        # BoBa skips dependencies for which <NAME>_DIR is not set
+        # and installs license files from missing submodules unless BOBA_EXTERNAL_<NAME> is set
+        for dep in ("eigen", "fmt", "hdf5", "umpire", "caliper"):
+            if spec.satisfies(f"%{dep}"):
+                args.append(self.define(f"{dep.upper()}_DIR", spec[dep].prefix))
+                args.append(self.define(f"BOBA_EXTERNAL_{dep.upper()}", True))
 
-        if spec.satisfies("+hdf5 ^hdf5+mpi"):
-            args.append(self.define("MPI_C_COMPILER", spec["mpi"].mpicc))
-            args.append(self.define("MPI_CXX_COMPILER", spec["mpi"].mpicxx))
+        if spec.satisfies("+cuda"):
+            args += [
+                self.define("CUDA_TOOLKIT_ROOT_DIR", spec["cuda"].prefix),
+                self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"),
+                self.define("CUDA_ARCH", f"sm_{spec.variants['cuda_arch'].value[0]}"),
+                self.define("CMAKE_CUDA_SEPARABLE_COMPILATION", True),
+                self.define("CMAKE_CUDA_RESOLVE_DEVICE_SYMBOLS", True),
+                self.define_from_variant("BOBA_ENABLE_CUFFT", "fft"),
+                self.define("BOBA_CUTENSOR", False),
+            ]
 
-        # HDF5 can export ZLIB::ZLIB even when BoBa's +zlib is not requested.
-        use_zlib = "+zlib" in spec or ("+hdf5" in spec and "zlib-api" in spec["hdf5"])
-        args.append(self.define("BOBA_ENABLE_ZLIB", use_zlib))
-        if use_zlib:
-            args.append(self.define("ZLIB_ROOT", spec["zlib-api"].prefix))
-
-        if "+cuda" in spec:
-            cuda_root = spec["cuda"].prefix
-            args.extend(
-                [
-                    self.define("CUDAToolkit_ROOT", cuda_root),
-                    self.define("CUDA_TOOLKIT_ROOT_DIR", cuda_root),
-                    self.define("CMAKE_CUDA_COMPILER", join_path(cuda_root, "bin", "nvcc")),
-                    self.define("CMAKE_CUDA_HOST_COMPILER", self.compiler.cxx),
-                    self.define("CMAKE_CUDA_STANDARD", 20),
-                    self.define("CMAKE_CUDA_STANDARD_REQUIRED", True),
-                    self.define_from_variant("CMAKE_CUDA_ARCHITECTURES", "cuda_arch"),
-                    self.define("CUDA_ARCH", "sm_" + spec.variants["cuda_arch"].value[0]),
-                    self.define("CUDA_SEPARABLE_COMPILATION", True),
-                    self.define("CMAKE_CUDA_SEPARABLE_COMPILATION", True),
-                    self.define("CMAKE_CUDA_RESOLVE_DEVICE_SYMBOLS", True),
-                ]
-            )
-
-        if "+rocm" in spec:
-            hip_root = spec["hip"].prefix
-            args.extend(
-                [
-                    self.define("HIP_ROOT_DIR", hip_root),
-                    self.define("HIP_PATH", hip_root),
-                    self.define("ROCM_ROOT_DIR", hip_root),
-                    self.define("ROCM_PATH", hip_root),
-                    self.define("hip_DIR", join_path(hip_root, "lib", "cmake", "hip")),
-                    self.define(
-                        "CMAKE_HIP_COMPILER",
-                        join_path(spec["llvm-amdgpu"].prefix, "bin", "amdclang++"),
-                    ),
-                    self.define("CMAKE_HIP_COMPILER_ROCM_ROOT", hip_root),
-                    self.define("CMAKE_HIP_STANDARD", 20),
-                    self.define("CMAKE_HIP_STANDARD_REQUIRED", True),
-                    self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"),
-                    self.define_from_variant("BLT_ROCM_ARCH", "amdgpu_target"),
-                    self.define_from_variant("AMDGPU_TARGETS", "amdgpu_target"),
-                    self.define_from_variant("GPU_TARGETS", "amdgpu_target"),
-                ]
-            )
-            for dependency in ("hipblas", "hipsolver", "hipsparse", "rocblas", "rocsolver"):
-                args.append(self.define(dependency.upper() + "_DIR", spec[dependency].prefix))
-            if "+fft" in spec:
-                args.append(self.define("HIPFFT_DIR", spec["hipfft"].prefix))
+        if spec.satisfies("+rocm"):
+            args += [
+                self.define("ROCM_PATH", spec["hip"].prefix),
+                self.define(
+                    "CMAKE_HIP_COMPILER", spec["llvm-amdgpu"].prefix.bin.join("amdclang++")
+                ),
+                self.define("CMAKE_HIP_COMPILER_ROCM_ROOT", spec["hip"].prefix),
+                self.define_from_variant("CMAKE_HIP_ARCHITECTURES", "amdgpu_target"),
+                self.define_from_variant("GPU_TARGETS", "amdgpu_target"),
+                self.define_from_variant("BOBA_ENABLE_HIPFFT", "fft"),
+                self.define("BOBA_HIP_LIBS", True),
+                self.define("BOBA_HIPTENSOR", False),
+            ]
+            args += [self.define(f"{dep.upper()}_DIR", spec[dep].prefix) for dep in self.rocm_libs]
 
         return args
-
-    def setup_run_environment(self, env):
-        env.set("BOBA_DIR", join_path(self.prefix, "share", "boba", "cmake"))
