@@ -129,6 +129,7 @@ class Strumpack(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("+magma", when="~rocm~cuda")
 
     patch("intel-19-compile.patch", when="@3.1.1")
+    patch("strumpack-oneapi-2026.2.0.patch", when="@=8.1.0 %oneapi@=2026.2.0")
 
     # https://github.com/pghysels/STRUMPACK/pull/142
     patch(
