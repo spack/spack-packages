@@ -3,6 +3,14 @@ ci:
   - match_behavior: first
     submapping:
     - match:
+      - paraview
+      build-job-remove:
+        tags: [ "medium" ]
+      build-job:
+        tags: [ "large" ]
+        variables:
+          CI_JOB_SIZE: large
+    - match:
       - abseil-cpp
       - c-blosc
       - ca-certificates-mozilla

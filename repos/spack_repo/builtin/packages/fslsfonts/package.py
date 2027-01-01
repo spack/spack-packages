@@ -21,6 +21,6 @@ class Fslsfonts(AutotoolsPackage, XorgPackage):
 
     depends_on("libfs")
 
-    depends_on("xproto@7.0.25:", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

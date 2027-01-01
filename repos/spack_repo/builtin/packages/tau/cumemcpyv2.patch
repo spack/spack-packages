@@ -1,0 +1,11 @@
+--- spack-src/src/Profile/CuptiActivity.cpp
++++ spack-src-patched/src/Profile/CuptiActivity.cpp   2026-12-07 08:57:17.266421112 -0700
+@@ -2861,7 +2861,7 @@
+             id == CUPTI_RUNTIME_TRACE_CBID_cudaEventSynchronize_v3020 ||
+             //id == CUPTI_RUNTIME_TRACE_CBID_cudaEventQuery_v3020 ||
+             //driverAPI
+-            id == CUPTI_DRIVER_TRACE_CBID_cuMemcpy_v2 ||
++            id == CUPTI_DRIVER_TRACE_CBID_cuMemcpy ||
+             id == CUPTI_DRIVER_TRACE_CBID_cuMemcpyHtoD_v2 ||
+             id == CUPTI_DRIVER_TRACE_CBID_cuMemcpyDtoH_v2 ||
+             id == CUPTI_DRIVER_TRACE_CBID_cuMemcpyDtoD_v2 ||

@@ -17,6 +17,7 @@ class PyCommonmark(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("0.9.2", sha256="194d693e0c1ac49e83c26455bdeeb2483235e6280313c58b11d0b71c19f58ed1")
     version("0.9.1", sha256="452f9dc859be7f06631ddcb328b6919c67984aca654e5fefb3914d54691aed60")
     version("0.9.0", sha256="867fc5db078ede373ab811e16b6789e9d033b15ccd7296f370ca52d1ee792ce0")
 

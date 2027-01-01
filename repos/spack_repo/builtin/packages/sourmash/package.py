@@ -16,6 +16,7 @@ class Sourmash(PythonPackage):
 
     version("4.8.2", sha256="e0df78032e53ed88977445933ba3481dd10c7d3bd26d019511a6a4e6d7518475")
 
+    depends_on("c", type="build")
     depends_on("python@3.8:", type=("build", "run"))
     # build-only
     depends_on("py-maturin@0.14.13:0.14", type="build")
@@ -36,7 +37,7 @@ class Sourmash(PythonPackage):
         cargo = Executable("cargo")
         cargo("build", "--release")
         # install python package
-        pip(*PythonPipBuilder.std_args(self), f"--prefix={prefix}", ".")
+        pip(*PythonPipBuilder.std_args(), f"--prefix={prefix}", ".")
         # move sourmash.so into expected place
         site_packages = join_path(python_platlib, "sourmash")
         lib_ext = "dylib" if spec.platform == "Darwin" else "so"

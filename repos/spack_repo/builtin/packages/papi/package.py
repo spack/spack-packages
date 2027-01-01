@@ -74,6 +74,7 @@ class Papi(AutotoolsPackage, ROCmPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("perl", when="@7.1.0:", type="build")
     depends_on("lm-sensors", when="+lmsensors")
@@ -84,7 +85,8 @@ class Papi(AutotoolsPackage, ROCmPackage):
     depends_on("rocprofiler-dev", when="+rocm")
     depends_on("rocprofiler-sdk", when="+rocp_sdk")
     depends_on("llvm-amdgpu", when="+rocm")
-    depends_on("rocm-openmp-extras", when="+rocm")
+    # Only needed for llvm-amdgpu@:7.2; later versions build OpenMP.
+    depends_on("rocm-openmp-extras", when="+rocm ^llvm-amdgpu@:7.2")
     depends_on("rocm-smi-lib", when="+rocm_smi")
 
     conflicts("%gcc@8:", when="@5.3.0", msg="Requires GCC version less than 8.0")
@@ -105,7 +107,7 @@ class Papi(AutotoolsPackage, ROCmPackage):
         sha256="64c57b3ad4026255238cc495df6abfacc41de391a0af497c27d0ac819444a1f8",
         when="@5.4.0:5.6%gcc@8:",
     )
-    patch("perl-in-env.patch", when="@7.1.0:")
+    patch("perl-in-env.patch", when="@7.1.0,7.2.0")
     # 7.1.0 erroneously adds -ffree-form for all fortran compilers
     patch("sysdetect-free-form-fix.patch", when="@7.1.0")
     patch("crayftn-fixes.patch", when="@6.0.0:%cce@9:")

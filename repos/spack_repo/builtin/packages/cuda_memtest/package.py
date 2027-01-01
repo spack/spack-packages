@@ -2,18 +2,20 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cmake import CMakeBuilder, CMakePackage
+from spack_repo.builtin.build_systems.cuda import CudaPackage
+from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
 from spack.package import *
 
 
-class CudaMemtest(CMakePackage):
+class CudaMemtest(CMakePackage, CudaPackage, ROCmPackage):
     """Maintained and updated fork of cuda_memtest.
 
     original homepage: http://sourceforge.net/projects/cudagpumemtest .
 
     This software tests GPU memory for hardware errors and soft errors
-    using CUDA or OpenCL.
+    using CUDA or HIP.
     """
 
     homepage = "https://github.com/ComputationalRadiationPhysics/cuda_memtest"
@@ -21,12 +23,33 @@ class CudaMemtest(CMakePackage):
 
     maintainers("ax3l")
 
-    license("Unlicense")
+    license("NCSA")
 
     version("master", branch="dev")
+    version("2026-12-23", commit="7f632fcd31788c13e3926e2f0c05482e4f79528c")
 
-    depends_on("cxx", type="build")  # generated
+    # Match upstream's default CUDA backend.
+    variant("cuda", default=True, description="Build with the CUDA backend")
 
-    depends_on("cmake@2.8.5:", type="build")
-    # depends_on('nvml', when='+nvml')
-    depends_on("cuda@5.0:")
+    depends_on("cxx", type="build")
+
+    depends_on("cmake@3.22:", type="build")
+
+    conflicts("+cuda", when="+rocm", msg="Select only one of +cuda and +rocm")
+    conflicts("~cuda", when="~rocm", msg="Select one backend: +cuda or +rocm")
+    conflicts("cuda_arch=none", when="+cuda", msg="Please specify cuda_arch")
+
+    depends_on("cuda", when="+cuda", type=("build", "link", "run"))
+    depends_on("hip@5.2:", when="+rocm", type=("build", "link", "run"))
+
+    def cmake_args(self):
+        args = [
+            self.define("CUDA_MEMTEST_ENABLE_OPENCL", False),
+        ]
+        if self.spec.satisfies("+cuda"):
+            args.append(self.define("CUDA_MEMTEST_BACKEND", "cuda"))
+            args.append(CMakeBuilder.define_cuda_architectures(self))
+        else:
+            args.append(self.define("CUDA_MEMTEST_BACKEND", "hip"))
+            args.append(CMakeBuilder.define_hip_architectures(self))
+        return args

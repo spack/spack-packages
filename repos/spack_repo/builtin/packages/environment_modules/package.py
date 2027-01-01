@@ -81,6 +81,7 @@ class EnvironmentModules(Package):
     depends_on("gmake", type="build")
     depends_on("util-linux", type=("build", "run"), when="@5.5:")
     depends_on("less", type=("build", "run"), when="@4.1:")
+    depends_on("procps", type=("build", "run"), when="@4.1.1: platform=linux")
     with when("@main"):
         depends_on("autoconf", type="build")
         depends_on("automake", type="build")
@@ -174,6 +175,18 @@ class EnvironmentModules(Package):
 
         if self.spec.satisfies("@4.1:"):
             config_args.append(f"--with-pager={str(self.spec['less'].prefix.bin.less)}")
+
+        if self.spec.satisfies("%procps"):
+            bin_search_path = f"{self.spec['procps'].prefix.bin}:/usr/bin:/bin:/usr/local/bin"
+            if self.spec.satisfies("@4.2:"):
+                config_args.append(f"--with-bin-search-path={bin_search_path}")
+            else:
+                filter_file(
+                    "PATH=/usr/bin:/bin:/usr/local/bin",
+                    f"PATH={bin_search_path}",
+                    "configure",
+                    string=True,
+                )
 
         configure(*config_args)
         make()

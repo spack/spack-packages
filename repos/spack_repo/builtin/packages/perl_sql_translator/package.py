@@ -17,6 +17,7 @@ class PerlSqlTranslator(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
+    version("1.66", sha256="f7ff7e369d8293a394cb3783b54b745e7faf44422e8a83bfcc359378a6e56145")
     version("1.65", sha256="606750db6a4ebf2693aa9bc8444c998c169b76bc308f3d314ead5eac17bede4a")
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))

@@ -17,6 +17,7 @@ class PySnakemakeInterfaceCommon(PythonPackage):
 
     license("MIT")
 
+    version("1.24.1", sha256="b2e38d65081e4e1188fb771e18942ca95ab44fffc97c8832bb9d8943bf23f7cd")
     version("1.22.0", sha256="ef1fa710a15629be4cc352b938596ab5235ecf0b615c5845f086d6c5da10cb88")
     version("1.21.0", sha256="0b6f0ef2c1a19fa8c20d676f4e355b8ba7058e142640a1c3c36fd1b9e110ef53")
     version("1.20.2", sha256="2857fc1f0baefd77d3bfa98938e1954d94f8b68df1f7910b92d1279153c84688")
@@ -34,7 +35,8 @@ class PySnakemakeInterfaceCommon(PythonPackage):
     depends_on("py-argparse-dataclass@2:", type=("build", "run"), when="@1.18:")
     depends_on("py-argparse-dataclass@2", type=("build", "run"), when="@:1.17")
     depends_on("py-configargparse@1.7:", type=("build", "run"), when="@1.18:")
-    depends_on("py-packaging@24:25", type=("build", "run"), when="@1.20.1:")
+    depends_on("py-packaging@24:25", type=("build", "run"), when="@1.20.1:1.23.0")
+    depends_on("py-packaging@26.1:", type=("build", "run"), when="@1.23.1:")
 
     # Historical dependencies
     depends_on("py-poetry-core", type="build", when="@:1.17")

@@ -17,15 +17,27 @@ class Libgcrypt(AutotoolsPackage):
 
     license("LGPL-2.1-or-later AND GPL-2.0-or-later")
 
+    version("1.12.5", sha256="e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd")
     version("1.12.4", sha256="d77f68f48879510e79a2f65977ccc68981781ea0923e5bdffac2a193ea3d660e")
     version("1.12.3", sha256="98d1b0b3202d2b03fa754a35aa3cbbfcf526a3260d8d2ee213748001b1043006")
     version("1.12.2", sha256="7ce33c2492221a0436f96a8500215e9f3e3dcb5fd26a757cd415e7a843babd5e")
-    version("1.12.0", sha256="0311454e678189bad62a7e9402a9dd793025efff6e7449898616e2fc75e0f4f5")
     version("1.11.3", sha256="2c6d562e894b2b06eefbc427d12d51ee9d3e50e90012ad6596b4cb3e421a95f2")
-    version("1.11.2", sha256="6ba59dd192270e8c1d22ddb41a07d95dcdbc1f0fb02d03c4b54b235814330aac")
-    version("1.11.1", sha256="24e91c9123a46c54e8371f3a3a2502f1198f2893fbfbf59af95bc1c21499b00e")
     version("1.10.4", sha256="d6d2f835a79711ceba54b53d1081d388d24fb0341d79a268a6557e12908a90a0")
-    version("1.10.3", sha256="8b0870897ac5ac67ded568dcfadf45969cfa8a6beb0fd60af2a9eadc2a3272aa")
+
+    # https://nvd.nist.gov/vuln/detail/CVE-2026-41989
+    with default_args(deprecated=True):
+        version(
+            "1.12.0", sha256="0311454e678189bad62a7e9402a9dd793025efff6e7449898616e2fc75e0f4f5"
+        )
+        version(
+            "1.11.2", sha256="6ba59dd192270e8c1d22ddb41a07d95dcdbc1f0fb02d03c4b54b235814330aac"
+        )
+        version(
+            "1.11.1", sha256="24e91c9123a46c54e8371f3a3a2502f1198f2893fbfbf59af95bc1c21499b00e"
+        )
+        version(
+            "1.10.3", sha256="8b0870897ac5ac67ded568dcfadf45969cfa8a6beb0fd60af2a9eadc2a3272aa"
+        )
 
     depends_on("c", type="build")
 

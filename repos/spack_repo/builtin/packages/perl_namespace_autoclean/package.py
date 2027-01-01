@@ -17,10 +17,11 @@ class PerlNamespaceAutoclean(PerlPackage):
 
     license("GPL-1.0-or-later OR Artistic-1.0-Perl")
 
+    version("0.31", sha256="d3b32c82e1d2caa9d58b8c8075965240e6cab66ab9350bd6f6bea4ca07e938d6")
     version("0.29", sha256="45ebd8e64a54a86f88d8e01ae55212967c8aa8fed57e814085def7608ac65804")
 
     depends_on("perl@5.6.0:", type=("build", "link", "run", "test"))
     depends_on("perl-b-hooks-endofscope@0.12:", type=("build", "run", "test"))
     depends_on("perl-namespace-clean@0.20:", type=("build", "run", "test"))
-    depends_on("perl-sub-identify", type=("build", "run", "test"))
+    depends_on("perl-sub-identify", when="@:0.29", type=("build", "run", "test"))
     depends_on("perl-test-needs", type=("build", "test"))

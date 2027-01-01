@@ -18,7 +18,12 @@ class Libsixel(MesonPackage):
 
     maintainers("taliaferro")
 
-    version("1.10.3", sha256="028552eb8f2a37c6effda88ee5e8f6d87b5d9601182ddec784a9728865f821e0")
+    version("1.10.5", sha256="b6654928bd423f92e6da39eb1f40f10000ae2cc6247247fc1882dcff6acbdfc8")
+    version(
+        "1.10.3",
+        sha256="028552eb8f2a37c6effda88ee5e8f6d87b5d9601182ddec784a9728865f821e0",
+        deprecated=True,
+    )
 
     variant("img2sixel", default=True, description="build binary img2sixel")
     variant("sixel2png", default=True, description="build binary sixel2png")
@@ -39,6 +44,8 @@ class Libsixel(MesonPackage):
 
     def meson_args(self):
         options = ["img2sixel", "sixel2png", "libcurl", "gdk-pixbuf2"]
+        if self.spec.satisfies("@1.10.5:"):
+            options.extend(["gd", "jpeg", "png"])
         args = []
         for option in options:
             state = "enabled" if "+{}".format(option) in self.spec else "disabled"
