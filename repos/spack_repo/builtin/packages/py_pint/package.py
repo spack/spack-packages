@@ -22,6 +22,7 @@ class PyPint(PythonPackage):
     # any import tests for this package.
     import_modules = []  # type: List[str]
 
+    version("0.26.2", sha256="391e5d2fc01fdb121c113b8eb47386688575542c1f5144c465ff318bf5133573")
     version("0.24.4", sha256="35275439b574837a6cd3020a5a4a73645eb125ce4152a73a2f126bf164b91b80")
     version("0.22", sha256="2d139f6abbcf3016cad7d3cec05707fe908ac4f99cf59aedfd6ee667b7a64433")
     version("0.21.1", sha256="5d5b6b518d0c5a7ab03a776175db500f1ed1523ee75fb7fafe38af8149431c8d")
@@ -39,14 +40,18 @@ class PyPint(PythonPackage):
     variant("xarray", default=False, description="Optional xarray support")
     variant("dask", default=False, description="Optional dask support")
 
+    depends_on("python@3.12:", when="@0.26:", type=("build", "run"))
+    depends_on("python@3.11:", when="@0.25:", type=("build", "run"))
     depends_on("python@3.9:", when="@0.22:", type=("build", "run"))
     depends_on("python@3.8:", when="@0.19:0.21", type=("build", "run"))
 
-    depends_on("py-setuptools@61:", when="@0.21:", type="build")
+    depends_on("py-hatchling", when="@0.25:", type="build")
+    depends_on("py-hatch-vcs", when="@0.25:", type="build")
+    depends_on("py-setuptools@61:", when="@0.21:0.24", type="build")
     depends_on("py-setuptools@41:", when="@0.16:0.20", type="build")
     depends_on("py-setuptools@41:", when="@0.11:0.15", type=("build", "run"))
     depends_on("py-setuptools", when="@:0.10", type=("build", "run"))
-    depends_on("py-setuptools-scm@3.4.3:+toml", when="@0.11:", type="build")
+    depends_on("py-setuptools-scm@3.4.3:+toml", when="@0.11:0.24", type="build")
     depends_on("py-setuptools-scm", when="@0.10", type="build")
     depends_on("py-packaging", when="@0.13:18", type=("build", "run"))
     depends_on("py-importlib-metadata", when="@0.13:18 ^python@:3.7", type=("build", "run"))
@@ -54,16 +59,20 @@ class PyPint(PythonPackage):
     depends_on("py-typing-extensions", when="@0.22:", type=("build", "run"))
 
     # https://github.com/hgrecco/pint/blob/0.24.4/requirements.txt
-    depends_on("py-platformdirs@2.1.0:", when="@0.24:")
+    depends_on("py-platformdirs@2.1.0:", when="@0.24:", type=("build", "run"))
     depends_on("py-typing-extensions@4.0.0:", when="@0.24:", type=("build", "run"))
-    depends_on("py-flexcache@0.3:", when="@0.24:")
-    depends_on("py-flexparser@0.4:", when="@0.24:")
+    depends_on("py-flexcache@0.3:", when="@0.24:", type=("build", "run"))
+    depends_on("py-flexparser@0.4:", when="@0.24:", type=("build", "run"))
 
     # variant depends
-    depends_on("py-numpy@1", when="@:0.22 +numpy")
-    depends_on("py-numpy@1.23:", when="@0.24: +numpy")  # numpy 2 added in 0.24
-    depends_on("py-xarray", when="+xarray")
-    depends_on("py-dask", when="+dask")
+    depends_on("py-numpy@1", when="@:0.22 +numpy", type=("build", "run"))
+    depends_on("py-numpy@2:", when="@0.26: +numpy", type=("build", "run"))
+    depends_on(
+        "py-numpy@1.23:", when="@0.24: +numpy", type=("build", "run")
+    )  # numpy 2 added in 0.24
+    depends_on("py-xarray", when="+xarray", type=("build", "run"))
+    depends_on("py-dask", when="+dask", type=("build", "run"))
+    depends_on("py-dask@:2025.2", when="@0.25: +dask", type=("build", "run"))
 
     def url_for_version(self, version):
         if version > Version("0.22"):
