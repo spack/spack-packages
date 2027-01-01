@@ -15,11 +15,15 @@ class Polyml(AutotoolsPackage):
 
     license("LGPL-2.1-only", checked_by="draenog")
 
+    version("5.9.2", sha256="5cf5f77767568c25cf880acc2d0a32ee3d399e935475ab1626e8192fc3b07390")
     version("5.9.1", sha256="52f56a57a4f308f79446d479e744312195b298aa65181893bce2dfc023a3663c")
 
     variant(
         "gmp", default=True, description="Use the GMP library for arbitrary precision arithmetic"
     )
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+
     depends_on("gmp", when="+gmp")
 
     filter_compiler_wrappers("polyc", relative_root="bin")
