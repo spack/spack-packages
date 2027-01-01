@@ -15,17 +15,20 @@ class Libfs(AutotoolsPackage, XorgPackage):
     xfsinfo, fslsfonts, and the X servers themselves."""
 
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libFS"
+
+    maintainers("robertexternbrink")
+
     xorg_mirror_path = "lib/libFS-1.0.7.tar.gz"
 
+    version("1.0.10", sha256="38daddf6aaad25d93c6ff762c9629b8f10b19e8c4b70fcf117ec38c440ff9ae2")
     version("1.0.9", sha256="8bc2762f63178905228a28670539badcfa2c8793f7b6ce3f597b7741b932054a")
     version("1.0.7", sha256="91bf1c5ce4115b7dbf4e314fdbee54052708e8f7b6a2ec6e82c309bcbe40ef3d")
 
     depends_on("c", type="build")
 
-    # Note: `Requires: xproto fontsproto` in libfs.pc means this is type link
+    # Note: `Requires: xproto fontsproto` in libfs.pc means xorgproto is type link
     # https://gitlab.freedesktop.org/xorg/lib/libfs/-/blob/master/libfs.pc.in
-    depends_on("xproto@7.0.17:", type=("build", "link"))
-    depends_on("fontsproto", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
     depends_on("xtrans")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

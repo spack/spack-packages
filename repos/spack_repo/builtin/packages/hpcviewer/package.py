@@ -28,6 +28,14 @@ class Hpcviewer(Package):
 
     darwin_sha = {
         (
+            "2026.3.1",
+            "aarch64",
+        ): "f25922309ff97cac0580fcb817f779e04b8787db69bbca69c126a23e3bed6df0",
+        (
+            "2026.3.0",
+            "aarch64",
+        ): "59aea1ed029e77f6e973b84aa107b6967eeb8285d1912d5b53db9cdd40db0696",
+        (
             "2026.2.1",
             "aarch64",
         ): "f27b4aca1a4304fa41886a3cfa12846628569361bf4f153a583140ea675f518f",
@@ -75,6 +83,24 @@ class Hpcviewer(Package):
     }
 
     viewer_sha = {
+        (
+            "2026.3.1",
+            "aarch64",
+        ): "9f08356a8c79ceabfcf7f4ca2a92bf3cca4028c4223a86673700120900994edd",
+        (
+            "2026.3.1",
+            "ppc64le",
+        ): "9b733323ef5b8098013f5239120a2fb43bd8efe551b7c3354218b619b2f73458",
+        ("2026.3.1", "x86_64"): "3a97d86fa9e511f1ed2187b7f58ba338caaeb5e7b8095d6e038e2653893edaae",
+        (
+            "2026.3.0",
+            "aarch64",
+        ): "26dce833b101cfe9f73652c7a7e9d8e164d192af0eeace3a222faa958453b64f",
+        (
+            "2026.3.0",
+            "ppc64le",
+        ): "3da5c1fbfbeba66e87a564026ef7c2d220f93cbeb5861e0577fc9ba13afc623b",
+        ("2026.3.0", "x86_64"): "bf954aadaea97b2d7f7c559b91e3ae92de0d85650a0484e8856051aea72472ff",
         (
             "2026.2.1",
             "aarch64",

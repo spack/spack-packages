@@ -25,6 +25,7 @@ class Jq(AutotoolsPackage):
 
     depends_on("oniguruma")
     depends_on("bison@3.0:", type="build")
+    depends_on("findutils", type="build", when="@1.8.1:")
 
     def configure_args(self):
         # on darwin, required math functions like lgammaf_r are gated behind

@@ -72,8 +72,11 @@ class Flann(CMakePackage):
     # HDF5_IS_PARALLEL actually comes from hdf5+mpi
     # https://github.com/mariusmuja/flann/blob/06a49513138009d19a1f4e0ace67fbff13270c69/CMakeLists.txt#L108-L112
     depends_on(
-        "boost+mpi+system+serialization+thread+regex+graph+chrono+exception", when="+mpi ^hdf5+mpi"
+        "boost+mpi+system+serialization+thread+regex+graph+chrono+exception", when="+mpi %hdf5+mpi"
     )
+
+    # The MPI tools built with parallel HDF5 use asio::io_service, removed in Boost 1.87.
+    depends_on("boost@:1.86", when="@:1.9.2 +mpi %hdf5+mpi")
 
     # Doc deps
     depends_on("texlive", when="+doc")

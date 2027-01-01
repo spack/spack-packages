@@ -15,6 +15,7 @@ class PySetuptoolsRust(PythonPackage):
 
     license("MIT")
 
+    version("1.14.0", sha256="506bcfa4431dfdc864b669e254c5573e309adce30802b2c41a736804d0450135")
     version("1.13.0", sha256="f2afcf4baeee689910ce49cfa8aad4e08cce72f417449bcc32891b8664fdc726")
     version("1.12.0", sha256="d94a93f0c97751c17014565f07bdc324bee45d396cd1bba83d8e7af92b945f0c")
     version("1.11.1", sha256="7dabc4392252ced314b8050d63276e05fdc5d32398fc7d3cce1f6a6ac35b76c0")
@@ -27,7 +28,13 @@ class PySetuptoolsRust(PythonPackage):
     version("1.2.0", sha256="0a4ada479e8c7e3d8bd7cb56e1a29acc2b2bb98c2325051b0cdcb57d7f056de8")
     version("0.12.1", sha256="647009e924f0ae439c7f3e0141a184a69ad247ecb9044c511dabde232d3d570e")
 
+    depends_on("python@3.10:", when="@1.14:", type=("build", "run"))
+
+    depends_on("py-setuptools@83:", when="@1.14:", type=("build", "run"))
     depends_on("py-setuptools@62.4:", when="@1.4.0:", type=("build", "run"))
+    # upstream never declared an upper bound, 1.5-1.7 break on missing imports
+    # from newer setuptools
+    depends_on("py-setuptools@:81", when="@1.5:1.7", type=("build", "run"))
     depends_on("py-setuptools@46.1:", type=("build", "run"))
     depends_on("py-setuptools", type=("build", "run"))
     depends_on("py-setuptools-scm", when="@1.7.0:", type="build")

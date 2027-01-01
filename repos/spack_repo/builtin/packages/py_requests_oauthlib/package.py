@@ -15,6 +15,7 @@ class PyRequestsOauthlib(PythonPackage):
 
     license("ISC")
 
+    version("2.0.0", sha256="b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9")
     version("1.3.1", sha256="75beac4a47881eeb94d5ea5d6ad31ef88856affe2332b9aafb52c6452ccf0d7a")
     version("1.3.0", sha256="b4261601a71fd721a8bd6d7aa1cc1d6a8a93b4a9f5e96626f8e4d91e8beeaa6a")
     version("1.2.0", sha256="bd6533330e8748e94bf0b214775fed487d309b8b8fe823dc45641ebcd9a32f57")
@@ -23,4 +24,5 @@ class PyRequestsOauthlib(PythonPackage):
     depends_on("py-setuptools", type="build")
     depends_on("py-oauthlib@3.0.0:", type=("build", "run"))
     depends_on("py-requests@2.0.0:", type=("build", "run"))
+    depends_on("python@3.4:", when="@2:", type=("build", "run"))
     depends_on("python@2.7:2.8,3.4:", type=("build", "run"))

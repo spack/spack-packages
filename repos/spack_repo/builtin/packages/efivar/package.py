@@ -15,11 +15,16 @@ class Efivar(MakefilePackage):
 
     license("LGPL-2.1-only")
 
+    version("39", sha256="c9edd15f2eeeea63232f3e669a48e992c7be9aff57ee22672ac31f5eca1609a6")
     version("37", sha256="74c52b4f479120fb6639e753e71163ba3f557a7a67c0be225593f9f05b253f36")
     version("36", sha256="24ed0cafbaf6d913e8f60e5da3cbbac1a1578e16cf5c95b21f2eb6753c13173f")
     version("35", sha256="747bc4d97b4bd74979e5356c44a172534a8a07184f130349fd201742e683d292")
 
     depends_on("c", type="build")  # generated
+
+    def setup_build_environment(self, env):
+        if self.spec.satisfies("@39:"):
+            env.set("ENABLE_DOCS", "0")
 
     def install(self, spec, prefix):
         make("PREFIX={0}".format(prefix), "install")

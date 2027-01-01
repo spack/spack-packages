@@ -16,7 +16,9 @@ class Pystring(CMakePackage):
 
     license("Apache-2.0")
 
+    version("1.2.0", sha256="020a603a757ba1e429f4b1ea6feb3afbe0fb34bcafa355032e1f1b8a0019d198")
     version("1.1.4", sha256="49da0fe2a049340d3c45cce530df63a2278af936003642330287b68cefd788fb")
 
     # Core dependencies
+    depends_on("cxx", type="build")
     depends_on("cmake@3.27.9:", type="build")

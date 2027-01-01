@@ -21,6 +21,7 @@ class RRsamtools(RPackage):
     license("MIT")
 
     with default_args(get_full_repo=True):
+        version("2.30.1", commit="588b14001fabdd865e31020c3a96ed23c7103f5c")  # bioc 3.24
         version("2.28.0", commit="31add2895a57afb8e120f057f0f068ca69544f87")  # bioc 3.23
         version("2.26.0", commit="ea99fb0d9481cc7c8f2734ddefb6892abba37d59")  # bioc 3.22
         version("2.24.1", commit="5fa43af28dd6ae25fbabd23e2e7329003ba53e30")  # bioc 3.21
@@ -63,7 +64,7 @@ class RRsamtools(RPackage):
     depends_on("r-iranges@2.13.12:", type=("build", "run"), when="@1.32.3:")
     depends_on("r-xvector@0.15.1:", type=("build", "run"))
     depends_on("r-xvector@0.19.7:", type=("build", "run"), when="@1.32.3:")
-    depends_on("r-zlibbioc", type=("build", "run"))
+    depends_on("r-zlibbioc", type=("build", "run"), when="@:2.23.0")
     depends_on("r-bitops", type=("build", "run"))
     depends_on("r-biocparallel", type=("build", "run"))
     depends_on("r-rhtslib@1.16.3", type=("build", "run"), when="@2.0.3")

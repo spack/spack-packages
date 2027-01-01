@@ -24,6 +24,19 @@ class IntelOneapiTbb(IntelOneApiLibraryPackage):
     )
 
     version(
+        "2023.3.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/8b072850-66af-4e56-b6b3-bbb0e8e1566a/intel-onetbb-2023.3.0.379_offline.sh",
+        sha256="049e5358dd9459af614e9528339d83dd1b0f5179db3c867a6fcb45a8ec73f96d",
+        expand=False,
+    )
+    version(
+        "2023.2.0",
+        url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/7ce6360b-a464-48b3-a4e2-07f41a208f8b/intel-onetbb-2023.2.0.495_offline.sh",
+        sha256="6ed27906f59b6bec54bc654f046556ce242896c998fc64fa57ad51d0991cb6bc",
+        expand=False,
+    )
+
+    version(
         "2023.1.0",
         url="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/d93b2767-7739-4b1c-8cfc-084b52f31447/intel-onetbb-2023.1.0.157_offline.sh",
         sha256="ca12a1dcfebd119bd5f832a39d560e8740d441949e87a11213d82a84ef4df324",

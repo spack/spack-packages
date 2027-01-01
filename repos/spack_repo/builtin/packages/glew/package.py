@@ -28,7 +28,7 @@ class Glew(CMakePackage):
     depends_on("cmake@3.16:", type="build", when="@2.3:")
     depends_on("gl")
     depends_on("libx11", when="^[virtuals=gl] glx")
-    depends_on("xproto", when="^[virtuals=gl] glx")
+    depends_on("xorgproto", when="^[virtuals=gl] glx")
 
     # glu is already forcibly disabled in the CMakeLists.txt.  This prevents
     # it from showing up in the .pc file

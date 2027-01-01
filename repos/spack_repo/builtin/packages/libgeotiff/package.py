@@ -34,6 +34,7 @@ class Libgeotiff(AutotoolsPackage):
     variant("proj", default=True, description="Use PROJ.x library")
 
     depends_on("c", type="build")  # generated
+    depends_on("findutils", type="build")
 
     depends_on("zlib-api", when="+zlib")
     depends_on("jpeg", when="+jpeg")

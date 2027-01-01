@@ -27,6 +27,6 @@ class Xwininfo(AutotoolsPackage, XorgPackage):
     depends_on("libxcb@1.6:")
     depends_on("libx11")
 
-    depends_on("xproto@7.0.17:", type="build")
+    depends_on("xorgproto", type="build")
     depends_on("pkgconfig", type="build")
     depends_on("util-macros", type="build")

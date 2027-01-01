@@ -29,6 +29,7 @@ class Crtm(CMakePackage):
 
     license("CC0-1.0")
 
+    version("3.1.6", sha256="04203ed6ed1cfda3d92281cc822bcaa834f3f89671bf50e1732d7f9e0b534c0b")
     version("3.1.5", sha256="81663d2a70de5b636c18c927581bbc410a0fbb15f4295472560e81190ba2af81")
     version("3.1.3", sha256="4f72bb281d266063c902caa6613e508d6d80367c10ee4881dd67e08c146c9c33")
     version("3.1.2", sha256="a96598e5611c263fa80d6d6375a12d70d74389b261a8070515a6698e41563281")
@@ -90,7 +91,6 @@ class Crtm(CMakePackage):
     depends_on("ecbuild", type=("build"), when="@v2.4")
     depends_on("ecbuild", type=("build"), when="@v3")
 
-    conflicts("%oneapi", when="@2")
     conflicts("%oneapi", when="@v2.4-jedi")
     conflicts("%oneapi", when="@=v2.4.1-jedi")
     conflicts("%oneapi", when="@=v2.4.1-jedi.1")
@@ -118,6 +118,10 @@ class Crtm(CMakePackage):
                 filter_file(
                     "-fbacktrace", "-fbacktrace -ffree-line-length-none", "libsrc/CMakeLists.txt"
                 )
+        if self.spec.satisfies("@2 %oneapi"):
+            filter_file(r"\bIntel\b", "IntelLLVM", "libsrc/CMakeLists.txt")
+            filter_file(r"\bIntel\b", "IntelLLVM", "CMakeLists.txt")
+            filter_file('"Intel"', '"IntelLLVM"', "cmake/crtm_compiler_flags.cmake")
         if not self.run_tests:
             filter_file(r"add_subdirectory\(test\)", "# disable testing", "CMakeLists.txt")
 

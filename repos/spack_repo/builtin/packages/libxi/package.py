@@ -19,10 +19,11 @@ class Libxi(AutotoolsPackage, XorgPackage):
 
     maintainers("wdconinc")
 
-    # Newer versions are blocked by https://github.com/spack/spack/issues/41688
-    # version("1.8.2", sha256="5542daec66febfeb6f51d57abfa915826efe2e3af57534f4105b82240ea3188d")
-    # version("1.8.1", sha256="3b5f47c223e4b63d7f7fe758886b8bf665b20a7edb6962c423892fd150e326ea")
-    # version("1.8", sha256="c80fd200a1190e4406bb4cc6958839d9651638cb47fa546a595d4bebcd3b9e2d")
+    version("1.8.4", sha256="4d52f03b693cf3b32ae21701310cce34344ec8535f50d1667b1510a7083eca4a")
+    version("1.8.3", sha256="6648c44127e4585f4e7842c0802d265008fa6f9741df0ea6ee7934a5267adf63")
+    version("1.8.2", sha256="5542daec66febfeb6f51d57abfa915826efe2e3af57534f4105b82240ea3188d")
+    version("1.8.1", sha256="3b5f47c223e4b63d7f7fe758886b8bf665b20a7edb6962c423892fd150e326ea")
+    version("1.8", sha256="c80fd200a1190e4406bb4cc6958839d9651638cb47fa546a595d4bebcd3b9e2d")
     version("1.7.10", sha256="b51e106c445a49409f3da877aa2f9129839001b24697d75a54e5c60507e9a5e3")
     version("1.7.9", sha256="463cc5370191404bc0f8a450fdbf6d9159efbbf274e5e0f427a60191fed9cf4b")
     version("1.7.8", sha256="7466d0c626a9cc2e53fd78c811815e82924cd7582236a82401df3d282a9c2889")
@@ -35,11 +36,9 @@ class Libxi(AutotoolsPackage, XorgPackage):
     depends_on("libx11@1.6:")
     depends_on("libxext@1.0.99.1:")
     depends_on("libxfixes@5:")
-    depends_on("fixesproto@5.0:", type="build")
-    depends_on("xproto@7.0.13:", type="build")
-    depends_on("xextproto@7.0.3:", type="build")
-    depends_on("inputproto@2.2.99.1:", when="@1.7:", type=("build", "link"))
-    # depends_on("inputproto@2.3.99.1:", when="@1.8:", type=("build", "link"))
+    depends_on("xorgproto", type=("build", "link"))
+    # inputproto@2.3.99.1:
+    depends_on("xorgproto@2021.5:", type=("build", "link"), when="@1.8:")
 
     @property
     def libs(self):
