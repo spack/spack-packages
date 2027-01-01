@@ -7,9 +7,9 @@ spack:
     all:
       target: ["x86_64_v3"]
       require: target=x86_64_v3
-
-  config:
-    deprecated: true  # allow old python versions
+      deprecation:
+        allow:  # allow old python versions
+        - severity: critical
 
   specs:
   - clingo-bootstrap +optimized ^python@3.14
