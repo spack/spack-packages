@@ -25,8 +25,13 @@ class Gmt(CMakePackage, AutotoolsPackage):
     license("LGPL-3.0-only")
 
     version("master", branch="master")
+    version("6.7.0", sha256="1a0c2ce2d1d8d19eecbff806876c37f986f442435031da56ea57d31de6579126")
     version("6.4.0", sha256="c39d23dbc8a85416457946f6b93c2b9a5f039f092453e7f4b1aaf88d4a288300")
-    version("6.3.0", sha256="48712279da8228a7960f36fd4b7b04cc1a66489c37b2a5c03f8336a631aa3b24")
+    version(
+        "6.3.0",
+        sha256="48712279da8228a7960f36fd4b7b04cc1a66489c37b2a5c03f8336a631aa3b24",
+        deprecated=True,
+    )
     version("6.2.0", sha256="b70786ca5ba7d1293acc4e901a0f82e1300d368b61009ef87f771f4bc99d058a")
     version("6.1.1", sha256="4cb17f42ff10b8f5fe372956c23f1fa3ca21a8e94933a6c614894f0be33427c1")
     version("6.1.0", sha256="f76ad7f444d407dfd7e5762644eec3a719c6aeb06d877bf746fe51abd79b1a9e")
@@ -68,9 +73,11 @@ class Gmt(CMakePackage, AutotoolsPackage):
     with when("build_system=cmake"):
         generator("ninja")
         depends_on("cmake@2.8.12:", type="build")
+        depends_on("cmake@3.16:", type="build", when="@6.6:")
 
     depends_on("netcdf-c@4:")
     depends_on("curl", when="@5.4:")
+    depends_on("curl@7.55:", when="@6.6:")
     depends_on("gdal")
 
     # Optional dependencies
