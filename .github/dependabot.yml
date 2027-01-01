@@ -1,7 +1,28 @@
 version: 2
 updates:
+  # Maintain Python dependencies for CI actions
+  - package-ecosystem: "pip"
+    directories:
+      - "/.github/workflows/requirements/invite"
+      - "/.github/workflows/requirements/style"
+      - "/.github/workflows/requirements/triage"
+    schedule:
+      interval: "weekly"
+    groups:
+      python-version-updates:
+        patterns:
+          - "*"
+      python-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
   # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
