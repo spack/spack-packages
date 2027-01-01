@@ -17,6 +17,7 @@ class Bamtools(CMakePackage):
 
     license("MIT")
 
+    version("2.5.3", sha256="7d4e59bac7c03bde488fe43e533692f78b5325a097328785ec31373ffac08344")
     version("2.5.2", sha256="4d8b84bd07b673d0ed41031348f10ca98dd6fa6a4460f9b9668d6f1d4084dfc8")
     version("2.5.1", sha256="4abd76cbe1ca89d51abc26bf43a92359e5677f34a8258b901a01f38c897873fc")
     version("2.5.0", sha256="85e02e04998a67cbda7ab68cdab36cee133db024e814b34e06bb617b627caf9c")
@@ -26,6 +27,8 @@ class Bamtools(CMakePackage):
     version("2.2.3", sha256="92ddef44801a1f8f01ce1a397f83e0f8b5e1ae8ad92c620f2dafaaf8d54cf178")
 
     depends_on("cxx", type="build")  # generated
+
+    depends_on("cmake@3.11:", type="build", when="@2.5.3:")
 
     depends_on("zlib-api", type="link")
     depends_on("jsoncpp")
