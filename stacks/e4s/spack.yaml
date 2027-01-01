@@ -15,11 +15,11 @@ spack:
       - target=x86_64_v3
       variants: +mpi
     c:
-      require: gcc
+      prefer: [gcc]
     cxx:
-      require: gcc
+      prefer: [gcc]
     fortran:
-      require: gcc
+      prefer: [gcc]
     mpi:
       require:
       - mpich
@@ -34,7 +34,7 @@ spack:
     binutils:
       variants: +ld +gold +headers +libiberty ~nls
     hdf5:
-      require:
+      prefer:
       - +fortran +hl +shared
     libfabric:
       require:
@@ -54,7 +54,7 @@ spack:
     rccl:
       variants: amdgpu_target=gfx90a
     trilinos:
-      require:
+      prefer:
       - +amesos2 +anasazi +belos +boost
         +ifpack2 +intrepid2 +kokkos +minitensor +muelu
         +nox +piro +phalanx +rol +sacado +stk +shards +shylu +stokhos +stratimikos
@@ -323,7 +323,7 @@ spack:
     override:
       packages:
         all:
-          require:
+          prefer:
           - ~rocm
           - +cuda
           - cuda_arch=80
@@ -342,7 +342,7 @@ spack:
           - ~cuda
           - target=x86_64_v3
         trilinos:
-          require:
+          prefer:
           - ~rocm +cuda cuda_arch=80
           - ~superlu-dist
 
@@ -352,7 +352,7 @@ spack:
     override:
       packages:
         all:
-          require:
+          prefer:
           - ~rocm
           - +cuda
           - cuda_arch=90
@@ -371,7 +371,7 @@ spack:
           - ~cuda
           - target=x86_64_v3
         trilinos:
-          require:
+          prefer:
           - ~rocm +cuda cuda_arch=90
           - ~superlu-dist
 
@@ -436,12 +436,12 @@ spack:
     override:
       packages:
         all:
-          require:
+          prefer:
             - ~cuda
             - +rocm
             - amdgpu_target=gfx90a
         trilinos:
-          require:
+          prefer:
           - +rocm amdgpu_target=gfx90a ~cuda
           - ~superlu-dist
 
