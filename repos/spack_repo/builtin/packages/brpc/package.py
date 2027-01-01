@@ -18,18 +18,28 @@ class Brpc(CMakePackage):
 
     license("BSL-1.0")
 
-    version("1.9.0", sha256="85856da0216773e1296834116f69f9e80007b7ff421db3be5c9d1890ecfaea74")
-    version("0.9.7", sha256="722cd342baf3b05189ca78ecf6c56ea6ffec22e62fc2938335e4e5bab545a49c")
-    version("0.9.6", sha256="b872ca844999e0ba768acd823b409761f126590fb34cb0183da915a595161446")
-    version("0.9.5", sha256="11ca8942242a4c542c11345b7463a4aea33a11ca33e91d9a2f64f126df8c70e9")
+    version("1.18.0", sha256="763795b13309e353642105fe8b55583ebf5a19a0e3b398a5fb4f9268c728cafc")
+    # CVE-2025-54472, CVE-2025-59789
+    with default_args(deprecated=True):
+        version("1.9.0", sha256="85856da0216773e1296834116f69f9e80007b7ff421db3be5c9d1890ecfaea74")
+        version("0.9.7", sha256="722cd342baf3b05189ca78ecf6c56ea6ffec22e62fc2938335e4e5bab545a49c")
+        version("0.9.6", sha256="b872ca844999e0ba768acd823b409761f126590fb34cb0183da915a595161446")
+        version("0.9.5", sha256="11ca8942242a4c542c11345b7463a4aea33a11ca33e91d9a2f64f126df8c70e9")
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
+    depends_on("cmake@3.16:", type="build", when="@1.18:")
+
     depends_on("gflags")
     depends_on("protobuf")
+    depends_on("protobuf@3:", when="@1.10:")
+    depends_on("protobuf@:29", when="@:1.18")
+    depends_on("abseil-cpp", when="@1.9: ^protobuf@22:")
     depends_on("leveldb")
     depends_on("openssl")
+    depends_on("openssl@:3", when="@:1.18")
+    depends_on("zlib-api")
 
     patch(
         "narrow.patch",
