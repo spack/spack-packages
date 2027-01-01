@@ -56,10 +56,19 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     depends_on("mpi")
     variant("papi", description="Enable/Disable support for papi", default=False)
+    variant(
+        "openshmem",
+        default=False,
+        description="Build the OpenSHMEM benchmarks, with Open MPI's oshcc",
+    )
     variant("graphing", description="Enable/Disable support for graphing", default=False)
     variant("xccl", when="+cuda", description="Enable/Disable XCCL benchmarks", default=True)
     variant("xccl", when="+rocm", description="Enable/Disable XCCL benchmarks", default=True)
     depends_on("papi", when="+papi")
+    # configure builds c/openshmem when CC links an OpenSHMEM library. Open MPI
+    # with +openshmem (OSHMEM) ships oshcc, a wrapper of mpicc that adds it,
+    # so the MPI benchmarks build the same with it.
+    depends_on("openmpi+openshmem", when="+openshmem")
     depends_on("gnuplot", when="+graphing")
     depends_on("imagemagick", when="+graphing")
     depends_on("nccl", when="+cuda+xccl")
@@ -67,7 +76,14 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
 
     def configure_args(self):
         spec = self.spec
-        config_args = ["CC=%s" % spec["mpi"].mpicc, "CXX=%s" % spec["mpi"].mpicxx]
+        if spec.satisfies("+openshmem"):
+            bindir = spec["openmpi"].prefix.bin
+            config_args = [
+                f"CC={join_path(bindir, 'oshcc')}",
+                f"CXX={join_path(bindir, 'oshc++')}",
+            ]
+        else:
+            config_args = ["CC=%s" % spec["mpi"].mpicc, "CXX=%s" % spec["mpi"].mpicxx]
 
         if "+cuda" in spec:
             config_args.extend(["--enable-cuda", "--with-cuda=%s" % spec["cuda"].prefix])
@@ -110,6 +126,10 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
         env.prepend_path("PATH", join_path(mpidir, "pt2pt"))
         env.prepend_path("PATH", join_path(mpidir, "one-sided"))
         env.prepend_path("PATH", join_path(mpidir, "collective"))
+        if self.spec.satisfies("+openshmem"):
+            env.prepend_path(
+                "PATH", join_path(self.prefix.libexec, "osu-micro-benchmarks", "openshmem")
+            )
         if self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm"):
             xccldir = join_path(self.prefix.libexec, "osu-micro-benchmarks", "xccl")
             env.prepend_path("PATH", join_path(xccldir, "pt2pt"))
