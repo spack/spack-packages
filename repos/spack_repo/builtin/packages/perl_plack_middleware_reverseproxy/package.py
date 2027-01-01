@@ -17,7 +17,13 @@ class PerlPlackMiddlewareReverseproxy(PerlPackage):
 
     license("Artistic-1.0-Perl OR GPL-1.0-or-later")
 
-    version("0.16", sha256="874931d37d07667ba0d0f37903b94511071f4191feb73fa45765da2b8c15a128")
+    version("0.17", sha256="f9bdd9c40cc0b79ec583881925032409a926cc2747cbed09b2ff221c3cb64254")
+    # X-Forwarded-Port is copied into SERVER_PORT and HTTP_HOST without validation
+    version(
+        "0.16",
+        sha256="874931d37d07667ba0d0f37903b94511071f4191feb73fa45765da2b8c15a128",
+        deprecated=True,
+    )
 
     depends_on("perl@5.8.1:", type=("build", "link", "run", "test"))
     depends_on("perl-plack@0.9988:", type=("build", "run", "test"))
