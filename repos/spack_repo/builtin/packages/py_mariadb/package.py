@@ -14,6 +14,7 @@ class PyMariadb(PythonPackage):
 
     license("LGPL-2.1")
 
+    version("1.1.15", sha256="91753a40e1614357b8118beed30b818e7d10c3078a2f47d5a77d80e40f4342d0")
     version(
         "1.1.5.post3", sha256="f9336dd4cb3207e621933bb5221f33fac0d7184db64dc44c70531430f4ecdcee"
     )
@@ -25,6 +26,8 @@ class PyMariadb(PythonPackage):
 
     depends_on("c", type="build")  # generated
 
+    depends_on("python@3.11:", type=("build", "run"), when="@1.1.15:")
     depends_on("py-setuptools", type="build")
     depends_on("py-packaging", type=("build", "run"))
-    depends_on("mariadb-c-client", type=("build", "run"))
+    depends_on("mariadb-c-client", type=("build", "link", "run"))
+    depends_on("mariadb-c-client@3.3.1:", type=("build", "link", "run"), when="@1.1.6:")
