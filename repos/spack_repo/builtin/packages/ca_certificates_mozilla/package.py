@@ -16,9 +16,15 @@ class CaCertificatesMozilla(Package):
     maintainers("haampie")
 
     version(
+        "2026-12-03",
+        sha256="e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+        expand=False,
+    )
+    version(
         "2026-10-20",
         sha256="796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
         expand=False,
+        deprecated=True,
     )
     version(
         "2026-05-14",
