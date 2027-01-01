@@ -12,11 +12,19 @@ class PerlBioEnsemblVariation(Package):
     homepage = "http://www.ensembl.org/info/docs/api/variation/"
     url = "https://github.com/Ensembl/ensembl-variation/archive/release/112.zip"
 
+    def url_for_version(self, version):
+        # release/116 is a branch that still receives commits, so pin one of them
+        ref = f"release/{version}"
+        if version == Version("116"):
+            ref = "ba82991cb42253330e1cded8e42eccbf26ac439c"
+        return f"https://github.com/Ensembl/ensembl-variation/archive/{ref}.zip"
+
     maintainers("teaguesterling")
 
     license("APACHE-2.0", checked_by="teaguesterling")
 
     for vers, sha in [
+        ("116", "41340962b1faf18b801a09f1f8a62f12454223f3489e923e6d967dc3c14e5f40"),
         ("113", "6e930e34ecf524a635c848636e1b479eba9102b3a386f49597640571c25e9e94"),
         ("112", "ad75ff0a9efbf2d5c10ab5087d414bac685819664d01fbe4a9765393bd742a7c"),
         ("111", "b2171b3f5f82a2b7e849c0ec8dc254f4bace4b3faba1b3ab75c5eea596e33bef"),
@@ -43,7 +51,7 @@ class PerlBioEnsemblVariation(Package):
     depends_on("perl-json")
     depends_on("perl-set-intervaltree")
     depends_on("perl-string-approx")
-    depends_on("perl-xml-hash-xs")
+    depends_on("perl-xml-hash-xs", when="@:113")
     depends_on("perl-xml-libxml")
     depends_on("perl-date-manip")
 
