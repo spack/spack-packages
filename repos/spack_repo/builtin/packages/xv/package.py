@@ -22,6 +22,7 @@ class Xv(CMakePackage):
     # full licencing details can be found at:
     # https://github.com/jasper-software/xv/blob/main/src/README
 
+    version("6.2.0", sha256="e4885155d50b6b0ce707f83e91336ecdfd54d872582412596bfe3e8e3c8d40b8")
     version("4.2.0", sha256="2871338c517a7444fc9d6a3d146bc2c5c7bd98b50c83369b24d24ad49fa0ab87")
 
     depends_on("c", type="build")  # generated
@@ -31,3 +32,8 @@ class Xv(CMakePackage):
     depends_on("libtiff")
     depends_on("libx11")
     depends_on("libxt")
+    depends_on("jasper")
+    depends_on("libwebp")
+    depends_on("libwebp+libwebpdemux", when="@6.2:")
+    depends_on("libexif", when="@6.1:")
+    depends_on("libxrandr", when="@6:")
