@@ -105,10 +105,6 @@ class Celeritas(CMakePackage, CudaPackage, ROCmPackage):
         depends_on("py-breathe")
         depends_on("py-sphinx")
 
-    with when("+cuda"):
-        depends_on("thrust")
-        depends_on("cub", when="@0.7:")
-
     with when("+rocm"):
         depends_on("hiprand")
         depends_on("hipcub", when="@0.7:")
