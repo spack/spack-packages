@@ -15,6 +15,7 @@ class PyBranca(PythonPackage):
 
     license("MIT")
 
+    version("0.8.2", sha256="e5040f4c286e973658c27de9225c1a5a7356dd0702a7c8d84c0f0dfbde388fe7")
     version("0.7.1", sha256="e6b6f37a37bc0abffd960c68c045a7fe025d628eff87fedf6ab6ca814812110c")
 
     depends_on("python@3.7:", type=("build", "run"))
