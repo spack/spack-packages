@@ -20,7 +20,13 @@ class GdkPixbuf(MesonPackage):
 
     license("LGPL-2.1-or-later", checked_by="wdconinc")
 
-    version("2.42.12", sha256="b9505b3445b9a7e48ced34760c3bcb73e966df3ac94c95a148cb669ab748e3c7")
+    version("2.44.8", sha256="919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c")
+    # CVE-2025-7345
+    version(
+        "2.42.12",
+        sha256="b9505b3445b9a7e48ced34760c3bcb73e966df3ac94c95a148cb669ab748e3c7",
+        deprecated=True,
+    )
 
     variant("tiff", default=False, description="Enable TIFF support(partially broken)")
     # Man page creation was getting docbook errors, see issue #18853
@@ -31,6 +37,7 @@ class GdkPixbuf(MesonPackage):
 
     with default_args(type="build"):
         depends_on("meson@0.55.3:")
+        depends_on("meson@1.5:", when="@2.43.3:")
         depends_on("pkgconfig")
         depends_on("libxslt", when="+man")
         depends_on("docbook-xsl@1.79.2:", when="+man")
@@ -65,6 +72,8 @@ class GdkPixbuf(MesonPackage):
         args = [f"-Dman={'true' if self.spec.satisfies('+man') else 'false'}"]
         if self.spec.satisfies("@2.42.9:"):
             args.append(f"-Dtests={'true' if self.run_tests else 'false'}")
+        if self.spec.satisfies("@2.43.2:"):
+            args.append("-Dglycin=disabled")
         if self.spec.satisfies("+xpm"):
             args.append(f"-Dothers={'enabled'}")
         return args
