@@ -27,6 +27,8 @@ class Julia(MakefilePackage):
     maintainers("vchuravy", "haampie", "giordano")
 
     version("master", branch="master")
+    version("1.13.6", sha256="b0687641130792e9d596c410e480b845f7e564adf4b1ce72965921529f926685")
+
     version("1.12.7", sha256="12ca8defc0b59097239bd19b3cd080de3e593d3a82f55548bac090fe6b9bbbd9")
     version("1.12.6", sha256="5440ad37977af766a075e5cc9c430b66ba958ede69a70ccf308bb7d8e1d69478")
     version("1.12.5", sha256="9e0dee015ef631ce93ddcf8166a8f5f4cae39e923d8f38a54a832091d0475004")
@@ -100,9 +102,24 @@ class Julia(MakefilePackage):
     depends_on("libuv-julia@1.44.2", when="@1.8.2:1.9")
     depends_on("libuv-julia@1.44.3", when="@1.10")
     depends_on("libuv-julia@1.48.0", when="@1.11")
-    depends_on("libuv-julia@1.48.1rc1", when="@1.12:")
+    depends_on("libuv-julia@1.48.1rc1", when="@1.12")
+    depends_on("libuv-julia@1.48.1rc2", when="@1.13:")
 
     depends_on("suite-sparse@5.4:5.10", when="@:1.9")
+
+    with when("@1.13"):
+        # libssh2.so.1, libpcre2-8.so.0, libsll.so.3,
+        # libopenlibm.so.4, libblastrampoline.so.5, libgit2.so.1.9, libnghttp2.so.14,
+        # libcurl.so.4
+        depends_on("libblastrampoline@5.15:5")
+        depends_on("libgit2@1.9.1:1.9")
+        depends_on("libssh2@1.11.1:1")
+        depends_on("llvm@20.1.8 +lld shlib_symbol_version=JL_LLVM_20.1")
+        depends_on("openssl@3.5.6:3.5")
+        depends_on("openlibm@0.8.7:0.8", when="+openlibm")
+        depends_on("nghttp2@1.67.1:1")
+        depends_on("curl@8.16:")
+        depends_on("suite-sparse@7.10.1")
 
     with when("@1.12"):
         # libssh2.so.1, libpcre2-8.so.0, libsll.so.3,
@@ -229,6 +246,14 @@ class Julia(MakefilePackage):
             sha256="900363d08b2090bb44240aa33c1ee26558a183016db4fb7e048be4c1665c436e",
         ),
     )
+    depends_on(
+        "llvm",
+        when="%llvm@20.1.8",
+        patches=patch(
+            "https://raw.githubusercontent.com/spack/patches/998b3396705895a764efe55133eb329e65b9a6c9/julia/df3075461eb1291c8e53c968a2ef42bb1cdc148c59c0dc204612ec777535c55f.patch",
+            sha256="df3075461eb1291c8e53c968a2ef42bb1cdc148c59c0dc204612ec777535c55f",
+        ),
+    )
 
     # Patches for libuv
     depends_on(
@@ -251,6 +276,7 @@ class Julia(MakefilePackage):
     # patchelf 0.13 is required because the rpath patch uses --add-rpath
     # patchelf 0.18 breaks (at least) libjulia-internal.so
     depends_on("patchelf@0.13:0.17", type="build")
+    depends_on("diffutils", type="build")
     depends_on("perl", type="build")
     depends_on("libwhich@1.3:", type="build")
     depends_on("findutils", type="build")
@@ -280,6 +306,7 @@ class Julia(MakefilePackage):
     depends_on("utf8proc")
     depends_on("zlib-api")
     depends_on("zlib +shared +pic +optimize", when="%[virtuals=zlib-api] zlib")
+    depends_on("zstd@1.5.7: +programs libs=shared", type=("build", "link", "run"), when="@1.13:")
 
     # Patches for julia
     patch("use-add-rpath.patch", when="@:1.8.0")
@@ -362,6 +389,15 @@ class Julia(MakefilePackage):
     )
 
     resource(
+        url="https://api.github.com/repos/JuliaLang/JuliaSyntax.jl/tarball/e8a07f51ed0b7c6b356f75354e0c408b299edef2",
+        sha256="aa1e2e3a545f850b1bd38cb4f55cbc46e913c030870363142a5f30c466cd0d2a",
+        name="juliasyntax",
+        placement="deps-resources/juliasyntax",
+        expand=False,
+        when="@1.13",
+    )
+
+    resource(
         url="https://github.com/JuliaBinaryWrappers/TermInfoDB_jll.jl/releases/download/TermInfoDB-v2023.12.9+0/TermInfoDB.v2023.12.9.any.tar.gz",
         sha256="dabf36cfa936c4616acd41b29533e3529a53292253584e9700fe20bb3dca02d9",
         name="terminfodb",
@@ -436,6 +472,7 @@ class Julia(MakefilePackage):
             "USE_SYSTEM_PCRE:=1",
             "USE_SYSTEM_UTF8PROC:=1",
             "USE_SYSTEM_ZLIB:=1",
+            "USE_SYSTEM_ZSTD:=1",  # @1.13:
             # todo: ilp depends on arch
             "USE_BLAS64:=1",
             f"LIBBLASNAME:={libblas}",
@@ -449,14 +486,21 @@ class Julia(MakefilePackage):
             "override PATCHELF_SET_RPATH_ARG:=--add-rpath",  # @1.9:
             # Otherwise, Julia tries to download and build ittapi
             "USE_INTEL_JITEVENTS:=0",  # @1.9:
-            f"USEGCC:={'1' if '%c=gcc' in spec else '0'}",
-            f"USECLANG:={'1' if '%c=llvm' in spec else '0'}",
             f"override CC:={spack_cc}",
             f"override CXX:={spack_cxx}",
             f"override FC:={spack_fc}",
             f"USE_SYSTEM_LIBM:={'0' if openlibm else '1'}",
             f"USE_SYSTEM_OPENLIBM:={'1' if openlibm else '0'}",
         ]
+
+        # Julia 1.13 and later detect the compiler from CC, and do not allow setting these
+        if spec.satisfies("@:1.12"):
+            options.extend(
+                [
+                    f"USEGCC:={'1' if '%c=gcc' in spec else '0'}",
+                    f"USECLANG:={'1' if '%c=llvm' in spec else '0'}",
+                ]
+            )
 
         with open("Make.user", "w") as f:
             f.write("\n".join(options) + "\n")
