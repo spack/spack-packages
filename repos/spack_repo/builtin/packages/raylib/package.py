@@ -18,18 +18,31 @@ class Raylib(CMakePackage):
 
     license("Zlib", checked_by="georgemalerbo")
 
-    version("5.5", sha256="aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e")
-    version("5.0", sha256="98f049b9ea2a9c40a14e4e543eeea1a7ec3090ebdcd329c4ca2cf98bc9793482")
+    version("6.2", sha256="df7a13129b1bec9e73a6962efff170beba310ee6eab8f94cd000b7316b4db5ee")
+    # CVE-2025-15533
+    version(
+        "5.5",
+        sha256="aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e",
+        deprecated=True,
+    )
+    version(
+        "5.0",
+        sha256="98f049b9ea2a9c40a14e4e543eeea1a7ec3090ebdcd329c4ca2cf98bc9793482",
+        deprecated=True,
+    )
 
     # The package includes an llvm variant, which is disabled by default to simplify the build.
     # If enabled, allows Mesa to utilize software-based OpenGL rendering on systems without a GPU.
     variant("llvm", default=False, description="Enables LLVM support in Mesa")
 
     depends_on("c", type="build")  # generated
+    depends_on("cxx", type="build")
 
     depends_on("cmake@3.11:", type="build")
+    depends_on("cmake@3.22:", type="build", when="@6.2:")
     depends_on("glfw", when="platform=linux")
     depends_on("glfw", when="platform=darwin")
+    depends_on("libx11", when="@6: platform=linux")
     depends_on("mesa", when="platform=linux +llvm")
     depends_on("mesa~llvm", when="platform=linux ~llvm")
     depends_on("mesa-glu", when="platform=linux")
