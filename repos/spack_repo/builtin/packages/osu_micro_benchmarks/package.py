@@ -73,9 +73,21 @@ class OsuMicroBenchmarks(AutotoolsPackage, CudaPackage, ROCmPackage):
             config_args.extend(["--enable-cuda", "--with-cuda=%s" % spec["cuda"].prefix])
             if spec.satisfies("+xccl"):
                 config_args.extend(["--enable-ncclomb", "--with-nccl=%s" % spec["nccl"].prefix])
+            nvcc_flags = []
             cuda_arch = spec.variants["cuda_arch"].value
             if "none" not in cuda_arch:
-                config_args.append("NVCCFLAGS=" + " ".join(self.cuda_flags(cuda_arch)))
+                nvcc_flags.extend(self.cuda_flags(cuda_arch))
+            if spec.satisfies("%cxx=nvhpc"):
+                # OMB preprocesses its CUDA kernels with `nvcc -cuda -ccbin
+                # $CXX` and compiles the result with $CXX. With nvc++ as the
+                # host compiler that output defines __pgi_va_list_helper twice
+                # and nvc++ rejects it, whatever --nvcchost/--no_preincludes
+                # say (NVHPC 26.9, CUDA 13.3). Preprocess with g++ instead; the
+                # later -ccbin wins and $CXX still compiles and links.
+                gxx = which("g++", required=True)
+                nvcc_flags.append(f"-ccbin {gxx.path}")
+            if nvcc_flags:
+                config_args.append("NVCCFLAGS=" + " ".join(nvcc_flags))
 
         if "+rocm" in spec:
             config_args.extend(["--enable-rocm", "--with-rocm=%s" % spec["hip"].prefix])
