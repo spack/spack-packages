@@ -185,7 +185,7 @@
 ###############################################################################
 .generate-sh:
   variables:
-    SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
+    SPACK_CI_DEFAULT_IMAGE: "ghcr.io/spack/linux-gnu@sha256:d168867127169d048021751408b84fbc9a019ee466d941bfa028f4130d39d1fc"  # v2027-01-01
     PY3: /opt/view/bin/python3
   extends: [ ".generate-common" ]
   before_script:
