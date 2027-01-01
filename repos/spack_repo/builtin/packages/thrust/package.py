@@ -67,6 +67,9 @@ class Thrust(Package, CMakePackage):
     # examples, tests, etc)
     depends_on("cmake@3.15:", when="@1.17:", type="build")
 
+    # Do not install two different *-header-search.cmake files to the same path
+    patch("header-search-install.patch", when="@1.17")
+
 
 class CMakeBuilder(cmake.CMakeBuilder):
     def cmake_args(self):
