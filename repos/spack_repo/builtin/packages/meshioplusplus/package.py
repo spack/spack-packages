@@ -11,14 +11,14 @@ class Meshioplusplus(CMakePackage):
     """meshio++: a C++20 mesh I/O core with an installable C API
     (``libmeshioplusplus``, a pure-C99 header with pkg-config and
     ``find_package`` support) and an optional modern OO Fortran 2008 interface
-    for HPC codes. Reads and writes ~40 unstructured mesh formats.
+    for HPC codes. Reads and writes ~80 unstructured mesh formats.
 
     This package builds the standalone C / C++ / Fortran library. For the
     Python bindings (the pybind11 ``_core`` extension) use ``py-meshioplusplus``.
     """
 
     homepage = "https://github.com/loumalouomega/meshioplusplus"
-    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v9.10.0.tar.gz"
+    url = "https://github.com/loumalouomega/meshioplusplus/archive/refs/tags/v23.1.1.tar.gz"
     git = "https://github.com/loumalouomega/meshioplusplus.git"
 
     maintainers("loumalouomega")
@@ -27,6 +27,13 @@ class Meshioplusplus(CMakePackage):
 
     # Upstream's default branch moved from main to master at v7.0.0.
     version("master", branch="master")
+    version("23.1.1", sha256="3eac49093d4ffe7221d68d7f92d30378fffd7ba0a622db911a76f60d7e4d5ea9")
+    version("22.0.0", sha256="b14a71364843d423642b860c3c72b4fc862246881ab0bbbc4af2adb17bfdbf64")
+    version("21.3.0", sha256="a1f5387cbd72320f7c0f7973e02dd046b0627ccf9001411a81a7bad90fb7739e")
+    version("20.1.1", sha256="c7c49fed5e9ef33188775ad8a78a40c9a79e5449a7bb23db7a954ab88b81e863")
+    version("19.0.0", sha256="aef52dbad3d0945f8ba55c856602787a9594a520fd84cc067de36726eca2e808")
+    version("18.3.0", sha256="dfb9a052418f009244d7bbe2d0ff6590f42453ccd90a39f5e0b4d1020f6b3a06")
+    version("17.23.0", sha256="a9cf639346a3ea4ff16156f4c376c0735ee2c594aedb13cebec7b6fdec8e0d9e")
     version("9.10.0", sha256="6006148e1afb57f6d9426209775c2c6b008d8e10bd3d80ff7c676af9a99fd5fa")
     version("9.4.1", sha256="dc57060303b90a18128e259c5266d48d4a80e68d535ac028467b3ac8d518d772")
     # v9.0.0: the installable C++ core (MESHIOPLUSPLUS_INSTALL_CPP) landed at
@@ -60,24 +67,47 @@ class Meshioplusplus(CMakePackage):
     )
     variant("netcdf", default=True, description="C++ netCDF-backed format (Exodus)")
     variant("zlib", default=True, description="C++ VTU zlib compression path")
-    variant(
-        "zstd",
-        default=False,
-        description="C++ VTK XML zstd compression codec",
-        when="@7.3:",
-    )
+    variant("zstd", default=False, description="C++ VTK XML zstd compression codec", when="@7.3:")
     variant("lz4", default=False, description="C++ VTK XML lz4 compression codec", when="@7.3:")
+    variant("lzma", default=False, description="C++ VTK XML lzma compression codec", when="@17.3:")
     variant(
-        "kahip",
+        "bzip2",
         default=False,
-        description="KaHIP-backed mesh partitioning quality",
-        when="@7.6:",
+        description="C++ native bzip2 path (libMesh .xda.bz2/.xdr.bz2 meshes)",
+        when="@16.12:",
+    )
+    variant(
+        "occt",
+        default=False,
+        description="OpenCASCADE-backed fit_cad operation and STEP/IGES reading",
+        when="@16.41:",
+    )
+    variant(
+        "kahip", default=False, description="KaHIP-backed mesh partitioning quality", when="@7.6:"
+    )
+    variant(
+        "cgnslib",
+        default=False,
+        description="Official CGNS Mid-Level Library for CGNS (ADF containers, NGON_n/NFACE_n)",
+        when="@9.22:",
+    )
+    variant(
+        "adios2",
+        default=False,
+        description="ADIOS2-backed DOLFINx VTX (.bp) reader",
+        when="@16.13:",
     )
     variant(
         "cli",
         default=False,
         description="Build the native meshioplusplus CLI binary",
         when="@7.0:",
+    )
+    variant(
+        "tecio",
+        default=False,
+        description="TecIO-backed .szplt reader (manual library download)",
+        when="@16.13:",
     )
     variant(
         "parallel",
@@ -120,7 +150,30 @@ class Meshioplusplus(CMakePackage):
     depends_on("zlib-api", when="+zlib")
     depends_on("zstd", when="+zstd")
     depends_on("lz4", when="+lz4")
+    # CMake's own FindLibLZMA module (LibLZMA::LibLZMA).
+    depends_on("xz", when="+lzma")
+    # CMake's own FindBZip2 module (BZip2::BZip2).
+    depends_on("bzip2", when="+bzip2")
     depends_on("kahip", when="+kahip")
+    # Upstream hard-errors at configure time on
+    # MESHIOPLUSPLUS_WITH_CGNSLIB without MESHIOPLUSPLUS_WITH_HDF5 -- the
+    # cgnslib backend augments the hand-rolled HDF5 CGNS reader (it buys ADF
+    # containers and NGON_n/NFACE_n sections), it does not replace it. The
+    # +cgnslib~hdf5 conflict below enforces this before configure.
+    # cgns~mpi keeps the closure serial: cgns defaults to
+    # +mpi, which would drag hdf5+mpi and an MPI into an otherwise serial
+    # build. Its +hdf5 and +shared defaults are what we want, since upstream
+    # links CGNS::cgns_shared.
+    depends_on("hdf5", when="+cgnslib")
+    depends_on("cgns~mpi", when="+cgnslib")
+    # ADIOS2 ships its own CMake config; upstream requests no language
+    # component (the CXX component and target were renamed in 2.9) and opens
+    # files with a serial adios2::ADIOS, so ~mpi is the matching choice.
+    depends_on("adios2~mpi", when="+adios2")
+    depends_on("tecio~mpi", when="+tecio")
+    # Upstream's floor is 7.6; it is found through OCCT's own CMake config and
+    # linked dynamically.
+    depends_on("opencascade@7.6:", when="+occt")
     # The TBB and (on libstdc++) the STL parallel backends need TBB.
     depends_on("tbb", when="parallel=tbb")
     depends_on("tbb", when="parallel=stl")
@@ -130,6 +183,7 @@ class Meshioplusplus(CMakePackage):
 
     # meshio++ requires a C++20 toolchain.
     conflicts("%gcc@:9", msg="meshio++ needs GCC >= 10 for C++20")
+    conflicts("+cgnslib", when="~hdf5", msg="The CGNS library backend requires +hdf5")
 
     def cmake_args(self):
         spec = self.spec
@@ -144,7 +198,13 @@ class Meshioplusplus(CMakePackage):
             self.define_from_variant("MESHIOPLUSPLUS_WITH_ZLIB", "zlib"),
             self.define_from_variant("MESHIOPLUSPLUS_WITH_ZSTD", "zstd"),
             self.define_from_variant("MESHIOPLUSPLUS_WITH_LZ4", "lz4"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_LZMA", "lzma"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_BZIP2", "bzip2"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_OCCT", "occt"),
             self.define_from_variant("MESHIOPLUSPLUS_WITH_KAHIP", "kahip"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_CGNSLIB", "cgnslib"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_ADIOS2", "adios2"),
+            self.define_from_variant("MESHIOPLUSPLUS_WITH_TECIO", "tecio"),
             self.define_from_variant("MESHIOPLUSPLUS_BUILD_CLI", "cli"),
             # Eigen and Polyscope are vendored git submodules (an MED-transpose
             # optimization and the CLI's optional 3D viewer, respectively); the
@@ -152,16 +212,16 @@ class Meshioplusplus(CMakePackage):
             # and Polyscope (attached only to the CLI target) stays off.
             self.define("MESHIOPLUSPLUS_WITH_EIGEN", False),
             self.define(
-                "MESHIOPLUSPLUS_PARALLEL_BACKEND",
-                spec.variants["parallel"].value.upper(),
+                "MESHIOPLUSPLUS_PARALLEL_BACKEND", spec.variants["parallel"].value.upper()
             ),
             self.define(
-                "MESHIOPLUSPLUS_MESH_BACKEND",
-                spec.variants["mesh_backend"].value.upper(),
+                "MESHIOPLUSPLUS_MESH_BACKEND", spec.variants["mesh_backend"].value.upper()
             ),
             self.define_from_variant("MESHIOPLUSPLUS_INSTALL_CPP", "cxx_api"),
         ]
         if spec.satisfies("+cxx_api"):
             backends = ";".join(sorted(v.upper() for v in spec.variants["cxx_api_backends"].value))
             args.append(self.define("MESHIOPLUSPLUS_INSTALL_CPP_BACKENDS", backends))
+        if spec.satisfies("+tecio"):
+            args.append(self.define("TECIO_ROOT", spec["tecio"].prefix))
         return args
