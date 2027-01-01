@@ -59,11 +59,11 @@ jobs:
           sudo apt-get -y install \
               coreutils cvs gfortran graphviz gnupg2 mercurial ninja-build \
               cmake bison libbison-dev subversion
-    - name: Install Python packages
-      run: pip install --upgrade pytest clingo
     - uses: ./.github/actions/checkout-spack
+    - name: Install Python packages
+      run: python3 -m pip install --upgrade pytest -e "./spack-core[clingo]"
     - name: Run unit tests
-      run: PYTHONPATH="$PWD/spack-core/lib/spack" python3 -m pytest -v --exitfirst
+      run: python3 -m pytest -v --exitfirst
 
   # Run unit tests on MacOS
   macos:
@@ -77,13 +77,13 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Install Python packages
-      run: pip install --upgrade pytest clingo
     - name: Setup Homebrew packages
       run: brew install dash fish gcc gnupg
     - uses: ./.github/actions/checkout-spack
+    - name: Install Python packages
+      run: python3 -m pip install --upgrade pytest -e "./spack-core[clingo]"
     - name: Run unit tests
-      run: PYTHONPATH="$PWD/spack-core/lib/spack" python3 -m pytest -v --exitfirst
+      run: python3 -m pytest -v --exitfirst
 
   # Run unit tests on Windows
   windows:
@@ -97,14 +97,13 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
         python-version: 3.9
-    - name: Install Python packages
-      run: python -m pip install --upgrade pywin32 pytest clingo
     #- name: Create local develop
     #  run: |
     #    ./.github/workflows/bin/setup_git.ps1
     - uses: ./.github/actions/checkout-spack
+    - name: Install Python packages
+      run: python -m pip install --upgrade pywin32 pytest -e "./spack-core[clingo]"
     - name: Run unit tests
       run: |
-        $Env:PYTHONPATH = "$Env:SPACK_ROOT\lib\spack;$Env:PYTHONPATH"
         python3 -m pytest -v --exitfirst
         ./.ci/validate_last_exit.ps1
