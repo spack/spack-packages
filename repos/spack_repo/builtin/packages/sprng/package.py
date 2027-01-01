@@ -31,6 +31,14 @@ class Sprng(AutotoolsPackage):
 
     depends_on("mpi", when="+mpi")
 
+    # Rename file-scope `ignore(...)` in check/ to `sprng_ignore(...)` to avoid
+    # ambiguous lookup with `std::ignore` under C++17 (`using namespace std;`).
+    patch("sprng-ignore.patch")
+
+    # Rename `identity(...)` in TESTS/collisions.cpp to `sprng_identity(...)` to
+    # avoid ambiguous lookup with `std::identity` under C++20 (`using namespace std;`).
+    patch("sprng-identity.patch")
+
     def url_for_version(self, version):
         url = "http://www.sprng.org/Version{0}/sprng{1}.tar.bz2"
         return url.format(version, version.up_to(1))
@@ -47,21 +55,9 @@ class Sprng(AutotoolsPackage):
             configure_args.append("CXX={0}".format(self.spec["mpi"].mpicxx))
             if "+fortran" in self.spec:
                 configure_args.append("FC={0}".format(self.spec["mpi"].mpifc))
+                # Autotools uses F77 for fixed-form Fortran rules in SPRNG's build
+                configure_args.append("F77={0}".format(self.spec["mpi"].mpifc))
         return configure_args
-
-    # TODO: update after solution for virtual depedencies
-    @run_before("configure")
-    def mpicxx_check(self):
-        # print(self.spec['mpi:fortran'].libs.names)
-        if "+mpi" in self.spec:
-            if "mpi_cxx" not in self.spec["mpi:cxx"].libs.names:
-                msg = "SPRNG requires a mpi Cxx bindings to build"
-                raise RuntimeError(msg)
-            if "+fortran" in self.spec:
-                if "fmpi" not in self.spec["fortran"].libs.names:
-                    msg = "SPRNG requires fortran mpi libraries with mpi enabled"
-                    raise RuntimeError(msg)
-        # raise RuntimeError("test")
 
     # FIXME: update after features in #15702 are enabled
     @run_after("build")
