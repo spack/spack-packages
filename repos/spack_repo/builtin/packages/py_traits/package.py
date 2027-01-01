@@ -17,6 +17,7 @@ class PyTraits(PythonPackage):
 
     license("CC-BY-3.0")
 
+    version("7.3.0", sha256="e062da86ff403443c370c5f74b2d58b9398d3e75ac9d7c64ba2c06901a888133")
     version("7.1.0", sha256="af4775747e11e05ffe13d3ba463d92f67f1f3d1a9e4f46ba33a44ea22b0c9644")
     version("7.0.2", sha256="a563515809cb3911975de5a54209855f0b6fdb7ca6912a5e81de26529f70428c")
     version("6.4.2", sha256="5be7cc5fb7a99cba7e9014786373e3ad2f75efb445eeced094654bbaf3b0fa82")
@@ -27,6 +28,7 @@ class PyTraits(PythonPackage):
 
     depends_on("c", type="build")  # generated
 
+    depends_on("python@3.10:", type=("build", "run"), when="@7.2:")
     depends_on("python@3.8:", type=("build", "run"), when="@7:")
     depends_on("python@3.7:", type=("build", "run"), when="@6.4.2:")
     depends_on("py-setuptools", type="build")
