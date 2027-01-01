@@ -31,5 +31,16 @@ class PyPsijPython(PythonPackage):
     depends_on("py-psutil@5.9:7.0.0", type=("build", "run"), when="@0.9.10:")
     depends_on("py-pystache@0.6.0:", type=("build", "run"))
     depends_on("py-typeguard@3.0.1:", type=("build", "run"), when="@0.9.8:")
-    depends_on("py-packaging@24.0:24.2", type=("build", "run"), when="@0.9.9:0.9.10")
-    depends_on("py-packaging@24.0:25.0", type=("build", "run"), when="@0.9.11:")
+    depends_on("py-packaging@24.0:", type=("build", "run"), when="@0.9.9:")
+    depends_on("py-packaging@:24.2", type=("build", "run"), when="@0.9.9:0.9.10")
+    depends_on("py-packaging@:26.4", type=("build", "run"), when="@0.9.11")
+
+    def patch(self):
+        # Backport the packaging ceiling from https://github.com/ExaWorks/psij-python/pull/578
+        if self.spec.satisfies("@0.9.11"):
+            filter_file(
+                "packaging >= 24.0, <= 25.0",
+                "packaging >= 24.0, <= 26.4",
+                "requirements.txt",
+                string=True,
+            )
