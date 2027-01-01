@@ -25,6 +25,9 @@ class ProfilerHub(ROCmLibrary, CMakePackage):
 
     license("MIT")
 
+    version(
+        "10.3.0", branch="release/therock-10.3", commit="21fbb5662e3409fb6649c60e08e05f46f9e424a5"
+    )
     version("10.2.0", sha256="8559e088a7ac9f9c28399c714f6c18afc5fdd443f1da0ba209c6aa195196afb1")
     version(
         "10.1.0",
@@ -63,7 +66,7 @@ class ProfilerHub(ROCmLibrary, CMakePackage):
     depends_on("googletest@1.14.0:")
     depends_on("benchmark@1.8.3:")
 
-    for ver in ["10.0.0", "10.1.0", "10.2.0"]:
+    for ver in ["10.0.0", "10.1.0", "10.2.0", "10.3.0"]:
         depends_on(f"rocprof-trace-decoder@{ver}", when=f"@{ver}")
 
     @property

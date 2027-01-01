@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import glob
 import os
 import sys
 
@@ -300,6 +301,15 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     # can lose USE_* selections when unrelated values contain semicolons.
     patch("envvar-forwarding-188242.patch", when="@2.12:2.13")
 
+    # PyTorch 2.11 copies the HIP_HIPCC_FLAGS *list* (CMake's internal ';'
+    # separated representation) straight into CMAKE_HIP_FLAGS, a plain
+    # space-separated flags string. The literal ';' characters then reach
+    # ninja/make, which invoke the compiler through a shell, so every HIP
+    # compile fails ("clang++: error: no input files" plus "/bin/sh: ...: not
+    # found" for the remaining flags). Fixed upstream in PyTorch 2.12 by
+    # joining the flags with spaces instead.
+    patch("hip-cmake-flags-semicolons-2.11.patch", when="@2.11.0 +rocm")
+
     def patch(self):
         # https://github.com/pytorch/pytorch/issues/52208
         filter_file(
@@ -418,7 +428,20 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
             env.append_flags(
                 "LDFLAGS", "-L{} -lrocm_smi64".format(self.spec["rocm-smi-lib"].prefix.lib)
             )
+            if "+openmp" in self.spec:
+                # Starting around 2.12-2.15, PyTorch's HIP build links OpenMP via
+                # Clang's libomp.so instead of GCC's libgomp.so.1. libomp.so is bundled
+                # by llvm-amdgpu under a target-triple subdirectory of its lib dir
+                # (e.g. lib/x86_64-unknown-linux-gnu), not directly under <prefix>/lib,
+                # so Spack's automatic dependency RPATHs never cover it. Left unfixed,
+                # libtorch_hip.so (and anything that imports torch) fails at runtime
+                # with "ImportError: libomp.so: cannot open shared object file".
+                for omp_lib in glob.glob(
+                    join_path(self.spec["llvm-amdgpu"].prefix.lib, "*", "libomp.so")
+                ):
+                    env.append_flags("LDFLAGS", "-Wl,-rpath," + os.path.dirname(omp_lib))
             env.set("PYTORCH_ROCM_ARCH", ";".join(self.spec.variants["amdgpu_target"].value))
+            env.set("CMAKE_HIP_ARCHITECTURES", ";".join(self.spec.variants["amdgpu_target"].value))
             env.set("HSA_PATH", self.spec["hsa-rocr-dev"].prefix)
             env.set("ROCBLAS_PATH", self.spec["rocblas"].prefix)
             env.set("ROCFFT_PATH", self.spec["rocfft"].prefix)

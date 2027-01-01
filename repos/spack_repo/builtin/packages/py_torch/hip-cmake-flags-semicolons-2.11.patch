@@ -1,0 +1,18 @@
+--- a/cmake/Dependencies.cmake
++++ b/cmake/Dependencies.cmake
+@@ -1063,7 +1063,14 @@
+     list(APPEND HIP_HIPCC_FLAGS -fclang-abi-compat=17)
+ 
+     set(HIP_CLANG_FLAGS ${HIP_CXX_FLAGS})
+-    set(CMAKE_HIP_FLAGS ${HIP_HIPCC_FLAGS})
++    # HIP_HIPCC_FLAGS is a CMake list (elements internally joined with ';').
++    # CMAKE_HIP_FLAGS is a plain space-separated flags string, so copying the
++    # list as-is leaves literal ';' characters in it; ninja/make then invoke
++    # the compiler through a shell, which treats those ';' as command
++    # separators and breaks every HIP compile (fixed upstream in PyTorch
++    # 2.12 by joining with spaces instead).
++    string(JOIN " " HIP_HIPCC_FLAGS_STR ${HIP_HIPCC_FLAGS})
++    set(CMAKE_HIP_FLAGS ${HIP_HIPCC_FLAGS_STR})
+     # Ask hcc to generate device code during compilation so we can use
+     # host linker to link.
+     list(APPEND HIP_CLANG_FLAGS -fno-gpu-rdc)

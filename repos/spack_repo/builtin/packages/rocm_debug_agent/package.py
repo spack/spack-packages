@@ -23,6 +23,12 @@ class RocmDebugAgent(ROCmLibrary, CMakePackage):
         ("7.2.3", "https://github.com/ROCm/rocm-systems/archive/rocm-{0}.tar.gz"),
         (None, "https://github.com/ROCm/rocm-systems/archive/refs/tags/therock-{1}.{2}.tar.gz"),
     ]
+    version(
+        "10.3.0",
+        git="https://github.com/ROCm/rocm-systems.git",
+        branch="release/therock-10.3",
+        commit="21fbb5662e3409fb6649c60e08e05f46f9e424a5",
+    )
     version("10.2.0", sha256="8559e088a7ac9f9c28399c714f6c18afc5fdd443f1da0ba209c6aa195196afb1")
     version("10.1.0", sha256="31dc4296cb15c3eada729743731d236ee4a52e4a2a301b9da9075b94c012be19")
     version("10.0.0", sha256="f30517ed6d9e18cde104eb487f173e62fed0175083a9498ca383f8136a9f4eec")
@@ -111,6 +117,7 @@ class RocmDebugAgent(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hsa-rocr-dev@{ver}", when=f"@{ver}")
         depends_on(f"rocm-dbgapi@{ver}", when=f"@{ver}")
@@ -126,7 +133,8 @@ class RocmDebugAgent(ROCmLibrary, CMakePackage):
 
     # https://github.com/ROCm/rocr_debug_agent/pull/4
     patch("0001-Drop-overly-strict-Werror-flag.patch", when="@:7.2")
-    patch("0001-Drop-overly-strict-Werror-flag-7.13.patch", when="@7.13:")
+    patch("0001-Drop-overly-strict-Werror-flag-7.13.patch", when="@7.13:10.2")
+    patch("0001-Drop-overly-strict-Werror-flag-10.3.patch", when="@10.3:")
     patch("0002-add-hip-architecture.patch", when="@:6.3")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:

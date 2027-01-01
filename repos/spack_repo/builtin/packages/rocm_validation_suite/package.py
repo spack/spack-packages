@@ -23,6 +23,12 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
     tags = ["rocm"]
 
     version(
+        "10.3.0",
+        branch="release/rvs-1.7.x",
+        commit="a968ca6402e0d2d9e2a162fa6b50bf1429e249d1",
+        submodules=True,
+    )
+    version(
         "10.2.0",
         tag="v1.8.0",
         commit="450cdcf22f0905191ef5448fc6a7a57c9fdbeda6",
@@ -125,6 +131,7 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
     patch("011_add_inc_and_lib_path_for_pciutils-10.0.patch", when="@10.0")
     patch("011_add_inc_and_lib_path_for_pciutils-10.1.patch", when="@10.1")
     patch("011_add_inc_and_lib_path_for_pciutils-10.2.patch", when="@10.2")
+    patch("011_add_inc_and_lib_path_for_pciutils-10.3.patch", when="@10.3")
     patch("012-hipblaslt-libdir-lib64.patch", when="@7.0:")
     patch("013-add-hiprand-includes-7.13.patch", when="@7.13:10.0")
     patch("013-add-hiprand-includes-10.1.patch", when="@10.1:")
@@ -242,6 +249,7 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hip@{ver}", when=f"@{ver}")
         depends_on(f"rocminfo@{ver}", when=f"@{ver}")
@@ -271,6 +279,7 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hiprand@{ver}", when=f"@{ver}")
         depends_on(f"rocrand@{ver}", when=f"@{ver}")
@@ -296,6 +305,7 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"hipblaslt@{ver}", when=f"@{ver}")
 
@@ -315,6 +325,7 @@ class RocmValidationSuite(ROCmLibrary, CMakePackage):
         "10.0.0",
         "10.1.0",
         "10.2.0",
+        "10.3.0",
     ]:
         depends_on(f"amdsmi@{ver}", when=f"@{ver}")
 
