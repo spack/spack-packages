@@ -31,3 +31,6 @@ class Apfelxx(CMakePackage):
     depends_on("lhapdf")
     depends_on("yaml-cpp")
     depends_on("py-pybind11")
+
+    def patch(self):
+        filter_file("egrep", "grep -E", "bin/apfelxx-config.in", string=True)
