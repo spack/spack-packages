@@ -51,6 +51,15 @@ class Eigen(CMakePackage, ROCmPackage):
 
     variant("nightly", description="run Nightly test", default=False)
 
+    variant(
+        "max_align_bytes",
+        default="auto",
+        values=("auto", "16", "32", "64"),
+        multi=False,
+        description="Eigen alignment ABI exported as a CMake usage requirement",
+        when="@3.4.0:3.4.1",
+    )
+
     # TODO: https://eigen.tuxfamily.org/dox/TopicUsingBlasLapack.html
 
     # Older eigen releases haven't been tested with ROCm
@@ -81,6 +90,8 @@ class Eigen(CMakePackage, ROCmPackage):
         sha256="5d4521e391a4e62e1ee7a98df5dbb20f67c4a1210863babfdbfec0466c8d2b13",
         when="@5.0.0 platform=windows",
     )
+
+    patch("eigen-3.4-export-alignment-abi.patch", when="@3.4.0:3.4.1")
 
     # Building eigen-based LAPACK implementation requires to also build BLAS
     conflicts("~blas", when="+lapack")
@@ -131,6 +142,11 @@ class Eigen(CMakePackage, ROCmPackage):
 
         if self.spec.satisfies("@master") and self.run_tests:
             args.append(self.define("Boost_INCLUDE_DIR", self.spec["boost"].prefix.include))
+
+        if self.spec.satisfies("@3.4.0:3.4.1"):
+            max_align_bytes = self.spec.variants["max_align_bytes"].value
+            if max_align_bytes != "auto":
+                args.append(self.define("EIGEN_MAX_ALIGN_BYTES", max_align_bytes))
 
         return args
 
