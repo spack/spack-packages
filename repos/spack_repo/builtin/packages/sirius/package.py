@@ -125,6 +125,7 @@ class Sirius(CMakePackage, CudaPackage, ROCmPackage):
 
     with when("@7.0.1:"):
         depends_on("spfft@0.9.13:")
+        depends_on("spfft@:1")  # SpFFT 2 has an incompatible API
         depends_on("spfft+single_precision", when="+single_precision")
         depends_on("spfft+cuda", when="+cuda")
         depends_on("spfft+rocm", when="+rocm")
