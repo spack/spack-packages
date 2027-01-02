@@ -19,6 +19,7 @@ class Nauty(AutotoolsPackage):
 
     license("Apache-2.0")
 
+    version("2.9.4", sha256="969b6bb29008eb04f6dcba50a54ab87e0e008d3ef5bf8037dfad90b1dec3bdfd")
     version("2.9.3", sha256="9fc4edae04f88a0f5883985be3b39cf7f898fd6cc96e96b9ee25452743cc1b5b")
     version("2.6r7", sha256="97b5648de17645895cbd56a9a0b3e23cf01f5332c476d013ea459f1a0363cdc6")
 
