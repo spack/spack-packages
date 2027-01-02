@@ -69,7 +69,7 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     variant("nccl", default=True, description="Use NCCL", when="+cuda platform=linux")
     variant("nccl", default=True, description="Use NCCL", when="+rocm platform=linux")
     # Requires AVX2: https://discuss.pytorch.org/t/107518
-    variant("nnpack", default=True, description="Use NNPACK", when="target=x86_64_v3:")
+    variant("nnpack", default=True, description="Use NNPACK")
     variant("numa", default=True, description="Use NUMA", when="platform=linux")
     variant("numpy", default=True, description="Use NumPy")
     variant("openmp", default=True, description="Use OpenMP for parallel code")
@@ -100,6 +100,9 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
 
     # https://github.com/pytorch/pytorch/issues/77811
     conflicts("+qnnpack", when="platform=darwin target=aarch64:")
+
+    # https://github.com/spack/spack/pull/35994
+    conflicts("+nnpack", when="target=x86_64:x86_64_v2")
 
     # https://github.com/pytorch/pytorch/issues/97397
     conflicts(
@@ -471,10 +474,6 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
                 "PYTHON_SIX_SOURCE_DIR",
                 self["py-six"].module.python_purelib,
             )
-        # The nnpack variant does not exist below x86_64_v3, so enable_or_disable
-        # leaves USE_NNPACK unset there and PyTorch defaults to ON.
-        if self.spec.satisfies("target=x86_64:") and not self.spec.satisfies("+nnpack"):
-            env.set("USE_NNPACK", "OFF")
 
         enable_or_disable("numa")
         if "+numa" in self.spec:
