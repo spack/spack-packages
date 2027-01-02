@@ -17,8 +17,12 @@ class PyAsdfStandard(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("1.5.0", sha256="5942caf7d143f39f72f634484373c7f40ce48571d1db3c271e13858e33fe5966")
     version("1.1.1", sha256="01535bc2b15bfc09ec8a62d4999f9cf32dc49dc71660c8425640228fd8776102")
     version("1.0.3", sha256="afd8ff9a70e7b17f6bcc64eb92a544867d5d4fe1f0076719142fdf62b96cfd44")
+
+    depends_on("python@3.10:", when="@1.5:", type=("build", "run"))
+    depends_on("py-setuptools@77:", when="@1.2:", type="build")
 
     with when("@1.1.1:"):
         depends_on("python@3.9:", type=("build", "run"))
