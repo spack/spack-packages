@@ -71,6 +71,7 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("cuda@12.8:", when="@2: +cuda")
 
     conflicts("%gcc@:9", when="@2:", msg="SpFFT 2 requires a C++20 compiler")
+    conflicts("%clang@:9", when="@2:", msg="SpFFT 2 requires a C++20 compiler")
 
     # Workaround for compiler bug in ROCm 4.5+ added in SpFFT 1.0.6
     conflicts("+rocm", when="@:1.0.5")
