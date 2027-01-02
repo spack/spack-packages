@@ -26,6 +26,7 @@ class Sccache(CargoPackage):
 
     license("Apache-2.0", checked_by="pranav-sivaraman")
 
+    version("0.23.0", sha256="a4c1584c65c705f4b574f05a401a5a4321e95b5e40ad690f48ca489a41f85458")
     version("0.10.0", sha256="2c9f82c43ce6a1b1d9b34f029ce6862bedc2f01deff45cde5dffc079deeba801")
     version("0.8.2", sha256="2b3e0ef8902fe7bcdcfccf393e29f4ccaafc0194cbb93681eaac238cdc9b94f8")
 
@@ -38,9 +39,11 @@ class Sccache(CargoPackage):
 
     depends_on("c", type="build")
     depends_on("rust@1.75:", type="build", when="@0.8.2:")
+    depends_on("rust@1.91.0:", type="build", when="@0.20.1:")
     depends_on("pkgconfig", type="build", when="platform=linux")
 
-    depends_on("openssl", when="platform=linux")
+    depends_on("openssl", when="@:0.20.0 platform=linux")
+    depends_on("openssl", when="@0.20.1: +dist-server platform=linux")
 
     @classmethod
     def determine_version(cls, exe):
@@ -57,9 +60,19 @@ class Sccache(CargoPackage):
 
 
 class CargoBuilder(cargo.CargoBuilder):
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        if not self.spec.satisfies("@0.20.1: +dist-server platform=linux"):
+            return
+
+        # The AWS-LC build and openssl-sys each select their own headers.
+        openssl = self.spec["openssl"].prefix
+        env.remove_path("SPACK_STORE_INCLUDE_DIRS", openssl.include)
+        env.remove_path("SPACK_INCLUDE_DIRS", openssl.include)
+        env.set("OPENSSL_DIR", openssl)
+
     @property
     def build_args(self):
+        args = ["--locked"] if self.spec.satisfies("@0.20.1:") else []
         if self.spec.satisfies("+dist-server"):
-            return ["--features=dist-server"]
-
-        return []
+            args.append("--features=dist-server")
+        return args
