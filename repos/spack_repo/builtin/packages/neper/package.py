@@ -60,7 +60,7 @@ class Neper(CMakePackage):
 
     depends_on("gmsh@4.9:", when="@7:")
     depends_on("gsl")
-    depends_on("hdf5~mpi", when="+hdf5")
+    depends_on("hdf5", when="+hdf5")
     depends_on(
         "gsl+external-cblas", when="@7:"
     )  # Linking fails when GSL is built with internal CBLAS

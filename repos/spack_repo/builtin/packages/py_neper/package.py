@@ -37,7 +37,7 @@ class PyNeper(PythonPackage):
         depends_on("neper@8.0.0", when="@8.0.0")
         depends_on("neper@7.0.1", when="@7.0.1")
         depends_on("py-numpy")
-        depends_on("py-h5py~mpi", when="@8:")
+        depends_on("py-h5py", when="@8:")
         depends_on("py-matplotlib", when="+gui")
         depends_on("py-pyside6", when="+gui")
         depends_on("py-pyvista", when="+gui")
