@@ -18,6 +18,7 @@ class Rhash(MakefilePackage):
 
     license("0BSD")
 
+    version("1.4.7", sha256="fd0c9a540a542dfbdd3474edc2e15f4f77bc91db778e2581f6a2a80f1f5c82c6")
     version("1.4.2", sha256="600d00f5f91ef04194d50903d3c79412099328c42f28ff43a0bdb777b00bec62")
     version("1.3.5", sha256="98e0688acae29e68c298ffbcdbb0f838864105f9b2bd8857980664435b1f1f2e")
 
@@ -33,7 +34,7 @@ class Rhash(MakefilePackage):
 
     # Intel 20xx.yy.z works just fine.  Un-block it from the configure script
     # https://github.com/rhash/RHash/pull/197
-    patch("rhash-intel20.patch", when="@1.3.6:")
+    patch("rhash-intel20.patch", when="@1.3.6:1.4.2")
 
     # For macOS build instructions, see:
     # https://github.com/Homebrew/homebrew-core/blob/master/Formula/rhash.rb
@@ -50,7 +51,7 @@ class Rhash(MakefilePackage):
 
     @when("@1.3.6:")
     def build(self, spec, prefix):
-        configure("--prefix=")
+        configure(f"--prefix={prefix}" if spec.satisfies("@1.4.7:") else "--prefix=")
         make()
 
     def check(self):
@@ -89,18 +90,24 @@ class Rhash(MakefilePackage):
 
     @when("@1.3.6:")
     def install(self, spec, prefix):
+        # Since 1.4.7 configure requires a nonempty prefix and writes it into librhash.pc.
+        destdir = "DESTDIR=" if spec.satisfies("@1.4.7:") else f"DESTDIR={prefix}"
         # Intermittent issues during installation, prefix.bin directory already exists
-        make("install", "DESTDIR={0}".format(prefix), parallel=False)
-        make("install-pkg-config", "DESTDIR={0}".format(prefix))
-        make("install-lib-so-link", "DESTDIR={0}".format(prefix))
-        make("install-lib-headers", "DESTDIR={0}".format(prefix))
+        make("install", destdir, parallel=False)
+        make("install-pkg-config", destdir)
+        make("install-lib-so-link", destdir)
+        make("install-lib-headers", destdir)
 
     @run_after("install")
     def darwin_fix(self):
         # The shared library is not installed correctly on Darwin; fix this
         if self.spec.satisfies("@1.3.6: platform=darwin"):
             # Fix RPATH for <prefix>/bin/rhash
-            old = "/lib/librhash.0.dylib"
+            if self.spec.satisfies("@1.4.7:"):
+                version = self.spec.version
+                old = f"librhash.{version[0]}.dylib/librhash.{version}.dylib"
+            else:
+                old = "/lib/librhash.0.dylib"
             new = self.prefix.lib.join("librhash.dylib")
             install_name_tool = Executable("install_name_tool")
             install_name_tool("-change", old, new, self.prefix.bin.rhash)

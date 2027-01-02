@@ -18,6 +18,7 @@ class Leptonica(CMakePackage):
 
     license("custom")
 
+    version("1.87.0", sha256="fa2b40c5caea96d1bb93a97486262aed8731b69ce25a84a6bf5d25323e33f631")
     version("1.85.0", sha256="c01376bce0379d4ea4bc2ec5d5cbddaa49e2f06f88242619ab8c059e21adf233")
     version("1.84.1", sha256="ecd7a868403b3963c4e33623595d77f2c87667e2cfdd9b370f87729192061bef")
     version("1.83.1", sha256="4289d0a4224b614010072253531c0455a33a4d7c7a0017fe7825ed382290c0da")
@@ -28,6 +29,7 @@ class Leptonica(CMakePackage):
 
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("cmake@3.10:", when="@1.86:", type="build")
 
     depends_on("giflib")
     depends_on("jpeg")
@@ -39,11 +41,15 @@ class Leptonica(CMakePackage):
 
     def cmake_args(self):
         args = [self.define("BUILD_SHARED_LIBS", "ON")]
-
+        if self.spec.satisfies("@1.87:"):
+            # The pkg-config template expects the libraries under prefix/lib.
+            args.append(self.define("CMAKE_INSTALL_LIBDIR", "lib"))
         return args
 
     @run_after("install")
     def pkgconfig_fixup(self):
-        with working_dir(self.prefix.lib.pkgconfig):
-            if not os.path.exists("lept.pc"):
-                symlink(f"lept_{self.spec.variants['build_type'].value}.pc", "lept.pc")
+        config_pc = f"lept_{self.spec.variants['build_type'].value}.pc"
+        for path in find(self.prefix, config_pc, recursive=True):
+            with working_dir(os.path.dirname(path)):
+                if not os.path.lexists("lept.pc"):
+                    symlink(config_pc, "lept.pc")

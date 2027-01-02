@@ -16,8 +16,10 @@ class Gource(AutotoolsPackage):
 
     license("GPL-3.0")
 
+    version("0.56", sha256="332d89b9a979b17417fbce0edd72b19914f1409fd126a13d11787d0e15dc0d79")
     version("0.44", sha256="2604ca4442305ffdc5bb1a7bac07e223d59c846f93567be067e8dfe2f42f097c")
 
+    depends_on("c", type="build")
     depends_on("cxx", type="build")  # generated
 
     depends_on("automake", type="build")
@@ -27,8 +29,10 @@ class Gource(AutotoolsPackage):
     depends_on("pkgconfig", type="build")
 
     depends_on("freetype@2.0:")
-    depends_on("pcre")
-    depends_on("boost@1.46:+filesystem+system")
+    depends_on("pcre", when="@:0.51")
+    depends_on("pcre2", when="@0.52:")
+    depends_on("boost@1.46:+filesystem+system", when="@:0.55")
+    depends_on("boost@1.69:+filesystem", when="@0.56:")
 
     # TODO: replace this with an explicit list of components of Boost,
     # for instance depends_on('boost +filesystem')
@@ -37,17 +41,22 @@ class Gource(AutotoolsPackage):
     depends_on("glew")
     depends_on("jpeg")
     depends_on("libpng")
-    depends_on("pcre")
+    depends_on("gl")
+    depends_on("glu")
     depends_on("sdl2")
     depends_on("sdl2-image")
 
     parallel = False
     force_autoreconf = True
 
+    def setup_build_environment(self, env):
+        env.append_flags("CPPFLAGS", f"-I{self.spec['glm'].prefix.include}")
+
     def configure_args(self):
-        spec = self.spec
-        return [
+        args = [
             "--disable-dependency-tracking",
-            "--without-x",
-            "--with-boost=%s" % spec["boost"].prefix,
+            "--with-boost=%s" % self.spec["boost"].prefix,
         ]
+        if self.spec.satisfies("@:0.44"):
+            args.append("--without-x")
+        return args

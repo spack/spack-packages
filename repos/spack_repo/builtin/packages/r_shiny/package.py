@@ -17,8 +17,10 @@ class RShiny(RPackage):
 
     cran = "shiny"
 
-    license("GPL-3.0-only OR custom")
+    license("MIT", when="@1.13:")
+    license("GPL-3.0-only OR custom", when="@:1.12")
 
+    version("1.16.1", sha256="97583e91777f695c5db010cece9394613c47ad97962c1f38ba50237bfc569dd2")
     version("1.9.1", sha256="854b6a214f127d652de2e0e02d675fd53209b058c11911f56f8d41382ba654e3")
     version("1.8.1.1", sha256="a38d5fb5d750e2c2091ce9101f138c1f9bc7009bbb195227a3519c5d97e36753")
     version("1.7.4", sha256="bbfcdd7375013b8f59248b3f3f4e752acd445feb25179f3f7f65cd69614da4b5")
@@ -31,6 +33,8 @@ class RShiny(RPackage):
     version("0.13.2", sha256="0fe7e952f468242d7c43ae49afcc764788f7f2fd5436d18c3d20a80db7296231")
 
     depends_on("r@3.0.2:", type=("build", "run"))
+    depends_on("r@3.1.2:", type=("build", "run"), when="@1.13:")
+    depends_on("r@3.2.0:", type=("build", "run"), when="@1.16:")
     depends_on("r-httpuv@1.5.0:", type=("build", "run"))
     depends_on("r-httpuv@1.5.2:", type=("build", "run"), when="@1.5.0:")
     depends_on("r-mime@0.3:", type=("build", "run"))
@@ -48,7 +52,9 @@ class RShiny(RPackage):
     depends_on("r-later@1.0.0:", type=("build", "run"), when="@1.5.0:")
     depends_on("r-promises@1.0.1:", type=("build", "run"), when="@1.1.0:")
     depends_on("r-promises@1.1.0:", type=("build", "run"), when="@1.5.0:")
-    depends_on("r-crayon", type=("build", "run"), when="@1.1.0:")
+    depends_on("r-promises@1.5.0:", type=("build", "run"), when="@1.12:")
+    depends_on("r-crayon", type=("build", "run"), when="@1.1.0:1.10")
+    depends_on("r-cli", type=("build", "run"), when="@1.11:")
     depends_on("r-rlang", type=("build", "run"), when="@1.1.0:")
     depends_on("r-rlang@0.4.0:", type=("build", "run"), when="@1.5.0:")
     depends_on("r-rlang@0.4.10:", type=("build", "run"), when="@1.7.1:")
@@ -57,6 +63,9 @@ class RShiny(RPackage):
     depends_on("r-fastmap@1.1.1:", type=("build", "run"), when="@1.7.5:")
     depends_on("r-withr", type=("build", "run"), when="@1.5.0:")
     depends_on("r-commonmark@1.7:", type=("build", "run"), when="@1.5.0:")
+    depends_on("r-commonmark@2.0.0:", type=("build", "run"), when="@1.12:")
+    depends_on("r-otel", type=("build", "run"), when="@1.12:")
+    depends_on("r-watcher@0.2.0:", type=("build", "run"), when="@1.15:")
     depends_on("r-glue@1.3.2:", type=("build", "run"), when="@1.5.0:")
     depends_on("r-bslib@0.3.0:", type=("build", "run"), when="@1.7.1:")
     depends_on("r-bslib@0.6.0:", type=("build", "run"), when="@1.9.0:")
