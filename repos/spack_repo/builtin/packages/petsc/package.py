@@ -24,6 +24,7 @@ class Petsc(Package, CudaPackage, ROCmPackage):
     tags = ["e4s"]
 
     version("main", branch="main")
+    version("3.26.3", sha256="9b172988baf7c66ed05365528c45f872265a1ca7a0ee1cffa5e7e9c9afacf260")
     version("3.26.2", sha256="991dfb273ffa2c31d0730c5066ef1a733ffb6bd8c865474ca8bf107caf1d34ca")
     version("3.26.1", sha256="a4dc46c1b4403545ac2274741ce10801366c4a9a7b2683b678d18f6663b93496")
     version("3.26.0", sha256="f5230023e6e22ee607802a13c82bc25f3d81e71654ad386a5b9bdff17fed93df")

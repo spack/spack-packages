@@ -23,6 +23,7 @@ class Fargparse(CMakePackage):
     version("develop", branch="develop")
     version("main", branch="main")
 
+    version("1.14.2", sha256="f2f5e27f9d73d31879d95ed83844b9b4d350af61a52d6b9934e9a5c018c42a66")
     version("1.14.1", sha256="32250f452aeefaecc203cfaf553e8c991b118511af6645a39112a6c08f700ff2")
     version("1.14.0", sha256="964f10ef092be2f77e8a85126468255390ac75ade55f87c26370946bfdf5ee0d")
     version("1.13.1", sha256="b42d1a09ed2e66f838c862f1cb0b5c339878d124f5a2291e72ee831a177727fd")

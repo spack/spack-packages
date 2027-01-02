@@ -18,6 +18,7 @@ class Scrot(AutotoolsPackage):
 
     license("MIT")
 
+    version("2.0.0", sha256="1b4b3acadfe07bf89234838675d1d23508a9a6810cb64584f1d9610103d6cdfa")
     version("1.6", sha256="42f64d38f04ec530c8b4ebdae04cce8b6893b2f8d30627391d390edcba917090")
     version("1.5", sha256="42fcf1c97940f4b4e34ca69990a0fc9b98991357bd6a4b67f30ebe0ccc10f093")
 
@@ -27,3 +28,13 @@ class Scrot(AutotoolsPackage):
     depends_on("imlib2")
     depends_on("libxcomposite")
     depends_on("libxfixes")
+
+    depends_on("pkgconfig", type="build", when="@1.6:")
+    depends_on("libx11", when="@1.6:")
+    depends_on("libxext", when="@1.6")
+
+    with when("@2:"):
+        depends_on("imlib2@1.11:")
+        depends_on("libxcomposite@0.2:")
+        depends_on("libxfixes@5.0.1:")
+        depends_on("libxrandr@1.5:")

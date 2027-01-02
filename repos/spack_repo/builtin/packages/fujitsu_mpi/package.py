@@ -15,6 +15,11 @@ class FujitsuMpi(Package):
     homepage = "https://www.fujitsu.com/us/"
 
     provides("mpi@3.1:")
+
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("fortran", type="build")
+
     requires(
         "%fj@4:",
         "%clang@11:",
@@ -61,10 +66,14 @@ class FujitsuMpi(Package):
     ) -> None:
         # Use the spack compiler wrappers under MPI
         dependent_module = dependent_spec.package.module
-        env.set("OMPI_CC", dependent_module.spack_cc)
-        env.set("OMPI_CXX", dependent_module.spack_cxx)
-        env.set("OMPI_FC", dependent_module.spack_fc)
-        env.set("OMPI_F77", dependent_module.spack_f77)
+        for var_name, attr_name in (
+            ("OMPI_CC", "spack_cc"),
+            ("OMPI_CXX", "spack_cxx"),
+            ("OMPI_FC", "spack_fc"),
+            ("OMPI_F77", "spack_f77"),
+        ):
+            if hasattr(dependent_module, attr_name):
+                env.set(var_name, getattr(dependent_module, attr_name))
         if self.spec.satisfies("%gcc"):
             env.set("MPI_C_COMPILER", self.prefix.bin.mpicc)
             env.set("MPI_CXX_COMPILER", self.prefix.bin.mpicxx)

@@ -64,6 +64,7 @@ class ParallelNetcdf(AutotoolsPackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
     depends_on("fortran", when="+fortran", type="build")
+    depends_on("findutils", type="build")
 
     depends_on("mpi")
 

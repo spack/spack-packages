@@ -42,6 +42,7 @@ class Gftl(CMakePackage):
     version("develop", branch="develop")
     version("main", branch="main")
 
+    version("1.19.2", sha256="cf0aacb90f8213e8256982c82cc6f299f9843112de4ea48787dffe08bc3b27e9")
     version("1.19.1", sha256="ac52ff93bc38423bf6773becc9fac10ee70aec56fc8ae0b6a0b2c9b90adb1c1c")
     version("1.19.0", sha256="15f2991db73cd25801d5e7b97f054f773767fbe400f172cb4a11e9d7b054d259")
     version("1.18.0", sha256="0a38ae66b8c4e8b34d1c36c9d0782e4e6d482e211a5194be2979024e09e95c3a")
@@ -81,11 +82,12 @@ class Gftl(CMakePackage):
 
     conflicts("%fortran=gcc@:12", when="@1.18:", msg="gftl requires GCC 13 or newer")
 
-    # ifx 2026 defined-assignment bug corrupts v2 Set/Map copies
+    # ifx 2026.0+ has a defined-assignment copy bug (worked around in 1.19.1) and
+    # an optimization inliner ICE #5633 in v2 Set/Map/OrderedMap (worked around in 1.19.2)
     conflicts(
         "%fortran=oneapi@2026.0:",
-        when="@:1.19.0",
-        msg="gftl 1.19.1 or newer is needed to work around a bug in ifx 2026",
+        when="@:1.19.1",
+        msg="gftl 1.19.2 or newer is needed to work around bugs in ifx 2026",
     )
 
     # gftl only works with LFortran from 1.19.0 onwards (requires LFortran >= 0.70.0)

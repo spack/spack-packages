@@ -15,17 +15,19 @@ class Dwz(MakefilePackage, SourcewarePackage):
     sourceware_mirror_path = "dwz/releases/dwz-0.14.tar.gz"
     git = "git://sourceware.org/git/dwz.git"
 
-    depends_on("elf")
-
+    version("0.17", sha256="84954c5a68bfc21178c7e050c7f0429ab27cd302cee2668f491cb8b94ab65d55")
     version("0.14-patches", branch="dwz-0.14-branch")
     version(
         "0.14",
         sha256="33006eab875ff0a07f13fc885883c5bd9514d83ecea9f18bc46b5732dddf0d1f",
-        preferred=True,
     )
 
+    depends_on("elfutils")
+    depends_on("elfutils@0.165:", when="@0.17:")
+    depends_on("xxhash", when="@0.15:")
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
+    depends_on("binutils", when="@0.15:", type="build")
 
     def install(self, spec, prefix):
         mkdirp(prefix.bin)

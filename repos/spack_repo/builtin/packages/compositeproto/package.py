@@ -17,7 +17,9 @@ class Compositeproto(AutotoolsPackage, XorgPackage):
     homepage = "https://cgit.freedesktop.org/xorg/proto/compositeproto"
     xorg_mirror_path = "proto/compositeproto-0.4.2.tar.gz"
 
-    version("0.4.2", sha256="22195b7e50036440b1c6b3b2d63eb03dfa6e71c8a1263ed1f07b0f31ae7dad50")
+    # Superseded by xorgproto, which provides the same headers and pkg-config files
+    with default_args(deprecated=True):
+        version("0.4.2", sha256="22195b7e50036440b1c6b3b2d63eb03dfa6e71c8a1263ed1f07b0f31ae7dad50")
 
     depends_on("c", type="build")
     depends_on("pkgconfig", type="build")
