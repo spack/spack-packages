@@ -51,6 +51,7 @@ class Gsl(AutotoolsPackage, GNUMirrorPackage):
     conflicts("+external-cblas", when="@:2.2")
 
     depends_on("c", type="build")  # generated
+    depends_on("findutils", type="build")
 
     depends_on("m4", type="build", when="+external-cblas")
     depends_on("autoconf", type="build", when="+external-cblas")
