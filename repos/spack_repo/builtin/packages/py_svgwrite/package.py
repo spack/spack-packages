@@ -13,7 +13,9 @@ class PySvgwrite(PythonPackage):
 
     pypi = "svgwrite/svgwrite-1.1.12.zip"
 
+    version("1.4.3", sha256="a8fbdfd4443302a6619a7f76bc937fc683daf2628d9b737c891ec08b8ce524c3")
     version("1.1.12", sha256="968c99f193f34f0fa7f0b3e82f49b93789c7c45cd89ce190480f16020d41ab79")
 
     depends_on("py-setuptools", type="build")
-    depends_on("py-pyparsing@2.0.1:", type=("build", "run"))
+    depends_on("python@3.6:", when="@1.4:", type=("build", "run"))
+    depends_on("py-pyparsing@2.0.1:", when="@:1.3", type=("build", "run"))

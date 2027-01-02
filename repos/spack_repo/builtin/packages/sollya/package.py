@@ -18,6 +18,7 @@ class Sollya(AutotoolsPackage):
 
     license("LGPL-3.0-or-later")
 
+    version("8.0", sha256="5f5af648424084c1dc075ff103912905ff9bd6bf97187a922d0374939964c1e9")
     version("7.0", sha256="15745871f7dd3e96e12915098dd6df2078b815853a38143b2bc6c01477044984")
 
     depends_on("c", type="build")  # generated
