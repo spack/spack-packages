@@ -30,6 +30,7 @@ class Libexif(AutotoolsPackage, SourceforgePackage):
     )
 
     depends_on("c", type="build")
+    depends_on("findutils", type="build")
     depends_on("glib")
 
     def url_for_version(self, version):
