@@ -15,7 +15,14 @@ class PyMarkdown2(PythonPackage):
 
     license("MIT")
 
-    version("2.4.0", sha256="28d769f0e544e6f68f684f01e9b186747b079a6927d9ca77ebc8c640a2829b1b")
+    version("2.5.6", sha256="44242359111d68fd6fc8bf9d04f4dc86f61937dcb70d248cd509228cb36e39bf")
+    # XSS in safe mode and ReDoS, fixed in later releases
+    version(
+        "2.4.0",
+        sha256="28d769f0e544e6f68f684f01e9b186747b079a6927d9ca77ebc8c640a2829b1b",
+        deprecated=True,
+    )
 
+    depends_on("python@3.10:", when="@2.5.6:", type=("build", "run"))
     depends_on("python@3.5:3", type=("build", "run"))
     depends_on("py-setuptools", type="build")

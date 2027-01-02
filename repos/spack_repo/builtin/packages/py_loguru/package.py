@@ -15,7 +15,12 @@ class PyLoguru(PythonPackage):
 
     license("MIT")
 
-    version("0.7.3", sha256="19480589e77d47b8d85b2c827ad95d49bf31b0dcde16593892eb51dd18706eb6")
+    version("0.8.0", sha256="fb3e4623288e37700a0577f6e0ce776cc1860b5d95c657d67f07a2476b304867")
+    version(
+        "0.7.3",
+        sha256="19480589e77d47b8d85b2c827ad95d49bf31b0dcde16593892eb51dd18706eb6",
+        deprecated=True,
+    )
     version("0.7.2", sha256="e671a53522515f34fd406340ee968cb9ecafbc4b36c679da03c18fd8d0bd51ac")
     version("0.7.1", sha256="7ba2a7d81b79a412b0ded69bd921e012335e80fd39937a633570f273a343579e")
     version("0.7.0", sha256="1612053ced6ae84d7959dd7d5e431a0532642237ec21f7fd83ac73fe539e03e1")
@@ -25,7 +30,9 @@ class PyLoguru(PythonPackage):
 
     depends_on("python@3.5:", type=("build", "run"))
     depends_on("py-setuptools", when="@:0.7.2", type="build")
-    depends_on("py-flit-core@3", when="@0.7.3:", type="build")
+    depends_on("py-flit-core@3:", when="@0.7.3:", type="build")
+    depends_on("py-flit-core@:3", when="@0.7.3:0.7", type="build")
+    depends_on("py-flit-core@:4", when="@0.8:", type="build")
     depends_on("py-aiocontextvars@0.2.0:", when="^python@:3.6", type=("build", "run"))
     depends_on("py-colorama@0.3.4:", when="platform=windows", type=("build", "run"))
     # Missing dependency required for windows
