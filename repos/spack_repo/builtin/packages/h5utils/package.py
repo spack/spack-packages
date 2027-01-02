@@ -16,6 +16,7 @@ class H5utils(AutotoolsPackage):
 
     license("GPL-2.0-only")
 
+    version("1.13.3", sha256="ae96b2f2c6d1782ae51773efd5bed47c3ccadc74ef471b1a25f91b1d90d539ee")
     version("1.13.2", sha256="eea7855a8235facb7c454e61103098e55658da0ddf4b6de5b82a992e5f024351")
     version("1.13.1", sha256="c5a76f064d6daa3e65583dce2b61202510e67cf6590f076af9a8aa72511d7d65")
     version(

@@ -17,6 +17,7 @@ class Libyogrt(AutotoolsPackage):
 
     license("LGPL-2.1-or-later")
 
+    version("1.37", sha256="d4b21ae7be5fdce609c18d8bea7b905860c8c826c8e87ecece261833ea7d5f9e")
     version("1.36", sha256="2615cf0ad6cd2938e953c13c42bc6b79e79fb35be20bd30cc4e073e2dc8caa6a")
     version("1.35", sha256="a03b3d24da49af626351aaca9ab3eaff102ed41d5171f1bcb2ff26a561bd0cd6")
     version("1.33", sha256="797d20c49cdc4f6beae8660b4f41ba7ac13f7e93a0344b47f0bdc64f780d1398")

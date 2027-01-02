@@ -15,6 +15,7 @@ class Editline(AutotoolsPackage):
 
     license("Spencer-94")
 
+    version("2.1.0", sha256="79edb757aac2a092d46b7a2a30bc1edd9d020a9762974d8b548f044c73bd3b34")
     version("1.17.1", sha256="d65c5739c8ca388fa71feabc5aae506d052e1a6d288ee4e7fcab7efb07a3be74")
     version("1.16.0", sha256="33421a1569d025f332a87054bfea28e2c757bdb573f1437bc22c34b798b6383c")
 

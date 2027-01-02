@@ -15,6 +15,7 @@ class LuaLuaposix(LuaPackage):
 
     license("MIT")
 
+    version("37.0", sha256="3a0cf9fc9459ae0975afd1e24ea552decfcda2231651a0d3bd6e1f075e089e01")
     version("36.3", sha256="82cd9a96c41a4a3205c050206f0564ff4456f773a8f9ffc9235ff8f1907ca5e6")
     version("36.1", sha256="5e48e8ea5adfd8958bcdbaba132f5766473afedecc5c14ae3593464a5463a616")
     version("35.0", sha256="a4edf2f715feff65acb009e8d1689e57ec665eb79bc36a6649fae55eafd56809")

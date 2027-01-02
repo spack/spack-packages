@@ -15,9 +15,12 @@ class Pslib(AutotoolsPackage):
 
     license("GPL-2.0-only")
 
+    version("0.4.8", sha256="81a58dbc12ee514cb4a3e1d608ec86e8a9b3c43ad8098e8f57759b03f8e31fae")
     version("0.4.5", sha256="7a33928982b281660206bb3749a4a563e3ac987eea64f41696f212df345212be")
 
     depends_on("c", type="build")  # generated
 
     depends_on("jpeg")
     depends_on("libpng")
+    depends_on("intltool", type="build", when="@0.4.6:")
+    depends_on("gettext", type="build")
