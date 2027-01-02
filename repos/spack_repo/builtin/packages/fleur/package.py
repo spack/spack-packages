@@ -66,6 +66,7 @@ class Fleur(CMakePackage):
     depends_on("hdf5+fortran~mpi", when="+hdf5~mpi")
     depends_on("magma+fortran", when="+magma")
     depends_on("wannier90", when="+wannier90")
+    depends_on("spfft@:1", when="+spfft")  # SpFFT 2 has an incompatible API
     depends_on("spfft+fortran~openmp", when="+spfft~openmp")
     depends_on("spfft+fortran+openmp", when="+spfft+openmp")
     depends_on("elpa~openmp", when="+elpa~openmp")

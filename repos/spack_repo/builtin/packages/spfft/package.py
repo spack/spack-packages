@@ -24,6 +24,7 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
     version("develop", branch="develop")
     version("master", branch="master")
 
+    version("2.0.0", sha256="ca1ad92573788f1be2a8bfa7f82dd8dce9dd12676a620de3b9844b9a761ed56a")
     version("1.1.1", sha256="9aebb9b50adeaa989f531973a95fde0692def1134100e4c0a513b52b1d1ca0ce")
     version("1.1.0", sha256="231454a3142bc56249b1b551ac5175882311365509cc111d7ad0e91ed5537102")
     version("1.0.6", sha256="e1b927c61f8abbb4a9937653f917169e6253e8c40b850df491594310943ca14b")
@@ -42,7 +43,8 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
 
     variant("openmp", default=True, description="Build with OpenMP support")
     variant("mpi", default=True, description="enable MPI")
-    variant("single_precision", default=False, description="Sinlge precision")
+    # Single precision is always available since 2.0.0
+    variant("single_precision", default=False, description="Single precision", when="@:1")
     variant("gpu_direct", default=False, description="GPU aware MPI")
     variant("static", default=False, description="build static library")
     variant("fortran", default=False, description="enable fortran")
@@ -56,22 +58,27 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("fortran", type="build", when="+fortran")
-    depends_on("fftw-api@3")
+    depends_on("fftw-api@3", when="@:1")
+    depends_on("highway@1.1:", when="@2:")
     depends_on("mpi", when="+mpi")
     depends_on("cmake@3.11:", type="build")
     depends_on("cmake@3.18:", type="build", when="@1.1.0:")
     depends_on("cmake@3.21:", type="build", when="@1.1.0: +rocm")
+    depends_on("cmake@3.24:", type="build", when="@2:")
 
     depends_on("cuda@9:10", when="@:0.9.11 +cuda")
     depends_on("cuda@9:", when="@0.9.12:1.0.6 +cuda")
     depends_on("cuda@11:", when="@1.1.0: +cuda")
+    depends_on("cuda@12.8:", when="@2: +cuda")
+
+    conflicts("%gcc@:9", when="@2:", msg="SpFFT 2 requires a C++20 compiler")
 
     # Workaround for compiler bug in ROCm 4.5+ added in SpFFT 1.0.6
     conflicts("+rocm", when="@:1.0.5")
 
     with when("+rocm"):
-        depends_on("rocfft")
-        depends_on("hipfft+rocm")
+        depends_on("rocfft", when="@:1")
+        depends_on("hipfft+rocm", when="@:1")
         # hip 6.0 requires v1.1.0 and later
         conflicts("^hip@6.0.0:", when="@:1.0.6 +rocm")
 
@@ -84,18 +91,28 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
     def cmake_args(self):
         spec = self.spec
         args = [
-            self.define_from_variant("SPFFT_OMP", "openmp"),
             self.define_from_variant("SPFFT_MPI", "mpi"),
-            self.define_from_variant("SPFFT_SINGLE_PRECISION", "single_precision"),
             self.define_from_variant("SPFFT_GPU_DIRECT", "gpu_direct"),
             self.define_from_variant("SPFFT_FORTRAN", "fortran"),
-            self.define_from_variant("SPFFT_STATIC", "static"),
-            self.define("SPFFT_FFTW_LIB", "FFTW"),
-            self.define("FFTW_INCLUDE_DIRS", spec["fftw-api"].prefix.include),
-            self.define("FFTWF_INCLUDE_DIRS", spec["fftw-api:float"].prefix.include),
-            self.define("FFTW_LIBRARIES", spec["fftw-api"].libs.ld_flags),
-            self.define("FFTWF_LIBRARIES", spec["fftw-api:float"].libs.ld_flags),
         ]
+
+        if spec.satisfies("@2:"):
+            args += [
+                self.define("BUILD_SHARED_LIBS", spec.satisfies("~static")),
+                self.define("SPFFT_FETCH_DEPS", False),
+                self.define("SPFFT_THREAD_BACKEND", "OPENMP" if "+openmp" in spec else "OFF"),
+            ]
+        else:
+            args += [
+                self.define_from_variant("SPFFT_OMP", "openmp"),
+                self.define_from_variant("SPFFT_SINGLE_PRECISION", "single_precision"),
+                self.define_from_variant("SPFFT_STATIC", "static"),
+                self.define("SPFFT_FFTW_LIB", "FFTW"),
+                self.define("FFTW_INCLUDE_DIRS", spec["fftw-api"].prefix.include),
+                self.define("FFTWF_INCLUDE_DIRS", spec["fftw-api:float"].prefix.include),
+                self.define("FFTW_LIBRARIES", spec["fftw-api"].libs.ld_flags),
+                self.define("FFTWF_LIBRARIES", spec["fftw-api:float"].libs.ld_flags),
+            ]
 
         if spec.satisfies("+cuda"):
             args += ["-DSPFFT_GPU_BACKEND=CUDA"]
