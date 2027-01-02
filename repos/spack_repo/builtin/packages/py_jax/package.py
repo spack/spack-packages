@@ -23,6 +23,7 @@ class PyJax(PythonPackage):
 
     tags = ["e4s"]
 
+    version("0.12.2", sha256="b5c403f8c7daecf5e8d5a7ded3b8bf855321c6014a86c1d258501690dc152608")
     version("0.12.1", sha256="34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8")
     version("0.12.0", sha256="320f52f19953fc08d224e9993632ac16b5ba2e5cfce926a30a253a7bee45e22a")
     version("0.11.2", sha256="540dc0bed96bd5a0d8acca15cf16198fea98ef2fc151d40bdf1ace49eb76efd9")
@@ -93,6 +94,7 @@ class PyJax(PythonPackage):
         depends_on("python@3.11:", when="@0.7:")
         depends_on("python@3.10:", when="@0.4.31:")
         depends_on("python@3.9:", when="@0.4.14:")
+        depends_on("py-ml-dtypes@0.7:", when="@0.12.2:")
         depends_on("py-ml-dtypes@0.5:", when="@0.6:")
         depends_on("py-ml-dtypes@0.4:", when="@0.4.29,0.4.35:")
         depends_on("py-ml-dtypes@0.2:", when="@0.4.14:")
@@ -110,19 +112,11 @@ class PyJax(PythonPackage):
         # https://github.com/google/jax/issues/19246
         depends_on("py-numpy@:1", when="@:0.4.25")
         depends_on("py-opt-einsum")
-        depends_on("py-scipy@1.15:", when="@0.11:")
-        depends_on("py-scipy@1.14:", when="@0.10:")
-        depends_on("py-scipy@1.13:", when="@0.7.2:")
-        depends_on("py-scipy@1.12:", when="@0.6.2:")
-        depends_on("py-scipy@1.11.1:", when="@0.5:")
-        depends_on("py-scipy@1.10:", when="@0.4.31:")
-        depends_on("py-scipy@1.9:", when="@0.4.19:")
-        depends_on("py-scipy@1.7:", when="@0.4.7:")
-        depends_on("py-scipy@1.5:", when="@0.3:")
 
         # jax/_src/lib/__init__.py
         # https://github.com/google/jax/commit/8be057de1f50756fe7522f7e98b2f30fad56f7e4
         for v in [
+            "0.12.2",
             "0.12.1",
             "0.12.0",
             "0.11.2",
@@ -188,6 +182,7 @@ class PyJax(PythonPackage):
             depends_on(f"py-jaxlib@:{v}", when=f"@{v}")
 
         # See _minimum_jaxlib_version in jax/version.py
+        depends_on("py-jaxlib@0.12.2:", when="@0.12.2:")
         depends_on("py-jaxlib@0.12.1:", when="@0.12.1:")
         depends_on("py-jaxlib@0.11.2:", when="@0.11.2:")
         depends_on("py-jaxlib@0.11.1:", when="@0.11.1:")
@@ -231,3 +226,12 @@ class PyJax(PythonPackage):
 
         # Historical dependencies
         depends_on("py-importlib-metadata@4.6:", when="@0.4.11:0.4.30 ^python@:3.9")
+        depends_on("py-scipy@1.15:", when="@0.11:0.12.1")
+        depends_on("py-scipy@1.14:", when="@0.10")
+        depends_on("py-scipy@1.13:", when="@0.7.2:0.9")
+        depends_on("py-scipy@1.12:", when="@0.6.2:0.7.1")
+        depends_on("py-scipy@1.11.1:", when="@0.5:0.6.1")
+        depends_on("py-scipy@1.10:", when="@0.4.31:0.4")
+        depends_on("py-scipy@1.9:", when="@0.4.19:0.4.30")
+        depends_on("py-scipy@1.7:", when="@0.4.7:0.4.18")
+        depends_on("py-scipy@1.5:", when="@0.3:0.4.6")

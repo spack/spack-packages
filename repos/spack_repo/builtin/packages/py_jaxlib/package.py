@@ -53,6 +53,7 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     # The GPU plugins import jax, which depends on jaxlib
     skip_modules = ["jax_plugins"]
 
+    version("0.12.2", sha256="e30e71b2598936c1fa0d2f435bc83105a0fbc2baa6da93d7036e7c78309336c4")
     version("0.12.1", sha256="be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a")
     version("0.12.0", sha256="341203199c5f331beefb73ecb3a8eec239b44e58aca63c5fdf85b0c97a638b1d")
     version("0.11.2", sha256="12dd77d86ec5a316be6038c9a597a1479bce13c828722a249b022e774b2eff75")
@@ -149,6 +150,8 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
     with default_args(type="build"):
         depends_on("c")
         depends_on("cxx")
+        # to build vendored LAPACK
+        depends_on("fortran", when="@0.12.2:")
 
         # Bazel tends to be backwards-compatible within major versions
         # .bazelversion
@@ -186,14 +189,6 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("python@:3.12", when="@:0.10 +rocm")
 
         # jaxlib/setup.py
-        depends_on("py-scipy@1.14:", when="@0.10:")
-        depends_on("py-scipy@1.13:", when="@0.7.2:")
-        depends_on("py-scipy@1.12:", when="@0.6.2:")
-        depends_on("py-scipy@1.11.1:", when="@0.5:")
-        depends_on("py-scipy@1.10:", when="@0.4.31:")
-        depends_on("py-scipy@1.9:", when="@0.4.19:")
-        depends_on("py-scipy@1.7:", when="@0.4.7:")
-        depends_on("py-scipy@1.5:")
         depends_on("py-numpy@2:", when="@0.7.2:")
         depends_on("py-numpy@1.26:", when="@0.6.2:")
         depends_on("py-numpy@1.25:", when="@0.5:")
@@ -203,11 +198,22 @@ class PyJaxlib(PythonPackage, CudaPackage, ROCmPackage):
         depends_on("py-numpy@1.20:", when="@0.3:")
         # https://github.com/google/jax/issues/19246
         depends_on("py-numpy@:1", when="@:0.4.25")
+        depends_on("py-ml-dtypes@0.7:", when="@0.12.2:")
         depends_on("py-ml-dtypes@0.5:", when="@0.6.2:")
         depends_on("py-ml-dtypes@0.4:", when="@0.4.29")
         depends_on("py-ml-dtypes@0.2:", when="@0.4.14:")
         depends_on("py-ml-dtypes@0.1:", when="@0.4.9:")
         depends_on("py-ml-dtypes@0.0.3:", when="@0.4.7:")
+
+        # Historical dependencies
+        depends_on("py-scipy@1.14:", when="@0.10:0.12.1")
+        depends_on("py-scipy@1.13:", when="@0.7.2:0.9")
+        depends_on("py-scipy@1.12:", when="@0.6.2:0.7.1")
+        depends_on("py-scipy@1.11.1:", when="@0.5:0.6.1")
+        depends_on("py-scipy@1.10:", when="@0.4.31:0.4")
+        depends_on("py-scipy@1.9:", when="@0.4.19:0.4.30")
+        depends_on("py-scipy@1.7:", when="@0.4.7:0.4.18")
+        depends_on("py-scipy@1.5:", when="@:0.4.6")
 
     patch(
         "https://github.com/jax-ml/jax/pull/39881.patch?full_index=1",
