@@ -23,6 +23,10 @@ class FujitsuSsl2(Package):
     provides("lapack")
     provides("scalapack")
 
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("fortran", type="build")
+
     requires("%fj")
 
     def install(self, spec, prefix):
