@@ -53,6 +53,10 @@ class PyNetcdf4(PythonPackage):
     # https://github.com/Unidata/netcdf4-python/pull/1317
     depends_on("py-numpy@:1", when="@:1.6", type=("build", "link", "run"))
     depends_on("py-mpi4py", when="+mpi", type=("build", "run"))
+    # hdf5/netcdf-c only bring in MPI transitively, which is lost when they are
+    # externals without dependencies (e.g. Cray), so the compiler wrapper does not
+    # add the MPI include directory and the HDF5 headers fail on `#include <mpi.h>`
+    depends_on("mpi", when="+mpi", type=("build", "link"))
 
     depends_on("netcdf-c")
     depends_on("hdf5")
@@ -88,6 +92,20 @@ class PyNetcdf4(PythonPackage):
         when="@1.6:1.6.5 %gcc@14:",
     )
 
+    # nc-config of an external netCDF may report no libraries at all (Cray's
+    # compiler wrappers add -lnetcdf themselves), so the module is linked without
+    # libnetcdf and fails to import with "undefined symbol: nc_rc_set". setup.py
+    # has no way to refuse a working nc-config (USE_NCCONFIG=0 means "unset"), so
+    # disable its detection; it then links from the NETCDF4_DIR and HDF5_DIR set in
+    # setup_build_environment.
+    def patch(self):
+        if self.spec.satisfies("@1.7.5:") and self.spec["netcdf-c"].external:
+            filter_file(
+                r"HAS_NCCONFIG = subprocess\.call\(\[ncconfig, '--libs'\]\) == 0",
+                "HAS_NCCONFIG = False",
+                "setup.py",
+            )
+
     def url_for_version(self, version):
         url = "https://files.pythonhosted.org/packages/source/n/netCDF4/{}-{}.tar.gz"
         if version >= Version("1.7"):
@@ -98,6 +116,13 @@ class PyNetcdf4(PythonPackage):
 
     def flag_handler(self, name, flags):
         if name == "cflags":
+            # The bundled nc_complex declares pfnc_inq_vardimid and friends as C99
+            # `inline` in a header with no external definition. Without optimization
+            # (Spack's python~optimizations passes no -O flag to setuptools) they
+            # are not inlined and the module fails to import with "undefined
+            # symbol: pfnc_inq_vardimid".
+            if self.spec.satisfies("@1.7:"):
+                flags.append("-O2")
             if self.spec.satisfies("%oneapi") or self.spec.satisfies("%apple-clang@15:"):
                 flags.append("-Wno-error=int-conversion")
 
