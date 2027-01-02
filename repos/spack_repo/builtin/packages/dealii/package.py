@@ -258,6 +258,8 @@ class Dealii(CMakePackage, CudaPackage):
     # )
     depends_on("symengine@0.4:", when="@9.1:+symengine")
     depends_on("symengine@0.6:", when="@9.2:+symengine")
+    # https://github.com/dealii/dealii/issues/20570
+    depends_on("symengine@:0.15", when="@:9.8.0+symengine")
     depends_on("tbb", when="+threads")
     # do not require +rol to make concretization of xsdk possible
     # Trilinos no longer has epetra from 17 onward
