@@ -64,7 +64,7 @@ ci:
 
   - reindex-job:
       tags: ["service", "x86_64"]
-      image: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
+      image: "ghcr.io/spack/linux-gnu@sha256:d168867127169d048021751408b84fbc9a019ee466d941bfa028f4130d39d1fc"  # v2027-01-01
       variables:
         CI_JOB_SIZE: "medium"
         KUBERNETES_CPU_REQUEST: "4000m"
@@ -88,7 +88,7 @@ ci:
 
   - any-job:
       tags: ["spack"]
-      image: "ghcr.io/spack/linux-gnu@sha256:5ab677b84fb1d4c02594e445362058c6a0277382288b206d41bce078deb9b93e"  # v2026-12-16
+      image: "ghcr.io/spack/linux-gnu@sha256:d168867127169d048021751408b84fbc9a019ee466d941bfa028f4130d39d1fc"  # v2027-01-01
       variables:
         # Disable local configs to avoid issues on shell runners
         SPACK_DISABLE_LOCAL_CONFIG: "1"
