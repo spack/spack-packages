@@ -23,6 +23,7 @@ class PyRay(PythonPackage):
     version("2.53.0", sha256="bb2e1393e0617b2edbdbc793718a5dbe98d5024e9f2ab06b33ecc524b02c9e0e")
     version("2.0.1", sha256="b8b2f0a99d2ac4c001ff11c78b4521b217e2a02df95fb6270fd621412143f28b")
 
+    variant("dask", default=False, description="Enable Dask on Ray")
     variant("default", default=False, description="Install default extras")
     variant(
         "tune",
@@ -53,6 +54,11 @@ class PyRay(PythonPackage):
     depends_on("py-msgpack@1", type=("build", "run"))
     depends_on("py-pyyaml", type=("build", "run"))
     depends_on("py-requests", type=("build", "run"))
+
+    with when("+dask"):
+        depends_on("py-dask@2024.11:+dataframe", when="@2.53.0:", type=("build", "run"))
+        # Ray 2.0.1 imports dask.core._execute_task, removed in Dask 2024.11.
+        depends_on("py-dask@:2024.10+dataframe", when="@2.0.1", type=("build", "run"))
 
     with when("+default"):
         depends_on("py-aiohttp@3.7:", type=("build", "run"))
