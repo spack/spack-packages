@@ -100,7 +100,7 @@ class Sqlite(AutotoolsPackage, NMakePackage):
     depends_on("c", type="build")  # generated
 
     depends_on("zlib-api")
-    depends_on("tcl", when="platform=windows")
+    depends_on("tcl", when="@:3.47 platform=windows")
 
     # See https://blade.tencent.com/magellan/index_en.html
     conflicts("+fts", when="@:3.25")
