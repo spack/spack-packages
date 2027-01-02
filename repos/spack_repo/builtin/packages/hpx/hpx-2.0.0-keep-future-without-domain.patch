@@ -1,0 +1,179 @@
+diff --git a/libs/core/execution/include/hpx/execution/algorithms/keep_future.hpp b/libs/core/execution/include/hpx/execution/algorithms/keep_future.hpp
+index 3aee619a7e..5c148445cd 100644
+--- a/libs/core/execution/include/hpx/execution/algorithms/keep_future.hpp
++++ b/libs/core/execution/include/hpx/execution/algorithms/keep_future.hpp
+@@ -204,7 +204,12 @@ namespace hpx::execution::experimental {
+             }
+         };
+ 
+-        HPX_CXX_CORE_EXPORT template <typename Future>
++        // With AdvertiseDomain, the sender advertises the HPX sync-wait domain
++        // as its completion domain. A sender that is continued on a scheduler
++        // must not do that, its completion domain then is the one of the
++        // scheduler.
++        HPX_CXX_CORE_EXPORT template <typename Future,
++            bool AdvertiseDomain = true>
+         struct keep_future_sender_base
+         {
+             std::decay_t<Future> future;
+@@ -212,7 +217,7 @@ namespace hpx::execution::experimental {
+             // Keep the environment structurally empty, but advertise the
+             // HPX sync-wait domain so composed sender chains can route the
+             // final blocking wait through the cooperative HPX-aware path.
+-            struct env_type : hpx::execution::experimental::empty_env
++            struct domain_env_type : hpx::execution::experimental::empty_env
+             {
+                 template <typename CPO>
+                 [[nodiscard]]
+@@ -225,6 +230,9 @@ namespace hpx::execution::experimental {
+                 }
+             };
+ 
++            using env_type = std::conditional_t<AdvertiseDomain,
++                domain_env_type, hpx::execution::experimental::empty_env>;
++
+             using completion_signatures =
+                 hpx::execution::experimental::completion_signatures<
+                     hpx::execution::experimental::set_value_t(
+@@ -239,16 +247,18 @@ namespace hpx::execution::experimental {
+             }
+         };
+ 
+-        HPX_CXX_CORE_EXPORT template <typename Future>
++        HPX_CXX_CORE_EXPORT template <typename Future,
++            bool AdvertiseDomain = true>
+         struct keep_future_sender;
+ 
+-        template <typename T>
+-        struct keep_future_sender<hpx::future<T>>
+-          : public keep_future_sender_base<hpx::future<T>>
++        template <typename T, bool AdvertiseDomain>
++        struct keep_future_sender<hpx::future<T>, AdvertiseDomain>
++          : public keep_future_sender_base<hpx::future<T>, AdvertiseDomain>
+         {
+             using sender_concept = hpx::execution::experimental::sender_t;
+             using future_type = hpx::future<T>;
+-            using base_type = keep_future_sender_base<hpx::future<T>>;
++            using base_type =
++                keep_future_sender_base<hpx::future<T>, AdvertiseDomain>;
+             using base_type::future;
+ 
+             template <typename Future,
+@@ -279,13 +289,14 @@ namespace hpx::execution::experimental {
+             }
+         };
+ 
+-        template <typename T>
+-        struct keep_future_sender<hpx::shared_future<T>>
+-          : keep_future_sender_base<hpx::shared_future<T>>
++        template <typename T, bool AdvertiseDomain>
++        struct keep_future_sender<hpx::shared_future<T>, AdvertiseDomain>
++          : keep_future_sender_base<hpx::shared_future<T>, AdvertiseDomain>
+         {
+             using sender_concept = hpx::execution::experimental::sender_t;
+             using future_type = hpx::shared_future<T>;
+-            using base_type = keep_future_sender_base<hpx::shared_future<T>>;
++            using base_type =
++                keep_future_sender_base<hpx::shared_future<T>, AdvertiseDomain>;
+             using base_type::future;
+ 
+             template <typename Future,
+@@ -410,4 +421,23 @@ namespace hpx::execution::experimental {
+                 HPX_FORWARD(Future, future));
+         }
+     } keep_future{};
++
++    // Like keep_future, without advertising the sync-wait domain: for a sender
++    // that is continued on a scheduler (see continues_on), which has the domain
++    // of that scheduler then.
++    HPX_CXX_CORE_EXPORT inline constexpr struct
++        keep_future_without_domain_t final
++    {
++        // clang-format off
++        template <typename Future,
++            HPX_CONCEPT_REQUIRES_(
++                hpx::traits::is_future_v<std::decay_t<Future>>
++            )>
++        // clang-format on
++        constexpr HPX_FORCEINLINE auto operator()(Future&& future) const
++        {
++            return detail::keep_future_sender<std::decay_t<Future>, false>(
++                HPX_FORWARD(Future, future));
++        }
++    } keep_future_without_domain{};
+ }    // namespace hpx::execution::experimental
+diff --git a/libs/core/executors/include/hpx/executors/explicit_scheduler_executor.hpp b/libs/core/executors/include/hpx/executors/explicit_scheduler_executor.hpp
+index 612cd406d1..54458b46c4 100644
+--- a/libs/core/executors/include/hpx/executors/explicit_scheduler_executor.hpp
++++ b/libs/core/executors/include/hpx/executors/explicit_scheduler_executor.hpp
+@@ -166,7 +166,8 @@ namespace hpx::execution::experimental {
+         auto then_execute(F&& f, Future&& predecessor, Ts&&... ts) const
+         {
+             auto&& predecessor_continues_on_sched = continues_on(
+-                keep_future(HPX_FORWARD(Future, predecessor)), sched_);
++                keep_future_without_domain(HPX_FORWARD(Future, predecessor)),
++                sched_);
+ 
+             return then(HPX_MOVE(predecessor_continues_on_sched),
+                 hpx::bind_back(HPX_FORWARD(F, f), HPX_FORWARD(Ts, ts)...));
+@@ -272,8 +273,8 @@ namespace hpx::execution::experimental {
+         auto bulk_then_execute(
+             F&& f, S const& shape, Future&& predecessor, Ts&&... ts) const
+         {
+-            auto pre_req =
+-                when_all(keep_future(HPX_FORWARD(Future, predecessor)));
++            auto pre_req = when_all(
++                keep_future_without_domain(HPX_FORWARD(Future, predecessor)));
+ 
+             return continues_on(HPX_MOVE(pre_req), sched_) |
+                 bulk(shape,
+@@ -294,8 +295,8 @@ namespace hpx::execution::experimental {
+             static_assert(
+                 std::is_void_v<result_type>, "std::is_void_v<result_type>");
+ 
+-            auto pre_req =
+-                when_all(keep_future(HPX_FORWARD(Future, predecessor)));
++            auto pre_req = when_all(
++                keep_future_without_domain(HPX_FORWARD(Future, predecessor)));
+ 
+             using size_type = std::size_t;
+             size_type const n =
+diff --git a/libs/core/executors/include/hpx/executors/scheduler_executor.hpp b/libs/core/executors/include/hpx/executors/scheduler_executor.hpp
+index 806c4caf32..6c57fcf342 100644
+--- a/libs/core/executors/include/hpx/executors/scheduler_executor.hpp
++++ b/libs/core/executors/include/hpx/executors/scheduler_executor.hpp
+@@ -320,7 +320,8 @@ namespace hpx::execution::experimental {
+             F&& f, Future&& predecessor, Ts&&... ts) const
+         {
+             auto&& predecessor_transfer_sched = continues_on(
+-                keep_future(HPX_FORWARD(Future, predecessor)), sched_);
++                keep_future_without_domain(HPX_FORWARD(Future, predecessor)),
++                sched_);
+ 
+             return make_future(then(HPX_MOVE(predecessor_transfer_sched),
+                 hpx::bind_back(HPX_FORWARD(F, f), HPX_FORWARD(Ts, ts)...)));
+@@ -461,8 +462,8 @@ namespace hpx::execution::experimental {
+ 
+             if constexpr (std::is_void_v<result_type>)
+             {
+-                auto pre_req =
+-                    when_all(keep_future(HPX_FORWARD(Future, predecessor)));
++                auto pre_req = when_all(keep_future_without_domain(
++                    HPX_FORWARD(Future, predecessor)));
+ 
+                 auto loop = bulk(continues_on(HPX_MOVE(pre_req), sched_), n,
+                     [shape = HPX_MOVE(shape),
+@@ -486,9 +487,9 @@ namespace hpx::execution::experimental {
+                     "data races!");
+ 
+                 // the overall return value is future<std::vector<result_type>>
+-                auto pre_req =
+-                    when_all(keep_future(HPX_FORWARD(Future, predecessor)),
+-                        just(std::vector<result_type>(n)));
++                auto pre_req = when_all(keep_future_without_domain(
++                                            HPX_FORWARD(Future, predecessor)),
++                    just(std::vector<result_type>(n)));
+ 
+                 auto loop = bulk(continues_on(HPX_MOVE(pre_req), sched_), n,
+                     [shape = HPX_MOVE(shape),
+

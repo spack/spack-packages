@@ -1,0 +1,13 @@
+diff --git a/include/stdexec/__detail/__diagnostics.hpp b/include/stdexec/__detail/__diagnostics.hpp
+index 026a992c..69898c7a 100644
+--- a/include/stdexec/__detail/__diagnostics.hpp
++++ b/include/stdexec/__detail/__diagnostics.hpp
+@@ -182,7 +182,7 @@ namespace STDEXEC
+   // constexpr stdlib exception types, https://wg21.link/p3378
+   using __exception = ::std::exception;
+ 
+-#  elif __cpp_constexpr >= 201907L && !STDEXEC_MSVC() && !STDEXEC_NVHPC()
++#  elif __cpp_constexpr >= 201907L && !STDEXEC_MSVC() && !STDEXEC_NVHPC() && !STDEXEC_NVCC()
+ 
+   // constexpr virtual functions
+   struct __exception
