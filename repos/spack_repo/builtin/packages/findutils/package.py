@@ -57,9 +57,6 @@ class Findutils(AutotoolsPackage, GNUMirrorPackage):
 
     depends_on("c", type="build")
 
-    depends_on("gettext", type="build")
-    depends_on("gettext@0.19.8:", type="build")
-
     depends_on("faketime", when="@4.5.13:", type="test")
     depends_on("python", when="@4.5.13:", type="test")
 
@@ -81,6 +78,9 @@ class Findutils(AutotoolsPackage, GNUMirrorPackage):
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("@4.8.0 %apple-clang"):
             env.set("CFLAGS", "-D__nonnull\\(params\\)=")
+
+    def configure_args(self):
+        return ["--disable-nls"]
 
     @classmethod
     def determine_version(cls, exe):
