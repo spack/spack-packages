@@ -117,7 +117,7 @@ class Libceed(MakefilePackage, CudaPackage, ROCmPackage):
                 opt = "-O3 -g -march=native -ffp-contract=fast"
                 if compiler.version >= ver(6):
                     opt += " -fopenmp-simd"
-            elif compiler.name in ["xl", "xl_r"]:
+            elif compiler.name == "xl":
                 opt = "-O -g -qsimd=auto"
             elif compiler.name == "intel-oneapi-compilers-classic":
                 opt = "-O3 -g"
@@ -128,7 +128,7 @@ class Libceed(MakefilePackage, CudaPackage, ROCmPackage):
             # the compiler wrapper.
             makeopts += ["OPT=%s" % opt]
 
-            if spec.satisfies("@0.7") and compiler.name in ["xl", "xl_r"]:
+            if spec.satisfies("@0.7") and compiler.name == "xl":
                 makeopts += ["CXXFLAGS.XL=-qpic -std=c++11 -MMD"]
 
             if spec.satisfies("@:0.7") and "avx" in self.spec.target:

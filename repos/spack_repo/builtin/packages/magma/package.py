@@ -98,7 +98,6 @@ class Magma(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("^intel-oneapi-mkl@2026.0:", msg="magma: MKL 2026.0+ is not supported")
 
     patch("ibm-xl.patch", when="@2.2:2.5.0%xl")
-    patch("ibm-xl.patch", when="@2.2:2.5.0%xl_r")
     patch("magma-2.3.0-gcc-4.8.patch", when="@2.3.0%gcc@:4.8")
     patch("magma-2.5.0.patch", when="@2.5.0")
     patch("magma-2.5.0-cmake.patch", when="@2.5.0")
@@ -151,7 +150,7 @@ class Magma(CMakePackage, CudaPackage, ROCmPackage):
 
         if "+fortran" in spec:
             options.append(define("USE_FORTRAN", True))
-            if spec.satisfies("%xl") or spec.satisfies("%xl_r"):
+            if spec.satisfies("%xl"):
                 options.append(define("CMAKE_Fortran_COMPILER", self.compiler.f77))
             if spec.satisfies("%cce"):
                 options.append(define("CMAKE_Fortran_FLAGS", "-ef"))
@@ -167,7 +166,7 @@ class Magma(CMakePackage, CudaPackage, ROCmPackage):
 
         if "@2.5.0" in spec:
             options.append(define("MAGMA_SPARSE", False))
-            if spec.satisfies("%xl") or spec.satisfies("%xl_r"):
+            if spec.satisfies("%xl"):
                 options.append(define("CMAKE_DISABLE_FIND_PACKAGE_OpenMP", True))
 
         if "+rocm" in spec:

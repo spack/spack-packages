@@ -89,7 +89,7 @@ class Eigen(CMakePackage, ROCmPackage):
 
     # there is a bug in 3.3.4 that provokes a compile error with the xl compiler
     # See https://gitlab.com/libeigen/eigen/-/issues/1555
-    patch("xlc-compilation-3.3.4.patch", when="@3.3.4%xl_r")
+    patch("xlc-compilation-3.3.4.patch", when="@3.3.4%xl+r")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")

@@ -35,7 +35,6 @@ class Cbench(MakefilePackage):
     conflicts("%clang")
     conflicts("%nag")
     conflicts("%xl")
-    conflicts("%xl_r")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         # The location of the Cbench source tree

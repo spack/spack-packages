@@ -114,7 +114,6 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("cxxstd=14", when="+cuda ^cuda@13:")
 
     patch("xl-611.patch", when="@:6.1.1 %xl")
-    patch("xl-611.patch", when="@:6.1.1 %xl_r")
     patch("superlu-cray-ftn-case.patch", when="@7.1.1 %cce")
     patch("CMAKE_INSTALL_LIBDIR.patch", when="@7.0.0:7.2.0")
     patch(
@@ -192,11 +191,7 @@ class SuperluDist(CMakePackage, CudaPackage, ROCmPackage):
 
     def flag_handler(self, name, flags):
         flags = list(flags)
-        if (
-            name == "cflags"
-            and (self.spec.satisfies("%xl") or self.spec.satisfies("%xl_r"))
-            and self.spec.satisfies("@:6.1.1")
-        ):
+        if name == "cflags" and self.spec.satisfies("%xl") and self.spec.satisfies("@:6.1.1"):
             flags.append("-DNoChange")
         if name == "cflags" and (
             self.spec.satisfies("%oneapi") or self.spec.satisfies("%arm@23.04:")

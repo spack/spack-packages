@@ -325,11 +325,6 @@ class Amrex(CMakePackage, CudaPackage, ROCmPackage):
     conflicts(
         "+rocm", when="@:20.11", msg="AMReX HIP support needs AMReX newer than version 20.11"
     )
-    conflicts(
-        "%rocm@4.2.0:4.2",
-        when="+rocm",
-        msg="AMReX does not support rocm-4.2 due to a compiler bug",
-    )
     # GPU vendor support is mutually exclusive
     conflicts("+cuda", when="+rocm", msg="CUDA and HIP support are exclusive")
     conflicts("+cuda", when="+sycl", msg="CUDA and SYCL support are exclusive")

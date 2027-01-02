@@ -110,7 +110,6 @@ class NetlibLapack(CMakePackage):
     #   Don't assume fixed source form for Fortran
     #   Correct path to mangling config
     patch("ibm-xl.patch", when="@3.7:3.8 %xl")
-    patch("ibm-xl.patch", when="@3.7:3.8 %xl_r")
     patch("ibm-xl.patch", when="@3.7:3.8 %cce@9:")
 
     # https://github.com/Reference-LAPACK/lapack/pull/621
@@ -118,7 +117,6 @@ class NetlibLapack(CMakePackage):
     #   Correct path to mangling config
     #   Fix logic for detecting recursive Fortran flags
     patch("ibm-xl-3.9.1.patch", when="@3.9.1 %xl")
-    patch("ibm-xl-3.9.1.patch", when="@3.9.1 %xl_r")
     patch("ibm-xl-3.9.1.patch", when="@3.9.1 %cce@13:")
 
     # Fix for Cray CCE build:
@@ -264,7 +262,7 @@ class CMakeBuilder(cmake.CMakeBuilder):
             # build CBLAS and LapackE
             args.extend([self.define("CBLAS", False), self.define("LAPACKE", False)])
 
-        if self.spec.satisfies("%xl") or self.spec.satisfies("%xl_r"):
+        if self.spec.satisfies("%xl"):
             # use F77 compiler if IBM XL
             args.extend(
                 [
