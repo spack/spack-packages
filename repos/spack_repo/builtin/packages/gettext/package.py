@@ -50,6 +50,7 @@ class Gettext(AutotoolsPackage, GNUMirrorPackage):
     variant("libunistring", default=False, description="Use libunistring")
 
     depends_on("c", type="build")
+    depends_on("findutils", type="build", when="platform=linux")
     depends_on("cxx", type="build")
 
     depends_on("iconv")
