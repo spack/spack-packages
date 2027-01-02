@@ -15,13 +15,18 @@ class PyHvac(PythonPackage):
 
     license("Apache-2.0")
 
+    version("2.4.0", sha256="4760a9d055af80c8b924bc4fbb2d7cf156bfbf73cbb0913095347f05c6aa2db3")
     version("0.9.6", sha256="ff60972edc512c73ac4811e91bcffccdb99f0d8975c0b41e44a4c79d73c711af")
     version("0.9.5", sha256="3e4af2d84833b8f61c9c3351d4a9799bf8e8e4344d0ad4e162609a7379961a16")
     version("0.9.4", sha256="ebb14b9a5b347c4f0b4dcea59f435dcc190d8ccb4cb9a20e5daf260af6509dd6")
     version("0.9.3", sha256="cac16bc089be9966f1fe5c108fb966949dc5bb4348cc1f5f54ebd8511c410ed4")
     version("0.2.17", sha256="a767be25fcb1165f4b28da3312a0bd196d1101c53c60fb99f899ff6c7b9aaa78")
 
-    depends_on("py-setuptools", type="build")
+    depends_on("python@3.8:", type=("build", "run"), when="@2:")
+    depends_on("py-poetry-core@1:", type="build", when="@1:")
+    depends_on("py-setuptools", type="build", when="@:0")
     depends_on("py-requests@2.7.0:", type=("build", "run"))
     depends_on("py-requests@2.21.0:", type=("build", "run"), when="@0.9.3:")
-    depends_on("py-six@1.5.0:", type=("build", "run"), when="@0.9.6:")
+    depends_on("py-requests@2.27.1:", type=("build", "run"), when="@1:")
+    depends_on("py-requests@:2", type=("build", "run"), when="@1:")
+    depends_on("py-six@1.5.0:", type=("build", "run"), when="@0.9.6:0")

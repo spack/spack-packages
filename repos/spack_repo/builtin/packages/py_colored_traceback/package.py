@@ -16,7 +16,9 @@ class PyColoredTraceback(PythonPackage):
 
     license("ISC")
 
+    version("0.4.2", sha256="ecbc8e41f0712ea81931d7cd436b8beb9f3eff1595d2498f183e0ef69b56fe84")
     version("0.3.0", sha256="6da7ce2b1da869f6bb54c927b415b95727c4bb6d9a84c4615ea77d9872911b05")
 
     depends_on("py-setuptools", type="build")
+    depends_on("py-setuptools@61:", type="build", when="@0.4.2:")
     depends_on("py-pygments", type=("build", "run"))

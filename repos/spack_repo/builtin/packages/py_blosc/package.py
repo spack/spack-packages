@@ -16,6 +16,7 @@ class PyBlosc(PythonPackage):
 
     license("BSD-3-Clause")
 
+    version("1.11.4", sha256="385f1deb32daaf78484a2cf7523f9854ea9041bea3ecbddff33bc95a651106f9")
     version("1.11.2", sha256="8a0eb2daabb23415c3be3b9473176c75fa150cdb91b2ef42a77f492dad92cb2a")
     version("1.9.1", sha256="ffc884439a12409aa4e8945e21dc920d6bc21807357c51d24c7f0a27ae4f79b9")
 
@@ -39,7 +40,7 @@ class PyBlosc(PythonPackage):
     # c-blosc is internally vendored but 1.11.2 doesn't correctly ship the
     # c-blosc in the tarball https://github.com/Blosc/python-blosc/issues/337
     # so use an external c-blosc, at least the vendored version
-    depends_on("c-blosc@1.21.6:", type=("build", "link", "run"), when="@1.11.2")
+    depends_on("c-blosc@1.21.6:", type=("build", "link", "run"), when="@1.11.2:")
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         if self.spec.satisfies("^c-blosc"):

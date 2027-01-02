@@ -17,10 +17,14 @@ class PyAioitertools(PythonPackage):
 
     license("MIT")
 
+    version("0.13.0", sha256="620bd241acc0bbb9ec819f1ab215866871b4bbd1f73836a55f799200ee86950c")
     version("0.11.0", sha256="42c68b8dd3a69c2bf7f2233bf7df4bb58b557bca5252ac02ed5187bbc67d6831")
     version("0.7.1", sha256="54a56c7cf3b5290d1cb5e8974353c9f52c677612b5d69a859369a020c53414a3")
 
+    depends_on("python@3.9:", when="@0.13:", type=("build", "run"))
     depends_on("python@3.6:", type=("build", "run"))
+    depends_on("py-flit-core@3.11:", when="@0.13:", type="build")
+    depends_on("py-flit-core@3.8:", when="@0.12:", type="build")
     depends_on("py-flit-core@2:3", type="build")
     depends_on("py-typing-extensions@3.7:", when="@0.7.1", type=("build", "run"))
     depends_on("py-typing-extensions@4:", when="@0.11.0: ^python@:3.9", type=("build", "run"))

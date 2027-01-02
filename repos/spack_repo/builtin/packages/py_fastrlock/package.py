@@ -16,6 +16,7 @@ class PyFastrlock(PythonPackage):
 
     license("MIT")
 
+    version("0.8.4", sha256="60273f82753f59440c3ae55bdf89adeee028535cf700183b317feab708b38686")
     version("0.8.3", sha256="4af6734d92eaa3ab4373e6c9a1dd0d5ad1304e172b1521733c6c3b3d73c8fa5d")
     version("0.8.1", sha256="8a5f2f00021c4ac72e4dab910dc1863c0e008a2e7fb5c843933ae9bcfc3d0802")
 
@@ -23,6 +24,7 @@ class PyFastrlock(PythonPackage):
 
     depends_on("py-setuptools", type="build")
     depends_on("py-cython", type="build")
+    depends_on("py-cython@3.3:", when="@0.8.4:", type="build")
     depends_on("py-cython@3.0.11:", when="@0.8.3", type="build")
     depends_on("py-cython@3.0.0:3.0", when="@0.8.1", type="build")
     # in newer pip versions --install-option does not exist

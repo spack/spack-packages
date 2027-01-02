@@ -16,9 +16,16 @@ class PyCymem(PythonPackage):
 
     license("MIT")
 
+    version("2.0.16", sha256="a1f2f2bf8632f152867967a86dd58014064aa09bf9cb17ae297f4c33a8fc8b6e")
     version("2.0.7", sha256="e6034badb5dd4e10344211c81f16505a55553a7164adc314c75bd80cf07e57a8")
     version("2.0.3", sha256="5083b2ab5fe13ced094a82e0df465e2dbbd9b1c013288888035e24fd6eb4ed01")
 
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+
+    depends_on("python@3.9:", type=("build", "run"), when="@2.0.12:")
+    depends_on("python@:3.15", type=("build", "run"), when="@2.0.16:")
     depends_on("py-setuptools", type="build")
     depends_on("py-wheel@0.32.0:0.32", type="build", when="@2.0.3")
     depends_on("py-cython@0.25:", type="build", when="@2.0.7:")
+    depends_on("py-cython@3.1:", type="build", when="@2.0.12:")
