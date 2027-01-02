@@ -27,7 +27,6 @@ class Psblas(AutotoolsPackage):
     version(
         "3.9.1",
         sha256="d281c38e5ddb4eb7369e2bac832186f2c3ef122c986ff75485c109511b3e9e3d",
-        preferred=True,
     )
     version("3.9.0-1", sha256="5d62f036115670e8479fce09bcc5f4a78621262b0c2bda09a833807b5488bc5b")
     version("3.9.0", sha256="ce523ed2d266fb6dc8723c45a2bcbf40a1c67b7ca61cd9408032a73af7cf8605")
