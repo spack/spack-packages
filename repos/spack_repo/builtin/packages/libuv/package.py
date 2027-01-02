@@ -22,6 +22,9 @@ class Libuv(CMakePackage, AutotoolsPackage):
 
     if sys.platform == "win32":
         version(
+            "1.53.0", sha256="cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64"
+        )
+        version(
             "1.48.0", sha256="7f1db8ac368d89d1baf163bac1ea5fe5120697a73910c8ae6b2fffb3551d59fb"
         )
         version(
@@ -44,7 +47,13 @@ class Libuv(CMakePackage, AutotoolsPackage):
         )
     else:
         version(
+            "1.53.0", sha256="21425fa398be98b51181a1885df31428092d5435c4373a396351e427322e5f1b"
+        )
+        version(
             "1.48.0", sha256="c593139feb9061699fdd2f7fde47bb6c1ca77761ae9ec04f052083f1ef46c13b"
+        )
+        version(
+            "1.47.0", sha256="72a187104662b47f2a2b204da39d2acb05cf22a4fcb13ceaebe3b0ed0c0e2e43"
         )
         version(
             "1.46.0", sha256="94f101111ef3209340d7f09c2aa150ddb4feabd2f9d87d47d9f5bded835b8094"
