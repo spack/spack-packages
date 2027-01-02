@@ -22,7 +22,6 @@ class Spfft(CMakePackage, CudaPackage, ROCmPackage):
     license("BSD-3-Clause")
 
     version("develop", branch="develop")
-    version("master", branch="master")
 
     version("2.0.0", sha256="ca1ad92573788f1be2a8bfa7f82dd8dce9dd12676a620de3b9844b9a761ed56a")
     version("1.1.1", sha256="9aebb9b50adeaa989f531973a95fde0692def1134100e4c0a513b52b1d1ca0ce")
