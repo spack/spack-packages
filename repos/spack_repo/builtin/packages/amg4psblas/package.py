@@ -29,7 +29,6 @@ class Amg4psblas(AutotoolsPackage):
     version(
         "1.2.1",
         sha256="a5d062a784934722980135cf6ba0ca09155ba4a61ca4eff08e3185e741458d8e",
-        preferred=True,
     )
     version("1.2.0-1", sha256="a3fbe201d43069f2472a5e94dd6629fb68002ab01d5752332fb73a316dea8bfd")
     version("1.2.0", sha256="971cac9917a84dad97eccef76feb89b5ea66afa0b80d13f45a62dd5685c01878")
