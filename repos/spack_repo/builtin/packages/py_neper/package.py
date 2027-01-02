@@ -22,7 +22,7 @@ class PyNeper(PythonPackage):
     version("7.0.1", sha256="af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807")
 
     variant("gui", default=False, description="Enable the Neper graphical interface", when="@8:")
-    # The constraint "py-pyside6@:6.10" cannot be satisfied currently because no such package is
+    # The constraint "py-pyside6@:6.9" cannot be satisfied currently because no such package is
     # available in spack.
     conflicts(
         "^py-pyside6@6.10:",
