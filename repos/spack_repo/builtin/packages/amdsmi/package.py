@@ -62,7 +62,7 @@ class Amdsmi(ROCmLibrary, CMakePackage):
     depends_on("cxx", type="build")  # generated
 
     depends_on("cmake@3.11:")
-    depends_on("python@3.6:")
+    depends_on("python@3.6:", type=("build", "run"))
     depends_on("py-virtualenv")
     depends_on("pkgconfig")
     depends_on("libdrm")
@@ -143,6 +143,11 @@ class Amdsmi(ROCmLibrary, CMakePackage):
         if self.spec.satisfies("@10.1:"):
             args.append(self.define("AMDSMI_SYSTEM_PYTHON_SITELIB", python_purelib))
         return args
+
+    def setup_run_environment(self, env: EnvironmentModifications) -> None:
+        # The amdsmi python module is installed outside of site-packages
+        if self.spec.satisfies("@:10.0"):
+            env.prepend_path("PYTHONPATH", self.prefix.share.amd_smi)
 
     @classmethod
     def determine_version(cls, exe):

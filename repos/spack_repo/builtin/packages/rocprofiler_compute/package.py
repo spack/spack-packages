@@ -79,7 +79,7 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
     depends_on("py-textual-plotext", when="@7.0:")
     depends_on("py-sqlalchemy@2.0.42:", when="@7.1:")
     depends_on("py-textual-fspicker@0.4.3:", when="@7.1:")
-    depends_on("fmt@12.1", when="@7.1:")
+    depends_on("fmt@12.1", when="@7.13:")
     # nlohmann-json and googletest are needed for tarball releases that don't include submodules
     # Version 7.14.0 uses git with submodules, so it doesn't need these
     depends_on("nlohmann-json", when="@7.13,10:")
@@ -130,6 +130,10 @@ class RocprofilerCompute(ROCmLibrary, CMakePackage):
         else:
             env.set("CC", f"{self.spec['llvm-amdgpu'].prefix}/bin/amdclang")
             env.set("CXX", f"{self.spec['llvm-amdgpu'].prefix}/bin/amdclang++")
+
+        if self.spec.satisfies("@7.13:"):
+            # CMAKE_PREFIX_PATH is overwritten with $ROCM_PATH and /opt/rocm
+            env.set("ROCM_PATH", self.spec["rocprofiler-sdk"].prefix)
 
         if self.spec.satisfies("@7.13,10:"):
             env.append_flags("CXXFLAGS", f"-I{self.spec['nlohmann-json'].prefix.include}")

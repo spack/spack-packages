@@ -492,7 +492,7 @@ class RocprofilerSystems(ROCmLibrary, CMakePackage):
         return args
 
     def flag_handler(self, name, flags):
-        if self.spec.satisfies("@6.3:7.1") or self.spec.satisfies("@7.14:"):
+        if self.spec.satisfies("@6.3:7.2") or self.spec.satisfies("@7.14:"):
             if name == "ldflags":
                 flags.append("-lintl")
         return (flags, None, None)

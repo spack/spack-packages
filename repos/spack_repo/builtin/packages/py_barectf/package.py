@@ -20,4 +20,11 @@ class PyBarectf(PythonPackage):
 
     depends_on("py-poetry-core", type="build")
 
+    with default_args(type=("build", "run")):
+        # pyproject.toml has upper bounds for major versions, which are not required
+        depends_on("py-termcolor@1.1:")
+        depends_on("py-pyyaml@5.3:")
+        depends_on("py-jsonschema@3.2:")
+        depends_on("py-jinja2@3:")
+
     patch("fix-pkg-resources.patch", when="@3.1.2")
