@@ -12,47 +12,77 @@ class Camellia(CMakePackage):
     with support for DPG and other hybrid methods, built atop Trilinos.
     """
 
-    homepage = "https://bitbucket.org/nateroberts/Camellia"
-    git = "https://bitbucket.org/nateroberts/camellia.git"
+    homepage = "https://github.com/CamelliaDPG/Camellia"
+    git = "https://github.com/CamelliaDPG/Camellia.git"
 
     maintainers("CamelliaDPG")
 
-    version("master", branch="master")
+    version("development-2.0", branch="development-2.0")
+    # The pre-2.0 code base, which is still hosted on Bitbucket
+    version("master", branch="master", git="https://bitbucket.org/nateroberts/camellia.git")
 
     variant(
         "moab",
         default=True,
+        when="@master",
         description="Compile with MOAB to include support for reading standard mesh formats",
     )
-
-    depends_on("cxx", type="build")  # generated
-
-    depends_on(
-        "trilinos"
-        "+amesos+amesos2+belos+epetra+epetraext+exodus+ifpack+ifpack2+intrepid+intrepid2"
-        "+kokkos+ml+muelu+sacado+shards+tpetra+zoltan+mumps+superlu-dist+hdf5+mpi"
-        "@master,12.12.1:"
+    variant(
+        "boba",
+        default=False,
+        when="@development-2.0",
+        description="Link against the BoBa low-rank tensor library",
     )
-    depends_on("moab@:4", when="+moab")
 
-    # Cameilla needs hdf5 but the description "hdf5@:1.8" is
-    # determined that "1.8.10" or "1.8.21" does not work.
-    # See https://github.com/spack/spack/pull/8337
-    depends_on("hdf5@:1.8.21")
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
 
     depends_on("mpi")
+    depends_on("trilinos+amesos2+belos+ifpack2+intrepid2+kokkos+mpi+shards+tpetra+zoltan")
+
+    with when("@development-2.0"):
+        depends_on("cmake@3.12:", type="build")
+        # First release after the Trilinos snapshot that Camellia pins
+        depends_on("trilinos@16.1:")
+        depends_on("hdf5+mpi")
+        depends_on("boba", when="+boba")
+
+        conflicts("%gcc@:9", msg="Camellia requires C++20")
+        conflicts("%clang@:9", msg="Camellia requires C++20")
+
+    with when("@master"):
+        depends_on(
+            "trilinos@12.12.1:"
+            "+amesos+epetra+epetraext+exodus+hdf5+ifpack+intrepid+ml+muelu+mumps+sacado"
+            "+superlu-dist"
+        )
+        depends_on("moab@:4", when="+moab")
+
+        # Cameilla needs hdf5 but the description "hdf5@:1.8" is
+        # determined that "1.8.10" or "1.8.21" does not work.
+        # See https://github.com/spack/spack/pull/8337
+        depends_on("hdf5@:1.8.21")
 
     def cmake_args(self):
         spec = self.spec
-        options = [
-            "-DTrilinos_PATH:PATH=%s" % spec["trilinos"].prefix,
-            "-DMPI_DIR:PATH=%s" % spec["mpi"].prefix,
-            "-DBUILD_FOR_INSTALL:BOOL=ON",
+
+        if spec.satisfies("@master"):
+            args = [
+                self.define("Trilinos_PATH", spec["trilinos"].prefix),
+                self.define("MPI_DIR", spec["mpi"].prefix),
+                self.define("BUILD_FOR_INSTALL", True),
+                self.define_from_variant("ENABLE_MOAB", "moab"),
+            ]
+            if spec.satisfies("+moab"):
+                args.append(self.define("MOAB_PATH", spec["moab"].prefix))
+            return args
+
+        args = [
+            # Camellia includes mpi.h but does not look for MPI
+            self.define("CMAKE_C_COMPILER", spec["mpi"].mpicc),
+            self.define("CMAKE_CXX_COMPILER", spec["mpi"].mpicxx),
+            self.define("CMAKE_POSITION_INDEPENDENT_CODE", True),
         ]
-
-        if spec.satisfies("+moab"):
-            options.extend(["-DENABLE_MOAB:BOOL=ON", "-DMOAB_PATH:PATH=%s" % spec["moab"].prefix])
-        else:
-            options.append("-DENABLE_MOAB:BOOL=OFF")
-
-        return options
+        if spec.satisfies("+boba"):
+            args.append(self.define("BOBA_ROOT", spec["boba"].prefix))
+        return args
