@@ -2,12 +2,14 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+from spack_repo.builtin.build_systems import autotools, cmake
 from spack_repo.builtin.build_systems.autotools import AutotoolsPackage
+from spack_repo.builtin.build_systems.cmake import CMakePackage
 
 from spack.package import *
 
 
-class P4est(AutotoolsPackage):
+class P4est(AutotoolsPackage, CMakePackage):
     """Dynamic management of a collection (a forest) of adaptive octrees in
     parallel"""
 
@@ -22,6 +24,7 @@ class P4est(AutotoolsPackage):
 
     license("GPL-2.0-only")
 
+    version("2.8.8", sha256="1ac49b9ff6d73d4fe6a4bea3a90f01330b98115e7371f02b4620494c40757196")
     version("2.8.7", sha256="0a1e912f3529999ca6d62fee335d51f24b5650b586e95a03ef39ebf73936d7f4")
     version("2.8", sha256="6a0586e3abac06c20e31b1018f3a82a564a6a0d9ff6b7f6c772a9e6b0f0cc5e4")
     version("2.3.2", sha256="076df9e5578e0e7fcfbe12e1a0b080104001f8c986ab1d5a69ec2220050df8e6")
@@ -31,15 +34,20 @@ class P4est(AutotoolsPackage):
     version("2.0", sha256="c522c5b69896aab39aa5a81399372a19a6b03fc6200d2d5d677d9a22fe31029a")
     version("1.1", sha256="0b5327a35f0c869bf920b8cab5f20caa4eb55692eaaf1f451d5de30285b25139")
 
+    # only the CMake build installs a CMake package, its options were renamed in 2.8.7
+    build_system("autotools", conditional("cmake", when="@2.8.7:"), default="autotools")
+
     variant("mpi", default=True, description="Enable MPI")
-    variant("openmp", default=False, description="Enable OpenMP")
+    variant("openmp", default=False, description="Enable OpenMP", when="build_system=autotools")
 
     depends_on("c", type="build")  # generated
 
     # build dependencies
-    depends_on("automake", when="@2.0", type="build")
-    depends_on("autoconf", when="@2.0", type="build")
-    depends_on("libtool@2.4.2:", type="build")
+    with when("build_system=autotools"):
+        depends_on("automake", when="@2.0", type="build")
+        depends_on("autoconf", when="@2.0", type="build")
+        depends_on("libtool@2.4.2:", type="build")
+    depends_on("cmake@3.15:", when="build_system=cmake", type="build")
 
     # other dependencies
     depends_on("mpi", when="+mpi")
@@ -59,7 +67,9 @@ class P4est(AutotoolsPackage):
         when="@2.0",
     )
 
-    def autoreconf(self, spec, prefix):
+
+class AutotoolsBuilder(autotools.AutotoolsBuilder):
+    def autoreconf(self, pkg, spec, prefix):
         if self.spec.satisfies("@2.0"):
             bootstrap = Executable("./bootstrap")
             bootstrap()
@@ -85,10 +95,22 @@ class P4est(AutotoolsPackage):
 
         if "+openmp" in self.spec:
             try:
-                args.append("--enable-openmp={0}".format(self["c"].openmp_flag))
+                args.append("--enable-openmp={0}".format(self.pkg["c"].openmp_flag))
             except AttributeError:
                 args.append("--enable-openmp")
         else:
             args.append("--disable-openmp")
 
         return args
+
+
+class CMakeBuilder(cmake.CMakeBuilder):
+    def cmake_args(self):
+        return [
+            self.define("BUILD_SHARED_LIBS", True),
+            self.define("P4EST_BUILD_EXAMPLES", False),
+            self.define("P4EST_BUILD_TESTING", False),
+            self.define("SC_BUILD_EXAMPLES", False),
+            self.define("SC_BUILD_TESTING", False),
+            self.define_from_variant("SC_ENABLE_MPI", "mpi"),
+        ]
