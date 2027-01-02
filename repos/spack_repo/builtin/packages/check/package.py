@@ -26,3 +26,4 @@ class Check(AutotoolsPackage):
     version("0.10.0", sha256="f5f50766aa6f8fe5a2df752666ca01a950add45079aa06416b83765b1cf71052")
 
     depends_on("c", type="build")  # generated
+    depends_on("findutils", type="build")
