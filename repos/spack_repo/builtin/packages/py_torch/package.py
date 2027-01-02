@@ -68,7 +68,6 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     )
     variant("nccl", default=True, description="Use NCCL", when="+cuda platform=linux")
     variant("nccl", default=True, description="Use NCCL", when="+rocm platform=linux")
-    # Requires AVX2: https://discuss.pytorch.org/t/107518
     variant("nnpack", default=True, description="Use NNPACK")
     variant("numa", default=True, description="Use NUMA", when="platform=linux")
     variant("numpy", default=True, description="Use NumPy")
@@ -101,7 +100,8 @@ class PyTorch(PythonPackage, CudaPackage, ROCmPackage):
     # https://github.com/pytorch/pytorch/issues/77811
     conflicts("+qnnpack", when="platform=darwin target=aarch64:")
 
-    # https://github.com/spack/spack/pull/35994
+    # NNPACK requires AVX2: https://discuss.pytorch.org/t/107518
+    # See also https://github.com/spack/spack/pull/35994
     conflicts("+nnpack", when="target=x86_64:x86_64_v2")
 
     # https://github.com/pytorch/pytorch/issues/97397
