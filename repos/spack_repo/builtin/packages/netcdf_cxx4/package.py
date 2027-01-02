@@ -19,6 +19,7 @@ class NetcdfCxx4(CMakePackage):
 
     license("Apache-2.0")
 
+    version("4.3.2", sha256="f7afc1a69b5d82b3892a2d4cf2823767657a5e51a8c1170bf14b0fc6648cf2b8")
     version("4.3.1", sha256="6a1189a181eed043b5859e15d5c080c30d0e107406fbb212c8fb9814e90f3445")
 
     variant("shared", default=True, description="Enable shared library")
@@ -30,6 +31,7 @@ class NetcdfCxx4(CMakePackage):
     # then cmake will choose that external netcdf-c.
     # This approach ensures the config.cmake exists, and thus ensures the spack version is
     #  found before the system's
+    depends_on("cmake@3.21:", type="build", when="@4.3.2:")
     depends_on("netcdf-c build_system=cmake")
     depends_on("hdf5")
 
@@ -41,6 +43,11 @@ class NetcdfCxx4(CMakePackage):
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
+
+    def url_for_version(self, version):
+        if version >= Version("4.3.2"):
+            return f"https://github.com/Unidata/netcdf-cxx4/archive/refs/tags/v{version}.tar.gz"
+        return super().url_for_version(version)
 
     def flag_handler(self, name, flags):
         if name == "cflags" and "+pic" in self.spec:
