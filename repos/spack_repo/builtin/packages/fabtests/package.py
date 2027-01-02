@@ -17,6 +17,7 @@ class Fabtests(AutotoolsPackage):
 
     license("GPL-2.0-only")
 
+    version("2.8.0", sha256="4d050843fcb0955f635941ea11780587b8aeea7c54f3fd647bc7f9885073ea28")
     version("2.7.0", sha256="3dba5030e52db5f9f985217ce2e9557ffebf50934537fa56f9d08796189c271b")
     version("2.6.0", sha256="79ddab1290fcd62c76735ce7c25a277cb322de91d5e1b696b6e01a8824c62b7d")
     version("2.5.1", sha256="005fded6a91dbb929ca41dc35ec6c043bf6f82de055eed8413fa6de172a56346")
