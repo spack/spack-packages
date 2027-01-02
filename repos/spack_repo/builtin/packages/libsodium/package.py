@@ -52,6 +52,7 @@ class Libsodium(AutotoolsPackage):
         version("0.7.1", sha256="ef46bbb5bac263ef6d3fc00ccc11d4690aea83643412919fe15369b9870280a7")
 
     depends_on("c", type="build")
+    depends_on("findutils", type="build")
 
     # https://github.com/jedisct1/libsodium/issues/1372
     conflicts("target=aarch64:", when="@1.0.19")
