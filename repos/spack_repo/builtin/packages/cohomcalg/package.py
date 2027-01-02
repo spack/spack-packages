@@ -22,6 +22,7 @@ class Cohomcalg(MakefilePackage):
 
     license("GPL-3.0-or-later", checked_by="d-torrance")
 
+    version("0.60", sha256="9a43acfd75595eaa01e3b33215776df88704339d46a11d2491f89d441ff1635a")
     version("0.50", sha256="e59f4bf69b6d10cbc1349d0e2f41bc4bc455f6f39ae865ebbc65cf4206e97a85")
     version("0.32", tag="v0.32", commit="c663c8e37cceab3cc0b2bcc57d35cb895930ab1f")
 
