@@ -11,12 +11,13 @@ class Gengetopt(AutotoolsPackage):
     """Tool to write command line option parsing code for C programs"""
 
     homepage = "https://www.gnu.org/software/gengetopt/gengetopt.html"
-    url = "ftp://ftp.gnu.org/gnu/gengetopt/gengetopt-2.23.tar.xz"
+    url = "https://ftp.gnu.org/gnu/gengetopt/gengetopt-2.23.tar.xz"
 
     maintainers("rblake-llnl")
 
     license("GPL-3.0-or-later")
 
+    version("2.23.1", sha256="3b9def48422bd45f78af95936200b7f9287369a3db76c4907c42fe10f4922ab6")
     version("2.23", sha256="b941aec9011864978dd7fdeb052b1943535824169d2aa2b0e7eae9ab807584ac")
     version("2.22.6", sha256="30b05a88604d71ef2a42a2ef26cd26df242b41f5b011ad03083143a31d9b01f7")
     version("2.22.5", sha256="3b6fb3240352b0eb0c5b8583b58b62cbba58167cef5a7e82fa08a7f968ed2137")
@@ -37,7 +38,7 @@ class Gengetopt(AutotoolsPackage):
     parallel = False
 
     def url_for_version(self, version):
-        url = "ftp://ftp.gnu.org/gnu/gengetopt/gengetopt-{0}.tar.{1}"
+        url = "https://ftp.gnu.org/gnu/gengetopt/gengetopt-{0}.tar.{1}"
         if version >= Version("2.23"):
             suffix = "xz"
         else:
