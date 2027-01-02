@@ -245,7 +245,7 @@ class MakefileBuilder(makefile.MakefileBuilder):
             env.set("ESMF_COMPILER", "gfortran")
         elif spec["fortran"].name in ["intel-oneapi-compilers", "intel-oneapi-compilers-classic"]:
             env.set("ESMF_COMPILER", "intel")
-        elif spec["fortran"].name == "gcc" and spec["c"].name in ["clang", "apple-clang"]:
+        elif spec["fortran"].name == "gcc" and spec["c"].name in ["llvm", "apple-clang"]:
             gfortran_major_version = int(spec["fortran"].version[0])
             env.set("ESMF_COMPILER", "gfortranclang")
         elif spec["fortran"].name == "llvm":
@@ -281,8 +281,8 @@ class MakefileBuilder(makefile.MakefileBuilder):
             env.set("ESMF_BOPT", "O")
 
         if (
-            self.pkg.compiler.name in ["gcc", "clang", "apple-clang"]
-            and "gfortran" in self.pkg.compiler.fc
+            spec["c"].name in ["gcc", "llvm", "apple-clang"]
+            and spec["fortran"].name == "gcc"
             and gfortran_major_version >= 10
             and (self.spec.satisfies("@:8.2.99") or self.spec.satisfies("@8.3.0b09"))
         ):

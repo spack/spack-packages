@@ -379,9 +379,10 @@ class LlvmDoe(CMakePackage, CudaPackage):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         """When using %clang, add only its ld.lld-$ver and/or ld.lld to our PATH"""
-        if self.compiler.name in ["clang", "apple-clang"]:
-            for lld in "ld.lld-{0}".format(self.compiler.version.version[0]), "ld.lld":
-                bin = os.path.join(os.path.dirname(self.compiler.cc), lld)
+        if self.spec.satisfies("%c=llvm") or self.spec.satisfies("%c=apple-clang"):
+            c_compiler = self.spec["c"]
+            for lld in "ld.lld-{0}".format(c_compiler.version.version[0]), "ld.lld":
+                bin = os.path.join(os.path.dirname(c_compiler.package.cc), lld)
                 sym = os.path.join(self.stage.path, "ld.lld")
                 if os.path.exists(bin) and not os.path.exists(sym):
                     mkdirp(self.stage.path)

@@ -32,14 +32,17 @@ class Openlibm(MakefilePackage):
     depends_on("c", type="build")  # generated
     depends_on("cxx", type="build")  # generated
 
-    def make(self, spec, prefix):
-        args = [
-            "prefix={0}".format(prefix),
-            "USE_GCC={0}".format("1" if self.compiler.name == "gcc" else "0"),
-            "USE_CLANG={0}".format("1" if self.compiler.name == "clang" else "0"),
+    def _make_args(self, prefix):
+        use_clang = self.spec.satisfies("%c=llvm") or self.spec.satisfies("%c=apple-clang")
+        return [
+            f"prefix={prefix}",
+            f"CC={spack_cc}",
+            "USEGCC={0}".format("1" if self.spec.satisfies("%c=gcc") else "0"),
+            "USECLANG={0}".format("1" if use_clang else "0"),
         ]
-        make(*args)
+
+    def build(self, spec, prefix):
+        make(*self._make_args(prefix))
 
     def install(self, spec, prefix):
-        args = ["prefix={0}".format(prefix)]
-        make("install", *args)
+        make("install", *self._make_args(prefix))
