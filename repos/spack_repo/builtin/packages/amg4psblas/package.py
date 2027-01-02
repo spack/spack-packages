@@ -26,10 +26,7 @@ class Amg4psblas(AutotoolsPackage):
     license("BSD-3-Clause", checked_by="cirdans-home")
 
     version("develop", branch="development")
-    version(
-        "1.2.1",
-        sha256="a5d062a784934722980135cf6ba0ca09155ba4a61ca4eff08e3185e741458d8e",
-    )
+    version("1.2.1", sha256="a5d062a784934722980135cf6ba0ca09155ba4a61ca4eff08e3185e741458d8e")
     version("1.2.0-1", sha256="a3fbe201d43069f2472a5e94dd6629fb68002ab01d5752332fb73a316dea8bfd")
     version("1.2.0", sha256="971cac9917a84dad97eccef76feb89b5ea66afa0b80d13f45a62dd5685c01878")
     version("1.2.0-rc3", sha256="589e23829ea569b984db964b0c40fdf2ae7165290c9118da45b0418514b5cf3a")
