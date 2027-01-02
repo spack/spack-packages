@@ -76,6 +76,12 @@ class Lcov(MakefilePackage):
     depends_on("perl-time-hires", type=("run"))
     depends_on("perl-timedate", type=("run"))
 
+    # lib/LcovUtil/Makefile.PL loads lcovutil.pm to derive error ids
+    with default_args(type="build", when="+xs"):
+        depends_on("perl-capture-tiny")
+        depends_on("perl-datetime")
+        depends_on("perl-devel-stacktrace")
+
     with default_args(when="+doc"):
         depends_on("py-sphinx", type=("build"))
         depends_on("py-sphinx-rtd-theme", type=("build"))
