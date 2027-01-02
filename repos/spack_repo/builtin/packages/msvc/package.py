@@ -257,12 +257,12 @@ class Msvc(Package, CompilerPackage):
         # (144 for "recent" releases) and platform toolset version (143)
         # so it needs additional handling until MS releases v144
         # (assuming v144 is also for VS22)
-        # or adds better support for detection
-        # TODO: (johnwparent) Update this logic for the next platform toolset
-        # or VC toolset version update
+        # or adds better support for detection.
+        # VS2026 restores coorespondance between VC tools version and Platform toolset version
         toolset_ver = self.vc_toolset_ver
-        vs22_toolset = Version(toolset_ver) > Version("142")
-        return toolset_ver if not vs22_toolset else "143"
+        if toolset_ver == "144":
+            toolset_ver = "143"
+        return toolset_ver
 
 
 class CmdCall:
