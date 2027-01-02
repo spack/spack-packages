@@ -15,7 +15,10 @@ class PyLatexcodec(PythonPackage):
 
     license("MIT")
 
+    version("3.0.1", sha256="e78a6911cd72f9dec35031c6ec23584de6842bfbc4610a9678868d14cdfb0357")
     version("1.0.4", sha256="62bf8a3ee298f169a4d014dad5522bc1325b54dc98789a453fd338620387cb6c")
 
+    depends_on("python@3.7:", type=("build", "run"), when="@3:")
+    depends_on("python@3.9:", type=("build", "run"), when="@3.0.1:")
     depends_on("py-setuptools", type="build")
-    depends_on("py-six@1.4.1:", type=("build", "run"))
+    depends_on("py-six@1.4.1:", type=("build", "run"), when="@:2")

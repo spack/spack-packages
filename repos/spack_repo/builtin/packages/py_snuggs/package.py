@@ -15,9 +15,11 @@ class PySnuggs(PythonPackage):
 
     license("MIT")
 
+    version("1.4.7", sha256="ff86f38a8f821d0bf3ac12808f3f3f742aea14b8efba561d4a038de48ca28ebf")
     version("1.4.1", sha256="b37ed4e11c5f372695dc6fe66fce6cede124c90a920fe4726c970c9293b71233")
 
     depends_on("py-setuptools", type="build")
     depends_on("py-numpy", type=("build", "run"))
-    depends_on("py-click", type=("build", "run"))
+    depends_on("py-click", when="@:1.4.2", type=("build", "run"))
+    depends_on("py-pyparsing@2.1.6:", when="@1.4.5:", type=("build", "run"))
     depends_on("py-pyparsing", type=("build", "run"))

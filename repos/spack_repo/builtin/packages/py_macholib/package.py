@@ -14,8 +14,10 @@ class PyMacholib(PythonPackage):
 
     license("MIT")
 
+    version("1.16.4", sha256="f408c93ab2e995cd2c46e34fe328b130404be143469e41bc366c807448979362")
     version("1.16", sha256="001bf281279b986a66d7821790d734e61150d52f40c080899df8fefae056e9f7")
     version("1.11", sha256="c4180ffc6f909bf8db6cd81cff4b6f601d575568f4d5dee148c830e9851eb9db")
 
     depends_on("py-setuptools", type=("build", "run"))
     depends_on("py-altgraph@0.15:", type=("build", "run"))
+    depends_on("py-altgraph@0.17:", type=("build", "run"), when="@1.16.2:")

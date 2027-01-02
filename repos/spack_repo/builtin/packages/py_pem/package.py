@@ -18,6 +18,7 @@ class PyPem(PythonPackage):
 
     license("MIT")
 
+    version("26.1.0", sha256="2ccd26ab9384fcb3812f61f72f82ce61bf067727950d8d270f61d1d9d97e7c7b")
     version("20.1.0", sha256="140df7388f72bdf95d5a40e152cfda4fd62856b8320a9a808ffdc2bee37d5c36")
     version("19.3.0", sha256="22c526314db05559d5a6b0661aa6a21f26a1ad9f6f10a6ba2d386534ad12b175")
     version("19.2.0", sha256="93772e1574c8ff3442e553025fe42ed66cea3abff7ce75363baffa8eb606e596")
@@ -29,4 +30,9 @@ class PyPem(PythonPackage):
     version("16.0.0", sha256="a7a00aa4e1e82d39ae78f7705b0e5dfc7d7b2cf8a16ee073c24af330f75b421e")
     version("15.0.0", sha256="e93e3cfc017fca98223e9842f9ce5df1ad58bf5b4fb1fe82092fd1b778c187e1")
 
-    depends_on("py-setuptools", type="build")
+    depends_on("python@3.10:", type=("build", "run"), when="@26.1:")
+    depends_on("py-hatchling@1.26:", type="build", when="@26.1:")
+    depends_on("py-hatchling", type="build", when="@23.1:")
+    depends_on("py-hatch-vcs", type="build", when="@23.1:")
+    depends_on("py-hatch-fancy-pypi-readme", type="build", when="@23.1:")
+    depends_on("py-setuptools", type="build", when="@:21")

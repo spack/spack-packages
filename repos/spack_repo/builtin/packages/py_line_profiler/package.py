@@ -17,21 +17,27 @@ class PyLineProfiler(PythonPackage):
 
     license("PSF-2.0")
 
+    version("5.1.0", sha256="5717a2dccf0ced65fd19ba5e479581c47412831fe768bc211c6d0f5ba1ad9b47")
     version("4.1.2", sha256="aa56578b0ff5a756fe180b3fda7bd67c27bbd478b3d0124612d8cf00e4a21df2")
     version("3.5.1", sha256="77400208bfbd5d4341938a9a3a4fb5194f5af7fc23b2d496c913755f8310e8b8")
     version("2.1.2", sha256="efa66e9e3045aa7cb1dd4bf0106e07dec9f80bc781a993fbaf8162a36c20af5c")
     version("2.0", sha256="739f8ad0e4bcd0cb82e99afc09e00a0351234f6b3f0b1f7f0090a8a2fbbf8381")
 
     depends_on("c", type="build")  # generated
+    depends_on("cxx", type="build", when="@4:")
 
     # see pyproject.toml
     depends_on("python@2.5:", type=("build", "run"))
+    depends_on("python@3.10:", type=("build", "run"), when="@5.1:")
     depends_on("python@:3.10", type=("build", "run"), when="@:3")
     depends_on("py-setuptools", type="build")
-    depends_on("py-setuptools@68.2.2", type="build", when="@4.1.2:")
+    depends_on("py-setuptools@68.2.2:", type="build", when="@4.1.2:")
+    depends_on("py-setuptools@77:", type="build", when="@5.1:")
     depends_on("py-cython@0.29.24:2", type="build", when="@:4.1.1")
     depends_on("py-cython@3.0.3:", type="build", when="@4.1.2:")
     depends_on("py-ipython@0.13:", type=("build", "run"))
+    depends_on("py-tomli", type=("build", "run"), when="@5: ^python@:3.10")
+    depends_on("py-typing-extensions", type=("build", "run"), when="@5.0.2:")
     depends_on("cmake", type="build", when="@3")
     depends_on("ninja", type="build", when="@3")
     depends_on("py-scikit-build@0.9.0:", type="build", when="@3")

@@ -14,8 +14,12 @@ class PyPyahocorasick(PythonPackage):
     homepage = "http://github.com/WojciechMula/pyahocorasick"
     pypi = "pyahocorasick/pyahocorasick-2.1.0.tar.gz"
 
+    version("2.3.1", sha256="9d0f6bb522237ed7f111ed59c9e8baea7d1e75813587b6773babd43bda35db9f")
     version("2.1.0", sha256="4df4845c1149e9fa4aa33f0f0aa35f5a42957a43a3d6e447c9b44e679e2672ea")
 
+    depends_on("c", type="build")
+
+    depends_on("python@3.10:", when="@2.3:", type=("build", "run"))
     depends_on("python@3.8:", type=("build", "run"))
     depends_on("py-setuptools", type="build")
 
