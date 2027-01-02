@@ -297,4 +297,4 @@ class NMakeBuilder(AnyBuilder, nmake.NMakeBuilder):
                 opts.append("python=yes")
             if spec.satisfies("+http"):
                 opts.append("http=yes")
-            cscript("configure.js", *opts)
+            cscript("//E:JScript", "configure.js", *opts)
