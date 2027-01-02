@@ -2,12 +2,14 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+from spack_repo.builtin.build_systems import cargo
+from spack_repo.builtin.build_systems.cargo import CargoPackage
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 
 from spack.package import *
 
 
-class Mold(CMakePackage):
+class Mold(CMakePackage, CargoPackage):
     """mold: A Modern Linker"""
 
     homepage = "https://github.com/rui314/mold"
@@ -17,6 +19,7 @@ class Mold(CMakePackage):
 
     license("MIT")
 
+    version("3.1.0", sha256="316190e9f5cb3d022f530fd745da2f969d6fcbdc922c7fbd25416f0e608fb399")
     version("2.42.1", sha256="0580221bfdad7148ceeafd0ad3c1c7b3ca9e66b45950405230cc3f81a205c816")
     version("2.42.0", sha256="6c0f3308c5b3159a369202d970922ad819bab1bfcb5a3b3c06a723d19f65373e")
     version("2.41.0", sha256="0a61abac85d818437b425df856822e9d6e9982baeae5a93bcb02fe6c0060c61a")
@@ -48,18 +51,66 @@ class Mold(CMakePackage):
     version("1.11.0", sha256="99318eced81b09a77e4c657011076cc8ec3d4b6867bd324b8677974545bc4d6f")
     version("1.7.1", sha256="fa2558664db79a1e20f09162578632fa856b3cde966fbcb23084c352b827dfa9")
 
-    depends_on("c", type="build")
-    depends_on("cxx", type="build")
+    build_system(
+        conditional("cmake", when="@:2"), conditional("cargo", when="@3:"), default="cargo"
+    )
 
-    depends_on("blake3", when="@2.2:")
-    depends_on("mimalloc")
-    depends_on("openssl", when="@:2.1")
-    depends_on("tbb")
+    depends_on("c", type="build")
     depends_on("zlib-api")
-    depends_on("zstd")
+
+    with when("build_system=cmake"):
+        depends_on("cxx", type="build")
+        depends_on("blake3", when="@2.2:")
+        depends_on("mimalloc")
+        depends_on("openssl", when="@:2.1")
+        depends_on("tbb")
+        depends_on("zstd")
+
+    with when("build_system=cargo"):
+        depends_on("rust@1.95:", type="build")
+        depends_on("pkgconfig", type="build")
+        depends_on("coreutils", type="build", when="platform=linux")
 
     def cmake_args(self):
         return [
             self.define("MOLD_USE_SYSTEM_MIMALLOC", True),
             self.define("MOLD_USE_SYSTEM_TBB", True),
         ]
+
+
+class CargoBuilder(cargo.CargoBuilder):
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        super().setup_build_environment(env)
+        env.set("MOLD_LIBDIR", self.pkg.prefix.lib)
+
+    def build(self, pkg, spec, prefix):
+        with working_dir(self.build_directory):
+            pkg.module.cargo("build", "--release", "--locked", *self.std_build_args)
+
+    def install(self, pkg, spec, prefix):
+        with working_dir(self.build_directory):
+            if spec.satisfies("platform=linux"):
+                Executable("./install-mold.sh")(
+                    extra_env={"PREFIX": prefix, "MOLD_LIBDIR": prefix.lib, "DESTDIR": ""}
+                )
+                return
+
+            # Preserve the CMake install layout on the other supported hosts.
+            windows = spec.satisfies("platform=windows")
+            binary = "mold.exe" if windows else "mold"
+            man_dir = prefix.share.man.man1
+            doc_dir = prefix.share.doc.mold
+            mkdirp(prefix.bin, man_dir, doc_dir)
+            install(join_path("target", "release", binary), prefix.bin)
+            install("docs/mold.1", man_dir)
+            install("LICENSE", doc_dir)
+            if windows:
+                return
+
+            mkdirp(prefix.libexec.mold)
+            symlink("mold", join_path(prefix.bin, "ld.mold"))
+            symlink("../../bin/mold", prefix.libexec.mold.ld)
+            symlink("mold.1", join_path(man_dir, "ld.mold.1"))
+            if not spec.satisfies("platform=darwin"):
+                mkdirp(prefix.lib.mold)
+                install("target/release/mold-wrapper.so", prefix.lib.mold)
