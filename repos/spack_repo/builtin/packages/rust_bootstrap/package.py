@@ -24,6 +24,17 @@ class RustBootstrap(Package):
     # should update these binary releases as bootstrapping requirements are
     # modified by new releases of Rust.
     rust_releases = {
+        "1.100.0": {
+            "darwin": {
+                "x86_64": "7669d8521e663c012d3f44081b5419112f329cafd5cfbdd3b9c24c14ba9eadbb",
+                "aarch64": "68ba729fe20df0f74309ef55ffbe518fc982177f327651b06112ef11e8e1de0d",
+            },
+            "linux": {
+                "x86_64": "98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd",
+                "aarch64": "a21f6a21818df07c1e2e7addb570af5444b3fa9dd61e3a207f4fb1c5a5e665c9",
+                "powerpc64le": "5a60c6cb80093f7c256b70646cda6e0737f062474505a7005fdb2b249537037f",
+            },
+        },
         "1.98.0": {
             "darwin": {
                 "x86_64": "a3717fb569beab7060699dc237c90fce3d9d1efb72bec333ec8a116525100361",
