@@ -13,27 +13,13 @@ class GreenSeetSolvers(CMakePackage):
     green-mbpt ecosystem, replacing the former ALPSCore/ARPACK-based solvers.
     """
 
-    # Homepage and source
     homepage = "https://www.green-phys.org"
     url = "https://github.com/Green-Phys/green-seet-solvers/archive/refs/tags/v1.0.1.tar.gz"
 
-    # Maintainers and License info
     maintainers("egull", "gauravharsha")
     license("MIT", checked_by="gauravharsha")
 
-    # Versions and checksums
-    #
-    # The upstream build uses CMake FetchContent to download its sources at
-    # build time. So that Spack (not CMake) fetches, checksums and mirrors
-    # them, each release declares those transitive sources as resources() and
-    # cmake_args points FETCHCONTENT_SOURCE_DIR_* at the staged copies. The
-    # pins for a release come from upstream at that tag: green-h5pp/green-params
-    # follow GREEN_RELEASE in CMakeLists.txt; edlib is the GIT_TAG in
-    # cmake/EDLibDep.cmake; cpp_arnoldi and magic_enum are pinned inside EDLib
-    # and green-params respectively. Add one row per new version.
-    #
-    # v1.0.0 is intentionally not packaged: it fetches green-h5pp / green-params
-    # from the floating origin/main branch (not reproducible).
+    # FetchContent sources, pinned to the commits each release uses upstream
     _fetchcontent_repos = {
         "green-h5pp": "https://github.com/Green-Phys/green-h5pp.git",
         "green-params": "https://github.com/Green-Phys/green-params.git",
@@ -64,19 +50,14 @@ class GreenSeetSolvers(CMakePackage):
                 when="@" + _ver,
             )
 
-    # Variant for MPI-parallel exact diagonalization
     variant("mpi", default=False, description="Build ed_solver with MPI support")
 
-    # Build system dependency
     depends_on("cmake@3.27:", type="build")
     depends_on("c", type="build")
     depends_on("cxx", type="build")
-    # Still needed at build time even though FetchContent no longer downloads:
-    # the green-* subprojects run `git log` during configure to embed a commit
-    # hash in the binary.
+    # The green-* subprojects run `git log` during configure
     depends_on("git", type="build")
 
-    # Other dependencies
     depends_on("mpi", when="+mpi")
     depends_on("eigen@3.4.0:")
     depends_on("hdf5@1.10.0: ~mpi+hl")
@@ -88,20 +69,11 @@ class GreenSeetSolvers(CMakePackage):
             self.define_from_variant("USE_MPI", "mpi"),
             self.define("Build_Tests", False),
         ]
-        # Point CMake FetchContent at the Spack-staged resource copies so it
-        # reuses them instead of cloning from GitHub at build time. The suffix
-        # is the FetchContent_Declare name (uppercased), which matches each
-        # resource name above.
         for name in self._fetchcontent_repos:
             source = join_path(self.stage.source_path, name)
             args.append(self.define("FETCHCONTENT_SOURCE_DIR_" + name.upper(), source))
-        # Forbid CMake from downloading anything at build time: every
-        # FetchContent dependency must be supplied by a resource() above. If
-        # upstream adds a new one, the build fails loudly here instead of
-        # silently cloning from GitHub (which would break mirror/offline use).
         args.append(self.define("FETCHCONTENT_FULLY_DISCONNECTED", True))
         if "+mpi" in self.spec:
-            # Tell CMake to use Spack's MPI wrappers
             mpi = self.spec["mpi"]
             args.append(self.define("CMAKE_C_COMPILER", mpi.mpicc))
             args.append(self.define("CMAKE_CXX_COMPILER", mpi.mpicxx))

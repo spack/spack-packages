@@ -7,9 +7,7 @@ from spack_repo.builtin.build_systems.cuda import CudaPackage
 
 from spack.package import *
 
-# green-mbpt's CMake build uses FetchContent for the other Green components. Spack fetches them
-# instead: these are the commits of the release tag in GREEN_RELEASE.txt of each version.
-# When adding a version, add its commits here.
+# Commits of the release tag in each version's GREEN_RELEASE.txt
 green_components = {
     "1.1.0": {
         "green-utils": "380390e8dbe334f99ec4a381ecba8eaae8805fee",
@@ -70,7 +68,7 @@ class GreenMbpt(CMakePackage, CudaPackage):
         sha256="d8406553cc19ffb75e4bf626427a1c1c63338930fbd678f6d0ee84032945f985",
         url="https://github.com/Green-Phys/green-mbpt/archive/refs/tags/0.3.2-patch1.tar.gz",
     )
-    # @:0.3.1 fetch the main branches of the other Green components, and no longer compile
+    # @:0.3.1 fetch floating main branches and no longer compile
     version(
         "0.3.1",
         sha256="a7f80bf722fefeb275f66d348c3e756ac0e29b8dd3b67376696587b66e338521",
@@ -91,7 +89,7 @@ class GreenMbpt(CMakePackage, CudaPackage):
                 placement=_name,
                 when=f"@{_version}+cuda" if _name == "green-gpu" else f"@{_version}",
             )
-        # Dependency of green-params (v0.9.3)
+        # Dependency of green-params
         resource(
             name="magic_enum",
             git="https://github.com/Neargye/magic_enum.git",
@@ -119,20 +117,13 @@ class GreenMbpt(CMakePackage, CudaPackage):
     # Other dependencies
     depends_on("mpi")
     depends_on("eigen@3.4.0:")
-    # The eigen upper bound was a precaution for untested newer releases; it is
-    # only kept for @:1.0.0. @1.1.0: builds against newer eigen as well.
     depends_on("eigen@:4.9.0", when="@:1.0.0")
     depends_on("hdf5@1.10.0: ~mpi+hl")
     depends_on("blas")
 
-    # From @1.1.0 the SEET embedding workflow drives the external ed_solver,
-    # which ships in the separate green-seet-solvers package. It is a separate
-    # executable invoked at runtime (not linked), so this is a run dependency.
+    # SEET runs the external ed_solver executable
     depends_on("green-seet-solvers", type="run", when="@1.1.0:")
-    # green-mbpt@1.1.0's SEET embedding misbehaves against an MPI-enabled
-    # ed_solver, so pin the solver to its serial (~mpi) build for that release.
-    # green-seet-solvers itself stays mpi-agnostic; this only constrains the
-    # edge, and prevents an already-installed +mpi solver from being reused here.
+    # SEET in 1.1.0 does not work with an MPI-enabled ed_solver
     depends_on("green-seet-solvers~mpi", type="run", when="@1.1.0")
 
     # CUDA variant dependency
@@ -146,7 +137,6 @@ class GreenMbpt(CMakePackage, CudaPackage):
         args.append(self.define("CMAKE_CXX_COMPILER", mpi.mpicxx))
         args.append(self.define("Build_Tests", "OFF"))  # Disable building tests by default
         if str(self.version) in green_components:
-            # Use the sources fetched by Spack, and fail instead of downloading anything else
             args.append(self.define("FETCHCONTENT_FULLY_DISCONNECTED", True))
             for name in [*green_components[str(self.version)], "magic_enum"]:
                 if name == "green-gpu" and "~cuda" in self.spec:
